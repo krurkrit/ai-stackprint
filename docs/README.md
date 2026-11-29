@@ -17,8 +17,11 @@ Find the doc for the task here, then read only the section you need: search its 
 | `install-macos.md` | how a Mac user installs the app today and what is missing for a smooth install |
 | `fonts-inventory.md` | which family, size and weight each place on screen uses (and what differs from the ladder) |
 | `font-color-comparison.md` | font and color per place, side by side with Fluent UI 2 and Material 3 |
+| `plan-accounts.md` | plan, not started: several accounts of a tool on one machine (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`) |
 | `plan-languages.md` | plan, not started: a UI in more than one language |
 | `plan-plugin-updates.md` | plan, not started: checking plugins for updates and updating them, per app group |
+| `plan-team-limits.md` | plan, not started: a team shares limit readings (not quota or tokens) and hands tasks over |
+| `plan-usage-archive.md` | plan, not started: the app keeps daily usage counts after tools delete their logs, and a history for tools with none |
 | `history/` | finished plans (settings and models; tray, widget and alerts, with what is left to verify by hand). Reference only: the docs above hold what is true now |
 | `mockups/` | the agreed tray, widget and alert mockups (PNG, with the HTML they were drawn from) |
 

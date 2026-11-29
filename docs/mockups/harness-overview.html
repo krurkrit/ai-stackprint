@@ -1,0 +1,42 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Harness overview</title><script src="kit.js"></script></head><body><script>
+// Feature 6 (docs/plan-models-and-harness.md): one page that compares how each app is set up to run. Read-only. Sample data.
+function harness(t) {
+  const m = s => `<span style="color:${t.muted}">${s}</span>`;
+  const sub = s => `<div class="sm" style="color:${t.muted}">${s}</div>`;
+  const cell = (s, extra) => `<td style="border-color:${t.line}${extra || ""}">${s}</td>`;
+  const row = (open, icon, app, model, effort, perm, host, loads) => `<tr>
+    ${cell(`<span style="display:inline-flex;gap:8px;align-items:center;font-weight:500;white-space:nowrap">${ic(open ? "down" : "right", 13, t.muted)}${ic(icon, 15)}${app}</span>`)}
+    ${cell(model)}${cell(effort)}${cell(perm)}${cell(host)}${cell(loads, ";white-space:nowrap")}</tr>`;
+  const src = (k, v, w) => `<div style="display:grid;grid-template-columns:130px 1fr;gap:10px;padding:5px 0"><span style="color:${t.muted}">${k}</span><span>${v}</span></div>`;
+  const detail = `<tr><td colspan="6" style="border-color:${t.line};padding:4px 12px 12px 26px">
+    <div style="background:${t.soft};border-radius:8px;padding:8px 14px">
+      ${src("Model", `claude-opus-5-5 ${m("· User · ~/.claude/settings.json")}<br>claude-sonnet-5-5 ${m("· Project shop · ~/code/shop/.claude/settings.json")} <span style="color:${t.link};font-weight:500;margin-left:6px">Change model</span>`)}
+      ${src("Effort", `high ${m("· User · ~/.claude/settings.json")}`)}
+      ${src("Permissions", `Ask before acting ${m("· the default")}<br>Accept edits ${m("· Local shop · ~/code/shop/.claude/settings.local.json")}`)}
+      ${src("Requests go to", `openrouter.ai ${m("· ANTHROPIC_BASE_URL in the env of ~/.claude/settings.json. Only the host is shown.")}`)}
+      ${src("Loads", `<span style="color:${t.link}">4 servers</span> · <span style="color:${t.link}">2 hooks</span> · <span style="color:${t.link}">12 skills</span> · <span style="color:${t.link}">1 plugin</span>`)}
+      ${src("Last used", `claude-opus-5-5, 2 hours ago`)}
+    </div></td></tr>`;
+  const warn = s => `<span style="display:inline-flex;gap:5px;align-items:center;color:${t.warnT}">${ic("warn", 13, t.warnI)}${s}</span>`;
+  const info = s => `<span style="display:inline-flex;gap:5px;align-items:center">${ic("info", 13, t.muted)}${s}</span>`;
+  return `
+  <div style="display:flex;align-items:center;gap:10px"><span style="font-size:26px;font-weight:600">Harness</span></div>
+  <p class="sm" style="color:${t.muted};margin:0">How each app is set up to run: the model new sessions start with, what it may do without asking, where its requests go and what it loads.
+  Read from each app's settings at every level; nothing is changed on this page. A row opens to show where each value comes from.</p>
+  <div style="display:flex;gap:6px">${chip(t, "All 6", true)}${chip(t, "Not the default 4", false)}${chip(t, "Warnings 1", false)}</div>
+  ${card(t, "layers", "Apps · 6", "", `<table>
+    <tr style="color:${t.muted}"><th>App</th><th>Model</th><th>Effort</th><th>Permissions</th><th>Requests go to</th><th>Loads</th></tr>
+    ${row(true, "bot", "Claude Code", `claude-opus-5-5${sub("User · 1 project differs")}`, "high", `Ask before acting${sub("Local shop: accept edits")}`, info("openrouter.ai") + sub("set by ANTHROPIC_BASE_URL"), "4 servers · 2 hooks<br>12 skills")}
+    ${detail}
+    ${row(false, "term", "Codex CLI", `gpt-5.6-sol${sub("User")}`, "medium", warn("Never asks · full access") + sub("approval never, sandbox off"), "api.openai.com", "2 servers<br>5 skills")}
+    ${row(false, "sparkle", "Gemini CLI", `gemini-3.8-flash${sub("User")}`, m("default"), "Ask before acting", "Google sign-in", "1 server<br>3 skills")}
+    ${row(false, "term", "OpenCode", `anthropic/claude-sonnet-5-5${sub("Project shop")}`, m("default"), "Ask before acting", `api.anthropic.com${sub("and localhost:11434, Ollama")}`, "1 server")}
+    ${row(false, "bot", "Cursor", m("chosen in Cursor"), m("—"), m("chosen in Cursor"), m("Cursor's servers"), "3 servers<br>4 rules")}
+    ${row(false, "bot", "GitHub Copilot", m("chosen in the editor"), m("—"), m("chosen in the editor"), m("GitHub's servers"), "2 instructions")}
+  </table>`)}
+  <p class="sm" style="color:${t.muted};margin:0;display:flex;gap:6px;align-items:flex-start">${ic("info", 13)}<span>Requests go to shows only a host name, never a key or a full address. The warning is the same as on the Health page.</span></p>`;
+}
+
+page(t => cap(t, `${t.name} · new Harness page · sample data`) + harness(t), 1100);
+</script></body></html>

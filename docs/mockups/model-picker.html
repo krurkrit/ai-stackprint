@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Model card and Change model dialog</title><script src="kit.js"></script></head><body><script>
+// Feature 1 (docs/plan-models-and-harness.md): the app page's Model card, and the dialog it opens. Sample data.
+function modelCard(t) {
+  const row = (level, model, file, ctx, price, note) => `<tr>
+    <td style="border-color:${t.line}">${level}</td>
+    <td style="border-color:${t.line};font-weight:500">${model}${note ? `<div class="sm" style="color:${t.muted};font-weight:400">${note}</div>` : ""}</td>
+    <td style="border-color:${t.line}" class="sm"><span style="color:${t.muted}">${file}</span></td>
+    <td style="border-color:${t.line}" class="r">${ctx}</td>
+    <td style="border-color:${t.line}" class="r">${price}</td>
+    <td style="border-color:${t.line};color:${t.muted};width:20px" class="r">${ic("pen", 14)}</td></tr>`;
+  return card(t, "cpu", "Model", btn(t, "Change model", false), `
+    <p style="margin:0 0 12px">New sessions start with <b>claude-opus-5-5</b>, set at User level. One project sets another model.</p>
+    <table><tr style="color:${t.muted}"><th>Level</th><th>Model</th><th>Set in</th><th class="r">Context</th><th class="r">Input / output</th><th></th></tr>
+    ${row("Project · shop", "claude-sonnet-5-5", "~/code/shop/.claude/settings.json", "1M", "$2 / $10", "Wins in shop")}
+    ${row("User", "claude-opus-5-5", "~/.claude/settings.json", "1M", "$4 / $20", "Every other project")}
+    </table>
+    <p class="sm" style="color:${t.muted};margin:10px 0 0;display:flex;gap:6px;align-items:flex-start">${ic("info", 13)}<span>Last used: claude-opus-5-5, 2 hours ago. Prices are USD per 1M tokens. <span style="font-family:Cascadia Mono,Consolas,monospace">/model</span> or <span style="font-family:Cascadia Mono,Consolas,monospace">--model</span> in a session overrides these for that session.</span></p>`);
+}
+
+function pickDialog(t) {
+  const level = (on, s, d) => `<div style="display:flex;gap:8px;align-items:flex-start;margin:6px 0">${radio(t, on)}<div><div>${s}</div><div class="sm" style="color:${t.muted}">${d}</div></div></div>`;
+  const m = (on, name, ctx, price, score, extra) => `<tr style="${on ? `background:${t.soft}` : ""}">
+    <td style="border-color:${t.line};width:24px;padding-left:8px">${radio(t, on)}</td>
+    <td style="border-color:${t.line};font-weight:500">${name} ${extra || ""}</td>
+    <td style="border-color:${t.line}" class="r">${ctx}</td>
+    <td style="border-color:${t.line}" class="r">${price}</td>
+    <td style="border-color:${t.line}" class="r">${score}</td></tr>`;
+  const alias = (name, now) => `<tr><td style="border-color:${t.line};padding-left:8px">${radio(t, false)}</td>
+    <td style="border-color:${t.line}" colspan="4"><b style="font-weight:500">${name}</b> <span class="sm" style="color:${t.muted}">· the newest ${name[0].toUpperCase() + name.slice(1)}, now ${now}</span></td></tr>`;
+  return dialog(t, "Change model · Claude Code", `
+    <p class="sm" style="color:${t.muted};margin:0 0 12px">The model new Claude Code sessions start with.</p>
+    <div style="font-weight:500;margin-bottom:2px">Level</div>
+    ${level(true, "User: every project", "~/.claude/settings.json")}
+    ${level(false, "Project: shop, shared with the repository", "~/code/shop/.claude/settings.json")}
+    ${level(false, "Local: shop, only on this computer", "~/code/shop/.claude/settings.local.json")}
+    <div class="input" style="border-color:${t.line};color:${t.muted};margin:14px 0 10px">${ic("search", 14)}Search models</div>
+    <div style="display:flex;gap:6px;margin-bottom:10px">${chip(t, "For Claude Code 6", true)}${chip(t, "All 255", false)}</div>
+    <table><tr style="color:${t.muted}"><th></th><th>Model</th><th class="r">Context</th><th class="r">Input / output</th><th class="r">Intelligence</th></tr>
+    ${alias("opus", "claude-opus-5-5")}
+    ${alias("sonnet", "claude-sonnet-5-5")}
+    ${m(false, "claude-fable-5-2", "1M", "$8 / $40", "74")}
+    ${m(false, "claude-opus-5-5", "1M", "$4 / $20", "71", tag(t, "Current"))}
+    ${m(true, "claude-sonnet-5-5", "1M", "$2 / $10", "66")}
+    ${m(false, "claude-haiku-5-5", "1M", "$0.10 / $0.50", "52")}
+    ${m(false, "claude-sonnet-4-5", "200K", "$3 / $15", "58", tag(t, ic("warn", 11) + "Retires 2026-11-30", "warn"))}
+    </table>
+    <p class="sm" style="color:${t.muted};margin:6px 0 14px">Intelligence: Artificial Analysis index, shown when Benchmarks is on.</p>
+    ${diff(t, "~/.claude/settings.json · line 3", [["-", '  "model": "claude-opus-5-5",'], ["+", '  "model": "claude-sonnet-5-5",']])}
+    <p class="sm" style="color:${t.muted};margin:8px 0 0">A copy of the file goes to backups first. Saving is refused if the file changed since it was read. Running sessions keep their model.</p>`,
+    btn(t, "Cancel", false) + btn(t, "Save", true), 640);
+}
+
+page(t => cap(t, `${t.name} · App page › Claude Code, new Model card · sample data`) + modelCard(t) + cap(t, "Change model, or a row's pencil, opens") + pickDialog(t), 820);
+</script></body></html>
