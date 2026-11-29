@@ -5,10 +5,13 @@ using Avalonia.Controls;
 
 namespace AiStackprint.Ui;
 
-/// <summary>The gear's pop-up: the widget's settings (<see cref="TraySettings.Widget"/>), the same as in Settings › Usage limits.</summary>
+/// <summary>The gear's pop-up: the widget's own settings (<see cref="TraySettings.Widget"/>); the tray's are in the tray menu's Settings.</summary>
 internal sealed partial class UsageWidget
 {
-    private void OpenSettings()
+    /// <summary>The gear pop-up last opened (tests read it).</summary>
+    internal Flyout? SettingsFlyout { get; private set; }
+
+    public void OpenSettings()
     {
         if (_gear == null)
         {
@@ -17,7 +20,8 @@ internal sealed partial class UsageWidget
 
         var body = TraySettings.Widget(_h.S, _h.Limits, _h.Apply);
         body.Width = Widths.Widget - 2 * Space.XXL;
-        var panel = new InfoPanel("Widget settings") { Children = { body } };
-        InfoFlyout.Make(panel, PlacementMode.BottomEdgeAlignedRight).ShowAt(_gear);
+        var panel = new InfoPanel("Widget") { Children = { body } };
+        SettingsFlyout = InfoFlyout.Make(panel, PlacementMode.BottomEdgeAlignedRight);
+        SettingsFlyout.ShowAt(_gear);
     }
 }

@@ -61,6 +61,7 @@ internal static partial class LimitsView
 
         sp.Children.Add(row);
         var legend = new WrapPanel();
+        legend.Children.Add(NowKey());
         legend.Children.Add(Key($"Your {p.Name.ToLowerInvariant()} use", PaceChart.UseKey, null));
         legend.Children.Add(Key($"{p.Name} pace (100% at the reset)", PaceChart.PaceKey, PaceChart.PaceDash, width: PaceChart.PaceWidth));
         if (p.Short is { Share: not null } withLine)
@@ -130,6 +131,41 @@ internal static partial class LimitsView
             Spacing = Space.S,
             Margin = new Thickness(0, 0, Space.XL, Space.XS),
             Children = { swatch, Txt(name, TextSize.Small, false, Muted) }
+        };
+    }
+
+    /// <summary>The legend entry of "Now" as the chart draws it: the faint line across the chart with your use's dot on it.</summary>
+    private static Control NowKey()
+    {
+        var mark = new Panel
+        {
+            Width = Sizes.LogoS,
+            Height = IconSize.S,
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
+            Children =
+            {
+                new Avalonia.Controls.Shapes.Line
+                {
+                    StartPoint = new Point(Sizes.LogoS / 2, 0),
+                    EndPoint = new Point(Sizes.LogoS / 2, IconSize.S),
+                    StrokeThickness = Stroke.Thin,
+                    Opacity = PaceChart.NowOpacity
+                }.Themed(Avalonia.Controls.Shapes.Shape.StrokeProperty, Muted),
+                new Avalonia.Controls.Shapes.Ellipse
+                {
+                    Width = Sizes.Dot,
+                    Height = Sizes.Dot,
+                    HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
+                    VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
+                }.Themed(Avalonia.Controls.Shapes.Shape.FillProperty, PaceChart.UseKey)
+            }
+        };
+        return new StackPanel
+        {
+            Orientation = Avalonia.Layout.Orientation.Horizontal,
+            Spacing = Space.S,
+            Margin = new Thickness(0, 0, Space.XL, Space.XS),
+            Children = { mark, Txt("Now", TextSize.Small, false, Muted) }
         };
     }
 

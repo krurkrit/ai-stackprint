@@ -53,6 +53,21 @@ public class LimitPaceTests
     }
 
     [Fact]
+    public void Right_after_a_weekly_reset_the_5_hour_line_uses_the_share_learned_in_the_weeks_before()
+    {
+        // Last week (reset a week before _weekly): the 5-hour rose 40 while the weekly rose 4. A pair across the weekly reset does not count.
+        DateTime lastWeek = _weekly.AddDays(-7), oldFive = new(2026, 11, 5, 15, 0, 0, DateTimeKind.Local);
+        LimitReading Old(int hour, double weekly, double five, DateTime weeklyReset) =>
+            new(new DateTime(2026, 11, 5, hour, 0, 0, DateTimeKind.Local), [new("5-hour", five, oldFive), new("Weekly", weekly, weeklyReset)]);
+        List<LimitReading> history = [Old(11, 50, 0, lastWeek), Old(12, 51, 10, lastWeek), Old(13, 54, 40, lastWeek), Old(14, 0, 60, _weekly), At(14, 1, 5)];
+
+        var s = LimitPacing.Compute(Snap(At(15, 1, 9)), history, _now)!.Short!;   // this week: the 5-hour rose only 4
+
+        Assert.Equal(400.0 / 44, s.Share!.Value, 6);   // weekly rose 1 + 3 while the 5-hour rose 10 + 30 last week and 4 this week (weekly +0)
+        Assert.NotNull(s.Line(1));
+    }
+
+    [Fact]
     public void Leaving_usage_forecasts_what_is_left_and_with_little_history_uses_the_whole_week_so_far()
     {
         var p = LimitPacing.Compute(Snap(At(15, 20, 10)), [], _now)!;

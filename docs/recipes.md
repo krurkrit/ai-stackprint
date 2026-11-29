@@ -64,9 +64,10 @@ Push tag `v<major>.<minor>.<patch>`; the version comes only from the tag (MinVer
 
 Rules first: `AGENTS.md` › Background running and Alerts; agreed look: `decisions.md` › Tray, widget and alerts.
 - Widget rows, texts and which windows show: `WidgetRows` (Core, pure; test in `WidgetRowsTests`). Drawing only: `UsageWidget.Rows`.
-- A new alert kind: an `AlertKind` value and its check in `LimitAlerts.Check` (one key per window and hour, so it is sent once), its setting (see Add a setting), its switch in `LimitsView.Tray` › Alerts card; test in `LimitAlertsTests`. Toast XML: `Notifier.Windows.Xml`.
+- A new alert kind: an `AlertKind` value and its check in `LimitAlerts.Check` (one key per window and hour, so it is sent once), its setting (see Add a setting), its switch in `LimitsView.Tray` › Alerts card (Settings › Tray); test in `LimitAlertsTests`. Toast XML: `Notifier.Windows.Xml`.
 - A tray menu item: `TrayHost` menu, as an `Act` command (tests run it through `Command.Execute`).
-- A widget option: the setting, then both places that show it: the gear pop-up (`UsageWidget.Settings` → `TraySettings.Widget`) and Settings › Usage limits › Tray and widget (`LimitsView.Tray`).
+- Debug the tray: start the app as usual (the tray is on by default; `--tray` starts hidden, as at login). Quit a running installed copy first, or the debug start only hands "show" to it and exits.
+- A tray option: the setting, then `TraySettings.Tray` (Settings › Tray and the tray menu's Settings window both show it). A widget option: `TraySettings.Widget` (the widget's gear only).
 - App-level state (window open or not, timer, tray): `AppHost`; the window only reads it through `Ctx.Host`.
 - Tests: `TrayWidgetTests` (`Host()` builds an `AppHost` with seeded readings; fakes in `.Fakes.cs` replace login, notifications and the lifetime). `AppHost` applies the settings' theme in its constructor: set `RequestedThemeVariant` after `Host()`. Run `--filter FullyQualifiedName~TrayWidget` (about 5 s); screenshots with `STACKPRINT_SHOTS=<folder>`.
 

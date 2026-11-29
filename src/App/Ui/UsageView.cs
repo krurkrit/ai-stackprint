@@ -142,7 +142,7 @@ internal class UsageView(Ctx x)
         [
             AppName(a.App.Logo, a.App.Category, a.App.Name, Sizes.LogoS), Txt(UsageCard.Fmt(a.Tokens), TextSize.Small), Txt(UsageCard.Fmt(a.Result.Buckets.Sum(b => b.CacheRead)), TextSize.Small),
             Txt(a.Cost is { } m ? UsageCard.Money(m) : "–", TextSize.Small), Txt(a.Result.Sessions.ToString("N0"), TextSize.Small)
-        ], () => x.Go("App:" + a.App.Id)));
+        ], () => x.Go("Usage:" + a.App.Id)));
         var modelRows = all.GroupBy(b => b.Model).Select(g => (Name: g.Key, Tok: g.Sum(b => b.Input + b.Output + b.CacheWrite), Read: g.Sum(b => b.CacheRead), Cost: AppUsage.CostOf(g)))
             .OrderByDescending(m => m.Tok).Take(10)
             .Select(m => new TableRow([UsageCard.ModelName(m.Name), Txt(UsageCard.Fmt(m.Tok), TextSize.Small), Txt(UsageCard.Fmt(m.Read), TextSize.Small), Txt(m.Cost is { } v ? UsageCard.Money(v) : "–", TextSize.Small)], () => x.Go(UsageCard.ModelRoute(m.Name))));

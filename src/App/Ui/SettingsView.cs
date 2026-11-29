@@ -16,7 +16,7 @@ internal class SettingsView(Ctx x)
     /// <summary>The subpages in the side menu while Settings is open: name, icon. About comes last, at the bottom of the menu.</summary>
     public static readonly (string Name, string Icon)[] Pages =
     [
-        ("Appearance", "text_font"), ("Apps", "eye_off"), ("Usage limits", "data_pie"), ("Updates", "arrow_sync"), ("Benchmarks", "brain_circuit"), ("Export and import", "save")
+        ("Appearance", "text_font"), ("Apps", "eye_off"), ("Usage limits", "data_pie"), ("Tray", "window"), ("Updates", "arrow_sync"), ("Benchmarks", "brain_circuit"), ("Export and import", "save")
     ];
 
     /// <summary>One subpage (<see cref="Pages"/> or "About").</summary>
@@ -24,6 +24,7 @@ internal class SettingsView(Ctx x)
     {
         "Apps" => One("App visibility", Visibility()),
         "Usage limits" => One(page, LimitsView.Settings(x)),
+        "Tray" => One(page, LimitsView.TraySettingsPage(x)),
         "Updates" => One(page, UpdateView.Settings(x)),
         "Benchmarks" => One(page, BenchmarksSection.Build(x)),
         "Export and import" => One(page, TransferSection.Build(x)),
@@ -33,7 +34,7 @@ internal class SettingsView(Ctx x)
 
     /// <summary>Every section on one page (tests and screenshots).</summary>
     public Control Build() =>
-        Page(Head().With(h => h.Children.Add(H1("Settings"))), AppearanceSection.Build(x), LimitsView.Settings(x), UpdateView.Settings(x), BenchmarksSection.Build(x), TransferSection.Build(x),
+        Page(Head().With(h => h.Children.Add(H1("Settings"))), AppearanceSection.Build(x), LimitsView.Settings(x), LimitsView.TraySettingsPage(x), UpdateView.Settings(x), BenchmarksSection.Build(x), TransferSection.Build(x),
             Visibility(), CreditsSection.Build(x));
 
     private static Control One(string title, Control section) => Page(Head().With(h => h.Children.Add(H1(title))), section);

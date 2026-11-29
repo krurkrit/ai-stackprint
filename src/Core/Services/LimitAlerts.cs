@@ -7,7 +7,8 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-public enum AlertKind { ShortNearlyFull, RunsOutEarly, Reset, UsageLeft }
+/// <summary>The limit alerts, and <see cref="InTray"/>: the main window was closed and the app goes on in the tray.</summary>
+public enum AlertKind { ShortNearlyFull, RunsOutEarly, Reset, UsageLeft, InTray }
 
 /// <param name="Key">Sent at most once per key (<see cref="UiState.AlertsSent"/>).</param>
 /// <param name="Open">The alert has an Open button (the app's page); <paramref name="Pause"/>: and "Pause alerts for 1 hour".</param>

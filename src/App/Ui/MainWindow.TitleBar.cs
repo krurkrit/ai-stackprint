@@ -97,7 +97,7 @@ internal partial class MainWindow
             }.Themed(Border.BackgroundProperty, BorderKey));   // theme | window buttons
             right.Children.Add(TitleBtn("subtract", "Minimize", () => WindowState = WindowState.Minimized));
             right.Children.Add(_maxBtn);
-            right.Children.Add(DangerHover(TitleBtn("dismiss", "Close", Close)));
+            right.Children.Add(DangerHover(TitleBtn("dismiss", "Close", CloseByUser)));
         }
 
         Grid.SetColumn(right, 2);

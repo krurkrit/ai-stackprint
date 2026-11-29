@@ -6,7 +6,7 @@ using Avalonia.Controls;
 namespace AiStackprint.Ui;
 
 /// <summary>
-/// With the tray on (Settings › Usage limits), × hides the window instead of quitting: the page lets go of its controls and memory is given back,
+/// With the tray on (Settings › Tray), × hides the window instead of quitting: the page lets go of its controls and memory is given back,
 /// while the tray, limit checks, widget and alerts go on. Opening it again shows the page it was left on.
 /// </summary>
 internal partial class MainWindow
@@ -26,6 +26,22 @@ internal partial class MainWindow
             }
         };
         Closed += (_, _) => _host?.MainClosed();
+    }
+
+    /// <summary>
+    /// Our title bar's ×: what the system's × does. With the tray on it hides the window to the tray; else it closes. A plain <see cref="Window.Close()"/>
+    /// is "programmatic" and quits (Quit and scripts use it), so the button must not call it directly.
+    /// </summary>
+    internal void CloseByUser()
+    {
+        if (_host is { KeepsRunning: true } h)
+        {
+            ToTray();
+            h.WentToTray();
+            return;
+        }
+
+        Close();
     }
 
     /// <summary>Hides the window and drops its page (built again on <see cref="FromTray"/>).</summary>

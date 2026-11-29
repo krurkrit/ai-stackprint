@@ -14,7 +14,7 @@ internal interface ILoginItem
 }
 
 /// <summary>
-/// The platform's login entry, written only while Settings › Usage limits › Start at login is on and removed when it is turned off or the app is uninstalled:
+/// The platform's login entry, written only while Settings › Tray › Start at login is on and removed when it is turned off or the app is uninstalled:
 /// Windows <c>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</c>, macOS <c>~/Library/LaunchAgents/</c>, Linux <c>~/.config/autostart/</c>.
 /// The path is the running exe: Velopack keeps it in the same <c>current</c> folder across updates.
 /// </summary>

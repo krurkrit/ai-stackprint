@@ -10,7 +10,7 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// The tray icon while "Keep running in the tray" is on: the ring of the most-used limit (the app icon with no reading), one line per app in the tooltip,
-/// and the menu: the usage line, Open AI Stackprint, Show widget, Pause alerts for 1 hour, Settings, Quit. A left click opens the window (on macOS the menu opens, as is the convention there).
+/// and the menu (narrow: no usage line, the tooltip has it): Open AI Stackprint, Show widget, Pause alerts for 1 hour, Settings, Quit. A left click opens the window (on macOS the menu opens, as is the convention there).
 /// </summary>
 internal sealed class TrayHost : IDisposable
 {
@@ -30,8 +30,11 @@ internal sealed class TrayHost : IDisposable
             }
         };
         TrayIcon.SetIcons(Application.Current!, [_icon]);
+        Application.Current!.ActualThemeVariantChanged += ThemeChanged;   // the menu's icons are drawn in the theme's muted color
         Update();
     }
+
+    private void ThemeChanged(object? sender, EventArgs e) => Update();
 
     /// <summary>The ring, the tooltip and the menu from the latest readings; the ring is drawn again only when the percent, the taskbar theme or the accent changed.</summary>
     public void Update()
@@ -55,26 +58,24 @@ internal sealed class TrayHost : IDisposable
         }
 
         _icon.ToolTipText = WidgetRows.Tooltip(apps);
-        _icon.Menu = Menu(top?.App, Application.Current?.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
+        _icon.Menu = Menu(Application.Current?.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
     }
 
     public NativeMenu? CurrentMenu => _icon.Menu;
 
-    private NativeMenu Menu(WidgetApp? top, bool dark)
+    private NativeMenu Menu(bool dark)
     {
         var s = _h.S.Settings;
         var paused = _h.AlertsPaused;
         var m = new NativeMenu();
-        m.Items.Add(new NativeMenuItem(top != null ? WidgetRows.Summary(top) : "No usage limits read yet") { IsEnabled = false });
-        m.Items.Add(new NativeMenuItemSeparator());
         m.Items.Add(Item("window", "Open AI Stackprint", dark, () => _h.Open(null)));
         m.Items.Add(Item("text_bullet_list", "Show widget", dark, () => _h.ShowWidget(!s.WidgetEnabled)).With(i =>
         {
             i.ToggleType = MenuItemToggleType.CheckBox;
             i.IsChecked = s.WidgetEnabled;
         }));
-        m.Items.Add(Item("alert_off", paused is { } until ? $"Resume alerts (paused until {until.ToLocalTime():HH:mm})" : "Pause alerts for 1 hour", dark, () => _h.PauseAlerts(paused == null)));
-        m.Items.Add(Item("settings", "Settings", dark, () => _h.Open("Settings:Usage limits")));
+        m.Items.Add(Item(paused == null ? "alert_off" : "play", paused is { } until ? $"Resume alerts (paused until {until.ToLocalTime():HH:mm})" : "Pause alerts for 1 hour", dark, () => _h.PauseAlerts(paused == null)));
+        m.Items.Add(Item("settings", "Settings", dark, _h.OpenTraySettings));   // the tray and widget settings, without the main window
         m.Items.Add(new NativeMenuItemSeparator());
         m.Items.Add(Item("sign_out", "Quit AI Stackprint", dark, _h.Quit));
         return m;
@@ -97,8 +98,9 @@ internal sealed class TrayHost : IDisposable
 
     public void Dispose()
     {
+        Application.Current!.ActualThemeVariantChanged -= ThemeChanged;
         _icon.IsVisible = false;
-        TrayIcon.SetIcons(Application.Current!, []);
+        TrayIcon.SetIcons(Application.Current, []);
         _icon.Dispose();
     }
 }

@@ -41,6 +41,12 @@ public static partial class LimitPacing
     /// <summary>Short-window rises (in percent) needed before its share of the long window is trusted.</summary>
     private const double MinShortRise = 10;
 
+    /// <summary>
+    /// How far back the short window's share is learned: it belongs to the plan, not to one week, so the weeks before count too (right after a weekly
+    /// reset there would be too little rise to draw the line otherwise). Pairs that span a reset of either window are left out.
+    /// </summary>
+    private static readonly TimeSpan _shareSpan = TimeSpan.FromDays(28);
+
     /// <summary>How long a window named by a provider lasts; null when the name does not say.</summary>
     public static TimeSpan? Length(string name) => name switch
     {
@@ -87,7 +93,8 @@ public static partial class LimitPacing
         DateTime? fullAt = perHour > 0 && used < 100 && now.AddHours((100 - used) / perHour) is var f && f < end ? f : used >= 100 ? now : null;
         var left = Math.Max(0, 100 - used - perHour * (end - now).TotalHours);
         var shortWin = timed.Where(w => w != main && Length(w.Name) < length).MinBy(w => Length(w.Name));
-        return new(main.Name, start, end, now, used, points, perHour, fullAt, left, shortWin == null ? null : Short(shortWin, main, readings, now));
+        var recent = history.Append(new LimitReading(latest.FetchedAt, latest.Windows)).Where(r => r.At >= now - _shareSpan && r.At <= now).OrderBy(r => r.At).ToList();
+        return new(main.Name, start, end, now, used, points, perHour, fullAt, left, shortWin == null ? null : Short(shortWin, main, recent, now));
     }
 
     private static ShortPace Short(LimitWindow w, LimitWindow main, List<LimitReading> readings, DateTime now)

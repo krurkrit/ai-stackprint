@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "AiStackprint": {
+      "commandName": "Project"
+    },
+    "AiStackprint (perf)": {
+      "commandName": "Project",
+      "commandLineArgs": "--perf"
+    }
+  }
+}

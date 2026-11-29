@@ -92,6 +92,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `UsageStats` (+ `UsageReport`: usage of every app with readable logs for a period)
   - `VersionedJson` (format versions, upgrades, safe writes) + `JsonLayers` (defaults with changes on top, and the difference back)
   - `WidgetRows` (the usage widget's rows and lines, the tray tooltip and menu line)
+  - `WidgetPlacement` (where the widget goes back after a screen change: anchored to the nearer side or the middle, the gap kept; which screen)
 - `src/App/Ui`:
   - `AddAppDialog` (laid out like an apps.json entry: name, category, config folder, then a section per list with a row per path, level and type; rows filled in from the folder)
   - `AlertPopup` (our own alert window where there is no system notifier)
@@ -131,7 +132,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `Levels` (order + explanations)
   - `LibraryView` (plugins, skills, commands and agents pages) + `ItemBrowser` (list, filters, bottom panel; `.Panel`: showing and closing the panel, rows, actions) + `DetailPanel` (`.Sections`: contents, findings, app link) + `FileView`
   - `LimitsTimer` (asks for limits every 20 s, with or without the window)
-  - `LimitsView.Tray` (Settings › Usage limits: Tray and widget, Alerts)
+  - `LimitsView.Tray` (Settings › Tray: the tray switches, then Alerts)
   - `LoginItem` (start in the tray at login: Run key, LaunchAgent, autostart file)
   - `LogSummaryCard`
   - `LogsView` (+ `.Files`: the Files list, opening a file, deleting; `.Watch`: folder watching; `.Refresh`: loading, reloading and releasing the file list)
@@ -181,7 +182,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
     - `.Follow`: a followed session's new steps added at the end
   - `Reveal` (fade-in)
   - `SearchHelp` (the ⓘ button explaining the skill and plugin search)
-  - `SettingsView` (one subpage each: Appearance, Apps, Usage limits, Updates, Benchmarks, Export and import, About)
+  - `SettingsView` (one subpage each: Appearance, Apps, Usage limits, Tray, Updates, Benchmarks, Export and import, About)
   - `SingleInstance` (one copy per user: a mutex or lock file, and a pipe for `show`, `show <page>`, `pause`)
   - `SkillFilter` (the skill, plugin and command fields of a `FilterBar` and the grouped rows)
   - `SourceCell` ("from plugin X" link above a file path, for servers and hooks)
@@ -193,8 +194,9 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `TransferSection` (Settings › Export and import)
   - `TrayHost` (tray icon, tooltip, menu)
   - `TrayIconArt` (the ring bitmap, menu icons, the taskbar's theme)
-  - `TrayNotice` ("Still running in the tray", once)
-  - `TraySettings` (the widget settings shared by the pop-up and Settings)
+  - `TrayNotice` ("Still running in the tray" pop-up, when system notifications are off)
+  - `TraySettingsWindow` (the tray menu's Settings: `TraySettings.Tray` near the tray, not the main window)
+  - `TraySettings` (`Tray`: Keep running in the tray and Start at login, in Settings › Tray and `TraySettingsWindow`; `Widget`: the widget's gear, its app and window switches scroll after `WidgetLines`)
   - `UpdateView` (Settings › Updates, new-version notice; `.ModelData`: data in use, last check, Check model data now)
   - `UsageView` (Usage page: all apps)
   - `UsageWidget` (+ `.Rows`: blocks, rows and `WidgetBar`; `.Settings`: the gear's pop-up)
@@ -310,7 +312,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
 - "Full about HH:mm at this pace" from the rise between two readings.
 - Weekly pace (app page, under the windows): providers only report the percent used now, so each reading is appended to `cache/limits/YYYY-MM.jsonl` and the last 8 days are read (`LimitHistory`; Codex also adds every `rate_limits` reading in its logs of those days, once a run).
   - `LimitPacing.Compute` takes the longest window with a known length (`Weekly` first; `5-hour`, `Daily`, `N-minute`) and reset: the even pace (0 % at the start, 100 % at the reset), the recent pace (the last 24 h of readings; the whole window so far with less than 3 h of them), when it fills or how much is left, and the 5-hour window inside it.
-  - The 5-hour pace line needs the 5-hour window's share of the weekly one (weekly rise ÷ 5-hour rise over pairs of readings in the same windows), shown once the 5-hour one has risen 10 %.
+  - The 5-hour pace line needs the 5-hour window's share of the weekly one (weekly rise ÷ 5-hour rise over pairs of readings in the same windows, from the last 28 days, so it holds right after a weekly reset), shown once the 5-hour one has risen 10 %.
   - `LimitsView.Pace` shows three cards (weekly: over / on (±5) / under the even pace; 5-hour: full before its reset or not; at this pace: the limit time, what is left, or lasts) and `PaceChart` draws it.
 
 ## Tray, widget and alerts (`AppHost`, `TrayHost`, `UsageWidget`, `LimitAlerts`)
@@ -318,7 +320,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
 - `AiStackprintApp` makes the `AppHost`. Off (`trayEnabled` false) the app works as before: closing the window quits. On, the lifetime is `OnExplicitShutdown`; × hides the window (`MainWindow.Tray`: `Leave`, the page dropped, then `MemoryTrim` with the working set handed back on Windows), and only Quit (tray menu, the notice's Quit now) or the system ends the app. `--tray` (the login entry) shows no window and does not scan until the window is first opened; limits are then asked for the apps whose live limits are on.
 - `LimitsTimer` belongs to the app: every 20 s it asks `LimitsService` (which keeps to the refresh interval); paused when the tray is off and the window is minimized or hidden. After each reading the tray (ring, tooltip, menu), the widget and `LimitAlerts` are updated on the UI thread.
 - Tray icon: the ring of the most-used window the widget shows (all windows when it shows none), accent over the text color at 12 %, drawn as an .ico of 16, 20, 24 and 32 px in the taskbar's theme (Windows reads `SystemUsesLightTheme`); the app icon with no reading. Menu items are commands (tests run them).
-- Widget: its own borderless window, 280 wide; the card background is `Surface` at `widgetOpacity` (30–100 %), the text, bars and border solid; opaque under the pointer. Rows and texts come from `WidgetRows` (see decisions.md › Tray, widget and alerts). Its place is kept in `state.json` with the screen's work area and put back inside it.
+- Widget: its own borderless window, 280 wide; the card background is `Surface` at `widgetOpacity` (30–100 %), the text, bars and border solid; opaque under the pointer. Rows and texts come from `WidgetRows` (see decisions.md › Tray, widget and alerts). Its place is saved when a drag ends (and on close) in `state.json`: per axis the side it is near, or the middle within ±100 (±75 up and down) DIPs, and its gap from that side (`WidgetPlacement`). It is put back at the same gap on the same screen (else the one holding the old one's middle, else the nearest), when it opens, changes size or the screens change, always wholly inside the work area.
 - Alerts: `LimitAlerts.Check` (Core, pure) after each reading, with the keys sent so far (`UiState.AlertsSent`, dropped after 8 days) and the pause; sent only while the tray is on or the window is open. Windows: a toast through WinRT, called with COM function pointers so the app stays `net10.0` (no 25 MB SDK projection); unpackaged, it needs the app id `AiStackprint.App` under `HKCU\Software\Classes\AppUserModelId` and the `aistackprint:` link under `HKCU\Software\Classes`, written only while alerts and the tray are on and removed when either is turned off or the app is uninstalled (Velopack hook). The toast's buttons open that link, which starts a second copy that hands the message on. macOS and Linux, and Windows when a toast fails: `AlertPopup`, our own window at the bottom right (system notifiers there are still to do: `UNUserNotificationCenter` needs the signed bundle; D-Bus `org.freedesktop.Notifications` on Linux).
 - Login entry (`LoginItem`): written only while the tray and Start at login are on: the `HKCU\…\Run` value `AI Stackprint`, `~/Library/LaunchAgents/io.github.aistackprint.plist` or `~/.config/autostart/ai-stackprint.desktop`, with the running exe (Velopack keeps it in `current` across updates) and `--tray`.
 

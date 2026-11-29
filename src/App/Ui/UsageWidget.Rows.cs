@@ -34,7 +34,7 @@ internal sealed partial class UsageWidget
         };
         DockPanel.SetDock(buttons, Dock.Right);
         head.Children.Add(buttons);
-        _time = Txt("Usage limits", TextSize.Caption, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+        _time = Txt("", TextSize.Caption, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
         head.Children.Add(_time);
         return head;
     }
@@ -42,7 +42,7 @@ internal sealed partial class UsageWidget
     /// <summary>One block per app, or how to turn limits on when there is none.</summary>
     public Control Rows(IReadOnlyList<WidgetApp> apps)
     {
-        _time?.Text = apps.Count > 0 ? $"Usage limits · now {WidgetRows.Time(apps.Max(a => a.At))}" : "Usage limits";
+        _time?.Text = apps.Count > 0 ? $"Now {WidgetRows.Time(apps.Max(a => a.At))}" : "";
 
         var sp = new StackPanel();
         if (apps.Count == 0)
@@ -112,7 +112,11 @@ internal sealed partial class UsageWidget
             t.TextWrapping = TextWrapping.NoWrap;
             t.TextTrimming = TextTrimming.CharacterEllipsis;
         }));
-        g.Children.Add(new WidgetBar(r.Used, r.Pace).With(b => Grid.SetColumn(b, 1)));
+        g.Children.Add(new WidgetBar(r.Used, r.Pace).With(b =>
+        {
+            b.MinWidth = Widths.WidgetBar;
+            Grid.SetColumn(b, 1);
+        }));
         g.Children.Add(Txt($"{Math.Round(r.Used):0}%", TextSize.Small, true).With(t =>
         {
             t.HorizontalAlignment = HorizontalAlignment.Right;

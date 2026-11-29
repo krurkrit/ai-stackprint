@@ -75,7 +75,7 @@ internal partial class MainWindow
 
     private Button Go(string icon, string text, string view) => NavBtn(icon, text, () => Go(view), _view == view || _view.StartsWith(view == "Apps" ? "App:" : view + ":"));
 
-    /// <summary>Views: Dashboard, Apps, App:&lt;id&gt;, Plugin, Skill, Command, Agent, Mcp, Usage, Models, Models:&lt;name&gt;, Logs, Logs:&lt;id&gt;, Project:&lt;path&gt;, Health, Settings (opens Settings:&lt;page&gt;), About. Kept in the back/forward history.</summary>
+    /// <summary>Views: Dashboard, Apps, App:&lt;id&gt;, Usage:&lt;id&gt; (the same app page, opened from Usage), Plugin, Skill, Command, Agent, Mcp, Usage, Models, Models:&lt;name&gt;, Logs, Logs:&lt;id&gt;, Project:&lt;path&gt;, Health, Settings (opens Settings:&lt;page&gt;), About. Kept in the back/forward history.</summary>
     private void Go(string view)
     {
         if (view == "Settings")

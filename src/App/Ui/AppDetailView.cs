@@ -22,7 +22,8 @@ internal class AppDetailView(Ctx x)
     private string? _skillsApp;   // app the skill filters belong to: reset when another app opens
     private string _skillQuery = "";
 
-    public Control Build(string appId)
+    /// <summary>The page of <paramref name="appId"/>; <paramref name="parent"/> is the page it was opened from, named first in the title (Apps or Usage).</summary>
+    public Control Build(string appId, string parent = "Apps")
     {
         if (x.S.Def(appId) is not { } d)
         {
@@ -31,7 +32,7 @@ internal class AppDetailView(Ctx x)
 
         var info = x.Info(appId);
         var items = x.S.Items.Where(i => i.App == appId).ToList();
-        return Page(Header(d, info), LimitsView.Card(x, d), Usage(d), Configs(items), Plugins(d, items), Skills(d, items));
+        return Page(Header(d, info, parent), LimitsView.Card(x, d), Usage(d), Configs(items), Plugins(d, items), Skills(d, items));
     }
 
     public static string LevelLabel(Item i) => i.Level is "Project" or "Local" && i.Project != null ? $"{i.Level} · {Ctx.ProjectName(i.Project)}" : i.Level;
@@ -53,7 +54,7 @@ internal class AppDetailView(Ctx x)
         return Txt(label, TextSize.Small).With(t => ToolTip.SetTip(t, tip));
     }
 
-    private StackPanel Header(AppDefinition d, AppInfo? info)
+    private StackPanel Header(AppDefinition d, AppInfo? info, string parent)
     {
         var installed = info?.Installed == true;
         var chips = Row(Chip(d.Category),
@@ -63,7 +64,7 @@ internal class AppDetailView(Ctx x)
         {
             Spacing = Space.M,
             VerticalAlignment = VerticalAlignment.Center,
-            Children = { H1("Apps", "Apps", d.Name), chips }
+            Children = { H1(parent, parent, d.Name), chips }
         };
 
         var actions = new StackPanel

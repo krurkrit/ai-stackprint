@@ -87,7 +87,7 @@ internal sealed class AlertPopup : Window
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Space.S, Margin = new Thickness(0, Space.XS, 0, 0) };
             if (a.Open)
             {
-                buttons.Children.Add(Btn("Open", () => message("show App:" + a.AppId), primary: true));
+                buttons.Children.Add(Btn("Open", () => message(a.AppId == "" ? "show" : "show App:" + a.AppId), primary: true));
             }
 
             if (a.Pause)

@@ -101,10 +101,12 @@ internal static class TrayIconArt
     /// <summary>A menu icon from icons.json in the muted color of the theme the menu is drawn in.</summary>
     public static Bitmap Glyph(string icon, bool dark, double scale = 2)
     {
+        // Drawn in pixels at 96 DPI, like the ring: with a higher DPI the drawing context scaled the path a second time and the menu showed only
+        // its top-left part. The menu's icon box (16 px) scales the larger bitmap down, so it stays sharp on a high-DPI screen.
         var px = (int)(MenuGlyph * scale);
-        var b = new RenderTargetBitmap(new PixelSize(px, px), new Vector(96 * scale, 96 * scale));
+        var b = new RenderTargetBitmap(new PixelSize(px, px));
         using var c = b.CreateDrawingContext();
-        var k = MenuGlyph / Sizes.IconBox;
+        var k = px / Sizes.IconBox;
         using (c.PushTransform(Matrix.CreateScale(k, k)))
         {
             foreach (var s in Icons.Get(icon))

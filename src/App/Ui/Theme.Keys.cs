@@ -150,6 +150,15 @@ internal static partial class Theme
             d["CheckBoxCheckBackgroundStrokeChecked" + s] = brush;
             d["CheckBoxCheckGlyphForegroundChecked" + s] = B(onPrimary);   // the check mark has the accent button's text color
         }
+        // Switch (on): the accent itself, with a knob in the accent button's text color. Fluent's own is a shade of it that differs by theme
+        // (dark: a pale orange with a black knob). Under the pointer and pressed it changes as the accent button does.
+        foreach (var (s, brush) in new[] { ("", d[W.Accent]), ("PointerOver", hovered), ("Pressed", pressed) })
+        {
+            d["ToggleSwitchFillOn" + s] = brush;
+            d["ToggleSwitchStrokeOn" + s] = brush;
+            d["ToggleSwitchKnobFillOn" + s] = B(onPrimary);
+        }
+
         // Drop-downs under the pointer and pressed look like a text box under the pointer: the same card background and text, the accent border
         foreach (var s in new[] { "PointerOver", "Pressed" })
         {

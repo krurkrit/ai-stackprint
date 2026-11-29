@@ -11,69 +11,16 @@ using static AiStackprint.Ui.W;
 
 namespace AiStackprint.Ui;
 
-/// <summary>Settings › Usage limits: the "Tray and widget" and "Alerts" cards.</summary>
+/// <summary>Settings › Tray: the tray switches (<see cref="TraySettings.Tray"/>), then the "Alerts" card.</summary>
 internal static partial class LimitsView
 {
     private const int MaxAlertHours = 72;
 
-    private static Control TrayCard(Ctx x)
+    public static Control TraySettingsPage(Ctx x) => new StackPanel
     {
-        var st = x.S.Settings;
-        void Save()
-        {
-            SettingsStore.Save(st);
-            x.Host?.Apply();
-        }
-
-        var sp = new StackPanel
-        {
-            Spacing = Space.M,
-            Children =
-            {
-                Txt("Keeps checking usage limits with the window closed: the tray icon shows the most-used limit, and the widget and alerts go on. " +
-                    "Off until you turn it on; Quit is in the tray icon's menu.", TextSize.Small, false, Muted),
-                TraySettings.Switch("Keep running in the tray", st.TrayEnabled, on =>
-                {
-                    st.TrayEnabled = on;
-                    Save();
-                    x.Refresh();
-                }),
-            }
-        };
-        if (st.TrayEnabled)
-        {
-            sp.Children.Add(TraySettings.Switch("× hides the window instead of quitting", st.CloseToTray, on =>
-            {
-                st.CloseToTray = on;
-                Save();
-            }));
-            sp.Children.Add(TraySettings.Switch("Start in the tray at login", st.StartAtLogin, on =>
-            {
-                st.StartAtLogin = on;
-                Save();
-            }));
-        }
-
-        sp.Children.Add(TraySettings.Switch("Show the widget", st.WidgetEnabled, on =>
-        {
-            if (x.Host is { } h)
-            {
-                h.ShowWidget(on);
-            }
-            else
-            {
-                st.WidgetEnabled = on;
-                SettingsStore.Save(st);
-            }
-        }));
-        sp.Children.Add(TraySettings.Widget(x.S, x.Limits, () => x.Host?.Apply()));
-        if (OperatingSystem.IsLinux())
-        {
-            sp.Children.Add(Txt("On Linux the tray icon needs a StatusNotifierItem host: KDE has one; GNOME needs the AppIndicator extension.", TextSize.Caption, false, Muted));
-        }
-
-        return Section("window", "Tray and widget", sp);
-    }
+        Spacing = Space.XL,
+        Children = { Section("window", "Tray", TraySettings.Tray(x.S.Settings, () => x.Host?.Apply())), AlertsCard(x) }
+    };
 
     private static Control AlertsCard(Ctx x)
     {

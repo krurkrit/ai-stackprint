@@ -186,8 +186,8 @@ Built in `W` (`Widgets*.cs`); use these instead of building the same thing again
 - **Dots** (`W.Dot`, `W.DotText`): `Sizes.Dot`, sitting on the text baseline.
 - **Charts**: bars use `Sizes.Bar` and `Radius.S`; series colors are the chart palette (`W.ChartKey`, see Color above); status colors are never series. The donut (`PieChart`) animates in once and when its values change.
 
-**Usage widget** (`UsageWidget`, docs/mockups/tray-widget.png): a card of the surface color whose background alone takes `widgetOpacity` (text, bars, icons and the 1 px border stay solid; opaque under the pointer, over `Duration.Fast`), `Radius.L`, padding 10 / 12 / 12.
-- Header: `Usage limits · now HH:mm` in caption, muted; gear and × at `IconSize.XS` in 24 px buttons.
+**Usage widget** (`UsageWidget`, docs/mockups/tray-widget.png): a card of the surface color whose background alone takes `widgetOpacity` (text, bars, icons and the 1 px border stay solid; opaque under the pointer, over `Duration.Fast`), `Radius.L`, padding 10 / 12 / 12; as wide as its longest line (`SizeToContent`), the bars at least `Widths.WidgetBar` and taking the rest.
+- Header: `Now HH:mm` (the newest reading) in caption, muted; gear and × at `IconSize.XS` in 24 px buttons.
 - One block per app (name in Emphasis small, plan or `as of HH:mm` muted on the right; a 1 px line between blocks, 10 above and below), one row per window: 52 px name (small, muted), the bar, 34 px percent (Emphasis small, right).
 - The bar: track `Subtle`, fill `Accent` (bars never change color), a 2 px mark in the text color at 55 % where an even pace would be.
 - The line under it (caption, under the bar) is muted, or the warning text color with a warning icon when the limit comes before the reset.

@@ -29,8 +29,7 @@ internal sealed partial class UsageWidget : Window
         WindowDecorations = WindowDecorations.None;
         Background = Brushes.Transparent;
         TransparencyLevelHint = [WindowTransparencyLevel.Transparent];
-        SizeToContent = SizeToContent.Height;
-        Width = Widths.Widget;
+        SizeToContent = SizeToContent.WidthAndHeight;   // as wide as its longest line (the bars have a shortest width and take the rest)
         CanResize = false;
         ShowInTaskbar = false;
         ShowActivated = false;
@@ -48,11 +47,15 @@ internal sealed partial class UsageWidget : Window
             Child = new StackPanel { Children = { Header(), _body } }
         }.Themed(Border.BorderBrushProperty, BorderKey);
         Content = new Panel { Children = { _back, card } };
-        card.PointerPressed += (_, e) =>
+        Move = BeginMoveDrag;
+        // On the window, not the card: the card has no fill, so a press between the rows hits the background layer beside it and never reached
+        // the card. Buttons and app names handle their own press, so it does not come here.
+        PointerPressed += (_, e) =>
         {
-            if (e.GetCurrentPoint(card).Properties.IsLeftButtonPressed)
+            if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             {
-                BeginMoveDrag(e);
+                Move(e);
+                SavePlace();   // on Windows the drag has ended here: kept at once, even if the widget is hidden a moment later
             }
         };
         PointerEntered += (_, _) => _back.Opacity = 1;
@@ -60,13 +63,28 @@ internal sealed partial class UsageWidget : Window
         _save = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => SavePlace());
         PositionChanged += (_, _) =>
         {
+            if (_placing)
+            {
+                return;
+            }
+
             _save.Stop();
             _save.Start();
         };
         _clock = new DispatcherTimer(TimeSpan.FromMinutes(1), DispatcherPriority.Background, (_, _) => Update());   // "full about" and the pace marks move with time
         Opened += (_, _) => PutBack();
+        SizeChanged += (_, _) => PutBack();   // a row more or less: it grows away from the side it is kept against
+        Screens.Changed += ScreensChanged;
+        Closing += (_, _) =>
+        {
+            if (_save.IsEnabled)
+            {
+                SavePlace();   // moved less than a second ago (a drag that returned at once, on Linux and macOS)
+            }
+        };
         Closed += (_, _) =>
         {
+            Screens.Changed -= ScreensChanged;
             _save.Stop();
             _clock.Stop();
         };
@@ -76,6 +94,11 @@ internal sealed partial class UsageWidget : Window
     }
 
     private readonly DispatcherTimer _clock;
+
+    private void ScreensChanged(object? sender, EventArgs e) => PutBack();   // a resolution, scaling or taskbar change, or a screen added or taken away
+
+    /// <summary>Starts moving the window with the pointer; tests replace it to see that a press started a drag.</summary>
+    internal Action<Avalonia.Input.PointerPressedEventArgs> Move { get; set; }
 
     /// <summary>The background opacity's range (Settings: 30 to 100 percent, in steps of 5).</summary>
     public const int OpacityMin = 30, OpacityStep = 5;
@@ -90,21 +113,33 @@ internal sealed partial class UsageWidget : Window
         _body.Content = Rows(_h.WidgetApps());
     }
 
-    /// <summary>The place it was left, inside that screen's work area; the first time, the bottom right, 16 px above the taskbar.</summary>
+    /// <summary>
+    /// The place it was left (<see cref="Services.WidgetPlacement"/>): the same gap from the same side of that screen's work area, or of the nearest
+    /// screen when it is gone; the first time, the bottom right, 16 px above the taskbar. Called again when it changes size or the screens change.
+    /// </summary>
     private void PutBack()
     {
         var p = _h.S.State.WidgetPosition;
-        var screen = p == null ? null : Screens.All.FirstOrDefault(s => s.WorkingArea.X == p.ScreenX && s.WorkingArea.Y == p.ScreenY && s.WorkingArea.Width == p.ScreenWidth && s.WorkingArea.Height == p.ScreenHeight);
-        if (p == null || screen == null)
+        var all = Screens.All;
+        var i = p == null ? -1 : Services.WidgetPlacement.Screen([.. all.Select(s => Pixels(s.WorkingArea))], new(p.ScreenX, p.ScreenY, p.ScreenWidth, p.ScreenHeight));
+        if (p == null || i < 0)
         {
             TrayNotice.Place(this, Space.XL);
             return;
         }
 
-        var a = screen.WorkingArea;
-        var (w, hgt) = ((int)Math.Ceiling(Bounds.Width * screen.Scaling), (int)Math.Ceiling(Bounds.Height * screen.Scaling));
-        Position = new PixelPoint(Math.Clamp(p.X, a.X, Math.Max(a.X, a.Right - w)), Math.Clamp(p.Y, a.Y, Math.Max(a.Y, a.Bottom - hgt)));
+        var screen = all[i];
+        var k = screen.Scaling;
+        var area = Pixels(screen.WorkingArea);
+        var (x, y) = Services.WidgetPlacement.Restore(p, Bounds.Width, Bounds.Height, new(area.X / k, area.Y / k, area.Width / k, area.Height / k));
+        _placing = true;   // not a move by the user: the saved anchor stays as it is
+        Position = new PixelPoint((int)Math.Round(x * k), (int)Math.Round(y * k));
+        _placing = false;
     }
+
+    private bool _placing;
+
+    private static Services.Box Pixels(PixelRect r) => new(r.X, r.Y, r.Width, r.Height);
 
     private void SavePlace()
     {
@@ -115,7 +150,13 @@ internal sealed partial class UsageWidget : Window
         }
 
         var a = screen.WorkingArea;
-        _h.S.State.WidgetPosition = new Models.WidgetPlace { X = Position.X, Y = Position.Y, ScreenX = a.X, ScreenY = a.Y, ScreenWidth = a.Width, ScreenHeight = a.Height };
+        var k = screen.Scaling;
+        var place = Services.WidgetPlacement.Save(new(Position.X / k, Position.Y / k, Bounds.Width, Bounds.Height), new(a.X / k, a.Y / k, a.Width / k, a.Height / k));
+        place.ScreenX = a.X;
+        place.ScreenY = a.Y;
+        place.ScreenWidth = a.Width;
+        place.ScreenHeight = a.Height;
+        _h.S.State.WidgetPosition = place;
         Services.StateStore.Save(_h.S.State);
     }
 }

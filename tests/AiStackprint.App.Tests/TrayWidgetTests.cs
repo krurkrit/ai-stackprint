@@ -73,7 +73,6 @@ public sealed partial class TrayWidgetTests : IDisposable
         });
         Application.Current!.RequestedThemeVariant = theme == "dark" ? ThemeVariant.Dark : ThemeVariant.Light;   // after the host: it applies the settings' theme
         var w = Assert.IsType<UsageWidget>(h.Widget);
-        w.Width = Widths.Widget;
         Dispatcher();
         var texts = Ui.Texts(w);
         Assert.Contains("Claude Code", texts);
@@ -81,7 +80,8 @@ public sealed partial class TrayWidgetTests : IDisposable
         Assert.Contains("Codex", texts.Select(t => t.Split(' ')[0]));
         Assert.Contains("75%", texts);
         Assert.Contains("66%", texts);
-        Assert.Contains(texts, t => t.StartsWith("Usage limits · now ", StringComparison.Ordinal));
+        Assert.Contains(texts, t => t.StartsWith("Now ", StringComparison.Ordinal));
+        Assert.DoesNotContain(texts, t => t.Contains("Usage limits", StringComparison.Ordinal));   // the first line is the time only
         Assert.Contains(texts, t => t.StartsWith("Full about ", StringComparison.Ordinal));   // 75 % well before its reset: it warns
         Assert.Equal(3, w.GetVisualDescendantsOf<WidgetBar>().Count);
         if (_out != null)
@@ -113,21 +113,41 @@ public sealed partial class TrayWidgetTests : IDisposable
         var changed = 0;
         var panel = TraySettings.Widget(h.S, h.Limits, () => changed++);
         var win = Ui.Show(panel);
-        var boxes = panel.GetVisualDescendantsOf<CheckBox>();
-        boxes.First(b => b.Content as string == "5-hour").IsChecked = false;
+        Dispatcher();
+        if (_out != null)
+        {
+            Directory.CreateDirectory(_out);
+            win.CaptureRenderedFrame()?.Save(Path.Combine(_out, "feature-widget-settings.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+        }
+
+        Cb(panel, "5-hour").IsChecked = false;
         Assert.Equal(["Weekly"], h.S.Settings.WidgetShow["claude-code"]);
-        boxes.First(b => b.Content as string == "Codex CLI").IsChecked = false;
+        Cb(panel, "Weekly").IsChecked = false;   // Claude Code's last window off: the app goes off too
+        Assert.False(Cb(panel, "Claude Code").IsChecked);
+        Cb(panel, "Claude Code").IsChecked = true;   // and on again shows all its windows
+        Assert.False(h.S.Settings.WidgetShow.ContainsKey("claude-code"));
+        Assert.True(Cb(panel, "5-hour").IsChecked);
+        Cb(panel, "Codex CLI").IsChecked = false;
         Assert.Empty(h.S.Settings.WidgetShow["codex-cli"]);
         panel.GetVisualDescendantsOf<Slider>()[0].Value = 55;
         Assert.Equal(55, h.S.Settings.WidgetOpacity);
-        var switches = panel.GetVisualDescendantsOf<ToggleSwitch>();
-        switches[0].IsChecked = !h.S.Settings.WidgetOnTop;
-        Assert.False(h.S.Settings.WidgetOnTop);
+        Assert.False(h.S.Settings.WidgetOnTop);   // off by default
+        Cb(panel, "Always on top").IsChecked = true;
+        Assert.True(h.S.Settings.WidgetOnTop);
+        var list = panel.GetVisualDescendantsOf<ScrollViewer>().Single();
+        Assert.True(double.IsPositiveInfinity(list.MaxHeight));   // five lines: all show (a scroll only past ten)
         Assert.True(changed >= 4);
         Assert.Contains("widgetOpacity", File.ReadAllText(Path.Combine(DataFolder.Root, "settings.json")));
         win.Close();
         h.Quit();
     }
+
+    /// <summary>The check box labelled <paramref name="label"/> (the first, top down).</summary>
+    private static CheckBox Cb(Control root, string label) => root.GetVisualDescendantsOf<CheckBox>().First(b => b.Content as string == label);
+
+    /// <summary>The switch beside <paramref name="label"/> (<see cref="TraySettings.Switch"/>).</summary>
+    private static ToggleSwitch Sw(Control root, string label) =>
+        root.GetVisualDescendantsOf<DockPanel>().Where(d => d.Children.OfType<ToggleSwitch>().Any() && Ui.Texts(d).Contains(label)).Select(d => d.Children.OfType<ToggleSwitch>().First()).First();
 
     [AvaloniaFact]
     public void The_tray_menu_lists_its_items_and_they_act()
@@ -135,25 +155,26 @@ public sealed partial class TrayWidgetTests : IDisposable
         var h = Host();
         var menu = h.Tray!.CurrentMenu!;
         var items = menu.Items.OfType<NativeMenuItem>().Where(i => i is not NativeMenuItemSeparator).Select(i => i.Header).ToList();
-        Assert.Equal(["Claude Code · 5-hour 75%, weekly 66%", "Open AI Stackprint", "Show widget", "Pause alerts for 1 hour", "Settings", "Quit AI Stackprint"], items);
-        Assert.Equal(2, menu.Items.OfType<NativeMenuItemSeparator>().Count());
+        Assert.Equal(["Open AI Stackprint", "Show widget", "Pause alerts for 1 hour", "Settings", "Quit AI Stackprint"], items);   // no usage line: a narrow menu (the tooltip has it)
+        Assert.Single(menu.Items.OfType<NativeMenuItemSeparator>());
 
         Run(h, "Show widget");
         Assert.True(h.S.Settings.WidgetEnabled);
         Assert.NotNull(h.Widget);
         Run(h, "Pause alerts for 1 hour");
         Assert.NotNull(h.AlertsPaused);
-        Assert.StartsWith("Resume alerts (paused until ", Header(h, 3));
+        Assert.StartsWith("Resume alerts (paused until ", Header(h, 2));
+        Run(h, "Show widget");   // hidden again: Settings opens its own small window, not the main window
         Run(h, "Settings");
-        Assert.NotNull(h.Main);
-        Assert.False(h.Main.InTray);
+        Assert.NotNull(h.SettingsWindow);
+        Assert.Null(h.Main);
         Run(h, "Quit AI Stackprint");
         Assert.True(h.Quitting);
         Assert.Equal(1, _life.Shutdowns);
     }
 
     [AvaloniaFact]
-    public void Closing_the_window_hides_it_in_the_tray_and_the_notice_shows_once()
+    public void Closing_the_window_hides_it_in_the_tray_and_a_notification_says_so_once_a_run()
     {
         var h = Host(tray: true);
         h.Open(null);
@@ -163,9 +184,11 @@ public sealed partial class TrayWidgetTests : IDisposable
 
         var again = Host(tray: true);
         again.Open(null);
-        Assert.NotNull(again.WentToTray());
-        Assert.True(again.S.State.TrayNoticeShown);
-        Assert.Null(again.WentToTray());
+        Assert.True(again.WentToTray());
+        var told = Assert.Single(_notes.Sent, a => a.Kind == AlertKind.InTray);   // a system notification, with Open (the window as it was left)
+        Assert.True(told.Open);
+        Assert.Equal("aistackprint:open", Notifier.OpenLink(told.AppId));
+        Assert.False(again.WentToTray());   // once a run
         again.Main!.ToTray();
         Assert.True(again.Main.InTray);
         Assert.True(again.KeepsRunning);

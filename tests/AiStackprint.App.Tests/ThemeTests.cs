@@ -133,6 +133,20 @@ public class ThemeTests
         Assert.Equal(new CornerRadius(Radius.L), Get("OverlayCornerRadius"));
     }
 
+    [AvaloniaTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_switch_that_is_on_is_the_accent_with_a_knob_in_the_accent_text_color(bool dark)
+    {
+        var app = Application.Current!;
+        var variant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
+        object? Get(string key) => app.Resources.TryGetResource(key, variant, out var v) ? v : null;
+        Assert.Equal(Get(W.Accent), Get("ToggleSwitchFillOn"));   // Fluent's own was a shade of it: a pale orange in dark
+        Assert.Equal(Get(W.Accent), Get("ToggleSwitchStrokeOn"));
+        Assert.Equal(Get(W.OnAccent), Get("ToggleSwitchKnobFillOn"));
+        Assert.Equal(Get("AccentButtonBackgroundPointerOver"), Get("ToggleSwitchFillOnPointerOver"));
+    }
+
     /// <summary>The pop-up of an ⓘ button has the selected theme button's color: its text (full strength: the quieter muted gray is below 7:1 on it) reads at 7:1 on it, a custom accent too.</summary>
     [AvaloniaTheory]
     [InlineData(null)]

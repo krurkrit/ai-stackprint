@@ -43,7 +43,8 @@ public sealed class UsageViewTests : IDisposable
             Width = 1200,
             Height = 900
         };
-        var x = new Ctx(s, w, _ => { }, () => { });
+        string? went = null;
+        var x = new Ctx(s, w, v => went = v, () => { });
         var view = new UsageView(x);
         w.Content = view.Build();
         w.Show();
@@ -54,6 +55,15 @@ public sealed class UsageViewTests : IDisposable
         Assert.Contains("Sessions", texts);
         Assert.Contains("By model", texts);
         Assert.Contains("x-model", texts);
+
+        // An app's row opens its page as Usage › Demo App, not Apps › Demo App
+        Ui.ClickText(w, "Demo App", Ui.Texts(w).Count(t => t == "Demo App") - 1);   // the table row, after the chart legend
+        Assert.Equal("Usage:demo", went);
+        w.Content = new AppDetailView(x).Build("demo", "Usage");
+        Dispatcher.UIThread.RunJobs();
+        var title = Ui.Texts(w);
+        Assert.Equal(["Usage", "›", "Demo App"], title.SkipWhile(t => t != "Usage").Take(3));
+        Assert.DoesNotContain("Apps", title);
         Dispatcher.UIThread.RunJobs();
     }
 }
