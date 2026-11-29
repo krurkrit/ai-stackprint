@@ -139,7 +139,7 @@ public sealed class SettingsFlowsTests : IDisposable
     {
         var w = OpenSettings();
         var seen = Ui.Texts(w);
-        foreach (var name in new[] { "Back to app", "Appearance", "Apps", "Usage limits", "Updates", "Benchmarks", "Export and import", "About" })
+        foreach (var name in new[] { "Back to app", "Appearance", "Apps", "Usage limits", "Tray", "Updates", "Benchmarks", "Export and import", "About" })
         {
             Assert.Contains(name, seen);
         }

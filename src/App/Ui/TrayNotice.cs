@@ -52,7 +52,7 @@ internal sealed class TrayNotice : Window
             Spacing = Space.M,
             Children =
             {
-                new Image { Source = TrayIconArt.Draw((int)Math.Round(Sizes.NoticeRing * 2), 75, TrayIconArt.Color(Accent, Dark), TrayIconArt.Color(Text, Dark)), Width = Sizes.NoticeRing, Height = Sizes.NoticeRing },
+                new Image { Source = TrayIconArt.Logo(), Width = Sizes.NoticeIcon, Height = Sizes.NoticeIcon },
                 Txt("AI Stackprint", TextSize.Caption, false, Muted)
             }
         };
@@ -70,13 +70,11 @@ internal sealed class TrayNotice : Window
             {
                 head.With(h => h.Margin = new Thickness(0, 0, 0, Space.XS)),
                 Txt("Still running in the tray", TextSize.Small, true),
-                Txt("Usage is still checked and alerts still come. Click the tray icon to open the window; Quit is in its menu.", TextSize.Small, false, Muted),
+                Txt("Usage is still checked. Click the tray icon to open the window; Quit is in its menu.", TextSize.Small, false, Muted),
                 buttons
             }
         };
     }
-
-    private static bool Dark => Application.Current?.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
 
     /// <summary>The widget's card: the surface color, a thin border and the pop-up radius.</summary>
     public static Border Card(Control body) => new Border

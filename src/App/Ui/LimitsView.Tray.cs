@@ -11,69 +11,16 @@ using static AiStackprint.Ui.W;
 
 namespace AiStackprint.Ui;
 
-/// <summary>Settings › Usage limits: the "Tray and widget" and "Alerts" cards.</summary>
+/// <summary>Settings › Tray: the tray switches (<see cref="TraySettings.Tray"/>), then the "Alerts" card.</summary>
 internal static partial class LimitsView
 {
     private const int MaxAlertHours = 72;
 
-    private static Control TrayCard(Ctx x)
+    public static Control TraySettingsPage(Ctx x) => new StackPanel
     {
-        var st = x.S.Settings;
-        void Save()
-        {
-            SettingsStore.Save(st);
-            x.Host?.Apply();
-        }
-
-        var sp = new StackPanel
-        {
-            Spacing = Space.M,
-            Children =
-            {
-                Txt("Keeps checking usage limits with the window closed: the tray icon shows the most-used limit, and the widget and alerts go on. " +
-                    "Off until you turn it on; Quit is in the tray icon's menu.", TextSize.Small, false, Muted),
-                TraySettings.Switch("Keep running in the tray", st.TrayEnabled, on =>
-                {
-                    st.TrayEnabled = on;
-                    Save();
-                    x.Refresh();
-                }),
-            }
-        };
-        if (st.TrayEnabled)
-        {
-            sp.Children.Add(TraySettings.Switch("× hides the window instead of quitting", st.CloseToTray, on =>
-            {
-                st.CloseToTray = on;
-                Save();
-            }));
-            sp.Children.Add(TraySettings.Switch("Start in the tray at login", st.StartAtLogin, on =>
-            {
-                st.StartAtLogin = on;
-                Save();
-            }));
-        }
-
-        sp.Children.Add(TraySettings.Switch("Show the widget", st.WidgetEnabled, on =>
-        {
-            if (x.Host is { } h)
-            {
-                h.ShowWidget(on);
-            }
-            else
-            {
-                st.WidgetEnabled = on;
-                SettingsStore.Save(st);
-            }
-        }));
-        sp.Children.Add(TraySettings.Widget(x.S, x.Limits, () => x.Host?.Apply()));
-        if (OperatingSystem.IsLinux())
-        {
-            sp.Children.Add(Txt("On Linux the tray icon needs a StatusNotifierItem host: KDE has one; GNOME needs the AppIndicator extension.", TextSize.Caption, false, Muted));
-        }
-
-        return Section("window", "Tray and widget", sp);
-    }
+        Spacing = Space.XL,
+        Children = { Section("window", "Tray", TraySettings.Tray(x.S.Settings, () => x.Host?.Apply())), AlertsCard(x) }
+    };
 
     private static Control AlertsCard(Ctx x)
     {
@@ -92,17 +39,11 @@ internal static partial class LimitsView
             at.Text = string.Join(", ", st.AlertShortAt);
             Save();
         };
-        return Section("warning", "Alerts", new StackPanel
+        var rules = new StackPanel   // when an alert is sent: greyed out while Send alerts is off
         {
             Spacing = Space.M,
             Children =
             {
-                Txt("Notifications on this computer only, nothing is sent anywhere. They come while the tray is on or the window is open, at most once each; Do Not Disturb applies.", TextSize.Small, false, Muted),
-                TraySettings.Switch("Send alerts", st.AlertsEnabled, on =>
-                {
-                    st.AlertsEnabled = on;
-                    Save();
-                }),
                 Row(Txt("Short window (5-hour) at", TextSize.Small, false, Muted), at, Txt("percent, crossed upward (empty = off)", TextSize.Caption, false, Muted)),
                 Row(Txt("Runs out early: at least", TextSize.Small, false, Muted), Num(st.AlertEarlyHours, 0, MaxAlertHours, v => { st.AlertEarlyHours = v; Save(); }),
                     Txt("hours before the reset (0 = off)", TextSize.Caption, false, Muted)),
@@ -114,6 +55,22 @@ internal static partial class LimitsView
                 Row(Txt("Usage left:", TextSize.Small, false, Muted), Num(st.AlertLeftHours, 0, MaxAlertHours, v => { st.AlertLeftHours = v; Save(); }),
                     Txt("hours before the reset, when more than", TextSize.Caption, false, Muted), Num(st.AlertLeftPercent, 0, 100, v => { st.AlertLeftPercent = v; Save(); }),
                     Txt("% would be left (0 hours = off)", TextSize.Caption, false, Muted))
+            }
+        };
+        TraySettings.Dim(rules, st.AlertsEnabled);
+        return Section("warning", "Alerts", new StackPanel
+        {
+            Spacing = Space.M,
+            Children =
+            {
+                Txt("Notifications on this computer only, nothing is sent anywhere. They come while the tray is on or the window is open, at most once each; Do Not Disturb applies.", TextSize.Small, false, Muted),
+                TraySettings.Switch("Send alerts", st.AlertsEnabled, on =>
+                {
+                    st.AlertsEnabled = on;
+                    Save();
+                    TraySettings.Dim(rules, on);
+                }),
+                rules
             }
         });
     }

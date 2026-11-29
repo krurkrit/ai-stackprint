@@ -27,7 +27,8 @@ public static class SettingsStore
     /// </summary>
     private static readonly string[] _obsoleteKeys =
     [
-        "fontFamily", "fontSize", "bodyWeight", "emphasisWeight", "headingFontFamily", "headingWeight", "menuWeight", "logFontFamily", "logFontSize", "logFontWeight"
+        "fontFamily", "fontSize", "bodyWeight", "emphasisWeight", "headingFontFamily", "headingWeight", "menuWeight", "logFontFamily", "logFontSize", "logFontWeight",
+        "closeToTray", "widgetAtLogin"   // merged into trayEnabled and widgetEnabled
     ];
 
     public static string File => Path.Combine(DataFolder.Root, "settings.json");

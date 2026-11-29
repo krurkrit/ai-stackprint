@@ -25,7 +25,7 @@ internal sealed class AlertPopup : Window
 
     private AlertPopup(Alert a, Action<string> message)
     {
-        Title = a.Title;
+        Title = "AI Stackprint";
         WindowDecorations = WindowDecorations.None;
         Background = Brushes.Transparent;
         TransparencyLevelHint = [WindowTransparencyLevel.Transparent];
@@ -63,10 +63,9 @@ internal sealed class AlertPopup : Window
         p.Show();
     }
 
-    /// <summary>The content: the ring, "AI Stackprint" and "now"; the title; the text; and the buttons. Also drawn by the screenshot tests.</summary>
+    /// <summary>The content: the app logo, "AI Stackprint" and "now"; the title; the text; and Pause. A click on it opens the app's page. Also drawn by the screenshot tests.</summary>
     public static StackPanel Body(Alert a, Action<string> message)
     {
-        var dark = Application.Current?.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
         var head = new DockPanel { Margin = new Thickness(0, 0, 0, Space.XS) };
         var now = Txt("now", TextSize.Caption, false, Muted);
         DockPanel.SetDock(now, Dock.Right);
@@ -77,26 +76,30 @@ internal sealed class AlertPopup : Window
             Spacing = Space.M,
             Children =
             {
-                new Image { Source = TrayIconArt.Draw((int)Math.Round(Sizes.NoticeRing * 2), 75, TrayIconArt.Color(Accent, dark), TrayIconArt.Color(Text, dark)), Width = Sizes.NoticeRing, Height = Sizes.NoticeRing },
+                new Image { Source = TrayIconArt.Logo(), Width = Sizes.NoticeIcon, Height = Sizes.NoticeIcon },
                 Txt("AI Stackprint", TextSize.Caption, false, Muted)
             }
         });
         var sp = new StackPanel { Spacing = Space.XXS, Children = { head, Txt(a.Title, TextSize.Small, true), Txt(a.Text, TextSize.Small, false, Muted) } };
-        if (a.Open || a.Pause)
+        if (a.Pause)
         {
-            var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Space.S, Margin = new Thickness(0, Space.XS, 0, 0) };
-            if (a.Open)
+            sp.Children.Add(new StackPanel
             {
-                buttons.Children.Add(Btn("Open", () => message("show App:" + a.AppId), primary: true));
-            }
-
-            if (a.Pause)
-            {
-                buttons.Children.Add(Btn("Pause alerts for 1 hour", () => message("pause")));
-            }
-
-            sp.Children.Add(buttons);
+                Orientation = Orientation.Horizontal,
+                Margin = new Thickness(0, Space.XS, 0, 0),
+                Children = { Btn("Pause alerts for 1 hour", () => message("pause")) }
+            });
         }
+
+        sp.Background = Brushes.Transparent;   // a click anywhere but the button opens the app's page, like a system notification
+        sp.Cursor = Hand;
+        sp.PointerReleased += (_, e) =>
+        {
+            if (!e.Handled)
+            {
+                message(a.AppId == "" ? "show" : "show App:" + a.AppId);
+            }
+        };
 
         return sp;
     }

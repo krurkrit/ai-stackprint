@@ -24,10 +24,8 @@ public class Settings
     public int LimitsRefreshMinutes { get; set; }
     public List<string> LimitsEnabled { get; set; } = [];
     public bool TrayEnabled { get; set; }
-    public bool CloseToTray { get; set; }
     public bool StartAtLogin { get; set; }
     public bool WidgetEnabled { get; set; }
-    public bool WidgetAtLogin { get; set; }
     public bool WidgetOnTop { get; set; }
     public int WidgetOpacity { get; set; }
     public Dictionary<string, List<string>> WidgetShow { get; set; } = [];

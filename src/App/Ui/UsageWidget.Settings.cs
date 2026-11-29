@@ -5,19 +5,30 @@ using Avalonia.Controls;
 
 namespace AiStackprint.Ui;
 
-/// <summary>The gear's pop-up: the widget's settings (<see cref="TraySettings.Widget"/>), the same as in Settings › Usage limits.</summary>
+/// <summary>The gear's pop-up: the widget's own settings (<see cref="TraySettings.Widget"/>); the tray's are in the tray menu's Settings.</summary>
 internal sealed partial class UsageWidget
 {
-    private void OpenSettings()
+    /// <summary>The gear pop-up last opened (tests read it).</summary>
+    internal Flyout? SettingsFlyout { get; private set; }
+
+    public void OpenSettings()
     {
         if (_gear == null)
         {
             return;
         }
 
-        var body = TraySettings.Widget(_h.S, _h.Limits, _h.Apply);
-        body.Width = Widths.Widget - 2 * Space.XXL;
-        var panel = new InfoPanel("Widget settings") { Children = { body } };
-        InfoFlyout.Make(panel, PlacementMode.BottomEdgeAlignedRight).ShowAt(_gear);
+        // over the widget, its top corner on the widget's on the side the widget is near (the card's shadow room taken off), growing inward
+        var right = OnTheRight;
+        SettingsFlyout = new Flyout();
+        var flyout = SettingsFlyout;
+        flyout.FlyoutPresenterClasses.Add(InfoFlyout.PresenterClass);   // no background, border or padding of its own: only the card shows
+        flyout.Content = WidgetCard.Make("Widget", flyout.Hide, TraySettings.Widget(_h.S, _h.Limits, _h.Apply));
+        SettingsFlyout.Placement = PlacementMode.AnchorAndGravity;
+        SettingsFlyout.PlacementAnchor = right ? Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.TopRight : Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.TopLeft;
+        SettingsFlyout.PlacementGravity = right ? Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomLeft : Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomRight;
+        SettingsFlyout.HorizontalOffset = right ? Sizes.ShadowRoom : -Sizes.ShadowRoom;
+        SettingsFlyout.VerticalOffset = -Sizes.ShadowRoom;
+        SettingsFlyout.ShowAt((Control)Content!);
     }
 }

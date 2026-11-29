@@ -72,6 +72,7 @@ internal partial class MainWindow
             "Mcp" => _mcp.Build(),
             "Hooks" => _hooks.Build(),
             "Usage" => _usage.Build(),
+            _ when _view.StartsWith("Usage:") => _detail.Build(_view[6..], "Usage"),
             "Models" => _models.Build(),
             _ when _view.StartsWith("Models:") => _models.Build(_view[7..]),
             "Logs" => _logs.Build(null),
@@ -154,7 +155,7 @@ internal partial class MainWindow
             case var v when v.StartsWith("Models"):
                 _models.Leave();
                 break;
-            case var v when v.StartsWith("App:"):
+            case var v when v.StartsWith("App:") || v.StartsWith("Usage:"):
                 _detail.Leave();
                 break;
             case var v when v.StartsWith("Project:"):

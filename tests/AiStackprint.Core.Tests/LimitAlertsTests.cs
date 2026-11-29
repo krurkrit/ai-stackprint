@@ -31,7 +31,7 @@ public class LimitAlertsTests
         Assert.Equal(AlertKind.ShortNearlyFull, a.Kind);
         Assert.Equal("Claude Code: 5-hour limit at 82%", a.Title);
         Assert.EndsWith("It resets at 10:40.", a.Text);
-        Assert.True(a.Open && a.Pause);
+        Assert.True(a.Pause);
         Assert.Empty(Check(Snap(_now.AddMinutes(5), 84, 11)));   // still above 80: not again
         Assert.Empty(Check(Snap(_now.AddMinutes(10), 70, 11)));   // falling never alerts
         Assert.Empty(Check(Snap(_now.AddMinutes(15), 85, 11)));   // 80 again in the same window: sent already
@@ -64,7 +64,7 @@ public class LimitAlertsTests
         var a = Assert.Single(Check(Snap(_now.AddMinutes(5), 10, 0, _weekly.AddDays(7))), x => x.Kind == AlertKind.Reset);
         Assert.Equal("Claude Code: weekly limit reset", a.Title);
         Assert.Equal("You used 94% last week. Next reset Tue 22:00.", a.Text);
-        Assert.False(a.Open);
+        Assert.False(a.Pause);
 
         _s.AlertReset = false;
         var other = new LimitAlerts();

@@ -155,16 +155,21 @@ public class UiState
     public List<Bookmark> Bookmarks { get; set; } = [];     // steps starred or noted in the log viewer: machine-only, never exported
     public string ModelsTab { get; set; } = "Catalog";      // the tab the Models page was left on: Catalog or Compare
     public WidgetPlace? WidgetPosition { get; set; }        // where the usage widget was left, and the screen it was on
-    public bool TrayNoticeShown { get; set; }                // the "Still running in the tray" notice was shown once
     public Dictionary<string, DateTime> AlertsSent { get; set; } = [];   // alert key → when it was sent (UTC): each alert fires at most once
     public DateTime? AlertsPausedUntil { get; set; }        // "Pause alerts for 1 hour" (UTC)
 }
 
-/// <summary>The usage widget's top-left corner and the work area of the screen it was on, in pixels (put back inside that screen on start).</summary>
+/// <summary>
+/// Where the usage widget was left (<see cref="Services.WidgetPlacement"/>): on each axis the side of the work area it is near (Start, Center or End)
+/// and its gap from that side, in device-independent units, so it keeps that gap after a resolution, scaling or taskbar change. The screen's
+/// work area is in pixels, to find the same screen again.
+/// </summary>
 public class WidgetPlace
 {
-    public int X { get; set; }
-    public int Y { get; set; }
+    public string AnchorX { get; set; } = "End";
+    public string AnchorY { get; set; } = "End";
+    public double OffsetX { get; set; }
+    public double OffsetY { get; set; }
     public int ScreenX { get; set; }
     public int ScreenY { get; set; }
     public int ScreenWidth { get; set; }

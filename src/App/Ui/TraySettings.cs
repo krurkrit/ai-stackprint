@@ -13,11 +13,51 @@ using static AiStackprint.Ui.W;
 namespace AiStackprint.Ui;
 
 /// <summary>
-/// The widget's settings (which limits it shows, background opacity, always on top, show at login), shared by the widget's gear pop-up and
-/// Settings › Usage limits › Tray and widget. Each change is saved at once and then applied by the callback.
+/// The tray switches (<see cref="Tray"/>: Settings › Tray and the tray menu's Settings) and the widget's own settings (<see cref="Widget"/>: its
+/// gear pop-up). Each change is saved at once and then applied by the callback.
 /// </summary>
 internal static class TraySettings
 {
+    /// <summary>The widget's app and window switches show this many lines, then scroll.</summary>
+    public const int WidgetLines = 10;
+
+    /// <summary>Keep running in the tray, and under it Start at login (greyed out while the tray is off).</summary>
+    public static Control Tray(Settings st, Action changed)
+    {
+        var host = new ContentControl();
+        void Build()
+        {
+            var sp = new StackPanel { Spacing = Space.XS };
+            var login = Switch("Start at login", st.StartAtLogin, on =>
+            {
+                st.StartAtLogin = on;
+                SettingsStore.Save(st);
+                changed();
+            }).With(c => c.Margin = new Thickness(Widths.SubOption, 0, 0, 0)).With(Compact);
+            Dim(login, st.TrayEnabled);
+            sp.Children.Add(Switch("Keep running in the tray", st.TrayEnabled, on =>
+            {
+                st.TrayEnabled = on;
+                SettingsStore.Save(st);
+                changed();
+                Dim(login, on);
+            }).With(Compact));
+            sp.Children.Add(login);
+
+            if (OperatingSystem.IsLinux())
+            {
+                sp.Children.Add(Txt("Linux: the tray needs KDE, or GNOME's AppIndicator extension.", TextSize.Caption, false, Muted)
+                    .With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
+            }
+
+            host.Content = sp;
+        }
+
+        Build();
+        return host;
+    }
+
+    /// <summary>The widget's gear: Always on top, background opacity, then a check box per app and per window (<see cref="WidgetLines"/> lines, then scrolling).</summary>
     public static StackPanel Widget(AppState s, LimitsService limits, Action changed)
     {
         var st = s.Settings;
@@ -27,76 +67,17 @@ internal static class TraySettings
             changed();
         }
 
-        var sp = new StackPanel { Spacing = Space.XS };
-        sp.Children.Add(Label("Show", top: false));
-        var apps = st.LimitsEnabled.Select(s.Def).OfType<AppDefinition>().Where(LimitsView.Has).ToList();
-        if (apps.Count == 0)
+        var sp = new StackPanel { Spacing = Space.S };
+        sp.Children.Add(Box("Always on top", st.WidgetOnTop, on =>
         {
-            sp.Children.Add(Txt("Turn on live limits for an app first.", TextSize.Small, false, Muted));
-        }
-
-        foreach (var d in apps)
-        {
-            var windows = limits.Status(d.Id).Data?.Windows.Select(w => w.Name).ToList() ?? [];
-            var shown = windows.Where(w => WidgetRows.Shows(st, d.Id, w)).ToList();
-            var app = Check(d.Name, !st.WidgetShow.TryGetValue(d.Id, out var list) || list.Count > 0, on =>
-            {
-                if (on)
-                {
-                    st.WidgetShow.Remove(d.Id);
-                }
-                else
-                {
-                    st.WidgetShow[d.Id] = [];
-                }
-
-                Save();
-            });
-            var line = new DockPanel();
-            var names = Txt(windows.Count > 0 ? string.Join(", ", windows) : "after the first reading", TextSize.Caption, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
-            DockPanel.SetDock(names, Dock.Right);
-            line.Children.Add(names);
-            line.Children.Add(app);
-            sp.Children.Add(line);
-            var sub = new StackPanel { Margin = new Thickness(Widths.SubOption, 0, 0, 0) };
-            foreach (var w in windows)
-            {
-                sub.Children.Add(Check(w, shown.Contains(w), on =>
-                {
-                    var set = windows.Where(x => WidgetRows.Shows(st, d.Id, x)).ToHashSet();
-                    if (on)
-                    {
-                        set.Add(w);
-                    }
-                    else
-                    {
-                        set.Remove(w);
-                    }
-
-                    if (set.Count == windows.Count)
-                    {
-                        st.WidgetShow.Remove(d.Id);
-                    }
-                    else
-                    {
-                        st.WidgetShow[d.Id] = [.. windows.Where(set.Contains)];
-                    }
-
-                    app.IsChecked = set.Count > 0;
-                    Save();
-                }));
-            }
-
-            if (sub.Children.Count > 0)
-            {
-                sp.Children.Add(sub);
-            }
-        }
-
-        sp.Children.Add(Label("Background opacity", top: true));
+            st.WidgetOnTop = on;
+            Save();
+        }));
         var value = Txt($"{st.WidgetOpacity}%", TextSize.Small).With(t =>
         {
-            t.Width = Widths.WidgetPercent;
+            t.MinWidth = Widths.WidgetPercent;   // "100%" may be wider in some fonts: it grows instead of wrapping
+            t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
+            t.Margin = new Thickness(Space.S, 0, 0, 0);
             t.TextAlignment = Avalonia.Media.TextAlignment.Right;
             t.VerticalAlignment = VerticalAlignment.Center;
         });
@@ -116,37 +97,175 @@ internal static class TraySettings
             value.Text = $"{st.WidgetOpacity}%";
             Save();
         };
-        var row = new DockPanel();
+        var row = new DockPanel();   // the label, the slider and its value on one line
+        var name = Txt("Opacity", TextSize.Small).With(t =>
+        {
+            t.VerticalAlignment = VerticalAlignment.Center;
+            t.Margin = new Thickness(0, 0, Space.M, 0);
+        });
+        DockPanel.SetDock(name, Dock.Left);
         DockPanel.SetDock(value, Dock.Right);
+        row.Children.Add(name);
         row.Children.Add(value);
         row.Children.Add(slider);
         sp.Children.Add(row);
-        sp.Children.Add(Txt("Text stays solid; under the pointer the widget is opaque.", TextSize.Caption, false, Muted));
-        sp.Children.Add(Switch("Always on top", st.WidgetOnTop, on =>
-        {
-            st.WidgetOnTop = on;
-            Save();
-        }).With(c => c.Margin = new Thickness(0, Space.S, 0, 0)));
-        sp.Children.Add(Switch("Show at login", st.WidgetAtLogin, on =>
-        {
-            st.WidgetAtLogin = on;
-            Save();
-        }));
+        sp.Children.Add(Label("Show", top: true));
+        sp.Children.Add(Apps(s, limits, Save));
         return sp;
     }
 
-    private static TextBlock Label(string text, bool top) =>
-        Txt(text, TextSize.Caption, false, Muted).With(t => t.Margin = new Thickness(0, top ? Space.M : 0, 0, Space.XXS));
-
-    /// <summary>A switch with its label on the left.</summary>
-    public static Control Switch(string label, bool on, Action<bool> set)
+    /// <summary>A check box per app with live limits on, and under it one per window; a scroll view <see cref="WidgetLines"/> lines tall.</summary>
+    private static Control Apps(AppState s, LimitsService limits, Action save)
     {
-        var sw = new ToggleSwitch { IsChecked = on, OnContent = null, OffContent = null, MinWidth = 0 };
+        var st = s.Settings;
+        var list = new StackPanel { Margin = new Thickness(0, 0, Space.L, 0) };   // room for the scroll bar
+        var apps = st.LimitsEnabled.Select(s.Def).OfType<AppDefinition>().Where(LimitsView.Has).ToList();
+        if (apps.Count == 0)
+        {
+            return Txt("Turn on live limits for an app first.", TextSize.Small, false, Muted);
+        }
+
+        foreach (var d in apps)
+        {
+            var windows = limits.Status(d.Id).Data?.Windows.Select(w => w.Name).ToList() ?? [];
+            var subs = new List<CheckBox>();
+            var quiet = false;   // a switch set by the other switches, not by the user
+            var appBox = Box(d.Name, !st.WidgetShow.TryGetValue(d.Id, out var shownList) || shownList.Count > 0, on =>
+            {
+                if (quiet)
+                {
+                    return;
+                }
+
+                if (on)
+                {
+                    st.WidgetShow.Remove(d.Id);
+                }
+                else
+                {
+                    st.WidgetShow[d.Id] = [];
+                }
+
+                quiet = true;
+                subs.ForEach(t => t.IsChecked = on);
+                quiet = false;
+                save();
+            });
+            list.Children.Add(appBox);
+            var grid = new Avalonia.Controls.Primitives.UniformGrid { Columns = 2, Margin = new Thickness(Widths.SubOption, 0, 0, 0) };   // two windows a line
+            foreach (var w in windows)
+            {
+                var sub = Box(w, WidgetRows.Shows(st, d.Id, w), on =>
+                {
+                    if (quiet)
+                    {
+                        return;
+                    }
+
+                    var set = windows.Where(x => WidgetRows.Shows(st, d.Id, x)).ToHashSet();
+                    if (on)
+                    {
+                        set.Add(w);
+                    }
+                    else
+                    {
+                        set.Remove(w);
+                    }
+
+                    if (set.Count == windows.Count)
+                    {
+                        st.WidgetShow.Remove(d.Id);
+                    }
+                    else
+                    {
+                        st.WidgetShow[d.Id] = [.. windows.Where(set.Contains)];
+                    }
+
+                    quiet = true;
+                    appBox.IsChecked = set.Count > 0;   // the app is on while any of its windows shows
+                    quiet = false;
+                    save();
+                });
+                subs.Add(sub);
+                grid.Children.Add(sub);
+            }
+
+            if (grid.Children.Count > 0)
+            {
+                list.Children.Add(grid);
+            }
+        }
+
+        var scroll = new ScrollViewer { Content = list, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        void Fit(object? sender, EventArgs e)
+        {
+            if (list.Children.Any(c => c.Bounds.Height <= 0))
+            {
+                return;
+            }
+
+            list.LayoutUpdated -= Fit;
+            var bottoms = new List<double>();   // where each line ends: an app's, or a line of two windows
+            foreach (var c in list.Children)
+            {
+                var lines = c is Avalonia.Controls.Primitives.UniformGrid g ? (g.Children.Count + 1) / 2 : 1;
+                for (var n = 1; n <= lines; n++)
+                {
+                    bottoms.Add(c.Bounds.Y + c.Bounds.Height * n / lines);
+                }
+            }
+
+            if (bottoms.Count > WidgetLines)
+            {
+                scroll.MaxHeight = bottoms[WidgetLines - 1] + Space.XS / 2;   // whole lines; a sliver of the next says there is more
+            }
+        }
+
+        list.LayoutUpdated += Fit;
+        return scroll;
+    }
+
+    /// <summary>
+    /// A switch row as tall as the widget's check boxes. The switch is 44 high with its 20 px track at 14–34 (room for a header above it): negative
+    /// margins take that room back without shrinking the switch, which cut its track.
+    /// </summary>
+    private static void Compact(Control row)
+    {
+        foreach (var sw in ((Panel)row).Children.OfType<ToggleSwitch>())
+        {
+            sw.Margin = new Thickness(0, -Space.L, 0, -Space.M);   // a 24 px row (44 - 12 - 8), the track in its middle
+        }
+    }
+
+    /// <summary>Greys out <paramref name="c"/> and stops its input while what it depends on is off (<paramref name="on"/> false).</summary>
+    public static void Dim(Control c, bool on)
+    {
+        c.IsEnabled = on;
+        c.Opacity = on ? 1 : Sizes.Dimmed;   // labels are text blocks, which a disabled parent does not grey
+    }
+
+    /// <summary>A check box in the widget's text size.</summary>
+    private static CheckBox Box(string label, bool on, Action<bool> set) => Check(label, on, set).With(c => c.FontSize = Size(TextSize.Small));
+
+    private static TextBlock Label(string text, bool top) =>
+        Txt(text, TextSize.Caption, false, Muted).With(t => t.Margin = new Thickness(0, top ? Space.S : 0, 0, 0));
+
+    /// <summary>A switch with its label on the left, and under the label what it does (<paramref name="note"/>), so the two read as one.</summary>
+    public static Control Switch(string label, bool on, Action<bool> set, string? note = null)
+    {
+        var sw = new ToggleSwitch { IsChecked = on, OnContent = null, OffContent = null, MinWidth = 0, VerticalAlignment = VerticalAlignment.Center };
         sw.IsCheckedChanged += (_, _) => set(sw.IsChecked == true);
         var d = new DockPanel();
         DockPanel.SetDock(sw, Dock.Right);
         d.Children.Add(sw);
-        d.Children.Add(Txt(label, TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center));
+        var text = new StackPanel { Spacing = Space.XXS, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, Space.L, 0) };
+        text.Children.Add(Txt(label, TextSize.Small));
+        if (note != null)
+        {
+            text.Children.Add(Txt(note, TextSize.Caption, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
+        }
+
+        d.Children.Add(text);
         return d;
     }
 }

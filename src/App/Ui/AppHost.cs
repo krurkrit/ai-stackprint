@@ -57,7 +57,7 @@ internal sealed partial class AppHost
     public bool TrayOn => S.Settings.TrayEnabled && !_perf;
 
     /// <summary>× on the main window hides it instead of quitting.</summary>
-    public bool KeepsRunning => TrayOn && S.Settings.CloseToTray && !Quitting;
+    public bool KeepsRunning => TrayOn && !Quitting;
 
     /// <summary>Limit checks wait while nothing would show them: the tray is off and the window is minimized or not open.</summary>
     private bool Paused() => !TrayOn && (_main == null || _main.InTray || _main.WindowState == WindowState.Minimized);
@@ -76,7 +76,7 @@ internal sealed partial class AppHost
             Open(null);
         }
 
-        if (S.Settings.WidgetEnabled && !_perf && (!_atLogin || S.Settings.WidgetAtLogin))
+        if (S.Settings.WidgetEnabled && !_perf)
         {
             SyncWidget();
         }
@@ -131,21 +131,6 @@ internal sealed partial class AppHost
         _main.FromTray(view);
     }
 
-    /// <summary>The main window was hidden with ×: the first time, the notice says the app is still running.</summary>
-    public TrayNotice? WentToTray()
-    {
-        if (S.State.TrayNoticeShown)
-        {
-            return null;
-        }
-
-        S.State.TrayNoticeShown = true;
-        StateStore.Save(S.State);
-        var n = new TrayNotice(Quit);
-        n.Show();
-        return n;
-    }
-
     /// <summary>The main window really closed (the tray is off, or × quits): the app ends.</summary>
     public void MainClosed()
     {
@@ -171,11 +156,29 @@ internal sealed partial class AppHost
         StateStore.Save(S.State);
         _widget?.Close();
         _widget = null;
+        _settings?.Close();
         _tray?.Dispose();
         _tray = null;
         _main?.Close();
         _life.Shutdown();
     }
+
+    private TraySettingsWindow? _settings;
+
+    /// <summary>The tray menu's Settings: the tray switches in a small window near the tray (not the main window).</summary>
+    public void OpenTraySettings()
+    {
+        if (_settings == null)
+        {
+            _settings = new TraySettingsWindow(this);
+            _settings.Closed += (_, _) => _settings = null;
+            _settings.Show();
+        }
+
+        _settings.Activate();
+    }
+
+    public TraySettingsWindow? SettingsWindow => _settings;
 
     public void ShowWidget(bool on)
     {

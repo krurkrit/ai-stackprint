@@ -18,7 +18,10 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal sealed class PaceChart : Control
 {
-    private const double Left = 40, Right = 8, Top = 16, Bottom = 26, LabelGap = 6, EndDot = 4.5, FullDot = 4, BandOpacity = 0.10, NowOpacity = 0.5, Top100 = 110;
+    private const double Left = 40, Right = 8, Top = 16, Bottom = 26, LabelGap = 6, EndDot = 4.5, FullDot = 4, BandOpacity = 0.10, Top100 = 110;
+
+    /// <summary>The "Now" line is a faint guide; the legend draws its key the same.</summary>
+    public const double NowOpacity = 0.5;
     private const double TipPad = 8, TipGap = 12;
 
     /// <summary>Height for a width (the example's 680 × 300), between <see cref="Heights.Chart"/> and <see cref="MaxHeightFor"/>.</summary>
@@ -127,21 +130,34 @@ internal sealed class PaceChart : Control
             c.DrawLine(now, new Point(X(_p.Now), Top), new Point(X(_p.Now), bottom));
         }
 
-        var nowText = Text("Now", W.Muted);
-        c.DrawText(nowText, new Point(Math.Min(X(_p.Now) + LabelGap / 2, right - nowText.Width), bottom - nowText.Height - LabelGap / 2));
         c.DrawEllipse(Brush(UseKey), new Pen(Brush(W.Surface), Stroke.Medium), new Point(X(_p.Now), Y(_p.Used)), EndDot, EndDot);
         Hover(c, bottom);
     }
 
-    /// <summary>Day names under each day of a long window (hours for a short one).</summary>
+    /// <summary>Dash pattern (in line widths) of the dotted line at each midnight that separates the days.</summary>
+    public static readonly double[] DayDash = [2, 6];
+
+    /// <summary>The day lines are faint guides, behind every line of the chart.</summary>
+    private const double DayOpacity = 0.35;
+
+    /// <summary>Day names under each day of a long window (hours for a short one), and a dotted line up the plot at each midnight.</summary>
     private void Ticks(DrawingContext c, double bottom)
     {
         var pen = new Pen(Brush(W.BorderKey), Stroke.Thin);
+        var day = new Pen(Brush(W.Muted), Stroke.Thin, new DashStyle(DayDash, 0));   // the border color is too close to the dark card's
         var days = (_p.End - _p.Start).TotalDays >= 2;
         var step = days ? TimeSpan.FromDays(1) : TimeSpan.FromHours(1);
         var t = days ? _p.Start.Date.AddDays(1) : _p.Start.Date.AddHours(_p.Start.Hour + 1);
         for (; t < _p.End; t += step)
         {
+            if (t.TimeOfDay == TimeSpan.Zero)
+            {
+                using (c.PushOpacity(DayOpacity))
+                {
+                    c.DrawLine(day, new Point(X(t), Top), new Point(X(t), bottom));
+                }
+            }
+
             c.DrawLine(pen, new Point(X(t), bottom), new Point(X(t), bottom + LabelGap / 2));
             var mid = days ? t.AddHours(12) : t;
             if (mid < _p.End)

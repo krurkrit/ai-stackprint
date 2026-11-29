@@ -60,4 +60,31 @@ internal sealed partial class AppHost
             Notifier.Current.Show(a);
         }
     }
+
+    /// <summary>The main window was hidden with ×: the first time in a run, a notification says the app is still running.</summary>
+    public bool WentToTray()
+    {
+        if (_inTrayTold)
+        {
+            return false;
+        }
+
+        _inTrayTold = true;
+        if (_registered == true)
+        {
+            Notifier.Current.Show(InTrayAlert);   // a system notification (Action Center on Windows); a click opens the window
+        }
+        else
+        {
+            new TrayNotice(Quit).Show();   // no system notifications (alerts are off): our own pop-up, with Quit now
+        }
+
+        return true;
+    }
+
+    private bool _inTrayTold;
+
+    /// <summary>What the notification says the first time in a run that × hides the window.</summary>
+    public static readonly Alert InTrayAlert = new(AlertKind.InTray, "in-tray", "", "AI Stackprint is still running",
+        "Open it again from the tray icon: click it, or right-click for the menu. Quit is in that menu too.", Pause: false);
 }

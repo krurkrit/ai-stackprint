@@ -34,7 +34,7 @@ internal sealed partial class UsageWidget
         };
         DockPanel.SetDock(buttons, Dock.Right);
         head.Children.Add(buttons);
-        _time = Txt("Usage limits", TextSize.Caption, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+        _time = Txt("", TextSize.Caption, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
         head.Children.Add(_time);
         return head;
     }
@@ -42,7 +42,7 @@ internal sealed partial class UsageWidget
     /// <summary>One block per app, or how to turn limits on when there is none.</summary>
     public Control Rows(IReadOnlyList<WidgetApp> apps)
     {
-        _time?.Text = apps.Count > 0 ? $"Usage limits · now {WidgetRows.Time(apps.Max(a => a.At))}" : "Usage limits";
+        _time?.Text = apps.Count > 0 ? $"Updated {WidgetRows.Time(apps.Max(a => a.At))}" : "";
 
         var sp = new StackPanel();
         if (apps.Count == 0)
@@ -112,7 +112,11 @@ internal sealed partial class UsageWidget
             t.TextWrapping = TextWrapping.NoWrap;
             t.TextTrimming = TextTrimming.CharacterEllipsis;
         }));
-        g.Children.Add(new WidgetBar(r.Used, r.Pace).With(b => Grid.SetColumn(b, 1)));
+        g.Children.Add(new WidgetBar(r.Used, r.Pace).With(b =>
+        {
+            b.MinWidth = Widths.WidgetBar;
+            Grid.SetColumn(b, 1);
+        }));
         g.Children.Add(Txt($"{Math.Round(r.Used):0}%", TextSize.Small, true).With(t =>
         {
             t.HorizontalAlignment = HorizontalAlignment.Right;
@@ -123,20 +127,31 @@ internal sealed partial class UsageWidget
         if (r.Line.Length > 0)
         {
             var warns = r.Warns && !stale;
-            var line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Space.XS, Margin = new Thickness(Widths.WidgetIndent, Sizes.PaceMarkRise, 0, 0) };
+            var line = new DockPanel { Margin = new Thickness(Widths.WidgetIndent, Sizes.PaceMarkRise, 0, 0) };   // starts under the bar
             if (warns)
             {
-                line.Children.Add(Icon("warning", IconSize.XS).Themed(TextElement.ForegroundProperty, WarningKey).With(i => i.VerticalAlignment = VerticalAlignment.Center));
+                var icon = Icon("warning", IconSize.XS).Themed(TextElement.ForegroundProperty, WarningKey).With(i =>
+                {
+                    i.VerticalAlignment = VerticalAlignment.Center;
+                    i.Margin = new Thickness(0, 0, Space.XS, 0);
+                });
+                DockPanel.SetDock(icon, Dock.Left);
+                line.Children.Add(icon);
             }
 
-            line.Children.Add(Txt(r.Line, TextSize.Caption, false, warns ? WarningKey : Muted));
+            line.Children.Add(Txt(r.Line, TextSize.Caption, false, warns ? WarningKey : Muted).With(t =>
+            {
+                t.TextWrapping = TextWrapping.NoWrap;
+                t.TextTrimming = TextTrimming.CharacterEllipsis;   // the widget has a fixed width: a longer line ends in "…", whole in the tooltip
+                ToolTip.SetTip(t, r.Line);
+            }));
             sp.Children.Add(line);
         }
 
         return sp;
     }
 
-    private static Button SmallBtn(string icon, string tip, Action a)
+    internal static Button SmallBtn(string icon, string tip, Action a)
     {
         var b = new Button
         {

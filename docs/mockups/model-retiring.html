@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Replace a retiring model</title><script src="kit.js"></script></head><body><script>
+// Feature 2 (docs/plan-models-and-harness.md): Health's Models card gets a Replace button, which opens a confirm dialog. Sample data.
+function healthCard(t) {
+  const row = (kind, file, app, appIcon, finding) => `<tr>
+    <td style="border-color:${t.line};width:22px">${ic(kind === "err" ? "stop" : "warn", 15, kind === "err" ? t.errT : t.warnI)}</td>
+    <td style="border-color:${t.line}"><div style="font-weight:500">${file.name}</div><div class="sm" style="color:${t.muted}">${file.path}</div></td>
+    <td style="border-color:${t.line};white-space:nowrap"><span style="display:inline-flex;gap:6px;align-items:center">${ic(appIcon, 14)}${app}</span></td>
+    <td style="border-color:${t.line}">${finding}</td>
+    <td style="border-color:${t.line}" class="r">${btn(t, "Replace", false)}</td></tr>`;
+  return card(t, "cpu", "Models · 2", "", `
+    <div class="sm" style="display:flex;gap:8px;align-items:center;margin:-4px 0 12px;padding:8px 10px;border-radius:8px;background:${t.add};color:${t.text}">
+      ${ic("okc", 15, t.okI)}<span>Replaced claude-sonnet-4-5 with claude-sonnet-5-5 in ~/code/shop/.claude/settings.json. The old file is in backups.</span>
+      <span style="margin-left:auto;color:${t.link};font-weight:500">Undo</span></div>
+    <table><tr style="color:${t.muted}"><th></th><th>File</th><th>App</th><th>Finding</th><th></th></tr>
+    ${row("err", { name: "config.toml", path: "~/.codex · User" }, "Codex CLI", "term",
+      "Pins <b>gpt-5.1-codex</b>, which retired on 2026-07-23: requests to it fail. Use gpt-5.6-sol.")}
+    ${row("warn", { name: "settings.json", path: "~/.claude · User" }, "Claude Code", "bot",
+      "Pins <b>claude-sonnet-4-5</b>, which retires on 2026-11-30, in 2 days. Use claude-sonnet-5-5.")}
+    </table>
+    <p class="sm" style="color:${t.muted};margin:10px 0 0">Retirement dates and replacements come from each provider's deprecation page, in the model data of 2026-11-22.</p>`);
+}
+
+function replaceDialog(t) {
+  const cmp = (label, a, b, d) => `<tr><td style="border-color:${t.line};color:${t.muted}">${label}</td>
+    <td style="border-color:${t.line}" class="r">${a}</td><td style="border-color:${t.line};color:${t.muted};width:20px" class="r">${ic("arrow", 13)}</td>
+    <td style="border-color:${t.line};font-weight:500" class="r">${b}</td><td style="border-color:${t.line};color:${t.muted}" class="r sm">${d}</td></tr>`;
+  return dialog(t, "Replace a retiring model", `
+    <p style="margin:0 0 6px">claude-sonnet-4-5 retires on <b>2026-11-30</b>. After that, Claude Code sessions that start with it stop working.</p>
+    <div class="field"><span style="color:${t.muted}">File</span><span>~/.claude/settings.json <span style="color:${t.muted}">· User · every project</span></span></div>
+    <div class="field"><span style="color:${t.muted}">Replace with</span>
+      <span class="input" style="border-color:${t.line};justify-content:space-between"><span>claude-sonnet-5-5 <span class="sm" style="color:${t.muted}">· Anthropic's replacement</span></span>${ic("down", 14, t.muted)}</span></div>
+    <table style="margin:6px 0 16px"><tr style="color:${t.muted}"><th></th><th class="r">Now</th><th></th><th class="r">After</th><th class="r">Change</th></tr>
+      ${cmp("Context", "200K", "1M", "5×")}
+      ${cmp("Max output", "64K", "128K", "2×")}
+      ${cmp("Input, per 1M", "$3", "$2", "−33%")}
+      ${cmp("Output, per 1M", "$15", "$10", "−33%")}
+    </table>
+    ${diff(t, "~/.claude/settings.json · line 3", [["-", '  "model": "claude-sonnet-4-5",'], ["+", '  "model": "claude-sonnet-5-5",']])}
+    <p class="sm" style="color:${t.muted};margin:8px 0 0">Only this value changes. A copy of the file goes to backups first, and Undo puts it back. Saving is refused if the file changed since it was read.</p>`,
+    btn(t, "Cancel", false) + btn(t, "Replace", true), 600);
+}
+
+page(t => cap(t, `${t.name} · Health › Models, after one replacement · sample data`) + healthCard(t) + cap(t, "Replace opens") + replaceDialog(t), 900);
+</script></body></html>
