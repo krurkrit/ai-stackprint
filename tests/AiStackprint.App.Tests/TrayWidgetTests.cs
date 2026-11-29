@@ -132,9 +132,9 @@ public sealed partial class TrayWidgetTests : IDisposable
         Assert.Empty(h.S.Settings.WidgetShow["codex-cli"]);
         panel.GetVisualDescendantsOf<Slider>()[0].Value = 55;
         Assert.Equal(55, h.S.Settings.WidgetOpacity);
-        Assert.False(h.S.Settings.WidgetOnTop);   // off by default
-        Cb(panel, "Always on top").IsChecked = true;
-        Assert.True(h.S.Settings.WidgetOnTop);
+        Assert.True(h.S.Settings.WidgetOnTop);   // on by default
+        Cb(panel, "Always on top").IsChecked = false;
+        Assert.False(h.S.Settings.WidgetOnTop);
         var list = panel.GetVisualDescendantsOf<ScrollViewer>().Single();
         Assert.True(double.IsPositiveInfinity(list.MaxHeight));   // five lines: all show (a scroll only past ten)
         Assert.True(changed >= 4);

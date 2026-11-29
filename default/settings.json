@@ -30,12 +30,12 @@
   "limitsEnabled": [],               // app ids whose saved sign-in may be used to ask for live limits
   "limitsRefreshMinutes": 1,         // at most one call per app per this many minutes (at least 1)
 
-  // Tray, widget and alerts (Settings › Usage limits)
+  // Tray, widget and alerts (Settings › Tray, the tray menu's Settings, the widget's gear)
   "trayEnabled": true,               // keep running in the tray: × hides the window, and limit checks, the widget and alerts go on
   "startAtLogin": false,             // start in the tray at login (writes the platform's login entry while on)
   "widgetEnabled": false,            // show the usage widget (remembered: it shows at the next start too, at login as well)
-  "widgetOnTop": false,              // the widget stays above other windows
-  "widgetOpacity": 100,              // the widget card's background opacity, 30 to 100 percent (text, bars and border stay solid)
+  "widgetOnTop": true,               // the widget stays above other windows
+  "widgetOpacity": 80,               // the widget card's background opacity, 30 to 100 percent (text, bars and border stay solid)
   "widgetShow": {},                  // app id → limit windows the widget shows; an app missing shows all its windows, an empty list none
   "alertsEnabled": true,             // system notifications about limits (while the tray is on or the window is open)
   "alertShortAt": [80, 95],          // short-window (5-hour) percents that alert, crossed upward; [] = off
