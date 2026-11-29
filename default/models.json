@@ -1,17 +1,17 @@
 {
   "$schema": "./models.schema.json",
   "version": 1,
-  "updated": "2026-11-22",
+  "updated": "2026-11-29",
   "source": {
     "name": "LiteLLM model_prices_and_context_window.json",
     "url": "https://github.com/BerriAI/litellm",
-    "commit": "18fe30f31d0b94683efa3b494e8da920f6b02f47",
+    "commit": "89813239c4dadc032818ea0567bb13795ad5ee5c",
     "license": "MIT"
   },
   "models": {
     "chat-latest": {
       "provider": "openai",
-      "contextWindow": 400000,
+      "contextWindow": 272000,
       "maxOutput": 128000,
       "price": { "input": 5, "output": 30, "cacheRead": 0.5 },
       "source": "https://developers.openai.com/api/docs/pricing"
@@ -103,6 +103,9 @@
       "maxOutput": 64000,
       "price": { "input": 5, "output": 25, "cacheRead": 0.5, "cacheWrite": 6.25, "cacheWrite1h": 10 },
       "webSearch": 0.01,
+      "retires": "2027-01-22",
+      "successor": "claude-opus-5-5",
+      "retiresSource": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
       "source": "https://platform.claude.com/docs/en/about-claude/pricing"
     },
     "claude-opus-4-6": {
@@ -1291,6 +1294,16 @@
       "webSearch": 0.01,
       "source": "https://developers.openai.com/api/docs/pricing"
     },
+    "gpt-6-astra-healthcare": {
+      "provider": "openai",
+      "contextWindow": 922000,
+      "maxOutput": 128000,
+      "price": { "input": 10, "output": 50, "cacheRead": 1 },
+      "above": [ { "tokens": 272000, "input": 20, "output": 75, "cacheRead": 2 } ],
+      "multipliers": { "us": 1.1 },
+      "webSearch": 0.01,
+      "source": "https://developers.openai.com/api/docs/pricing"
+    },
     "gpt-6-astra-law": {
       "provider": "openai",
       "contextWindow": 922000,
@@ -1348,6 +1361,16 @@
       "webSearch": 0.01,
       "source": "https://developers.openai.com/api/docs/pricing"
     },
+    "gpt-6.1-sol-healthcare": {
+      "provider": "openai",
+      "contextWindow": 922000,
+      "maxOutput": 128000,
+      "price": { "input": 2, "output": 10, "cacheRead": 0.1 },
+      "above": [ { "tokens": 272000, "input": 4, "output": 15, "cacheRead": 0.2 } ],
+      "multipliers": { "us": 1.1 },
+      "webSearch": 0.01,
+      "source": "https://developers.openai.com/api/docs/pricing"
+    },
     "gpt-6.1-terra": {
       "provider": "openai",
       "contextWindow": 922000,
@@ -1368,6 +1391,16 @@
       "webSearch": 0.01,
       "source": "https://developers.openai.com/api/docs/pricing"
     },
+    "gpt-6.2-astra-healthcare": {
+      "provider": "openai",
+      "contextWindow": 922000,
+      "maxOutput": 128000,
+      "price": { "input": 8, "output": 40, "cacheRead": 0.4, "cacheWrite": 10 },
+      "above": [ { "tokens": 272000, "input": 16, "output": 60, "cacheRead": 0.8, "cacheWrite": 20 } ],
+      "multipliers": { "us": 1.1 },
+      "webSearch": 0.01,
+      "source": "https://developers.openai.com/api/docs/pricing"
+    },
     "gpt-6.2-astra-law": {
       "provider": "openai",
       "contextWindow": 922000,
@@ -1379,6 +1412,16 @@
       "source": "https://developers.openai.com/api/docs/pricing"
     },
     "gpt-6.2-sol": {
+      "provider": "openai",
+      "contextWindow": 922000,
+      "maxOutput": 128000,
+      "price": { "input": 2, "output": 10, "cacheRead": 0.1, "cacheWrite": 2.5 },
+      "above": [ { "tokens": 272000, "input": 4, "output": 15, "cacheRead": 0.2, "cacheWrite": 5 } ],
+      "multipliers": { "us": 1.1 },
+      "webSearch": 0.01,
+      "source": "https://developers.openai.com/api/docs/pricing"
+    },
+    "gpt-6.2-sol-healthcare": {
       "provider": "openai",
       "contextWindow": 922000,
       "maxOutput": 128000,
@@ -1747,7 +1790,23 @@
       "above": [ { "tokens": 200000, "input": 4, "output": 12, "cacheRead": 1 } ],
       "source": "https://api.x.ai/v1/language-models"
     },
+    "grok-4.6-latest": {
+      "provider": "xai",
+      "contextWindow": 500000,
+      "maxOutput": 500000,
+      "price": { "input": 2, "output": 6, "cacheRead": 0.5 },
+      "above": [ { "tokens": 200000, "input": 4, "output": 12, "cacheRead": 1 } ],
+      "source": "https://api.x.ai/v1/language-models"
+    },
     "grok-4.7": {
+      "provider": "xai",
+      "contextWindow": 500000,
+      "maxOutput": 500000,
+      "price": { "input": 2, "output": 6, "cacheRead": 0.5 },
+      "above": [ { "tokens": 200000, "input": 4, "output": 12, "cacheRead": 1 } ],
+      "source": "https://api.x.ai/v1/language-models"
+    },
+    "grok-4.7-latest": {
       "provider": "xai",
       "contextWindow": 500000,
       "maxOutput": 500000,
@@ -1779,6 +1838,9 @@
       "maxOutput": 256000,
       "price": { "input": 1, "output": 2, "cacheRead": 0.2 },
       "above": [ { "tokens": 200000, "input": 2, "output": 4, "cacheRead": 0.4 } ],
+      "retires": "2026-05-15",
+      "successor": "grok-build-0.1",
+      "retiresSource": "https://docs.x.ai/developers/migration/may-15-retirement",
       "source": "https://api.x.ai/v1/language-models"
     },
     "grok-code-fast-1": {
@@ -1798,6 +1860,9 @@
       "maxOutput": 256000,
       "price": { "input": 1, "output": 2, "cacheRead": 0.2 },
       "above": [ { "tokens": 200000, "input": 2, "output": 4, "cacheRead": 0.4 } ],
+      "retires": "2026-05-15",
+      "successor": "grok-build-0.1",
+      "retiresSource": "https://docs.x.ai/developers/migration/may-15-retirement",
       "source": "https://api.x.ai/v1/language-models"
     },
     "labs-leanstral-1-5": {
