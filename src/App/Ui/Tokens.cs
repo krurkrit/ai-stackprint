@@ -80,7 +80,7 @@ internal static class Sizes
     internal const double PaceMark = 2;      // the even-pace mark across a widget bar
     internal const double PaceMarkRise = 3;  // how far the pace mark runs above and below the bar
     internal const double ScreenEdge = 10;   // the tray notice and alert pop-ups: from the edges of the work area
-    internal const double NoticeRing = 14;   // the ring beside "AI Stackprint" on the notice and alerts
+    internal const double NoticeIcon = 14;   // the app logo beside "AI Stackprint" on the notice and alerts
     internal const double Loader = 56;       // the big loading icon (DotsLoader) of a page that is still loading
     internal const double StarMin = 48;      // the least a star column counts for when a table works out its narrowest width
     internal const double IconTile = 32;     // tinted square behind a card or row icon
@@ -97,6 +97,7 @@ internal static class Sizes
     internal const double LogoXL = 56;           // app or project logo beside a page title
     internal const double IconBox = 24;          // coordinate box icon paths are drawn in
     internal const double Swatch = 28;           // color swatch buttons
+    internal const double Dimmed = 0.45;         // opacity of settings that do nothing while the switch above them is off
     internal const double ShadowRoom = 24;       // transparent room around a dialog card for its shadow
     internal const double Splitter = 6;          // drag handle between resizable panes
     internal const double LabelColumn = 170;     // name column of dashboard bars
@@ -139,7 +140,7 @@ internal static class Widths
     internal const double ColCount = 80;
     internal const double ColAction = 32;    // one icon button (16 icon + 2 × 8 padding), right-aligned: the row's right padding equals its left
     internal const double ColActions = 96;   // three icon buttons, no gap
-    internal const double Widget = 280;      // the usage widget, its settings pop-up and the alert pop-up
+    internal const double Widget = 300;      // the usage widget, its settings pop-up and the alert pop-up
     internal const double WidgetBar = 120;   // shortest bar of a widget row: the widget is as wide as its longest line, and the bars take the rest
     internal const double WidgetLabel = 52;  // window name column of a widget row ("5-hour")
     internal const double WidgetPercent = 34;   // percent column of a widget row

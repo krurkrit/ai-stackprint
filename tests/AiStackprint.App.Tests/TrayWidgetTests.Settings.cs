@@ -15,7 +15,7 @@ namespace AiStackprint.App.Tests;
 public sealed partial class TrayWidgetTests
 {
     [AvaloniaFact]
-    public void The_tray_menu_settings_have_only_the_tray_switches_and_start_at_login_only_with_the_tray_on()
+    public void The_tray_menu_settings_have_only_the_tray_switches_and_start_at_login_is_greyed_out_with_the_tray_off()
     {
         var h = Host(tray: true);
         h.OpenTraySettings();
@@ -35,7 +35,7 @@ public sealed partial class TrayWidgetTests
         Sw(w, "Keep running in the tray").IsChecked = false;
         Dispatcher();
         Assert.False(h.S.Settings.TrayEnabled);
-        Assert.DoesNotContain("Start at login", Ui.Texts(w));
+        Assert.False(Sw(w, "Start at login").IsEffectivelyEnabled);   // still there, greyed out
         w.Close();
         h.Quit();
     }
@@ -50,12 +50,16 @@ public sealed partial class TrayWidgetTests
         Dispatcher();
         var texts = Ui.Texts(page);
         Assert.Contains("Alerts", texts);
-        Assert.DoesNotContain("Start at login", texts);   // only with the tray on
+        Assert.False(Sw(page, "Start at login").IsEffectivelyEnabled);   // greyed out while the tray is off
         Sw(page, "Keep running in the tray").IsChecked = true;
         Dispatcher();
         Assert.True(h.S.Settings.TrayEnabled);
         Assert.NotNull(h.Tray);   // applied at once
-        Assert.Contains("Start at login", Ui.Texts(page));
+        Assert.True(Sw(page, "Start at login").IsEffectivelyEnabled);
+        Assert.True(Sw(page, "When the weekly window resets").IsEffectivelyEnabled);
+        Sw(page, "Send alerts").IsChecked = false;   // the alert rules grey out, and the tray menu has nothing to pause
+        Assert.False(Sw(page, "When the weekly window resets").IsEffectivelyEnabled);
+        Assert.False(h.Tray.CurrentMenu!.Items.OfType<NativeMenuItem>().Single(i => i.Header?.StartsWith("Pause alerts", StringComparison.Ordinal) == true).IsVisible);
         if (_out != null)
         {
             Directory.CreateDirectory(_out);

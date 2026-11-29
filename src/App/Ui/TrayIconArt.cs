@@ -98,6 +98,15 @@ internal static class TrayIconArt
         return b;
     }
 
+    /// <summary>The app's logo for a menu item (Open AI Stackprint), in its own colors, sized like <see cref="Glyph"/>.</summary>
+    public static Bitmap Logo(double scale = 2)
+    {
+        using var s = typeof(TrayIconArt).Assembly.GetManifestResourceStream("app-icon.ico")!;
+        using var full = new Bitmap(s);
+        var px = (int)(MenuGlyph * scale);
+        return full.CreateScaledBitmap(new PixelSize(px, px), BitmapInterpolationMode.HighQuality);
+    }
+
     /// <summary>A menu icon from icons.json in the muted color of the theme the menu is drawn in.</summary>
     public static Bitmap Glyph(string icon, bool dark, double scale = 2)
     {

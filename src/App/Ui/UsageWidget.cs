@@ -29,7 +29,8 @@ internal sealed partial class UsageWidget : Window
         WindowDecorations = WindowDecorations.None;
         Background = Brushes.Transparent;
         TransparencyLevelHint = [WindowTransparencyLevel.Transparent];
-        SizeToContent = SizeToContent.WidthAndHeight;   // as wide as its longest line (the bars have a shortest width and take the rest)
+        Width = Widths.Widget;   // a fixed width, so it does not jump when a line changes; the bars take what the labels leave
+        SizeToContent = SizeToContent.Height;
         CanResize = false;
         ShowInTaskbar = false;
         ShowActivated = false;
@@ -43,7 +44,7 @@ internal sealed partial class UsageWidget : Window
         {
             CornerRadius = new CornerRadius(Radius.L),
             BorderThickness = new Thickness(Stroke.Thin),
-            Padding = new Thickness(Space.L, Space.M + Space.XXS, Space.L, Space.L),
+            Padding = CardPadding,
             Child = new StackPanel { Children = { Header(), _body } }
         }.Themed(Border.BorderBrushProperty, BorderKey);
         Content = new Panel { Children = { _back, card } };
@@ -95,6 +96,9 @@ internal sealed partial class UsageWidget : Window
 
     private readonly DispatcherTimer _clock;
 
+    /// <summary>The card's padding, also used by its settings and the tray's (<see cref="WidgetCard"/>).</summary>
+    internal static readonly Thickness CardPadding = new(Space.L, Space.M + Space.XXS, Space.L, Space.L);
+
     private void ScreensChanged(object? sender, EventArgs e) => PutBack();   // a resolution, scaling or taskbar change, or a screen added or taken away
 
     /// <summary>Starts moving the window with the pointer; tests replace it to see that a press started a drag.</summary>
@@ -115,7 +119,7 @@ internal sealed partial class UsageWidget : Window
 
     /// <summary>
     /// The place it was left (<see cref="Services.WidgetPlacement"/>): the same gap from the same side of that screen's work area, or of the nearest
-    /// screen when it is gone; the first time, the bottom right, 16 px above the taskbar. Called again when it changes size or the screens change.
+    /// screen when it is gone; the first time, the top right of the screen. Called again when it changes size or the screens change.
     /// </summary>
     private void PutBack()
     {
@@ -124,7 +128,7 @@ internal sealed partial class UsageWidget : Window
         var i = p == null ? -1 : Services.WidgetPlacement.Screen([.. all.Select(s => Pixels(s.WorkingArea))], new(p.ScreenX, p.ScreenY, p.ScreenWidth, p.ScreenHeight));
         if (p == null || i < 0)
         {
-            TrayNotice.Place(this, Space.XL);
+            TopRight();
             return;
         }
 
@@ -138,6 +142,22 @@ internal sealed partial class UsageWidget : Window
     }
 
     private bool _placing;
+
+    /// <summary>Where it shows the first time: the top right of the main screen's work area, <see cref="Space.XL"/> from its edges.</summary>
+    private void TopRight()
+    {
+        if (Screens.Primary is not { } screen)
+        {
+            return;
+        }
+
+        var a = screen.WorkingArea;
+        var k = screen.Scaling;
+        Position = new PixelPoint(a.Right - (int)Math.Ceiling((Bounds.Width + Space.XL) * k), a.Y + (int)Math.Ceiling(Space.XL * k));
+    }
+
+    /// <summary>Whether it sits in the right half of its screen (its settings open aligned to its right edge, else its left).</summary>
+    internal bool OnTheRight => (Screens.ScreenFromWindow(this) ?? Screens.Primary) is not { } s || Position.X + Bounds.Width * s.Scaling / 2 >= s.WorkingArea.X + s.WorkingArea.Width / 2.0;
 
     private static Services.Box Pixels(PixelRect r) => new(r.X, r.Y, r.Width, r.Height);
 

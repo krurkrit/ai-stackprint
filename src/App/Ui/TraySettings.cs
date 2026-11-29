@@ -21,29 +21,28 @@ internal static class TraySettings
     /// <summary>The widget's app and window switches show this many lines, then scroll.</summary>
     public const int WidgetLines = 10;
 
-    /// <summary>Keep running in the tray, and under it Start at login (only with the tray on).</summary>
+    /// <summary>Keep running in the tray, and under it Start at login (greyed out while the tray is off).</summary>
     public static Control Tray(Settings st, Action changed)
     {
         var host = new ContentControl();
         void Build()
         {
-            var sp = new StackPanel { Spacing = Space.S };
+            var sp = new StackPanel { Spacing = Space.XS };
+            var login = Switch("Start at login", st.StartAtLogin, on =>
+            {
+                st.StartAtLogin = on;
+                SettingsStore.Save(st);
+                changed();
+            }).With(c => c.Margin = new Thickness(Widths.SubOption, 0, 0, 0)).With(Compact);
+            Dim(login, st.TrayEnabled);
             sp.Children.Add(Switch("Keep running in the tray", st.TrayEnabled, on =>
             {
                 st.TrayEnabled = on;
                 SettingsStore.Save(st);
                 changed();
-                Avalonia.Threading.Dispatcher.UIThread.Post(Build);   // Start at login is there only while the tray is on
-            }));
-            if (st.TrayEnabled)
-            {
-                sp.Children.Add(Switch("Start at login", st.StartAtLogin, on =>
-                {
-                    st.StartAtLogin = on;
-                    SettingsStore.Save(st);
-                    changed();
-                }).With(c => c.Margin = new Thickness(Widths.SubOption, 0, 0, 0)));
-            }
+                Dim(login, on);
+            }).With(Compact));
+            sp.Children.Add(login);
 
             if (OperatingSystem.IsLinux())
             {
@@ -69,12 +68,11 @@ internal static class TraySettings
         }
 
         var sp = new StackPanel { Spacing = Space.S };
-        sp.Children.Add(Check("Always on top", st.WidgetOnTop, on =>
+        sp.Children.Add(Box("Always on top", st.WidgetOnTop, on =>
         {
             st.WidgetOnTop = on;
             Save();
         }));
-        sp.Children.Add(Label("Opacity", top: true));
         var value = Txt($"{st.WidgetOpacity}%", TextSize.Small).With(t =>
         {
             t.MinWidth = Widths.WidgetPercent;   // "100%" may be wider in some fonts: it grows instead of wrapping
@@ -99,8 +97,15 @@ internal static class TraySettings
             value.Text = $"{st.WidgetOpacity}%";
             Save();
         };
-        var row = new DockPanel();
+        var row = new DockPanel();   // the label, the slider and its value on one line
+        var name = Txt("Opacity", TextSize.Small).With(t =>
+        {
+            t.VerticalAlignment = VerticalAlignment.Center;
+            t.Margin = new Thickness(0, 0, Space.M, 0);
+        });
+        DockPanel.SetDock(name, Dock.Left);
         DockPanel.SetDock(value, Dock.Right);
+        row.Children.Add(name);
         row.Children.Add(value);
         row.Children.Add(slider);
         sp.Children.Add(row);
@@ -125,7 +130,7 @@ internal static class TraySettings
             var windows = limits.Status(d.Id).Data?.Windows.Select(w => w.Name).ToList() ?? [];
             var subs = new List<CheckBox>();
             var quiet = false;   // a switch set by the other switches, not by the user
-            var appBox = Check(d.Name, !st.WidgetShow.TryGetValue(d.Id, out var shownList) || shownList.Count > 0, on =>
+            var appBox = Box(d.Name, !st.WidgetShow.TryGetValue(d.Id, out var shownList) || shownList.Count > 0, on =>
             {
                 if (quiet)
                 {
@@ -147,9 +152,10 @@ internal static class TraySettings
                 save();
             });
             list.Children.Add(appBox);
+            var grid = new Avalonia.Controls.Primitives.UniformGrid { Columns = 2, Margin = new Thickness(Widths.SubOption, 0, 0, 0) };   // two windows a line
             foreach (var w in windows)
             {
-                var sub = Check(w, WidgetRows.Shows(st, d.Id, w), on =>
+                var sub = Box(w, WidgetRows.Shows(st, d.Id, w), on =>
                 {
                     if (quiet)
                     {
@@ -179,32 +185,67 @@ internal static class TraySettings
                     appBox.IsChecked = set.Count > 0;   // the app is on while any of its windows shows
                     quiet = false;
                     save();
-                }).With(c => c.Margin = new Thickness(Widths.SubOption, 0, 0, 0));
+                });
                 subs.Add(sub);
-                list.Children.Add(sub);
+                grid.Children.Add(sub);
+            }
+
+            if (grid.Children.Count > 0)
+            {
+                list.Children.Add(grid);
             }
         }
 
         var scroll = new ScrollViewer { Content = list, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         void Fit(object? sender, EventArgs e)
         {
-            if (list.Children.Count <= WidgetLines)
+            if (list.Children.Any(c => c.Bounds.Height <= 0))
             {
-                list.LayoutUpdated -= Fit;
                 return;
             }
 
-            var last = list.Children[WidgetLines - 1];
-            if (last.Bounds.Height > 0)
+            list.LayoutUpdated -= Fit;
+            var bottoms = new List<double>();   // where each line ends: an app's, or a line of two windows
+            foreach (var c in list.Children)
             {
-                list.LayoutUpdated -= Fit;
-                scroll.MaxHeight = last.Bounds.Bottom + Space.XS / 2;   // three whole lines; a sliver of the fourth says there is more
+                var lines = c is Avalonia.Controls.Primitives.UniformGrid g ? (g.Children.Count + 1) / 2 : 1;
+                for (var n = 1; n <= lines; n++)
+                {
+                    bottoms.Add(c.Bounds.Y + c.Bounds.Height * n / lines);
+                }
+            }
+
+            if (bottoms.Count > WidgetLines)
+            {
+                scroll.MaxHeight = bottoms[WidgetLines - 1] + Space.XS / 2;   // whole lines; a sliver of the next says there is more
             }
         }
 
         list.LayoutUpdated += Fit;
         return scroll;
     }
+
+    /// <summary>
+    /// A switch row as tall as the widget's check boxes. The switch is 44 high with its 20 px track at 14–34 (room for a header above it): negative
+    /// margins take that room back without shrinking the switch, which cut its track.
+    /// </summary>
+    private static void Compact(Control row)
+    {
+        foreach (var sw in ((Panel)row).Children.OfType<ToggleSwitch>())
+        {
+            sw.Margin = new Thickness(0, -Space.L, 0, -Space.M);   // a 24 px row (44 - 12 - 8), the track in its middle
+        }
+    }
+
+    /// <summary>Greys out <paramref name="c"/> and stops its input while what it depends on is off (<paramref name="on"/> false).</summary>
+    public static void Dim(Control c, bool on)
+    {
+        c.IsEnabled = on;
+        c.Opacity = on ? 1 : Sizes.Dimmed;   // labels are text blocks, which a disabled parent does not grey
+    }
+
+    /// <summary>A check box in the widget's text size.</summary>
+    private static CheckBox Box(string label, bool on, Action<bool> set) => Check(label, on, set).With(c => c.FontSize = Size(TextSize.Small));
 
     private static TextBlock Label(string text, bool top) =>
         Txt(text, TextSize.Caption, false, Muted).With(t => t.Margin = new Thickness(0, top ? Space.S : 0, 0, 0));

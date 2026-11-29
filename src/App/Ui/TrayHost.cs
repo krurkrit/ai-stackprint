@@ -58,26 +58,54 @@ internal sealed class TrayHost : IDisposable
         }
 
         _icon.ToolTipText = WidgetRows.Tooltip(apps);
-        _icon.Menu = Menu(Application.Current?.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
+        var menuDark = Application.Current?.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
+        if (_icon.Menu == null || _menuDark != menuDark)
+        {
+            _menuDark = menuDark;
+            _icon.Menu = Menu(menuDark);   // built again only for a theme change (its icons)
+        }
+
+        Sync();
     }
+
+    private bool _menuDark;
+    private NativeMenuItem? _widget, _pause;
+
+    /// <summary>
+    /// Brings the items that change up to date in place: replacing the menu while it closes after a click (Hide widget, Pause alerts) left it open.
+    /// </summary>
+    private void Sync()
+    {
+        var s = _h.S.Settings;
+        var paused = _h.AlertsPaused;
+        _widget!.Header = s.WidgetEnabled ? "Hide widget" : "Show widget";   // says what a click does: no check mark
+        _pause!.IsVisible = s.AlertsEnabled;   // nothing to pause while alerts are off
+        _pause.Header = paused is { } until ? $"Resume (paused to {until.ToLocalTime():HH:mm})" : "Pause alerts for 1 hour";
+        var icon = paused == null ? "alert_off" : "alert_on";
+        if (_pauseIcon != icon)
+        {
+            _pauseIcon = icon;
+            _pause.Icon = TrayIconArt.Glyph(icon, _menuDark);
+        }
+    }
+
+    private string? _pauseIcon;
 
     public NativeMenu? CurrentMenu => _icon.Menu;
 
     private NativeMenu Menu(bool dark)
     {
         var s = _h.S.Settings;
-        var paused = _h.AlertsPaused;
         var m = new NativeMenu();
-        m.Items.Add(Item("window", "Open AI Stackprint", dark, () => _h.Open(null)));
-        m.Items.Add(Item("text_bullet_list", "Show widget", dark, () => _h.ShowWidget(!s.WidgetEnabled)).With(i =>
-        {
-            i.ToggleType = MenuItemToggleType.CheckBox;
-            i.IsChecked = s.WidgetEnabled;
-        }));
-        m.Items.Add(Item(paused == null ? "alert_off" : "play", paused is { } until ? $"Resume alerts (paused until {until.ToLocalTime():HH:mm})" : "Pause alerts for 1 hour", dark, () => _h.PauseAlerts(paused == null)));
+        m.Items.Add(new NativeMenuItem("Open AI Stackprint") { Icon = TrayIconArt.Logo(), Command = new Act(() => _h.Open(null)) });   // the app's own logo
+        _widget = Item("glance", "", dark, () => _h.ShowWidget(!s.WidgetEnabled));
+        m.Items.Add(_widget);
+        _pauseIcon = "alert_off";
+        _pause = Item("alert_off", "", dark, () => _h.PauseAlerts(_h.AlertsPaused == null));
+        m.Items.Add(_pause);
         m.Items.Add(Item("settings", "Settings", dark, _h.OpenTraySettings));   // the tray and widget settings, without the main window
         m.Items.Add(new NativeMenuItemSeparator());
-        m.Items.Add(Item("sign_out", "Quit AI Stackprint", dark, _h.Quit));
+        m.Items.Add(Item("sign_out", "Quit", dark, _h.Quit));
         return m;
     }
 

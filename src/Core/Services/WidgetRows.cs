@@ -49,7 +49,7 @@ public static class WidgetRows
         return new(id, name, data.Plan, rows, data.FetchedAt, stale, stale ? st.Message : null);
     }
 
-    /// <summary>A window's row: its even-pace mark and the line under it (see the table in docs/decisions.md › Tray and widget).</summary>
+    /// <summary>A window's row: its even-pace mark and the line under it ("~N% left" and "lasts" are forecasts at the recent pace) (see the table in docs/decisions.md › Tray and widget).</summary>
     public static WidgetRow Row(LimitWindow w, LimitPace? pace, DateTime now)
     {
         string line;
@@ -63,8 +63,8 @@ public static class WidgetRows
         {
             warns = pace.FullAt is { } f && f < pace.End;
             line = warns ? $"Limit {Day(pace.FullAt!.Value)} · resets {Day(pace.End)}"
-                : pace.LeftAtReset > LeftWorthSaying ? $"{Math.Round(pace.LeftAtReset):0}% left at the reset · {Day(pace.End)}"
-                : $"Lasts to the reset · {Day(pace.End)}";
+                : pace.LeftAtReset > LeftWorthSaying ? $"Resets {Day(pace.End)} · ~{Math.Round(pace.LeftAtReset):0}% left"
+                : $"Resets {Day(pace.End)} · lasts";
         }
         else
         {
@@ -116,7 +116,8 @@ public static class WidgetRows
     /// <summary>"5-hour" stays as the provider names it; "Weekly" reads "weekly" inside a sentence.</summary>
     public static string Lower(string window) => window.Length > 0 && char.IsUpper(window[0]) ? char.ToLowerInvariant(window[0]) + window[1..] : window;
 
-    public static string Time(DateTime t) => t.ToString("HH:mm", _en);
+    /// <summary>To the nearest minute: a reset at 16:59:59 reads 17:00.</summary>
+    public static string Time(DateTime t) => t.AddSeconds(30).ToString("HH:mm", _en);
 
-    public static string Day(DateTime t) => t.ToString("ddd HH:mm", _en);
+    public static string Day(DateTime t) => t.AddSeconds(30).ToString("ddd HH:mm", _en);
 }

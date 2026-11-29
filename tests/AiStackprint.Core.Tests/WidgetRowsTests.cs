@@ -52,10 +52,10 @@ public class WidgetRowsTests
 
         var left = Build(Snap(Win("Weekly", 5, reset))).Rows[0];
         Assert.False(left.Warns);
-        Assert.Matches(@"^\d+% left at the reset · Tue 22:00$", left.Line);
+        Assert.Matches(@"^Resets Tue 22:00 · ~\d+% left$", left.Line);
 
         var lasts = Build(Snap(Win("Weekly", 19, reset))).Rows[0];   // close to the even pace (20.6 %): little left
-        Assert.Equal("Lasts to the reset · Tue 22:00", lasts.Line);
+        Assert.Equal("Resets Tue 22:00 · lasts", lasts.Line);
     }
 
     [Fact]

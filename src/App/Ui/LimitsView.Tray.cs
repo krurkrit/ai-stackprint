@@ -39,17 +39,11 @@ internal static partial class LimitsView
             at.Text = string.Join(", ", st.AlertShortAt);
             Save();
         };
-        return Section("warning", "Alerts", new StackPanel
+        var rules = new StackPanel   // when an alert is sent: greyed out while Send alerts is off
         {
             Spacing = Space.M,
             Children =
             {
-                Txt("Notifications on this computer only, nothing is sent anywhere. They come while the tray is on or the window is open, at most once each; Do Not Disturb applies.", TextSize.Small, false, Muted),
-                TraySettings.Switch("Send alerts", st.AlertsEnabled, on =>
-                {
-                    st.AlertsEnabled = on;
-                    Save();
-                }),
                 Row(Txt("Short window (5-hour) at", TextSize.Small, false, Muted), at, Txt("percent, crossed upward (empty = off)", TextSize.Caption, false, Muted)),
                 Row(Txt("Runs out early: at least", TextSize.Small, false, Muted), Num(st.AlertEarlyHours, 0, MaxAlertHours, v => { st.AlertEarlyHours = v; Save(); }),
                     Txt("hours before the reset (0 = off)", TextSize.Caption, false, Muted)),
@@ -61,6 +55,22 @@ internal static partial class LimitsView
                 Row(Txt("Usage left:", TextSize.Small, false, Muted), Num(st.AlertLeftHours, 0, MaxAlertHours, v => { st.AlertLeftHours = v; Save(); }),
                     Txt("hours before the reset, when more than", TextSize.Caption, false, Muted), Num(st.AlertLeftPercent, 0, 100, v => { st.AlertLeftPercent = v; Save(); }),
                     Txt("% would be left (0 hours = off)", TextSize.Caption, false, Muted))
+            }
+        };
+        TraySettings.Dim(rules, st.AlertsEnabled);
+        return Section("warning", "Alerts", new StackPanel
+        {
+            Spacing = Space.M,
+            Children =
+            {
+                Txt("Notifications on this computer only, nothing is sent anywhere. They come while the tray is on or the window is open, at most once each; Do Not Disturb applies.", TextSize.Small, false, Muted),
+                TraySettings.Switch("Send alerts", st.AlertsEnabled, on =>
+                {
+                    st.AlertsEnabled = on;
+                    Save();
+                    TraySettings.Dim(rules, on);
+                }),
+                rules
             }
         });
     }

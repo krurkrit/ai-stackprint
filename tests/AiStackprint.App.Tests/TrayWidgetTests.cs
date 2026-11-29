@@ -80,10 +80,11 @@ public sealed partial class TrayWidgetTests : IDisposable
         Assert.Contains("Codex", texts.Select(t => t.Split(' ')[0]));
         Assert.Contains("75%", texts);
         Assert.Contains("66%", texts);
-        Assert.Contains(texts, t => t.StartsWith("Now ", StringComparison.Ordinal));
+        Assert.Contains(texts, t => t.StartsWith("Updated ", StringComparison.Ordinal));
         Assert.DoesNotContain(texts, t => t.Contains("Usage limits", StringComparison.Ordinal));   // the first line is the time only
         Assert.Contains(texts, t => t.StartsWith("Full about ", StringComparison.Ordinal));   // 75 % well before its reset: it warns
         Assert.Equal(3, w.GetVisualDescendantsOf<WidgetBar>().Count);
+        Assert.Equal(Widths.Widget, w.Bounds.Width);   // a fixed width: long lines end in "…" instead of widening it
         if (_out != null)
         {
             Directory.CreateDirectory(_out);
@@ -112,7 +113,7 @@ public sealed partial class TrayWidgetTests : IDisposable
         var h = Host();
         var changed = 0;
         var panel = TraySettings.Widget(h.S, h.Limits, () => changed++);
-        var win = Ui.Show(panel);
+        var win = Ui.Show(WidgetCard.Make("Widget", () => { }, panel).With(c => { c.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left; c.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top; }));   // as the gear shows it
         Dispatcher();
         if (_out != null)
         {
@@ -155,20 +156,23 @@ public sealed partial class TrayWidgetTests : IDisposable
         var h = Host();
         var menu = h.Tray!.CurrentMenu!;
         var items = menu.Items.OfType<NativeMenuItem>().Where(i => i is not NativeMenuItemSeparator).Select(i => i.Header).ToList();
-        Assert.Equal(["Open AI Stackprint", "Show widget", "Pause alerts for 1 hour", "Settings", "Quit AI Stackprint"], items);   // no usage line: a narrow menu (the tooltip has it)
+        Assert.Equal(["Open AI Stackprint", "Show widget", "Pause alerts for 1 hour", "Settings", "Quit"], items);   // no usage line: a narrow menu (the tooltip has it)
         Assert.Single(menu.Items.OfType<NativeMenuItemSeparator>());
 
+        var before = h.Tray.CurrentMenu;
         Run(h, "Show widget");
+        Assert.Same(before, h.Tray.CurrentMenu);   // updated in place: a menu replaced while it closes after the click stayed open
         Assert.True(h.S.Settings.WidgetEnabled);
         Assert.NotNull(h.Widget);
         Run(h, "Pause alerts for 1 hour");
         Assert.NotNull(h.AlertsPaused);
-        Assert.StartsWith("Resume alerts (paused until ", Header(h, 2));
-        Run(h, "Show widget");   // hidden again: Settings opens its own small window, not the main window
+        Assert.StartsWith("Resume (paused to ", Header(h, 2));
+        Assert.Equal("Hide widget", Header(h, 1));   // the item says what a click does
+        Run(h, "Hide widget");   // hidden again: Settings opens its own small window, not the main window
         Run(h, "Settings");
         Assert.NotNull(h.SettingsWindow);
         Assert.Null(h.Main);
-        Run(h, "Quit AI Stackprint");
+        Run(h, "Quit");
         Assert.True(h.Quitting);
         Assert.Equal(1, _life.Shutdowns);
     }
@@ -185,8 +189,8 @@ public sealed partial class TrayWidgetTests : IDisposable
         var again = Host(tray: true);
         again.Open(null);
         Assert.True(again.WentToTray());
-        var told = Assert.Single(_notes.Sent, a => a.Kind == AlertKind.InTray);   // a system notification, with Open (the window as it was left)
-        Assert.True(told.Open);
+        var told = Assert.Single(_notes.Sent, a => a.Kind == AlertKind.InTray);   // a system notification: a click opens the window as it was left
+        Assert.False(told.Pause);
         Assert.Equal("aistackprint:open", Notifier.OpenLink(told.AppId));
         Assert.False(again.WentToTray());   // once a run
         again.Main!.ToTray();
@@ -262,12 +266,15 @@ public sealed partial class TrayWidgetTests : IDisposable
     [AvaloniaFact]
     public void The_toast_carries_the_alert_and_its_buttons_as_links()
     {
-        var xml = Notifier.WindowsToast.Xml(new(AlertKind.ShortNearlyFull, "k", "claude-code", "Claude Code: 5-hour limit at 80%", "It resets at 10:40 & soon.", true, true));
+        var xml = Notifier.WindowsToast.Xml(new(AlertKind.ShortNearlyFull, "k", "claude-code", "Claude Code: 5-hour limit at 80%", "It resets at 10:40 & soon.", true));
         Assert.Contains("<text>Claude Code: 5-hour limit at 80%</text>", xml);
         Assert.Contains("10:40 &amp; soon.", xml);
-        Assert.Contains("arguments=\"aistackprint:open/App:claude-code\"", xml);
+        Assert.Contains("placement=\"appLogoOverride\"", xml);   // the logo, whatever icon Windows kept for the app id
+        Assert.Contains("app-icon.png", xml);
+        Assert.Contains("launch=\"aistackprint:open/App:claude-code\"", xml);   // a click on the toast opens the page: no Open button
+        Assert.DoesNotContain("content=\"Open\"", xml);
         Assert.Contains("arguments=\"aistackprint:pause\"", xml);
-        Assert.DoesNotContain("<actions>", Notifier.WindowsToast.Xml(new(AlertKind.Reset, "k", "x", "t", "b", false, false)));
+        Assert.DoesNotContain("<actions>", Notifier.WindowsToast.Xml(new(AlertKind.Reset, "k", "x", "t", "b", false)));
     }
 
     [AvaloniaTheory]
@@ -281,11 +288,11 @@ public sealed partial class TrayWidgetTests : IDisposable
         Assert.Contains("Still running in the tray", Ui.Texts(n));
         Assert.Equal(["Got it", "Quit now"], Ui.ButtonTexts(n));
         var alert = Ui.Show(TrayNotice.Card(AlertPopup.Body(new(AlertKind.RunsOutEarly, "k", "claude-code", "Claude Code: weekly limit runs out early",
-            "At this pace it's reached Sun 01:40, 2 d 15 h before the reset. Slow to 10.0% a day to last.", true, false), _ => { })));
+            "At this pace it's reached Sun 01:40, 2 d 15 h before the reset. Slow to 10.0% a day to last.", false), _ => { })));
         alert.Width = Widths.Widget;
         alert.SizeToContent = SizeToContent.Height;   // as the real pop-up
         Dispatcher();
-        Assert.Equal(["Open"], Ui.ButtonTexts(alert));
+        Assert.Empty(Ui.ButtonTexts(alert));   // no Open: a click on the pop-up opens the page
         if (_out != null)
         {
             Directory.CreateDirectory(_out);

@@ -72,7 +72,7 @@ internal sealed partial class AppHost
         _inTrayTold = true;
         if (_registered == true)
         {
-            Notifier.Current.Show(InTrayAlert);   // a system notification (Action Center on Windows), with Open
+            Notifier.Current.Show(InTrayAlert);   // a system notification (Action Center on Windows); a click opens the window
         }
         else
         {
@@ -86,5 +86,5 @@ internal sealed partial class AppHost
 
     /// <summary>What the notification says the first time in a run that × hides the window.</summary>
     public static readonly Alert InTrayAlert = new(AlertKind.InTray, "in-tray", "", "AI Stackprint is still running",
-        "Open it again from the tray icon: click it, or right-click for the menu. Quit is in that menu too.", Open: true, Pause: false);
+        "Open it again from the tray icon: click it, or right-click for the menu. Quit is in that menu too.", Pause: false);
 }

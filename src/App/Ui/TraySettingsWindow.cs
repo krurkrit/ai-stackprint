@@ -23,14 +23,10 @@ internal sealed class TraySettingsWindow : Window
         CanResize = false;
         ShowInTaskbar = false;
         Topmost = true;
-        var body = TraySettings.Tray(h.S.Settings, h.Apply);
-        body.Width = Widths.Widget - 2 * Space.XXL;
-        Content = Dialogs.Card(new StackPanel
-        {
-            Spacing = Space.XL,
-            Children = { Dialogs.Header("Tray", Close), body }
-        });
+        Content = WidgetCard.Make("Tray", Close, TraySettings.Tray(h.S.Settings, h.Apply));   // drawn like the widget
+        // its card's bottom and right borders at the bottom right of the work area, as the alerts; placed again once its size is known
         Opened += (_, _) => TrayNotice.Place(this, Sizes.ScreenEdge - Sizes.ShadowRoom);
+        SizeChanged += (_, _) => TrayNotice.Place(this, Sizes.ScreenEdge - Sizes.ShadowRoom);
         KeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape)

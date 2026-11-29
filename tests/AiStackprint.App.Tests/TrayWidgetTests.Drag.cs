@@ -44,7 +44,7 @@ public sealed partial class TrayWidgetTests
         var h = Host(set: s => s.WidgetEnabled = true);
         var w = h.Widget!;
         Dispatcher();
-        var to = new PixelPoint(w.Position.X - 40, w.Position.Y - 30);
+        var to = new PixelPoint(w.Position.X - 40, w.Position.Y + 30);
         w.Move = _ => w.Position = to;   // the drag: on Windows it returns when the button is let go
         w.MouseDown(new Point(Space.XS, Space.XS), MouseButton.Left);
         w.MouseUp(new Point(Space.XS, Space.XS), MouseButton.Left);

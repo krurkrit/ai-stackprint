@@ -11,8 +11,8 @@ namespace AiStackprint.Services;
 public enum AlertKind { ShortNearlyFull, RunsOutEarly, Reset, UsageLeft, InTray }
 
 /// <param name="Key">Sent at most once per key (<see cref="UiState.AlertsSent"/>).</param>
-/// <param name="Open">The alert has an Open button (the app's page); <paramref name="Pause"/>: and "Pause alerts for 1 hour".</param>
-public record Alert(AlertKind Kind, string Key, string AppId, string Title, string Text, bool Open, bool Pause);
+/// <param name="Pause">The alert has a "Pause alerts for 1 hour" button. A click on the alert itself opens the app's page.</param>
+public record Alert(AlertKind Kind, string Key, string AppId, string Title, string Text, bool Pause);
 
 /// <summary>
 /// Decides which limit alerts to send after a reading: a short window (5-hour) crossing a threshold upward, the long window (weekly) running out early,
@@ -56,7 +56,7 @@ public sealed class LimitAlerts
         {
             var name = WidgetRows.Lower(pace.Name);
             due.Add(new(AlertKind.Reset, $"reset|{appId}|{pace.Name}|{Hour(oldReset)}", appId, $"{app}: {name} limit reset",
-                $"You used {Math.Round(before.UsedPercent):0}% {(pace.Name.StartsWith("Weekly", StringComparison.Ordinal) ? "last week" : "in the last window")}. Next reset {WidgetRows.Day(pace.End)}.", false, false));
+                $"You used {Math.Round(before.UsedPercent):0}% {(pace.Name.StartsWith("Weekly", StringComparison.Ordinal) ? "last week" : "in the last window")}. Next reset {WidgetRows.Day(pace.End)}.", false));
         }
 
         var send = due.Where(a => !sent.ContainsKey(a.Key)).ToList();
@@ -84,7 +84,7 @@ public sealed class LimitAlerts
             var reset = w.ResetsAt!.Value;
             var full = pace?.Short is { } sh && sh.Name == w.Name && sh.FullAt is { } f && f < reset ? f : (DateTime?)null;
             due.Add(new(AlertKind.ShortNearlyFull, $"short|{appId}|{w.Name}|{Hour(reset)}|{crossed}", appId, $"{app}: {w.Name} limit at {Math.Round(w.UsedPercent):0}%",
-                full is { } at ? $"Full about {WidgetRows.Time(at)} at this pace. It resets at {WidgetRows.Time(reset)}." : $"It resets at {WidgetRows.Time(reset)}.", true, true));
+                full is { } at ? $"Full about {WidgetRows.Time(at)} at this pace. It resets at {WidgetRows.Time(reset)}." : $"It resets at {WidgetRows.Time(reset)}.", true));
         }
     }
 
@@ -94,14 +94,14 @@ public sealed class LimitAlerts
         if (s.AlertEarlyHours > 0 && pace.FullAt is { } full && pace.End - full >= TimeSpan.FromHours(s.AlertEarlyHours))
         {
             due.Add(new(AlertKind.RunsOutEarly, $"early|{appId}|{pace.Name}|{nowLocal:yyyyMMdd}", appId, $"{app}: {name} limit runs out early",
-                $"At this pace it's reached {WidgetRows.Day(full)}, {Span(pace.End - full)} before the reset. Slow to {PerDay(pace)}% a day to last.", true, false));
+                $"At this pace it's reached {WidgetRows.Day(full)}, {Span(pace.End - full)} before the reset. Slow to {PerDay(pace)}% a day to last.", false));
         }
 
         var left = pace.End - nowLocal;
         if (s.AlertLeftHours > 0 && left > TimeSpan.Zero && left <= TimeSpan.FromHours(s.AlertLeftHours) && pace.LeftAtReset > s.AlertLeftPercent)
         {
             due.Add(new(AlertKind.UsageLeft, $"left|{appId}|{pace.Name}|{Hour(pace.End)}", appId, $"{app}: {Math.Round(pace.LeftAtReset):0}% left before the reset",
-                $"It resets {WidgetRows.Day(pace.End)}. You can use about {PerDay(pace)}% a day.", true, false));
+                $"It resets {WidgetRows.Day(pace.End)}. You can use about {PerDay(pace)}% a day.", false));
         }
     }
 

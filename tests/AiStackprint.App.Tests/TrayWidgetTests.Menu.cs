@@ -46,6 +46,31 @@ public sealed partial class TrayWidgetTests
         Assert.True(Any(ink, right - quarter, bottom - quarter, right, bottom), "the bottom-right corner of the window icon shows");   // cropped: empty
     }
 
+    [AvaloniaFact]
+    public void The_tray_menu_is_narrow()
+    {
+        // Drawn as Windows shows it (an Avalonia menu), with alerts paused: the widest item is "Resume (paused to HH:mm)"
+        var h = Host();
+        h.PauseAlerts(true);
+
+        var items = h.Tray!.CurrentMenu!.Items.Select(i => i is NativeMenuItemSeparator ? (Control)new Separator()
+            : new MenuItem { Header = ((NativeMenuItem)i).Header, Icon = new Image { Source = ((NativeMenuItem)i).Icon } }).ToList();
+        var w = new Window { SizeToContent = SizeToContent.WidthAndHeight, Content = new MenuFlyoutPresenter { ItemsSource = items } };
+        w.Show();
+        Dispatcher();
+        var size = w.Bounds.Size;
+        if (_out != null)
+        {
+            Directory.CreateDirectory(_out);
+            w.CaptureRenderedFrame()?.Save(Path.Combine(_out, "feature-tray-menu.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+            File.WriteAllText(Path.Combine(_out, "tray-menu-size.txt"), $"{size.Width} x {size.Height}");
+        }
+
+        w.Close();
+        Assert.True(size.Width <= Widths.Widget, $"the menu is {size.Width} wide");
+        h.Quit();
+    }
+
     /// <summary>Which pixels of a frame are darker than a white background.</summary>
     private static bool[,] Ink(Avalonia.Media.Imaging.Bitmap frame)
     {

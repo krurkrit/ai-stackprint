@@ -18,10 +18,17 @@ internal sealed partial class UsageWidget
             return;
         }
 
-        var body = TraySettings.Widget(_h.S, _h.Limits, _h.Apply);
-        body.Width = Widths.Widget - 2 * Space.XXL;
-        var panel = new InfoPanel("Widget") { Children = { body } };
-        SettingsFlyout = InfoFlyout.Make(panel, PlacementMode.BottomEdgeAlignedRight);
-        SettingsFlyout.ShowAt(_gear);
+        // over the widget, its top corner on the widget's on the side the widget is near (the card's shadow room taken off), growing inward
+        var right = OnTheRight;
+        SettingsFlyout = new Flyout();
+        var flyout = SettingsFlyout;
+        flyout.FlyoutPresenterClasses.Add(InfoFlyout.PresenterClass);   // no background, border or padding of its own: only the card shows
+        flyout.Content = WidgetCard.Make("Widget", flyout.Hide, TraySettings.Widget(_h.S, _h.Limits, _h.Apply));
+        SettingsFlyout.Placement = PlacementMode.AnchorAndGravity;
+        SettingsFlyout.PlacementAnchor = right ? Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.TopRight : Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.TopLeft;
+        SettingsFlyout.PlacementGravity = right ? Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomLeft : Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomRight;
+        SettingsFlyout.HorizontalOffset = right ? Sizes.ShadowRoom : -Sizes.ShadowRoom;
+        SettingsFlyout.VerticalOffset = -Sizes.ShadowRoom;
+        SettingsFlyout.ShowAt((Control)Content!);
     }
 }

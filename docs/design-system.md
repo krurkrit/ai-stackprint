@@ -90,8 +90,8 @@ Weights come from Appearance (`W.Body`, `W.Emphasis`, `W.Heading`); never set a 
 | `Sizes.BarWidget` | 6 | the usage widget's bars (round ends) |
 | `Sizes.WidgetButton` | 24 | the widget's gear and × |
 | `Sizes.PaceMark` / `PaceMarkRise` | 2 / 3 | the even-pace mark across a widget bar, and how far it runs above and below it |
-| `Sizes.ScreenEdge` / `NoticeRing` | 10 / 14 | the tray notice and alert pop-ups: from the work area's edges; their ring |
-| `Widths.Widget` / `WidgetLabel` / `WidgetPercent` / `WidgetIndent` | 280 / 52 / 34 / 60 | the widget (and its settings and alert pop-ups), its name and percent columns, the line under a row |
+| `Sizes.ScreenEdge` / `NoticeIcon` | 10 / 14 | the tray notice and alert pop-ups: from the work area's edges; the app logo beside "AI Stackprint" |
+| `Widths.Widget` / `WidgetLabel` / `WidgetPercent` / `WidgetIndent` | 300 / 52 / 34 / 60 | the widget's fixed width (and its settings and alert pop-ups), its name and percent columns, the line under a row (it starts under the bar and ends in "…" if longer) |
 | `Widths.Notice` / `SubOption` | 258 / 22 | the "Still running in the tray" notice; a check box under another |
 
 ### Motion (`Duration`, ms)
@@ -187,7 +187,9 @@ Built in `W` (`Widgets*.cs`); use these instead of building the same thing again
 - **Charts**: bars use `Sizes.Bar` and `Radius.S`; series colors are the chart palette (`W.ChartKey`, see Color above); status colors are never series. The donut (`PieChart`) animates in once and when its values change.
 
 **Usage widget** (`UsageWidget`, docs/mockups/tray-widget.png): a card of the surface color whose background alone takes `widgetOpacity` (text, bars, icons and the 1 px border stay solid; opaque under the pointer, over `Duration.Fast`), `Radius.L`, padding 10 / 12 / 12; as wide as its longest line (`SizeToContent`), the bars at least `Widths.WidgetBar` and taking the rest.
-- Header: `Now HH:mm` (the newest reading) in caption, muted; gear and × at `IconSize.XS` in 24 px buttons.
+- Its settings and the tray menu's Settings use `WidgetCard`: the widget's padding, corner and 24 px ×, a `Small` emphasis title, `Small` labels and check boxes, `Caption` muted headings; not a dialog's title and padding.
+- Place: the first time, the top right of the main screen, `Space.XL` from its edges; then where it was left (`WidgetPlacement`). Its gear's settings open over it, their top corner on the widget's top corner on the side it is near (right half: right corners), growing inward. The tray menu's Settings window sits with its card's bottom and right borders `Sizes.ScreenEdge` from the work area's bottom right corner.
+- Header: `Updated HH:mm` (the newest reading; times are rounded to the minute) in caption, muted; gear and × at `IconSize.XS` in 24 px buttons.
 - One block per app (name in Emphasis small, plan or `as of HH:mm` muted on the right; a 1 px line between blocks, 10 above and below), one row per window: 52 px name (small, muted), the bar, 34 px percent (Emphasis small, right).
 - The bar: track `Subtle`, fill `Accent` (bars never change color), a 2 px mark in the text color at 55 % where an even pace would be.
 - The line under it (caption, under the bar) is muted, or the warning text color with a warning icon when the limit comes before the reset.

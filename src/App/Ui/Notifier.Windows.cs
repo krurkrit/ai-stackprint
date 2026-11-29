@@ -17,9 +17,14 @@ internal static partial class Notifier
     /// </summary>
     internal sealed partial class WindowsToast(INotifier fallback) : INotifier
     {
-        public const string AppId = "AiStackprint.App";
+        /// <summary>The app id the toasts are sent as. Windows keeps the name it first saw for an id, so a changed name needs a new id; the old ones are removed.</summary>
+        public const string AppId = "AiStackprint";
+        private static readonly string[] _oldAppIds = ["AiStackprint.App"];   // Windows showed this id raw instead of "AI Stackprint"
         private const string Classes = @"Software\Classes\";
         private bool _broken;
+
+        /// <summary>The app logo as a PNG: the icon Windows shows for the app id, and the logo on each toast.</summary>
+        public static string IconFile => Path.Combine(DataFolder.Cache, "app-icon.png");
 
         public void Register(bool on)
         {
@@ -45,7 +50,7 @@ internal static partial class Notifier
         [SupportedOSPlatform("windows")]
         private static void Write(string exe)
         {
-            var icon = Path.Combine(DataFolder.Cache, "app-icon.png");
+            var icon = IconFile;
             if (!File.Exists(icon))
             {
                 Directory.CreateDirectory(DataFolder.Cache);
@@ -53,6 +58,7 @@ internal static partial class Notifier
                 app.Save(icon, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
             }
 
+            RemoveOld();
             using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(Classes + @"AppUserModelId\" + AppId))
             {
                 k.SetValue("DisplayName", "AI Stackprint");
@@ -76,8 +82,18 @@ internal static partial class Notifier
                 return;
             }
 
+            RemoveOld();
             Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(Classes + @"AppUserModelId\" + AppId, false);
             Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(Classes + SingleInstance.Protocol, false);
+        }
+
+        [SupportedOSPlatform("windows")]
+        private static void RemoveOld()
+        {
+            foreach (var id in _oldAppIds)
+            {
+                Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(Classes + @"AppUserModelId\" + id, false);
+            }
         }
 
         public void Show(Alert a)
@@ -89,14 +105,13 @@ internal static partial class Notifier
             }
         }
 
-        /// <summary>The toast: title, text, and its buttons as <c>aistackprint:</c> links; clicking the toast itself opens the app's page.</summary>
+        /// <summary>The toast: the app logo (Windows can keep showing an app id's first, empty icon in the header), title, text, and Pause as an <c>aistackprint:</c> link; clicking the toast itself opens the app's page.</summary>
         public static string Xml(Alert a)
         {
             static string E(string s) => SecurityElement.Escape(s);
             var open = E(OpenLink(a.AppId));
-            var actions = (a.Open ? $"<action content=\"Open\" activationType=\"protocol\" arguments=\"{open}\"/>" : "")
-                + (a.Pause ? $"<action content=\"Pause alerts for 1 hour\" activationType=\"protocol\" arguments=\"{E(PauseLink)}\"/>" : "");
-            return $"<toast activationType=\"protocol\" launch=\"{open}\"><visual><binding template=\"ToastGeneric\"><text>{E(a.Title)}</text><text>{E(a.Text)}</text></binding></visual>"
+            var actions = a.Pause ? $"<action content=\"Pause alerts for 1 hour\" activationType=\"protocol\" arguments=\"{E(PauseLink)}\"/>" : "";
+            return $"<toast activationType=\"protocol\" launch=\"{open}\"><visual><binding template=\"ToastGeneric\"><image placement=\"appLogoOverride\" src=\"{E(new Uri(IconFile).AbsoluteUri)}\"/><text>{E(a.Title)}</text><text>{E(a.Text)}</text></binding></visual>"
                 + (actions.Length > 0 ? $"<actions>{actions}</actions>" : "") + "</toast>";
         }
     }
