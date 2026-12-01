@@ -1,0 +1,74 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Graph ideas</title><script src="kit.js"></script></head><body><script>
+// Ideas only, sample data (seeded): new charts drawn from data the app already reads (session logs, usage buckets, model data, the scan).
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const C = t => t.name === "Light" ? ["#1450A0", "#C2410C", "#15803D", "#7E22CE", "#B45309"] : ["#74A8F4", "#FD7E14", "#58DD64", "#C084FC", "#FAB72A"];
+
+// monotone smooth path, as MonotoneCurve in Core
+function smooth(pts) {
+  const n = pts.length, h = [], d = [], m = [];
+  for (let k = 0; k < n - 1; k++) { h[k] = pts[k + 1][0] - pts[k][0]; d[k] = (pts[k + 1][1] - pts[k][1]) / h[k]; }
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let k = 1; k < n - 1; k++) { const p = (d[k - 1] * h[k] + d[k] * h[k - 1]) / (h[k - 1] + h[k]); m[k] = (Math.sign(d[k - 1]) + Math.sign(d[k])) * Math.min(Math.abs(d[k - 1]), Math.abs(d[k]), .5 * Math.abs(p)); }
+  let s = `M${pts[0][0]},${pts[0][1]}`;
+  for (let k = 0; k < n - 1; k++) { const t = h[k] / 3; s += `C${pts[k][0] + t},${pts[k][1] + m[k] * t} ${pts[k + 1][0] - t},${pts[k + 1][1] - m[k + 1] * t} ${pts[k + 1][0]},${pts[k + 1][1]}`; }
+  return s;
+}
+
+function weekdayHours(t) {   // small multiples: tokens by hour of day, one panel per weekday
+  const w = 118, ht = 70;
+  const panel = (day, i) => {
+    const work = i < 5 ? 1 : .25;
+    const pts = Array.from({ length: 13 }, (_, k) => { const hr = k * 2; const v = work * (Math.exp(-((hr - 10.5) ** 2) / 6) + .8 * Math.exp(-((hr - 15.5) ** 2) / 5)) + .05 * rnd(); return [6 + hr / 24 * (w - 12), ht - 10 - v * 48]; });
+    return `<svg width="${w}" height="${ht + 14}" style="overflow:visible"><text x="${w / 2}" y="-4" text-anchor="middle" font-size="11" fill="${t.muted}">${day}</text>
+      <line x1="6" x2="${w - 6}" y1="${ht - 10}" y2="${ht - 10}" stroke="${t.line}"/><path d="${smooth(pts)}" fill="none" stroke="${C(t)[0]}" stroke-width="2"/>
+      ${[0, 12, 24].map(hr => `<text x="${6 + hr / 24 * (w - 12)}" y="${ht + 4}" text-anchor="middle" font-size="9" fill="${t.muted}">${hr}</text>`).join("")}</svg>`;
+  };
+  return card(t, "cpu", "1 · When you work: tokens by hour, per weekday", "", `<div style="display:flex;gap:4px;margin-top:14px">${days.map(panel).join("")}</div>
+    ${cap(t, "Usage page. From the session logs' timestamps (already parsed). Small multiples with the smooth line; shows peaks and quiet days.")}`);
+}
+
+function heat(t) {   // calendar heatmap: cost per day per project
+  const projects = ["shop", "ai-stackprint", "dx1", "notes"], n = 28;
+  const cell = v => { const a = Math.min(1, v); return `<span style="width:15px;height:15px;border-radius:3px;display:inline-block;background:${C(t)[0]};opacity:${v < .05 ? .07 : .15 + a * .85}"></span>`; };
+  return card(t, "layers", "2 · Where it went: cost per project per day", "", `<div style="display:grid;grid-template-columns:100px 1fr;gap:3px 8px;align-items:center;font-size:12px">
+    ${projects.map((p, i) => `<span style="color:${t.muted}">${p}</span><span style="display:flex;gap:3px">${Array.from({ length: n }, (_, k) => cell((k % 7 > 4 ? .1 : 1) * rnd() * (1.2 - i * .25))).join("")}</span>`).join("")}</div>
+    ${cap(t, "Usage page or a project page. Cost by project already exists as totals; per day it becomes a heatmap.")}`);
+}
+
+function strip(t) {   // strip plot: each session a dot, by weekday
+  const w = 420, ht = 150;
+  const dots = days.map((d, i) => Array.from({ length: i < 5 ? 45 : 12 }, () => `<circle cx="${30 + i * 55 + (rnd() - .5) * 26}" cy="${ht - 14 - Math.pow(rnd(), 2.2) * (ht - 30)}" r="2.2" fill="${C(t)[0]}" opacity=".7"/>`).join("")).join("");
+  return card(t, "term", "3 · Every session: length by weekday", "", `<svg width="${w}" height="${ht + 16}">
+    ${[0, .5, 1].map(f => `<line x1="20" x2="${w}" y1="${ht - 14 - f * (ht - 30)}" y2="${ht - 14 - f * (ht - 30)}" stroke="${t.line}"/>`).join("")}
+    ${dots}${days.map((d, i) => `<text x="${30 + i * 55}" y="${ht + 8}" text-anchor="middle" font-size="11" fill="${t.muted}">${d}</text>`).join("")}</svg>
+    ${cap(t, "Logs page. One dot per session (minutes or tokens); a click opens it in the log viewer. Outliers stand out.")}`);
+}
+
+function scatter(t) {   // models: price vs benchmark score, coloured by provider, with a trend line
+  const w = 420, ht = 170, prov = ["Anthropic", "OpenAI", "Google", "Open models"];
+  const pts = Array.from({ length: 40 }, () => { const g = Math.floor(rnd() * 4); const x = rnd(); return [g, x, Math.min(1, .25 + x * .6 + (rnd() - .5) * .25)]; });
+  return card(t, "sparkle", "4 · Models: price against score", "", `<svg width="${w}" height="${ht + 16}">
+    <line x1="30" x2="${w}" y1="${ht}" y2="${ht}" stroke="${t.line}"/><line x1="30" x2="30" y1="0" y2="${ht}" stroke="${t.line}"/>
+    <line x1="30" x2="${w}" y1="${ht - .2 * ht}" y2="${ht - .85 * ht}" stroke="${t.muted}" stroke-width="1.5" opacity=".6"/>
+    ${pts.map(([g, x, y]) => `<circle cx="${30 + x * (w - 40)}" cy="${ht - y * (ht - 10)}" r="4.5" fill="${C(t)[g]}" opacity=".85"/>`).join("")}
+    <text x="${w}" y="${ht + 13}" text-anchor="end" font-size="10" fill="${t.muted}">price per 1M tokens (log) →</text><text x="34" y="10" font-size="10" fill="${t.muted}">↑ benchmark score</text></svg>
+    <div class="sm" style="display:flex;gap:12px;color:${t.muted}">${prov.map((p, i) => `<span style="display:flex;gap:4px;align-items:center"><i style="width:8px;height:8px;border-radius:4px;background:${C(t)[i]}"></i>${p}</span>`).join("")}</div>
+    ${cap(t, "Models page. Model data + Artificial Analysis scores (already downloaded). Points above the line are good value.")}`);
+}
+
+function network(t) {   // network: apps and the skills, plugins and servers they share
+  const apps = [["Claude Code", 210, 95, 30], ["Codex", 90, 60, 20], ["Gemini CLI", 330, 60, 18], ["Cursor", 320, 160, 16]];
+  const things = Array.from({ length: 26 }, (_, i) => { const a = i % 4, b = (i * 7) % 4; return [a, b, 50 + rnd() * 340, 20 + rnd() * 170, 3 + rnd() * 7]; });
+  const lines = things.flatMap(([a, b, x, y]) => [a, b].map(k => `<line x1="${x}" y1="${y}" x2="${apps[k][1]}" y2="${apps[k][2]}" stroke="${t.muted}" opacity=".25"/>`)).join("");
+  return card(t, "globe", "5 · What is shared: apps and their skills, plugins, servers", "", `<svg width="420" height="200">${lines}
+    ${things.map(([a, b, x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${C(t)[a === b ? 3 : 2]}" opacity=".8"/>`).join("")}
+    ${apps.map(([n, x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${C(t)[0]}" opacity=".85"/><text x="${x}" y="${y + r + 12}" text-anchor="middle" font-size="11" fill="${t.text}">${n}</text>`).join("")}
+    <g><rect x="250" y="120" width="130" height="34" rx="17" fill="${t.card}" stroke="${t.text}"/><text x="315" y="141" text-anchor="middle" font-size="11" fill="${t.text}">github MCP · 3 apps</text></g></svg>
+    ${cap(t, "Dashboard or Apps page. From the scan: green = used by several apps, purple = one app. Hover names it.")}`);
+}
+
+page(t => cap(t, `${t.name} · graph ideas · sample data`) +
+  `<div style="display:grid;grid-template-columns:1fr;gap:12px">${weekdayHours(t)}${heat(t)}${strip(t)}${scatter(t)}${network(t)}</div>`, 1000);
+</script></body></html>
