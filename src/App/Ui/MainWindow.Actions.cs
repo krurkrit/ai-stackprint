@@ -189,14 +189,19 @@ internal partial class MainWindow
 
     /// <summary>
     /// The projects' checks, after the dashboard shows (they walk every project folder, and only the Health tile, the badge and the Health page need them).
-    /// A newer scan makes an older run's result stale: it is dropped.
+    /// Until then the last run's results are shown (<see cref="ProjectHealthCache"/>); these are saved for the next start. A newer scan makes an older run's result stale: it is dropped.
     /// </summary>
     private void LoadProjectHealth(List<AppDefinition> defs, List<string> projects) => Fire.Forget(LoadProjectHealthAsync(defs, projects));
 
     private async Task LoadProjectHealthAsync(List<AppDefinition> defs, List<string> projects)
     {
         var run = ++_healthRun;
-        var found = await Task.Run(() => ProjectChecks.ForHealth(defs, projects, PathUtil.Home));
+        var found = await Task.Run(() =>
+        {
+            var f = ProjectChecks.ForHealth(defs, projects, PathUtil.Home);
+            ProjectHealthCache.Save(projects, f);
+            return f;
+        });
         if (run != _healthRun)
         {
             return;

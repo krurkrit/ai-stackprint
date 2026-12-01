@@ -114,4 +114,31 @@ public sealed class ScanCacheTests : IDisposable
         Assert.DoesNotContain(gone.Path, entries);
         Assert.Single(entries, p => p == kept.Path);
     }
+
+    [Fact]
+    public void A_skills_findings_are_kept_until_the_skill_or_its_folder_changes()
+    {
+        var s = Skill("linked", "See [ref](ref.md).\n");
+        Assert.Contains(Health.Compute([s]), i => i.Finding.Text == "Broken link: ref.md");
+
+        File.WriteAllText(Path.Combine(_tmp, "linked", "ref.md"), "Reference.");   // the link target appears: the folder changed
+        Assert.DoesNotContain(Health.Compute([s]), i => i.Finding.Text.StartsWith("Broken link", StringComparison.Ordinal));
+
+        var key = ScanCache.Skills.Keys.Single(k => k.Path == s.Path);
+        ScanCache.Skills[key] = (ScanCache.Skills[key].Folder, [new Finding("From the cache.")]);
+        Assert.Contains(Health.Compute([s]), i => i.Finding.Text == "From the cache.");   // nothing changed: not read again
+    }
+
+    [Fact]
+    public void Saved_skill_findings_are_read_back_on_the_next_run()
+    {
+        var s = Skill("Bad_Name", "Body.\n");
+        var first = Health.Compute([s]).Select(i => i.Finding).ToList();
+        ScanCache.Save(CacheFile);
+        ScanCache.Clear();
+
+        ScanCache.Load(CacheFile);
+        var key = Assert.Single(ScanCache.Skills.Keys, k => k.Path == s.Path);
+        Assert.Equal(first, ScanCache.Skills[key].Found);
+    }
 }

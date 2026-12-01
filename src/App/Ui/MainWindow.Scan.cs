@@ -20,8 +20,6 @@ internal partial class MainWindow
         }
 
         _scanning = true;
-        _s.ProjectHealth = null;
-        RefreshNav();   // the projects' checks run after the dashboard shows
         ProjectFiles.Forget();   // a scan lists each project folder anew
         var defs = SettingsStore.Visible(_s.Defs, _s.Settings);
         var projects = _s.Projects.Where(Directory.Exists).ToList();   // a missing folder is greyed in the menu until relocated or removed
@@ -35,14 +33,16 @@ internal partial class MainWindow
             watch.Restart();
         }   // each step's time, for the --perf run
         var claudeModel = defs.FirstOrDefault(d => d.Id == "claude-code") is { } cd ? Task.Run(() => UsageStats.LastModel(LogReader.Find(cd, projects, usage: true))) : Task.FromResult<string?>(null);   // its window sets the skill-list budget; finding the logs runs beside the scan
-        var r = await Task.Run(() =>
+        var (r, lastProjects) = await Task.Run(() =>
         {
             ScanCache.Load();
+            var last = ProjectHealthCache.Load(projects);
             Step("cache load");
             var c = Scanner.Collect(defs, projects);
             Step("collect");
-            return c;
-        });   // the safety and change results of the last run: only changed files are read again
+            return (c, last);
+        });   // the safety, skill and change results of the last run: only changed files are read again
+        _s.ProjectHealth = lastProjects;   // the projects' checks of the last run until they are checked again after the dashboard shows; null (no count yet) when a project is new
         _s.Items = r.Items;
         _s.Apps = r.Apps;
         var items = _s.Items;

@@ -1,6 +1,9 @@
 // Copyright (c) AI Stackprint contributors.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+using System.Security.Cryptography;
+using System.Text;
+
 using AiStackprint.Models;
 
 namespace AiStackprint.Services;
@@ -23,19 +26,17 @@ public static class Health
     public static List<HealthIssue> Compute(IReadOnlyList<Item> items, string? claudeModel)
     {
         var res = new List<HealthIssue>();
+        var listings = new Dictionary<string, Listing>(StringComparer.Ordinal);
         foreach (var s in items.Where(i => i.Kind == "Skill"))
         {
-            SkillDoc doc;
-            try { doc = SkillDoc.Read(s.Path); }
+            Finding[] found;
+            try { found = Checked(s.Path, listings); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
                 res.Add(new("Skills", s.Name, s.App, new("Cannot read: " + e.Message), s));
                 continue;
             }
-            foreach (var f in SkillCheck.Check(s.Path, doc))
-            {
-                res.Add(new("Skills", s.Name, s.App, f, s));
-            }
+            res.AddRange(found.Select(f => new HealthIssue("Skills", s.Name, s.App, f, s)));
         }
         foreach (var g in items.Where(i => i.Kind == "Skill").GroupBy(i => (i.App, i.Name)).Where(g => g.Select(i => i.Level).Distinct().Count() > 1))
         {
@@ -82,6 +83,33 @@ public static class Health
     }
 
     public static List<HealthIssue> Compute(IReadOnlyList<Item> items) => Compute(items, null);
+
+    private sealed record Listing(string Hash, List<(string Rel, long Size, long Ticks)> Files);
+
+    /// <summary>
+    /// A skill's findings from the scan cache while neither the file nor its folder changed (links and nested references depend on the other files);
+    /// otherwise read and checked again. Each folder is listed once per run.
+    /// </summary>
+    private static Finding[] Checked(string path, Dictionary<string, Listing> listings)
+    {
+        var dir = Path.GetDirectoryName(path) ?? "";
+        if (!listings.TryGetValue(dir, out var l))
+        {
+            var files = SkillDoc.Entries(dir);
+            var text = new StringBuilder();
+            foreach (var (rel, size, ticks) in files)
+            {
+                text.Append(rel).Append('|').Append(size).Append('|').Append(ticks).Append('/');
+            }
+
+            listings[dir] = l = new(Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())))[..32], files);
+        }
+
+        var name = Path.GetFileName(path);
+        var entry = l.Files.Find(f => f.Rel.Equals(name, StringComparison.OrdinalIgnoreCase));
+        var stamp = entry.Rel != null ? new FileStamp(path, entry.Size, entry.Ticks) : ScanCache.Stamp(path, new FileInfo(path).Length);   // not in the listing (over its limit): asked for itself
+        return ScanCache.Skill(stamp, l.Hash, () => [.. SkillCheck.Check(path, SkillDoc.Read(path))]);
+    }
 
     private static int Rank(string level)
     {
