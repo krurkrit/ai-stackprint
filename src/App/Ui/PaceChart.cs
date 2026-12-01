@@ -23,6 +23,7 @@ internal sealed partial class PaceChart : Control
     /// <summary>The "Now" line is a faint guide; the legend draws its key the same.</summary>
     public const double NowOpacity = 0.5;
     private const double TipPad = 8, TipGap = 12;
+    private const double FlatMin = 24;   // a value that lasts this many pixels or more is drawn flat (idle); shorter repeats are joined to the next value
 
     /// <summary>Height for a width (the example's 680 × 300), between <see cref="Heights.Chart"/> and <see cref="MaxHeightFor"/>.</summary>
     private const double Aspect = 300.0 / 680, MaxHeightFor = 360;
@@ -221,9 +222,10 @@ internal sealed partial class PaceChart : Control
         using (var g = geo.Open())
         {
             g.BeginFigure(new Point(X(measured[0].At), Y(measured[0].Used)), false);
-            foreach (var p in measured.Skip(1))
+            var steps = MonotoneCurve.Steps([.. measured.Select(p => (X(p.At), Y(p.Used)))], FlatMin);   // whole-percent readings: join where the value changes, not every repeat
+            foreach (var s in MonotoneCurve.Segments(steps))
             {
-                g.LineTo(new Point(X(p.At), Y(p.Used)));
+                g.CubicBezierTo(new Point(s.C1X, s.C1Y), new Point(s.C2X, s.C2Y), new Point(s.X, s.Y));   // smooth, but never above or below the readings it joins
             }
 
             g.EndFigure(false);

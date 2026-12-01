@@ -94,6 +94,39 @@ public sealed class LimitPaceViewTests : IDisposable
         }
     }
 
+    [AvaloniaFact]
+    public void Whole_percent_readings_every_two_minutes_draw_one_smooth_line()
+    {
+        // As providers report it: whole percents, a reading every 2 minutes while working (9–12 and 14–18), none at night
+        var now = DateTime.Now;
+        var reset = now.AddHours(81);
+        var s = new AppState();
+        var x = new Ctx(s, new Window(), _ => { }, () => { }) { Limits = new LimitsService(() => s.Settings, new LimitHistory(Path.Combine(_tmp, "real.json"))) };
+        var used = 4.0;
+        for (var t = now.Date.AddDays(-3); t <= now; t = t.AddMinutes(2))
+        {
+            if (t.Hour is (>= 9 and < 12) or (>= 14 and < 18))
+            {
+                used += 0.035 + 0.03 * Math.Sin(t.Minute / 9.0);
+                x.Limits.History.Add(_claude.Id, new LimitReading(t, [new LimitWindow("Weekly", Math.Floor(used), reset)]), now);
+            }
+        }
+
+        List<LimitWindow> last = [new LimitWindow("Weekly", Math.Floor(used), reset)];
+        var w = Ui.Show(new Border { Child = LimitsView.Pace(x, _claude, new LimitSnapshot("Max", last, now)), Padding = new Thickness(Space.XXL) }.Themed(Border.BackgroundProperty, W.Surface));
+        var frame = w.CaptureRenderedFrame();
+        Assert.NotNull(frame);
+        if (_out != null)
+        {
+            Directory.CreateDirectory(_out);
+#pragma warning disable CS0618 // Save(path) writes a PNG; see ScreenshotTests.Shot
+            frame.Save(Path.Combine(_out, "feature-limit-pace-readings-light.png"));
+#pragma warning restore CS0618
+        }
+
+        w.Close();
+    }
+
     [AvaloniaTheory]
     [InlineData("", 81)]
     [InlineData("-week-resets", 1)]   // the week resets an hour from now, inside this 5-hour window: a "Weekly reset" line
