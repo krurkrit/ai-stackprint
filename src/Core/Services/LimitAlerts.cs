@@ -46,7 +46,7 @@ public sealed class LimitAlerts
 
         var pace = LimitPacing.Compute(now, history, nowLocal);
         var due = new List<Alert>();
-        Short(appId, app, now, prev, pace, s, due);
+        Short(appId, app, now, pace, s, due);
         if (pace != null)
         {
             Long(appId, app, pace, nowLocal, s, due);
@@ -69,29 +69,41 @@ public sealed class LimitAlerts
         return pausedUntilUtc is { } p && p > nowUtc ? [] : send;
     }
 
-    /// <summary>A short window crossing a threshold upward since the last reading (a new window starts at 0). Only the highest one crossed is sent.</summary>
-    private static void Short(string appId, string app, LimitSnapshot now, List<LimitWindow>? prev, LimitPace? pace, Settings s, List<Alert> due)
+    /// <summary>
+    /// A short window (5-hour) at or over a threshold while it is ahead of its even pace, so it would fill before it resets; the highest such threshold,
+    /// once per window. Near the end of a window, use over 80 % is normal and resets before it runs out: no alert then.
+    /// </summary>
+    private static void Short(string appId, string app, LimitSnapshot now, LimitPace? pace, Settings s, List<Alert> due)
     {
         foreach (var w in now.Windows.Where(w => w.ResetsAt != null && LimitPacing.Length(w.Name) is { } l && l < TimeSpan.FromDays(1)))
         {
-            var before = prev?.FirstOrDefault(p => p.Name == w.Name && p.ResetsAt is { } r && (r - w.ResetsAt!.Value).Duration() < _sameReset)?.UsedPercent ?? 0;
-            var crossed = s.AlertShortAt.Where(t => t > 0 && w.UsedPercent >= t && before < t).DefaultIfEmpty(0).Max();
+            var length = LimitPacing.Length(w.Name)!.Value;
+            var even = Math.Clamp(100 * (1 - (w.ResetsAt!.Value - now.FetchedAt) / length), 0, 100);
+            var crossed = w.UsedPercent > even ? s.AlertShortAt.Where(t => t > 0 && w.UsedPercent >= t).DefaultIfEmpty(0).Max() : 0;
             if (crossed == 0)
             {
                 continue;
             }
 
-            var reset = w.ResetsAt!.Value;
+            var reset = w.ResetsAt.Value;
             var full = pace?.Short is { } sh && sh.Name == w.Name && sh.FullAt is { } f && f < reset ? f : (DateTime?)null;
             due.Add(new(AlertKind.ShortNearlyFull, $"short|{appId}|{w.Name}|{Hour(reset)}|{crossed}", appId, $"{app}: {w.Name} limit at {Math.Round(w.UsedPercent):0}%",
                 full is { } at ? $"Full about {WidgetRows.Time(at)} at this pace. It resets at {WidgetRows.Time(reset)}." : $"It resets at {WidgetRows.Time(reset)}.", true));
         }
     }
 
+    /// <summary>
+    /// "Runs out early" needs the window's use ahead of the even pace now (the pace chart's line above its even-pace line) and a day of the window gone:
+    /// a burst at the start of a week, stretched over the whole week, said it would run out while the use was still at or under the even pace.
+    /// </summary>
+    public static readonly TimeSpan EarlyAfter = TimeSpan.FromDays(1);
+
     private static void Long(string appId, string app, LimitPace pace, DateTime nowLocal, Settings s, List<Alert> due)
     {
         var name = WidgetRows.Lower(pace.Name);
-        if (s.AlertEarlyHours > 0 && pace.FullAt is { } full && pace.End - full >= TimeSpan.FromHours(s.AlertEarlyHours))
+        var even = 100 * (pace.Now - pace.Start) / (pace.End - pace.Start);
+        if (s.AlertEarlyHours > 0 && pace.Now - pace.Start >= EarlyAfter && pace.Used > even
+            && pace.FullAt is { } full && pace.End - full >= TimeSpan.FromHours(s.AlertEarlyHours))
         {
             due.Add(new(AlertKind.RunsOutEarly, $"early|{appId}|{pace.Name}|{nowLocal:yyyyMMdd}", appId, $"{app}: {name} limit runs out early",
                 $"At this pace it's reached {WidgetRows.Day(full)}, {Span(pace.End - full)} before the reset. Slow to {PerDay(pace)}% a day to last.", false));

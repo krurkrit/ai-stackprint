@@ -31,6 +31,20 @@ public class LimitPaceTests
         Assert.Equal(minutes, LimitPacing.Length(name)?.TotalMinutes);
 
     [Fact]
+    public void The_windows_to_show_go_biggest_first_and_the_biggest_is_paced_by_default()
+    {
+        var snap = new LimitSnapshot(null,
+        [
+            new("5-hour", 20, _five), new("Weekly · Sonnet", 30, _weekly), new("Daily", 5, _now.Date.AddDays(1)), new("Weekly", 10, _weekly),
+            new("Premium requests", 50, _weekly), new("90-minute", 1, null)   // no known length, no reset: not shown
+        ], _now);
+
+        Assert.Equal(["Weekly", "Weekly · Sonnet", "Daily", "5-hour"], LimitPacing.Windows(snap));
+        Assert.Equal("Weekly", LimitPacing.Compute(snap, [], _now)!.Name);
+        Assert.Equal("Daily", LimitPacing.Compute(snap, [], _now, "Daily")!.Name);
+    }
+
+    [Fact]
     public void Running_hot_reaches_the_limit_before_the_reset_and_the_5_hour_window_before_it_resets()
     {
         List<LimitReading> history = [At(15, 40, day: 11), At(12, 60, 0), At(13, 62, 25), At(14, 64, 50)];
@@ -50,6 +64,24 @@ public class LimitPaceTests
         Assert.Equal(_now.Date.AddHours(16), s.FullAt);   // 75 % in 3 hours: 100 % after 4
         Assert.Equal(8, s.Share!.Value, 6);   // weekly rose 6 while the 5-hour rose 75
         Assert.Equal((60.0, 68.0), s.Line(66));
+        var (from, to) = s.WeeklyLine(66, p.Start, p.End)!.Value;   // the week was at 60 % when the window started, its even pace 50 %
+        Assert.Equal((50 - 60) / 8.0 * 100, from, 6);
+        Assert.Equal((89.0 / 168 * 100 - 60) / 8 * 100, to, 6);
+    }
+
+    [Fact]
+    public void The_5_hour_window_has_its_own_pace_over_the_whole_window_so_far()
+    {
+        List<LimitReading> history = [At(15, 40, day: 11), At(12, 60, 0), At(13, 62, 25), At(14, 64, 50)];
+        var p = LimitPacing.Compute(Snap(At(15, 66, 75)), history, _now, "5-hour")!;
+
+        Assert.Equal(("5-hour", _now.Date.AddHours(12), _five), (p.Name, p.Start, p.End));
+        Assert.Equal(60, p.PaceNow, 6);   // 3 of 5 hours gone
+        Assert.Equal(25, p.PerHour, 6);   // 75 % in 3 hours
+        Assert.Equal(_now.Date.AddHours(16), p.FullAt);
+        Assert.Equal([0.0, 25, 50, 75], p.Points.Select(v => v.Used));
+        Assert.Null(p.Short);
+        Assert.Null(LimitPacing.Compute(Snap(At(18, 66, 75)), history, _now.AddHours(3), "5-hour"));   // it reset at 17:00: no window until the next use
     }
 
     [Fact]

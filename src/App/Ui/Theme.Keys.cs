@@ -69,7 +69,7 @@ internal static partial class Theme
             d["AccentFillColor" + name + "Brush"] = B(A(primary, alpha));
         }
 
-        // Charts: the 8 series colors, W.ChartKey(1) to (8). The token series, categories and levels each keep their own slot, so a color always means the same thing.
+        // Charts: the 8 series colors, W.ChartKey(1) to (8). Breakdowns take them by rank (W.RankKeys); levels keep their own slot, as on their chips.
         var chart = p == _dark ? DarkChart : LightChart;
         for (var i = 0; i < chart.Length; i++)
         {

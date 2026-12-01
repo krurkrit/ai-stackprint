@@ -60,11 +60,24 @@ internal static partial class W
     /// <summary>Series colors in a chart (<see cref="Theme.LightChart"/>): past these, series are "Other".</summary>
     public const int ChartSlots = 8;
 
-    /// <summary>
-    /// Chart color of series <paramref name="slot"/> (1 to <see cref="ChartSlots"/>), given by the thing the series is, never by its rank, so a filter
-    /// does not repaint it; past the last slot the muted gray of "Other".
-    /// </summary>
+    /// <summary>Chart color of series <paramref name="slot"/> (1 to <see cref="ChartSlots"/>); past the last slot the muted gray of "Other".</summary>
     public static string ChartKey(int slot) => slot is >= 1 and <= ChartSlots ? $"Ap.Chart.{slot}" : Muted;
+
+    /// <summary>
+    /// Chart colors by rank: the largest value gets chart color 1, the next color 2, and so on (ties keep their order); past
+    /// <see cref="ChartSlots"/>, the muted gray of "Other". The result is in the order of <paramref name="values"/>.
+    /// </summary>
+    public static string[] RankKeys(IReadOnlyList<double> values)
+    {
+        var keys = new string[values.Count];
+        var rank = 0;
+        foreach (var i in Enumerable.Range(0, values.Count).OrderByDescending(i => values[i]).ThenBy(i => i))
+        {
+            keys[i] = ChartKey(++rank);
+        }
+
+        return keys;
+    }
 
     /// <summary>A branch in the log graph: Main in muted gray, sub-agent n in chart slot n, past the last slot gray too (each has its name on its chip).</summary>
     public static string AgentKey(int agent) => agent == 0 ? Muted : ChartKey(agent);

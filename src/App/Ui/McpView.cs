@@ -17,7 +17,7 @@ namespace AiStackprint.Ui;
 internal class McpView(Ctx x)
 {
     private string _query = "";
-    private readonly HashSet<string> _offApps = [], _offLevels = [], _offTypes = [], _offStatus = [];
+    private readonly HashSet<string> _offApps = [], _offLevels = [], _offProjects = [], _offTypes = [], _offStatus = [];
     private FilterBar<McpServer>? _bar;
     private ContentControl _table = new();
     private TextBox? _box;
@@ -43,6 +43,7 @@ internal class McpView(Ctx x)
         });
         _bar.Add("App", _offApps, s => s.Apps, x.AppName, vs => vs.OrderBy(x.AppName, StringComparer.OrdinalIgnoreCase));
         _bar.Add("Level", _offLevels, s => [s.Level], order: vs => Levels.Order.Where(vs.Contains));
+        ProjectField.Add(_bar, _offProjects, s => s.Project);
         _bar.Add("Type", _offTypes, s => [s.Kind]);
         _bar.Add("Status", _offStatus, s => [s.Warn ? "Warning" : "OK"], order: vs => vs.OrderByDescending(v => v == "OK"));
         return _bar;

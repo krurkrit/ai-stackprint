@@ -36,10 +36,13 @@
   "widgetEnabled": false,            // show the usage widget (remembered: it shows at the next start too, at login as well)
   "widgetOnTop": true,               // the widget stays above other windows
   "widgetOpacity": 80,               // the widget card's background opacity, 30 to 100 percent (text, bars and border stay solid)
+  "widgetTheme": "App",              // App (the same as the main window) | Light | Dark: the widget's own theme
+  "widgetBackground": "",            // the widget card's background as #RRGGBB; empty: its theme's card color
+  "widgetText": "",                  // the widget's text as #RRGGBB (muted text and the border are made from it); empty: its theme's text color
   "widgetShow": {},                  // app id → limit windows the widget shows; an app missing shows all its windows, an empty list none
   "alertsEnabled": true,             // system notifications about limits (while the tray is on or the window is open)
-  "alertShortAt": [80, 95],          // short-window (5-hour) percents that alert, crossed upward; [] = off
-  "alertEarlyHours": 12,             // "runs out early" when the long window fills this many hours or more before its reset; 0 = off
+  "alertShortAt": [80, 95],          // short-window (5-hour) percents that alert while ahead of its even pace (it would fill before it resets), once each per window; [] = off
+  "alertEarlyHours": 12,             // "runs out early" when the long window fills this many hours or more before its reset, while ahead of the even pace; 0 = off
   "alertReset": true,                // alert when a long (weekly) window resets
   "alertLeftHours": 24,              // "usage left": this many hours before the long window's reset; 0 = off
   "alertLeftPercent": 25,            // ...when more than this percent would be left at the reset

@@ -10,7 +10,7 @@ using static AiStackprint.Ui.W;
 namespace AiStackprint.Ui;
 
 /// <summary>
-/// The filters of a list of skills, plugins or commands and agents, as a <see cref="FilterBar{T}"/>: App (when the list has several), Level, Type (commands and agents),
+/// The filters of a list of skills, plugins or commands and agents, as a <see cref="FilterBar{T}"/>: App (when the list has several), Level, Project, Type (commands and agents),
 /// and for skills Invoked by and From with Group by toggles for both. Shared by the Skills, Plugins and Commands &amp; Agents pages and an app's Skills section.
 /// The filters and grouping stay while the app runs.
 /// </summary>
@@ -18,7 +18,7 @@ internal sealed class SkillFilter
 {
     private const string ByInvoked = "invoked", ByFrom = "from";
     private static readonly string[] _invokedValues = ["Agent only", "User only", "Agent and User"];
-    private readonly HashSet<string> _offApps = [], _offLevels = [], _offInvoked = [], _offFrom = [];   // unchecked values; empty = all
+    private readonly HashSet<string> _offApps = [], _offLevels = [], _offProjects = [], _offInvoked = [], _offFrom = [];   // unchecked values; empty = all
     private readonly HashSet<string> _group = [], _collapsed = [];
     private readonly bool _skill;
 
@@ -41,6 +41,7 @@ internal sealed class SkillFilter
         }
 
         Bar.Add("Level", _offLevels, i => [i.Level], order: vs => Levels.Order.Where(vs.Contains));   // highest priority first
+        ProjectField.Add(Bar, _offProjects, i => i.Project);
         if (_skill)
         {
             Bar.Add("Invoked by", _offInvoked, i => [SkillMatch.Label(i)], order: vs => _invokedValues.Where(vs.Contains));

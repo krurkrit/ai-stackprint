@@ -143,21 +143,21 @@ Danger text and mark are one color in each theme. A strong red cannot reach 7:1 
 
 Rules:
 - Slot N is series N, in order; never reordered or cycled.
-- A series' color follows the thing it shows, not its rank, so a filter or a new period never repaints it:
-  - token series In/Out/Write/Read: slots 1–4 (`ChartIn` …);
-  - levels System, Local, Project, User: slots 1–4 (the user may override them);
-  - app categories: the slot of their place in `Theme.Categories` (agent 1 … custom 7), whatever order the chart lists them in;
+- A breakdown is colored by rank (`W.RankKeys`): the largest gets slot 1, the next slot 2, and so on, so the palette is always used in order; a new period or filter can repaint it:
+  - every Dashboard chart: apps by category, the Plugins, Skills and Servers tiles (levels too), plugins and skills by app (by level), and skills or plugins per author (only the Health tile's warnings keep the warning mark);
+  - the Usage page's apps (most tokens first) and an app's token types (In/Out/Write/Read, most in the period first).
+- Some series keep a fixed slot, because the color names the thing everywhere:
+  - levels System, Local, Project, User: slots 1–4, as on the level chips (the user may override them), except on the Dashboard, which ranks them;
+  - the limit pace chart: the week in slot 1, the 5-hour window in slot 2, in both views;
   - log-graph sub-agent n: slot n (`W.AgentKey`);
-  - Usage page apps: the slot an app takes the first time it shows (largest first), kept while the app runs;
-  - models compared: their slot in the comparison (1–4);
-  - otherwise the order the legend lists them (invoked by: 1–3, Skills/Plugins: 1–2, a single series: 1).
+  - models compared: their slot in the comparison (1–4).
 - More than 8 series: the rest are "Other" in muted gray (`W.ChartKey` past 8, an unknown category, sub-agent 9 and up). Never a new hue.
 - Color is never the only cue: each chart has a legend, labels, markers or dashes.
 - Text always uses the text tokens, never a series color. Light slot 5 is only 3.1:1 on the card.
 - What `dataviz`'s palette validator says about it: neighbours stay ≥ 19 ΔE apart for normal vision. For color-blind readers the closest pairs are light 2/3 (6.6, protan) and dark 7/8 (7.6, deutan), so legends and labels matter there. The validator's own bands also flag light slot 6 (chroma .095) and dark slots for their lightness.
 
-**Limit pace chart** (`PaceChart`, `LimitsView.Pace`): three stat cards (label, figure in `Title` size, one line with a mark: success dot, info icon or warning icon) on the hover tint, a legend that draws each line's style, then the chart (680 × 300 proportions, 240 to 360 tall).
-- Your use: chart slot 1, solid; its forecast: slot 1, dotted; the weekly even pace: muted gray, dashed, 1 px (both pace lines are thin guides), like the "Now" line (a guide, not a series); the 5-hour pace: warning mark, finely dotted, running one window before and one after its band at the same slope (three band widths, clipped at the plot) so it stands out, with its window as a band of the same color (by choice: the limit you hit first; the one series in a status color), and the "Limit" point in it too; "Reset" at the end of the weekly pace line (100 % at the right end): above it, under the 5-hour name, or under the line when the "Limit" time is there.
+**Limit pace chart** (`PaceChart`, `LimitsView.Pace`): a Weekly / 5-hour switch (`W.Segmented`, at the left of the legend's line through `W.LegendRow`, remembered per app for the run; every window with a known length, biggest first, when there are more) zooms the chart to the current 5-hour window on its own scale (100 % = its quota; times without the day), with the weekly pace put on that scale (up to the week's reset; a muted note at the bottom right or top left when it is off the scale); the cards stay weekly. Both views have the same legend, in this order: Now, the use (Weekly use / 5-hour use), Weekly pace, 5-hour pace, Forecast. Faint dotted lines at each midnight (each hour in the 5-hour view), from 0 up to the 100 % line. No reset lines (the right end is the reset), except in the 5-hour view when the 5-hour window ends after the week resets: a dashed vertical "Weekly reset" line (`ResetDash`) from 0 up to the 100 % line, never above it. In the weekly view the 5-hour pace starts one window before its band and runs on until it reaches 100 % of the week (full windows nonstop), clipped at the end. Three stat cards (label, figure in `Title` size, one line with a mark: success dot, info icon or warning icon) on the hover tint, a legend that draws each line's style, then the chart (680 × 300 proportions, 240 to 360 tall).
+- The same colors in both views: your use, "Now" and the forecast and the weekly pace in chart slot 1 (`UseKey`, `WeekKey`); the 5-hour pace and its band in slot 2 (`FiveKey`). The line says what: use solid, pace dashed and thin (`PaceDash`, 1 px), forecast dotted. The "Limit" point in the warning mark; "Reset" at the end of the even pace line (100 % at the right end): above it, under the 5-hour name, or under the line when the "Limit" time is there.
 - A card's success dot sits in a box as tall as an icon, so it lines up with the first line of text.
 - Every series also has a legend or a label, so color is never the only cue.
 
@@ -186,7 +186,7 @@ Built in `W` (`Widgets*.cs`); use these instead of building the same thing again
 - **Dots** (`W.Dot`, `W.DotText`): `Sizes.Dot`, sitting on the text baseline.
 - **Charts**: bars use `Sizes.Bar` and `Radius.S`; series colors are the chart palette (`W.ChartKey`, see Color above); status colors are never series. The donut (`PieChart`) animates in once and when its values change.
 
-**Usage widget** (`UsageWidget`, docs/mockups/tray-widget.png): a card of the surface color whose background alone takes `widgetOpacity` (text, bars, icons and the 1 px border stay solid; opaque under the pointer, over `Duration.Fast`), `Radius.L`, padding 10 / 12 / 12; as wide as its longest line (`SizeToContent`), the bars at least `Widths.WidgetBar` and taking the rest.
+**Usage widget** (`UsageWidget`, docs/mockups/tray-widget.png): a card of the surface color (or the widget's own Background; its own Text color makes muted text at 75 % and the border at 20 %) whose background alone takes `widgetOpacity` (text, bars, icons and the 1 px border stay solid; opaque under the pointer, over `Duration.Fast`), `Radius.L`, padding 10 / 12 / 12; as wide as its longest line (`SizeToContent`), the bars at least `Widths.WidgetBar` and taking the rest.
 - Its settings and the tray menu's Settings use `WidgetCard`: the widget's padding, corner and 24 px ×, a `Small` emphasis title, `Small` labels and check boxes, `Caption` muted headings; not a dialog's title and padding.
 - Place: the first time, the top right of the main screen, `Space.XL` from its edges; then where it was left (`WidgetPlacement`). Its gear's settings open over it, their top corner on the widget's top corner on the side it is near (right half: right corners), growing inward. The tray menu's Settings window sits with its card's bottom and right borders `Sizes.ScreenEdge` from the work area's bottom right corner.
 - Header: `Updated HH:mm` (the newest reading; times are rounded to the minute) in caption, muted; gear and × at `IconSize.XS` in 24 px buttons.

@@ -11,8 +11,8 @@ using static AiStackprint.Ui.W;
 
 namespace AiStackprint.Ui;
 
-/// <summary>One app: status, instruction/settings files with preview, plugins and skills with add/remove.</summary>
-internal class AppDetailView(Ctx x)
+/// <summary>One app: status, instruction/settings files with preview, plugins and skills with add/remove; or, opened from Usage, its limits and usage.</summary>
+internal partial class AppDetailView(Ctx x)
 {
     private string? _preview;   // config file shown in the viewer/editor (click a row)
     private readonly UsageCard.Prefs _usage = new();
@@ -22,7 +22,10 @@ internal class AppDetailView(Ctx x)
     private string? _skillsApp;   // app the skill filters belong to: reset when another app opens
     private string _skillQuery = "";
 
-    /// <summary>The page of <paramref name="appId"/>; <paramref name="parent"/> is the page it was opened from, named first in the title (Apps or Usage).</summary>
+    /// <summary>
+    /// The page of <paramref name="appId"/>: from Apps (<c>App:&lt;id&gt;</c>) its files, plugins and skills (no usage: that is on the Usage page);
+    /// from Usage (<c>Usage:&lt;id&gt;</c>) only its limits and usage (<see cref="UsagePage"/>).
+    /// </summary>
     public Control Build(string appId, string parent = "Apps")
     {
         if (x.S.Def(appId) is not { } d)
@@ -30,9 +33,14 @@ internal class AppDetailView(Ctx x)
             return Page(Txt("This app is hidden or no longer defined.", TextSize.Body, false, Muted));
         }
 
+        if (parent == "Usage")
+        {
+            return UsagePage(d);
+        }
+
         var info = x.Info(appId);
         var items = x.S.Items.Where(i => i.App == appId).ToList();
-        return Page(Header(d, info, parent), LimitsView.Card(x, d), Usage(d), Configs(items), Plugins(d, items), Skills(d, items));
+        return Page(Header(d, info, parent), Configs(d, items), Plugins(d, items), Skills(d, items));
     }
 
     public static string LevelLabel(Item i) => i.Level is "Project" or "Local" && i.Project != null ? $"{i.Level} · {Ctx.ProjectName(i.Project)}" : i.Level;
@@ -112,35 +120,6 @@ internal class AppDetailView(Ctx x)
         return sp;
     }
 
-    /// <summary>Usage card for apps whose session logs have a usage parser; nothing for the others.</summary>
-    private Control Usage(AppDefinition d) => UsageCard.Supports(d) ? new UsageCard(x, d, _usage).Build() : new Panel();
-
-    private Border Configs(List<Item> items)
-    {
-        var cfg = items.Where(i => i.Kind == "Config").OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase).ThenBy(i => Levels.Rank(i.Level)).ToList();
-        var rows = cfg.Select(i => new TableRow(
-        [
-            Txt(i.Name, TextSize.Body, true), LevelCell(i), Txt(i.Description, TextSize.Small), HoldsCell.For(x, i), Mono(i.Path, TextSize.Caption),
-            Row(IconBtn("open", "Open file", () => PathUtil.OpenFile(i.Path)), IconBtn("folder_open", "Open folder", () => PathUtil.OpenFolder(i.Path)), IconBtn("copy", "Copy path", () => Toast.Copy(x.Owner, i.Path)))
-        ], () =>
-        {
-            _preview = _preview == i.Path ? null : i.Path;
-            x.Go("App:" + i.App);
-        }, _preview == i.Path));
-        var body = new StackPanel
-        {
-            Spacing = Space.L,
-            Children = { Table.Build([Cols.Name("File", "1.2*"), Cols.Level(), Cols.Type(), new Col("Holds", "1.6*"), Cols.Path(), Cols.Actions()], rows,
-            "No instruction or settings files found. Add project folders to see project files.") }
-        };
-        if (_preview != null && cfg.Any(i => i.Path == _preview))
-        {
-            body.Children.Add(new ConfigPanel(x, _preview));
-        }
-
-        return Section("document", "Instructions & settings", body);
-    }
-
     private Control Plugins(AppDefinition d, List<Item> items)
     {
         var plugins = items.Where(i => i.Kind == "Plugin").OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase).ThenBy(i => Levels.Rank(i.Level)).ToList();
@@ -167,6 +146,8 @@ internal class AppDetailView(Ctx x)
         _skillFilter?.Leave();
         _skillFill = () => { };
         _skillSearch = null;
+        _configBar?.Leave();
+        _configFill = () => { };
     }
 
     private Border Skills(AppDefinition d, List<Item> items)
@@ -193,7 +174,7 @@ internal class AppDetailView(Ctx x)
         ], () => x.Open(s));
         var cols = new[] { Cols.Name("Skill", "2.6*"), Cols.Level(), Cols.Type("Invoked by", HeaderHelp.InvokedBy), new Col("From", ".9*"), Cols.Actions() };
         var body = new ContentControl();
-        void Fill()   // re-renders only the table, so the Usage card above is not recalculated and the tool bar keeps its focus and open menu
+        void Fill()   // re-renders only the table, so the tool bar keeps its focus and open menu
         {
             if (skills.Count == 0)
             {

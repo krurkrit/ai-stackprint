@@ -28,6 +28,11 @@ public class Settings
     public bool WidgetEnabled { get; set; }
     public bool WidgetOnTop { get; set; }
     public int WidgetOpacity { get; set; }
+    /// <summary>The widget's theme: "App" (the same as the main window), "Light" or "Dark".</summary>
+    public string WidgetTheme { get; set; } = "";
+    /// <summary>The widget card's background and its text, as #RRGGBB; empty: the widget theme's own.</summary>
+    public string WidgetBackground { get; set; } = "";
+    public string WidgetText { get; set; } = "";
     public Dictionary<string, List<string>> WidgetShow { get; set; } = [];
     public bool AlertsEnabled { get; set; }
     public List<int> AlertShortAt { get; set; } = [];

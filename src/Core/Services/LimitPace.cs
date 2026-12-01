@@ -17,6 +17,22 @@ public record ShortPace(string Name, DateTime Start, DateTime End, double Used, 
 {
     /// <summary>The pace line of the short window on the long window's scale: from its start to its end, rising by <see cref="Share"/>.</summary>
     public (double From, double To)? Line(double longUsed) => Share is { } s ? (longUsed - Used / 100 * s, longUsed - Used / 100 * s + s) : null;
+
+    /// <summary>
+    /// The long window's even pace on this window's scale (100 % = its quota), at its start and at its reset: the 5-hour view's weekly pace line.
+    /// Above 0 at the start: the week was behind its even pace, and that much of this window is in hand; null until <see cref="Share"/> is known.
+    /// </summary>
+    public (double From, double To)? WeeklyLine(double longUsed, DateTime longStart, DateTime longEnd)
+    {
+        if (Share is not { } s || s <= 0 || longEnd <= longStart)
+        {
+            return null;
+        }
+
+        var atStart = longUsed - (Used / 100 * s);   // the week's use when this window started
+        double Even(DateTime t) => 100 * (t - longStart) / (longEnd - longStart);
+        return ((Even(Start) - atStart) / s * 100, (Even(End) - atStart) / s * 100);
+    }
 }
 
 /// <summary>
@@ -35,7 +51,10 @@ public record LimitPace(string Name, DateTime Start, DateTime End, DateTime Now,
 /// <summary>Works out <see cref="LimitPace"/> from the latest reading and the history (<see cref="LimitHistory"/>).</summary>
 public static partial class LimitPacing
 {
-    /// <summary>The recent pace is taken over the last 24 hours of readings; with less than 3 hours of them, over the whole window so far.</summary>
+    /// <summary>
+    /// The recent pace is taken over the last 24 hours of readings (a window shorter than that: all of it); with less than 3 hours of them
+    /// (a tenth of a shorter window), over the whole window so far.
+    /// </summary>
     private static readonly TimeSpan _recent = TimeSpan.FromHours(24), _minSpan = TimeSpan.FromHours(3), _sameReset = TimeSpan.FromHours(1);
 
     /// <summary>Short-window rises (in percent) needed before its share of the long window is trusted.</summary>
@@ -57,14 +76,25 @@ public static partial class LimitPacing
         _ => null
     };
 
+    /// <summary>
+    /// The windows the pace chart can show (a known length and reset), biggest first: longest first, the plain "Weekly" before other weekly windows,
+    /// then by name; the first is the one <see cref="Compute"/> picks when no window is named.
+    /// </summary>
+    public static List<string> Windows(LimitSnapshot latest) =>
+        [.. latest.Windows.Where(w => w.ResetsAt != null && Length(w.Name) != null).Select(w => w.Name).Distinct()
+            .OrderByDescending(Length).ThenByDescending(n => n == "Weekly").ThenBy(n => n, StringComparer.Ordinal)];
+
     [GeneratedRegex(@"^(\d+)-minute$")]
     private static partial Regex Minutes();
 
-    /// <summary>The pace of <paramref name="latest"/>'s longest window with a known length and reset (the plain "Weekly" first); null when it has none.</summary>
-    public static LimitPace? Compute(LimitSnapshot latest, IReadOnlyList<LimitReading> history, DateTime now)
+    /// <summary>
+    /// The pace of <paramref name="latest"/>'s longest window with a known length and reset (the plain "Weekly" first), or of the window named
+    /// <paramref name="window"/> (the chart zoomed to the 5-hour window); null when there is none, or it has reset with no new window yet.
+    /// </summary>
+    public static LimitPace? Compute(LimitSnapshot latest, IReadOnlyList<LimitReading> history, DateTime now, string? window = null)
     {
         var timed = latest.Windows.Where(w => w.ResetsAt != null && Length(w.Name) != null).ToList();
-        var main = timed.FirstOrDefault(w => w.Name == "Weekly") ?? timed.MaxBy(w => Length(w.Name));
+        var main = timed.FirstOrDefault(w => w.Name == (window ?? Windows(latest).FirstOrDefault()));
         if (main == null || main.ResetsAt <= now)
         {
             return null;
@@ -87,8 +117,10 @@ public static partial class LimitPacing
         }
 
         var measured = points.Where(p => p.Measured).ToList();
-        var from = measured.FirstOrDefault(p => p.At >= now - _recent) ?? measured[0];
-        var perHour = now - from.At >= _minSpan ? (used - from.Used) / (now - from.At).TotalHours : used / Math.Max((now - start).TotalHours, 1 / 60.0);
+        var span = length < _recent ? length : _recent;
+        var minSpan = length < _recent ? length / 10 : _minSpan;
+        var from = measured.FirstOrDefault(p => p.At >= now - span) ?? measured[0];
+        var perHour = now - from.At >= minSpan ? (used - from.Used) / (now - from.At).TotalHours : used / Math.Max((now - start).TotalHours, 1 / 60.0);
         perHour = Math.Max(0, perHour);
         DateTime? fullAt = perHour > 0 && used < 100 && now.AddHours((100 - used) / perHour) is var f && f < end ? f : used >= 100 ? now : null;
         var left = Math.Max(0, 100 - used - perHour * (end - now).TotalHours);

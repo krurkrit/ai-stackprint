@@ -75,8 +75,8 @@ internal sealed partial class UsageWidget
         }.With(b => b.PointerReleased += (_, e) =>
         {
             e.Handled = true;
-            _h.Open("App:" + a.Id);
-        }).With(b => b.PointerPressed += (_, e) => e.Handled = true));   // a click opens the app's page instead of moving the widget
+            _h.Open("Usage:" + a.Id);
+        }).With(b => b.PointerPressed += (_, e) => e.Handled = true));   // a click opens the app's usage page instead of moving the widget
         var sp = new StackPanel { Children = { title } };
         foreach (var r in a.Rows)
         {

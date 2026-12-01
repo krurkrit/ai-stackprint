@@ -167,6 +167,24 @@ internal static partial class W
     /// <summary>One choice among a few as one rounded group (like the theme switch): the chosen one is filled with the selection color. The same height as an input.</summary>
     public static Control Segmented(IEnumerable<(string Label, string Value)> opts, string current, Action<string> pick) => Segmented(opts, v => v == current, pick, true);
 
+    /// <summary>A chart's switch (<see cref="Segmented(IEnumerable{ValueTuple{string, string}}, string, Action{string})"/>) on the left and its legend after it on the same line; the legend wraps in the room left.</summary>
+    public static Control LegendRow(Control legend, Control? left)
+    {
+        if (left == null)
+        {
+            return legend;
+        }
+
+        var row = new DockPanel();
+        left.VerticalAlignment = VerticalAlignment.Center;
+        left.Margin = new Thickness(0, 0, Space.XXL, 0);
+        DockPanel.SetDock(left, Dock.Left);
+        row.Children.Add(left);
+        legend.VerticalAlignment = VerticalAlignment.Center;
+        row.Children.Add(legend);
+        return row;
+    }
+
     /// <param name="glide">One choice: the fill glides to the new one (<see cref="Motion.Glide"/>). Toggles, where several can be on, do not.</param>
     private static Border Segmented(IEnumerable<(string Label, string Value)> opts, Func<string, bool> isOn, Action<string> pick, bool glide)
     {

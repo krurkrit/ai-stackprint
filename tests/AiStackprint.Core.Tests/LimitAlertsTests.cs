@@ -57,6 +57,32 @@ public class LimitAlertsTests
     }
 
     [Fact]
+    public void The_short_window_alerts_only_while_ahead_of_its_even_pace()
+    {
+        _s.AlertEarlyHours = 0;
+        var start = _short.AddHours(-5);
+        Assert.Empty(Check(Snap(start.AddHours(4.5), 80, 10)));   // 80 % at 4 h 30 (even pace 90 %): it resets before it runs out
+        Assert.Empty(Check(Snap(start.AddHours(4.8), 95, 10)));   // 95 % at 4 h 48 (even pace 96 %)
+        Assert.Contains("limit at 99%", Assert.Single(Check(Snap(start.AddHours(4.9), 99, 10))).Title);   // 99 % at 4 h 54 (even pace 98 %): ahead, it fills before the reset
+    }
+
+    [Fact]
+    public void Running_out_early_needs_use_ahead_of_the_even_pace_and_a_day_of_the_window()
+    {
+        var start = _weekly.AddDays(-7);
+        static List<LimitReading> Before(DateTime at, double week) => [new(at, [new("5-hour", 10, _short), new("Weekly", week, _weekly)])];
+        List<Alert> At(DateTime now, double week, List<LimitReading> history) =>
+            _alerts.Check("claude-code", "Claude Code", Snap(now, 10, week), history, _s, _sent, null, now, now.ToUniversalTime(), out _);
+
+        // 7.5 hours in, 1% to 5% in 3.75 hours: that rate fills the week early, but the use is at the even pace and the window is young
+        Assert.DoesNotContain(At(start.AddHours(7.5), 5, Before(start.AddHours(3.75), 1)), x => x.Kind == AlertKind.RunsOutEarly);
+        // 29 hours in, 10% used (even pace 17%), 2% in the last 3 hours: behind the even pace, no alert
+        Assert.DoesNotContain(At(start.AddHours(29), 10, Before(start.AddHours(26), 8)), x => x.Kind == AlertKind.RunsOutEarly);
+        // 2 days in, 40% used (even pace 29%) and still climbing: ahead, so it alerts
+        Assert.Contains(At(start.AddDays(2), 40, Before(start.AddDays(2).AddHours(-6), 30)), x => x.Kind == AlertKind.RunsOutEarly);
+    }
+
+    [Fact]
     public void A_new_long_window_sends_the_reset_alert_with_the_last_reading()
     {
         _s.AlertEarlyHours = 0;

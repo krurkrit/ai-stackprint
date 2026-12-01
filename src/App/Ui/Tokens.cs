@@ -144,6 +144,7 @@ internal static class Widths
     internal const double WidgetBar = 120;   // shortest bar of a widget row: the widget is as wide as its longest line, and the bars take the rest
     internal const double WidgetLabel = 52;  // window name column of a widget row ("5-hour")
     internal const double WidgetPercent = 34;   // percent column of a widget row
+    internal const double WidgetField = 80;     // label column of the widget's Background and Text settings
     internal const double WidgetIndent = 60;    // the line under a widget row starts under the bar (label + gap)
     internal const double Notice = 258;      // the "Still running in the tray" notice
     internal const double SubOption = 22;    // indent of a check box under another (a window under its app)

@@ -17,7 +17,7 @@ namespace AiStackprint.Ui;
 internal class HooksView(Ctx x)
 {
     private string _query = "";
-    private readonly HashSet<string> _offApps = [], _offLevels = [], _offEvents = [], _offStatus = [];
+    private readonly HashSet<string> _offApps = [], _offLevels = [], _offProjects = [], _offEvents = [], _offStatus = [];
     private FilterBar<Hook>? _bar;
     private ContentControl _table = new();
     private TextBox? _box;
@@ -43,6 +43,7 @@ internal class HooksView(Ctx x)
         });
         _bar.Add("App", _offApps, h => h.Apps, x.AppName, vs => vs.OrderBy(x.AppName, StringComparer.OrdinalIgnoreCase));
         _bar.Add("Level", _offLevels, h => [h.Level], order: vs => Levels.Order.Where(vs.Contains));
+        ProjectField.Add(_bar, _offProjects, h => h.Project);
         _bar.Add("Event", _offEvents, h => [h.EventLabel]);
         _bar.Add("Status", _offStatus, h => [h.Warn ? "Warning" : "OK"], order: vs => vs.OrderByDescending(v => v == "OK"));
         return _bar;

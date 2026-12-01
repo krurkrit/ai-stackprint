@@ -692,6 +692,19 @@
       "notes": "Orchestrator and visual workspace (successor of Crystal). Runs Claude Code, Codex and OpenCode sessions in git worktrees; its sessions live in a database in its data folder. Data folder and logs/main.log follow Nimbalyst's docs. Per-project files go to .nimbalyst (assets)."
     },
     {
+      "id": "openbot", "name": "OpenBot", "category": "orchestrator", "logo": "openbot",
+      "detect": ["%APPDATA%/OpenBot", "~/Library/Application Support/OpenBot", "~/.config/OpenBot", "~/OpenBot/Agents"],
+      "logs": [
+        {"path": "%APPDATA%/OpenBot/logs", "label": "Logs", "depth": 1, "os": "windows", "format": "text-log"},
+        {"path": "~/Library/Application Support/OpenBot/logs", "label": "Logs", "depth": 1, "os": "macos", "format": "text-log"},
+        {"path": "~/.config/OpenBot/logs", "label": "Logs", "depth": 1, "os": "linux", "format": "text-log"},
+        {"path": "%APPDATA%/OpenBot/logs", "pattern": "*.ndjson", "label": "Traces", "os": "windows", "format": "text-log"},
+        {"path": "~/Library/Application Support/OpenBot/logs", "pattern": "*.ndjson", "label": "Traces", "os": "macos", "format": "text-log"},
+        {"path": "~/.config/OpenBot/logs", "pattern": "*.ndjson", "label": "Traces", "os": "linux", "format": "text-log"}
+      ],
+      "notes": "Desktop workspace (openbot.run) that runs other agents' CLIs (Claude Code, Codex, Gemini, Cursor, OpenCode, Copilot and more), one working folder per agent in ~/OpenBot/Agents; their usage shows under each of those apps. Data folder, logs/main/main.log and the NDJSON traces (trace.ndjson, stall diagnostics) follow OpenBot's troubleshooting docs. Agents, conversations and settings are kept in its database (openbot.db), not in files, so they are not listed. Its local skills (SKILL.md folders) and marketplace plugins are not listed: where they are saved is not documented. No MCP, hook or project files are documented."
+    },
+    {
       "id": "claude-desktop", "name": "Claude Desktop", "category": "chat", "logo": "claude",
       "detect": ["%APPDATA%/Claude", "~/Library/Application Support/Claude", "~/.config/Claude"],
       "configs": [

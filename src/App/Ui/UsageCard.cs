@@ -19,7 +19,7 @@ namespace AiStackprint.Ui;
 internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs)
 {
     /// <summary>What the user picked; kept by the page so it survives rebuilds.</summary>
-    public class Prefs { public int Days = 7; public bool Cost; public bool CacheReads; public string Account = ""; }
+    public class Prefs { public int Days = 30; public bool Cost; public bool CacheReads; public string Account = ""; }
 
     public static bool Supports(AppDefinition d) => UsageStats.Supports(d);
 
@@ -33,13 +33,13 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
     public Control Build()
     {
         var range = new ContentControl();
-        void Pills() => range.Content = W.Pills([("7 days", "7"), ("30 days", "30"), ("All", "0")], prefs.Days.ToString(), v =>
+        void Switch() => range.Content = Segmented([("All", "0"), ("30 days", "30"), ("7 days", "7")], prefs.Days.ToString(), v =>   // biggest first, 30 days at first
         {
             prefs.Days = int.Parse(v);
-            Pills();
+            Switch();
             Refresh();
         });
-        Pills();
+        Switch();
         var card = Section("data_pie", "Usage", _body, range);
         card.DetachedFromVisualTree += (_, _) =>
         {
@@ -188,11 +188,13 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
         Tile("Sessions", r.Sessions.ToString("N0"));
         Tile("Messages", msgs.ToString("N0"), sub > 0 ? $"{sub:N0} from sub-agents" : null);
 
-        var metric = Pills([("Tokens", "t"), ("Cost", "c")], cost ? "c" : "t", v =>
-        {
-            prefs.Cost = v == "c";
-            Render();
-        }).With(m => m.IsVisible = priced);
+        var metric = priced
+            ? Segmented([("Tokens", "t"), ("Cost", "c")], cost ? "c" : "t", v =>
+            {
+                prefs.Cost = v == "c";
+                Render();
+            })
+            : null;
         var cache = new CheckBox
         {
             Content = "Include cache reads",
@@ -244,8 +246,9 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
             {
                 Limits(),
                 tiles,
-                Row(metric, cache),
-                chart, legend,
+                cache,
+                LegendRow(legend, metric),   // like the limit chart: the switch at the left of the legend's line, then the bars
+                chart,
                 Title("By model", TextSize.Body), Table.Build([.. new[] { new Col("Model", "2*"), new Col("Input", "1*", true), new Col("Output", "1*", true), writes ? new Col("Cache write", "1*", true) : null, new Col("Cache read", "1*", true), priced ? new Col("Est. cost", "1*", true) : null }.OfType<Col>()], modelRows),
                 Title("By project", TextSize.Body), Table.Build([.. new[] { new Col("Project", "2*"), new Col("Messages", "1*", true), new Col("Tokens (no cache reads)", "1.4*", true), priced ? new Col("Est. cost", "1*", true) : null }.OfType<Col>()], projectRows),
                 notes, edit

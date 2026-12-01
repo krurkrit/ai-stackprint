@@ -48,15 +48,12 @@ public sealed class PageHeadTests
     }
 
     [AvaloniaFact]
-    public void The_usage_chart_gives_each_app_its_own_color_and_keeps_it_when_the_period_changes()
+    public void Chart_colors_follow_the_rank_the_largest_in_color_1()
     {
-        var view = new UsageView(new Ctx(new AppState(), new Window(), _ => { }, () => { }));
-        var week = view.Keys(["claude-code", "codex-cli"]);
-        Assert.Equal([W.ChartKey(1), W.ChartKey(2)], week);
-        var month = view.Keys(["codex-cli", "opencode", "claude-code"]);   // a new order and a new app: the first two keep theirs
-        Assert.Equal([W.ChartKey(2), W.ChartKey(3), W.ChartKey(1)], month);
-        var many = view.Keys([.. Enumerable.Range(0, 10).Select(i => "app" + i)]);
-        Assert.Equal(W.ChartSlots - 3, many.Count(k => k != W.Muted));   // the slots left, then "Other"
+        Assert.Equal([W.ChartKey(2), W.ChartKey(1), W.ChartKey(3)], W.RankKeys([5, 40, 2]));
+        Assert.Equal([W.ChartKey(1), W.ChartKey(2)], W.RankKeys([7, 7]));   // a tie keeps its order
+        var many = W.RankKeys([.. Enumerable.Range(0, 10).Select(i => (double)(10 - i))]);
+        Assert.Equal(W.ChartSlots, many.Count(k => k != W.Muted));   // past the last color: "Other"
         Assert.Equal(W.Muted, many[^1]);
     }
 }

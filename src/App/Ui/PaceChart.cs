@@ -16,7 +16,7 @@ namespace AiStackprint.Ui;
 /// The pace chart of a limit window (<see cref="LimitPace"/>): percent used from its start to its reset, the even pace (100 % at the reset),
 /// the short window's pace inside it, and the forecast at the recent pace. Under the pointer a line shows the time, the pace and the use there.
 /// </summary>
-internal sealed class PaceChart : Control
+internal sealed partial class PaceChart : Control
 {
     private const double Left = 40, Right = 8, Top = 16, Bottom = 26, LabelGap = 6, EndDot = 4.5, FullDot = 4, BandOpacity = 0.10, Top100 = 110;
 
@@ -28,15 +28,19 @@ internal sealed class PaceChart : Control
     private const double Aspect = 300.0 / 680, MaxHeightFor = 360;
 
     /// <summary>
-    /// Line colors: your use in chart slot 1, and its forecast in the same color but dotted (it is your use, carried on); the short window's pace
-    /// in the warning mark color (chosen: it is the limit you hit first), with its window as a band of it; the weekly even pace in the muted gray
-    /// of the "Now" line (a guide, not a series).
+    /// The same in both views: your use, "Now" and the forecast and the weekly pace in chart color 1, the 5-hour pace (and its band) in chart
+    /// color 2; the line says what (use solid, pace dashed and thin, forecast dotted).
     /// </summary>
-    public static readonly string UseKey = W.ChartKey(1), ForecastKey = W.ChartKey(1);
-    public const string PaceKey = W.Muted, ShortKey = W.WarningMark;
+    public static readonly string WeekKey = W.ChartKey(1), FiveKey = W.ChartKey(2);
 
-    /// <summary>Dash patterns (in line widths, so the pace dashes are the same length in pixels at 1 px) of the even pace, the short window's pace and the forecast; the legend draws the same.</summary>
-    public static readonly double[] PaceDash = [6, 4], ShortDash = [2, 2], ForecastDash = [0.5, 2];
+    /// <summary>Your use, "Now" and the forecast: the same color in both views.</summary>
+    public static readonly string UseKey = WeekKey;
+
+    /// <summary>This view's own even pace: the weekly pace in the weekly view, the 5-hour pace in the 5-hour view.</summary>
+    private string PaceKey => _zoomed ? FiveKey : WeekKey;
+
+    /// <summary>Dash patterns (in line widths, so the pace dashes are the same length in pixels at 1 px) of a pace line (either window) and the forecast; the legend draws the same.</summary>
+    public static readonly double[] PaceDash = [6, 4], ForecastDash = [0.5, 2];
 
     /// <summary>The pace lines (weekly and short window) are guides: thin, under the 2 px lines of your use and its forecast.</summary>
     public const double PaceWidth = Stroke.Thin;
@@ -44,9 +48,20 @@ internal sealed class PaceChart : Control
     private readonly LimitPace _p;
     private double? _hover;
 
-    public PaceChart(LimitPace pace)
+    /// <summary>Whether this is the 5-hour view: <see cref="LimitPace"/> of the short window, its even pace drawn as the 5-hour pace.</summary>
+    private readonly bool _zoomed;
+
+    /// <param name="weekly">
+    /// The 5-hour view (<paramref name="pace"/> is the 5-hour window's): the weekly even pace on the 5-hour scale from the window's start to its
+    /// reset (<see cref="ShortPace.WeeklyLine"/>; null while the 5-hour share is not known). Null with <paramref name="zoomed"/> false: the weekly view.
+    /// </param>
+    /// <param name="weeklyReset">The 5-hour view: when the week resets; inside this window it gets its own reset line, and the weekly pace stops there.</param>
+    public PaceChart(LimitPace pace, bool zoomed = false, (double From, double To)? weekly = null, DateTime? weeklyReset = null)
     {
         _p = pace;
+        _zoomed = zoomed;
+        _weekly = weekly;
+        _weeklyReset = weeklyReset;
         ClipToBounds = false;
         ActualThemeVariantChanged += (_, _) => InvalidateVisual();
         Avalonia.Automation.AutomationProperties.SetName(this, $"{pace.Name} use: {pace.Used:0}% used, even pace {pace.PaceNow:0}%, resets {pace.End:ddd HH:mm}");
@@ -74,6 +89,9 @@ internal sealed class PaceChart : Control
     }
 
     private IBrush Brush(string key) => this.TryFindResource(key, ActualThemeVariant, out var b) && b is IBrush brush ? brush : Brushes.Gray;
+
+    /// <summary>A time on the chart: with the day in a window of days, the time alone in a window of hours.</summary>
+    private string When(DateTime t) => t.ToString((_p.End - _p.Start).TotalDays >= 2 ? "ddd HH:mm" : "HH:mm", CultureInfo.CurrentCulture);
 
     private double X(DateTime t) => Left + (t - _p.Start) / (_p.End - _p.Start) * (Bounds.Width - Left - Right);
     private DateTime T(double x) => _p.Start + (x - Left) / (Bounds.Width - Left - Right) * (_p.End - _p.Start);
@@ -104,17 +122,20 @@ internal sealed class PaceChart : Control
 
         Ticks(c, bottom);
         var shortName = Short(c);
-        c.DrawLine(new Pen(Brush(PaceKey), PaceWidth, new DashStyle(PaceDash, 0)), new Point(X(_p.Start), Y(0)), new Point(X(_p.End), Y(100)));
+        var even = new Pen(Brush(PaceKey), PaceWidth, new DashStyle(PaceDash, 0));
+        c.DrawLine(even, new Point(X(_p.Start), Y(0)), new Point(X(_p.End), Y(100)));
+        WeeklyReset(c, bottom);
+        WeeklyPace(c, bottom, right);
 
         // Forecast: from now at the recent pace, to the limit or the reset
         var end = _p.FullAt ?? _p.End;
         var at = _p.Used + _p.PerHour * (end - _p.Now).TotalHours;
-        c.DrawLine(new Pen(Brush(ForecastKey), Stroke.Medium, new DashStyle(ForecastDash, 0), PenLineCap.Round), new Point(X(_p.Now), Y(_p.Used)), new Point(X(end), Y(Math.Min(at, 100))));
+        c.DrawLine(new Pen(Brush(UseKey), Stroke.Medium, new DashStyle(ForecastDash, 0), PenLineCap.Round), new Point(X(_p.Now), Y(_p.Used)), new Point(X(end), Y(Math.Min(at, 100))));
         Rect? limit = null;
         if (_p.FullAt is { } full && full < _p.End)
         {
             c.DrawEllipse(Brush(W.WarningMark), new Pen(Brush(W.Surface), Stroke.Medium), new Point(X(full), Y(100)), FullDot, FullDot);
-            var t = Text($"Limit {full:ddd HH:mm}", W.WarningKey, true);
+            var t = Text($"Limit {When(full)}", W.WarningKey, true);
             var at100 = new Point(Math.Clamp(X(full) - t.Width / 2, Left, right - t.Width), Y(100) - t.Height - LabelGap);
             c.DrawText(t, at100);
             limit = new Rect(at100, new Size(t.Width, t.Height));
@@ -134,13 +155,13 @@ internal sealed class PaceChart : Control
         Hover(c, bottom);
     }
 
-    /// <summary>Dash pattern (in line widths) of the dotted line at each midnight that separates the days.</summary>
+    /// <summary>Dash pattern (in line widths) of the dotted line at each midnight that separates the days (each hour in the 5-hour view).</summary>
     public static readonly double[] DayDash = [2, 6];
 
-    /// <summary>The day lines are faint guides, behind every line of the chart.</summary>
+    /// <summary>The day and hour lines are faint guides, behind every line of the chart.</summary>
     private const double DayOpacity = 0.35;
 
-    /// <summary>Day names under each day of a long window (hours for a short one), and a dotted line up the plot at each midnight.</summary>
+    /// <summary>Day names under each day of a long window (hours for a short one), and a dotted line up to the 100 % line at each midnight (each hour in a short one).</summary>
     private void Ticks(DrawingContext c, double bottom)
     {
         var pen = new Pen(Brush(W.BorderKey), Stroke.Thin);
@@ -150,11 +171,11 @@ internal sealed class PaceChart : Control
         var t = days ? _p.Start.Date.AddDays(1) : _p.Start.Date.AddHours(_p.Start.Hour + 1);
         for (; t < _p.End; t += step)
         {
-            if (t.TimeOfDay == TimeSpan.Zero)
+            if (!days || t.TimeOfDay == TimeSpan.Zero)
             {
                 using (c.PushOpacity(DayOpacity))
                 {
-                    c.DrawLine(day, new Point(X(t), Top), new Point(X(t), bottom));
+                    c.DrawLine(day, new Point(X(t), Y(100)), new Point(X(t), bottom));   // up to the 100 % line, never above it
                 }
             }
 
@@ -179,46 +200,6 @@ internal sealed class PaceChart : Control
         var above = new Rect(Bounds.Width - Right - t.Width, y - t.Height - LabelGap / 2, t.Width, t.Height);
         var spot = above.Top < 0 || others.Any(o => o is { } r && r.Intersects(above)) ? above.WithY(y + LabelGap / 2) : above;
         c.DrawText(t, spot.TopLeft);
-    }
-
-    /// <summary>The short window as a band, named above it; returns where the name is.</summary>
-    private Rect? Short(DrawingContext c)
-    {
-        if (_p.Short is not { } s)
-        {
-            return null;
-        }
-
-        double x0 = Math.Max(X(s.Start), Left), x1 = Math.Min(X(s.End), Bounds.Width - Right);
-        using (c.PushOpacity(BandOpacity))
-        {
-            c.FillRectangle(Brush(ShortKey), new Rect(x0, Top, Math.Max(0, x1 - x0), Y(0) - Top));
-        }
-
-        var name = Text(s.Name, W.Muted);
-        var at = new Point((x0 + x1 - name.Width) / 2, Top - name.Height);
-        c.DrawText(name, at);
-        return new Rect(at, new Size(name.Width, name.Height));
-    }
-
-    /// <summary>
-    /// The short window's pace line (its whole quota used by its reset), over your use so it shows where both run together. It runs on one window
-    /// before and one after the band at the same slope (three band widths in all), so it stands out from the band; it stops at the plot's edges.
-    /// </summary>
-    private void ShortLine(DrawingContext c)
-    {
-        if (_p.Short is not { } s || s.Line(_p.Used) is not { } line)
-        {
-            return;
-        }
-
-        var rise = line.To - line.From;
-        var span = s.End - s.Start;
-        using (c.PushClip(new Rect(Left, Top, Bounds.Width - Left - Right, Y(0) - Top)))
-        {
-            c.DrawLine(new Pen(Brush(ShortKey), PaceWidth, new DashStyle(ShortDash, 0)),
-                new Point(X(s.Start - span), Unclamped(line.From - rise)), new Point(X(s.End + span), Unclamped(line.To + rise)));
-        }
     }
 
     /// <summary>Your use: the readings joined up; the stretch from the reset to the first reading (not measured) is thin.</summary>
@@ -249,55 +230,5 @@ internal sealed class PaceChart : Control
         }
 
         c.DrawGeometry(null, new Pen(Brush(UseKey), Stroke.Medium, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), geo);
-    }
-
-    /// <summary>Under the pointer: a line, and a box with the time, the even pace, and the use there (or the forecast after now).</summary>
-    private void Hover(DrawingContext c, double bottom)
-    {
-        if (_hover is not { } x)
-        {
-            return;
-        }
-
-        var t = T(x);
-        c.DrawLine(new Pen(Brush(W.Muted), Stroke.Thin), new Point(x, Top), new Point(x, bottom));
-        var pace = Math.Clamp((t - _p.Start) / (_p.End - _p.Start) * 100, 0, 100);
-        var lines = new List<string> { t.ToString("ddd HH:mm", CultureInfo.CurrentCulture), $"Even pace {pace:0}%" };
-        if (t <= _p.Now)
-        {
-            lines.Add($"Used {UsedAt(t):0}%");
-        }
-        else
-        {
-            lines.Add($"Forecast {Math.Min(100, _p.Used + _p.PerHour * (t - _p.Now).TotalHours):0}%");
-        }
-
-        var texts = lines.Select((s, i) => Text(s, W.Text, i == 0)).ToList();
-        double w = texts.Max(v => v.Width) + TipPad * 2, h = texts.Sum(v => v.Height) + TipPad * 2;
-        var left = x + TipGap + w > Bounds.Width ? x - TipGap - w : x + TipGap;
-        var box = new Rect(left, Top, w, h);
-        c.DrawRectangle(Brush(W.Surface), new Pen(Brush(W.BorderKey), Stroke.Thin), box, Radius.M, Radius.M);
-        var y = Top + TipPad;
-        foreach (var v in texts)
-        {
-            c.DrawText(v, new Point(left + TipPad, y));
-            y += v.Height;
-        }
-    }
-
-    /// <summary>Use at a time: between the two readings around it, on a straight line.</summary>
-    private double UsedAt(DateTime t)
-    {
-        var pts = _p.Points;
-        for (var i = 1; i < pts.Count; i++)
-        {
-            if (pts[i].At >= t)
-            {
-                var span = (pts[i].At - pts[i - 1].At).TotalSeconds;
-                return span <= 0 ? pts[i].Used : pts[i - 1].Used + (pts[i].Used - pts[i - 1].Used) * (t - pts[i - 1].At).TotalSeconds / span;
-            }
-        }
-
-        return _p.Used;
     }
 }

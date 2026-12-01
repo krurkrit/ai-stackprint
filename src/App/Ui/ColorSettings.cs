@@ -91,7 +91,8 @@ internal static class ColorSettings
     private static string Hex(Color c) => c.A == 255 ? $"#{c.R:X2}{c.G:X2}{c.B:X2}" : $"#{c.A:X2}{c.R:X2}{c.G:X2}{c.B:X2}";
 
     /// <summary>[■ #RRGGBB] (the swatch inside the box opens the picker)[−  opacity %  +][↺] plus a contrast note. Opacity is its own 0–100% setting; the stored value is #RRGGBB or #AARRGGBB.</summary>
-    private static StackPanel Editor(string? value, Color fallback, bool dark, int which, Action<string?> set)
+    /// <param name="withOpacity">false: no opacity box (the color is always opaque); the widget's colors.</param>
+    internal static StackPanel Editor(string? value, Color fallback, bool dark, int which, Action<string?> set, bool withOpacity = true)
     {
         var current = Theme.ParseHex(value) ?? fallback;
         var box = new TextBox
@@ -212,7 +213,7 @@ internal static class ColorSettings
         var sp = new StackPanel
         {
             Spacing = Space.XS,
-            Children = { Row(box, opacity, reset) }
+            Children = { withOpacity ? Row(box, opacity, reset) : Row(box, reset) }
         };
         if (Note(current, dark, which) is { } note)
         {

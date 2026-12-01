@@ -17,26 +17,7 @@ namespace AiStackprint.Ui;
 internal class UsageView(Ctx x)
 {
     // App id → its chart slot: taken the first time the app shows (largest first) and kept, so changing the period never repaints an app
-    private readonly Dictionary<string, int> _slots = [];
-
-    /// <summary>The chart color of each app: its own slot, or "Other" (muted gray) once all <see cref="ChartSlots"/> are taken.</summary>
-    internal string[] Keys(IEnumerable<string> appIds)
-    {
-        var keys = new List<string>();
-        foreach (var id in appIds)
-        {
-            if (!_slots.TryGetValue(id, out var slot) && _slots.Count < ChartSlots)
-            {
-                slot = _slots[id] = _slots.Count + 1;
-            }
-
-            keys.Add(ChartKey(slot == 0 ? ChartSlots + 1 : slot));
-        }
-
-        return [.. keys];
-    }
-
-    private int _days = 7;
+    private int _days = 30;
     private object? _scan;
     private int _cachedDays;
     private List<AppUsage>? _last;
@@ -54,13 +35,6 @@ internal class UsageView(Ctx x)
             _last = null;
         }
         var head = Head();
-        var pills = Pills([("7 days", "7"), ("30 days", "30")], _days.ToString(), v =>
-        {
-            _days = int.Parse(v);
-            x.Refresh();
-        });
-        DockPanel.SetDock(pills, Dock.Right);
-        head.Children.Add(pills);
         head.Children.Add(H1("Usage"));
         var intro = Txt("Tokens and estimated cost from the session logs of every app that keeps them. Cost is the app's own figure where its log has one, else an estimate from list prices; edit prices on the Models page.", TextSize.Small, false, Muted);
         if (_last != null)
@@ -82,11 +56,37 @@ internal class UsageView(Ctx x)
         return Page(head, intro, _host.Free());
     }
 
+    /// <summary>
+    /// The per-day chart's card, laid out like an app's limit chart on Usage › app: the legend (or what there is to say) with the period switch
+    /// (30 or 7 days, 30 at first) at the left of the same line, then the bars.
+    /// </summary>
+    private Border Days(Control legend, Control? bars = null)
+    {
+        var sp = new StackPanel
+        {
+            Spacing = Space.L,
+            Children =
+            {
+                LegendRow(legend, Segmented([("30 days", "30"), ("7 days", "7")], _days.ToString(), v =>
+                {
+                    _days = int.Parse(v);
+                    x.Refresh();
+                }))
+            }
+        };
+        if (bars != null)
+        {
+            sp.Children.Add(bars);
+        }
+
+        return Section("board", "By day", sp);
+    }
+
     private Control Show(List<AppUsage> apps)
     {
         if (apps.Count == 0)
         {
-            return Txt("No usage in this period. Apps that keep session logs (Claude Code, Codex, OpenCode and others) show up here.", TextSize.Small, false, Muted);
+            return Days(Txt("No usage in this period. Apps that keep session logs (Claude Code, Codex, OpenCode and others) show up here.", TextSize.Small, false, Muted));
         }
 
         var all = apps.SelectMany(a => a.Result.Buckets).ToList();
@@ -108,7 +108,7 @@ internal class UsageView(Ctx x)
 
         Tile("Sessions", apps.Sum(a => a.Result.Sessions).ToString("N0"));
 
-        var keys = Keys(apps.Select(a => a.App.Id));
+        var keys = RankKeys([.. apps.Select(a => (double)a.Tokens)]);   // the app with the most tokens in color 1
         var own = Enumerable.Range(0, apps.Count).Where(i => keys[i] != Muted).ToList();   // apps with a color of their own; the rest are "Other"
         string[] series = [.. own.Select(i => keys[i]), .. own.Count < apps.Count ? [Muted] : Array.Empty<string>()];
         var legend = new WrapPanel();
@@ -136,7 +136,7 @@ internal class UsageView(Ctx x)
             bars.Add((d, parts, d.ToString("yyyy-MM-dd") + (lines.Count > 0 ? "\n" + string.Join("\n", lines) : "\nNo usage")));
         }
 
-        var chart = bars.Max(b => b.Parts.Sum()) > 0 ? DayBars.Build(bars, series) : Txt("No tokens in this period.", TextSize.Small, false, Muted);
+        var chart = bars.Max(b => b.Parts.Sum()) > 0 ? Days(legend, DayBars.Build(bars, series)) : Days(Txt("No tokens in this period.", TextSize.Small, false, Muted));
 
         var appRows = apps.Select(a => new TableRow(
         [
@@ -157,7 +157,7 @@ internal class UsageView(Ctx x)
             Spacing = Space.XL,
             Children =
             {
-                tiles, chart, legend,
+                tiles, chart,
                 Section("data_pie", "By app", Table.Build([new Col("App", "2*"), new Col("Tokens", "1*", true), new Col("Cache read", "1*", true), new Col("Est. cost", "1*", true), new Col("Sessions", "1*", true)], appRows)),
                 Section("brain_circuit", "By model", Table.Build([new Col("Model", "2*"), new Col("Tokens", "1*", true), new Col("Cache read", "1*", true), new Col("Est. cost", "1*", true)], modelRows)),
                 note

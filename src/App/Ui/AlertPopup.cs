@@ -63,23 +63,20 @@ internal sealed class AlertPopup : Window
         p.Show();
     }
 
-    /// <summary>The content: the app logo, "AI Stackprint" and "now"; the title; the text; and Pause. A click on it opens the app's page. Also drawn by the screenshot tests.</summary>
+    /// <summary>The content: a header of only the app logo and "AI Stackprint"; then only the alert (title, text) and Pause. A click on it opens the app's page. Also drawn by the screenshot tests.</summary>
     public static StackPanel Body(Alert a, Action<string> message)
     {
-        var head = new DockPanel { Margin = new Thickness(0, 0, 0, Space.XS) };
-        var now = Txt("now", TextSize.Caption, false, Muted);
-        DockPanel.SetDock(now, Dock.Right);
-        head.Children.Add(now);
-        head.Children.Add(new StackPanel
+        var head = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = Space.M,
+            Margin = new Thickness(0, 0, 0, Space.XS),
             Children =
             {
                 new Image { Source = TrayIconArt.Logo(), Width = Sizes.NoticeIcon, Height = Sizes.NoticeIcon },
                 Txt("AI Stackprint", TextSize.Caption, false, Muted)
             }
-        });
+        };
         var sp = new StackPanel { Spacing = Space.XXS, Children = { head, Txt(a.Title, TextSize.Small, true), Txt(a.Text, TextSize.Small, false, Muted) } };
         if (a.Pause)
         {
@@ -97,7 +94,7 @@ internal sealed class AlertPopup : Window
         {
             if (!e.Handled)
             {
-                message(a.AppId == "" ? "show" : "show App:" + a.AppId);
+                message(a.AppId == "" ? "show" : "show Usage:" + a.AppId);
             }
         };
 

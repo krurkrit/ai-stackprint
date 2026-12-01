@@ -57,8 +57,11 @@ internal static class TraySettings
         return host;
     }
 
-    /// <summary>The widget's gear: Always on top, background opacity, then a check box per app and per window (<see cref="WidgetLines"/> lines, then scrolling).</summary>
-    public static StackPanel Widget(AppState s, LimitsService limits, Action changed)
+    /// <summary>
+    /// The widget's gear: Always on top, background opacity, its own theme and colors (<see cref="WidgetLook"/>; <paramref name="dark"/>: whether
+    /// the widget is dark now), then a check box per app and per window (<see cref="WidgetLines"/> lines, then scrolling).
+    /// </summary>
+    public static StackPanel Widget(AppState s, LimitsService limits, Action changed, Func<bool> dark)
     {
         var st = s.Settings;
         void Save()
@@ -109,6 +112,8 @@ internal static class TraySettings
         row.Children.Add(value);
         row.Children.Add(slider);
         sp.Children.Add(row);
+        sp.Children.Add(Label("Theme", top: true));
+        sp.Children.Add(WidgetLook.Controls(st, dark, Save));
         sp.Children.Add(Label("Show", top: true));
         sp.Children.Add(Apps(s, limits, Save));
         return sp;

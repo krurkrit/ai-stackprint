@@ -21,8 +21,8 @@ internal static partial class Notifier
 {
     public static INotifier Current { get; set; } = OperatingSystem.IsWindows() ? new WindowsToast(new PopupNotifier()) : new PopupNotifier();
 
-    /// <summary>The link a button opens: the app's page (the window as it was left when <paramref name="appId"/> is empty), or pausing alerts.</summary>
-    public static string OpenLink(string appId) => appId == "" ? $"{SingleInstance.Protocol}:open" : $"{SingleInstance.Protocol}:open/App:{Uri.EscapeDataString(appId)}";
+    /// <summary>The link a click opens: the app's usage page (Usage › app) (the window as it was left when <paramref name="appId"/> is empty), or pausing alerts.</summary>
+    public static string OpenLink(string appId) => appId == "" ? $"{SingleInstance.Protocol}:open" : $"{SingleInstance.Protocol}:open/Usage:{Uri.EscapeDataString(appId)}";
 
     public const string PauseLink = SingleInstance.Protocol + ":pause";
 

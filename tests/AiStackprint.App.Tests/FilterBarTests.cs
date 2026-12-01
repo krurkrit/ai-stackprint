@@ -54,6 +54,21 @@ public sealed class FilterBarTests
     }
 
     [AvaloniaFact]
+    public void The_Project_filter_starts_with_every_project_and_hides_the_ones_unchecked()
+    {
+        static AiStackprint.Models.Item Skill(string name, string level, string? project) => new("Skill", name, "", "", level, name) { App = "claude-code", Project = project };
+        List<AiStackprint.Models.Item> items = [Skill("mine", "User", null), Skill("web", "Project", "/work/web"), Skill("api", "Project", "/work/api")];
+        var filter = new SkillFilter("Skill", null, () => "", () => { }, () => { });
+        Assert.Equal(3, filter.Apply(items, items).Count);   // every project at first
+        Assert.Equal(["/work/api", "/work/web", ProjectField.None], ProjectField.Order([ProjectField.None, "/work/web", "/work/api"]));
+        Assert.Equal("Not in a project", ProjectField.Name(ProjectField.None));
+        filter.Bar.Only(ProjectField.Label, "/work/web");
+        Assert.Equal(["web"], filter.Apply(items, items).Select(i => i.Name));
+        filter.Reset();
+        Assert.Equal(3, filter.Apply(items, items).Count);
+    }
+
+    [AvaloniaFact]
     public void Only_leaves_one_value_on_at_the_next_Apply()
     {
         var (bar, colors, _) = Make();

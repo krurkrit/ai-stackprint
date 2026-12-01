@@ -44,7 +44,7 @@ internal static partial class LimitsView
             Spacing = Space.M,
             Children =
             {
-                Row(Txt("Short window (5-hour) at", TextSize.Small, false, Muted), at, Txt("percent, crossed upward (empty = off)", TextSize.Caption, false, Muted)),
+                Row(Txt("Short window (5-hour) at", TextSize.Small, false, Muted), at, Txt("percent, while ahead of its pace (empty = off)", TextSize.Caption, false, Muted)),
                 Row(Txt("Runs out early: at least", TextSize.Small, false, Muted), Num(st.AlertEarlyHours, 0, MaxAlertHours, v => { st.AlertEarlyHours = v; Save(); }),
                     Txt("hours before the reset (0 = off)", TextSize.Caption, false, Muted)),
                 TraySettings.Switch("When the weekly window resets", st.AlertReset, on =>

@@ -105,13 +105,16 @@ internal static partial class Notifier
             }
         }
 
-        /// <summary>The toast: the app logo (Windows can keep showing an app id's first, empty icon in the header), title, text, and Pause as an <c>aistackprint:</c> link; clicking the toast itself opens the app's page.</summary>
+        /// <summary>
+        /// The toast: only the alert (title, text) and Pause as an <c>aistackprint:</c> link; the icon and "AI Stackprint" are in the header Windows draws from the app id,
+        /// so the body does not repeat them. Clicking the toast itself opens the app's page.
+        /// </summary>
         public static string Xml(Alert a)
         {
             static string E(string s) => SecurityElement.Escape(s);
             var open = E(OpenLink(a.AppId));
             var actions = a.Pause ? $"<action content=\"Pause alerts for 1 hour\" activationType=\"protocol\" arguments=\"{E(PauseLink)}\"/>" : "";
-            return $"<toast activationType=\"protocol\" launch=\"{open}\"><visual><binding template=\"ToastGeneric\"><image placement=\"appLogoOverride\" src=\"{E(new Uri(IconFile).AbsoluteUri)}\"/><text>{E(a.Title)}</text><text>{E(a.Text)}</text></binding></visual>"
+            return $"<toast activationType=\"protocol\" launch=\"{open}\"><visual><binding template=\"ToastGeneric\"><text>{E(a.Title)}</text><text>{E(a.Text)}</text></binding></visual>"
                 + (actions.Length > 0 ? $"<actions>{actions}</actions>" : "") + "</toast>";
         }
     }

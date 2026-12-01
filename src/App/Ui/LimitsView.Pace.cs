@@ -60,17 +60,39 @@ internal static partial class LimitsView
         }
 
         sp.Children.Add(row);
-        var legend = new WrapPanel();
-        legend.Children.Add(NowKey());
-        legend.Children.Add(Key($"Your {p.Name.ToLowerInvariant()} use", PaceChart.UseKey, null));
-        legend.Children.Add(Key($"{p.Name} pace (100% at the reset)", PaceChart.PaceKey, PaceChart.PaceDash, width: PaceChart.PaceWidth));
-        if (p.Short is { Share: not null } withLine)
+        var view = new StackPanel { Spacing = Space.L };
+        var windows = LimitPacing.Windows(s);   // biggest first: [ Weekly | 5-hour ], or more when the app has more limits
+        void Show()
         {
-            legend.Children.Add(Key($"{withLine.Name} pace (current window)", PaceChart.ShortKey, PaceChart.ShortDash, width: PaceChart.PaceWidth));
+            var pick = _shown.TryGetValue(d.Id, out var chosen) && windows.Contains(chosen) ? chosen : p.Name;
+            view.Children.Clear();
+            // The switch sits at the left of the legend's line
+            var sw = windows.Count > 1 ? W.Segmented([.. windows.Select(w => (w, w))], pick, v =>
+            {
+                _shown[d.Id] = v;
+                Show();
+            }) : null;
+            view.Children.Add(pick == p.Name ? LongChart(x, s, p, sw)
+                : p.Short is { } sh && pick == sh.Name ? ShortChart(x, d, s, p, sh, sw)
+                : LimitPacing.Compute(s, x.Limits.History.Readings(d.Id), DateTime.Now, pick) is { } other ? LongChart(x, s, other, sw)
+                : Reset(pick, sw));
         }
 
-        legend.Children.Add(Key("Forecast", PaceChart.ForecastKey, PaceChart.ForecastDash, round: true));
-        sp.Children.Add(legend);
+        Show();
+        sp.Children.Add(view);
+        return sp;
+    }
+
+    /// <summary>The window each app's pace chart shows (for this run); the biggest at first.</summary>
+    private static readonly Dictionary<string, string> _shown = [];
+
+    /// <summary>The weekly view: the legend, the chart over the whole window, and where its readings come from.</summary>
+    private static StackPanel LongChart(Ctx x, LimitSnapshot s, LimitPace p, Control? sw)
+    {
+        var sp = new StackPanel { Spacing = Space.L };
+        var legend = new WrapPanel();
+        Legend(legend, $"{p.Name} use", p.Name, p.Short is { Share: not null } withLine ? withLine.Name : null);
+        sp.Children.Add(LegendRow(legend, sw));
         sp.Children.Add(new PaceChart(p));
         var note = $"Drawn from the readings taken while AI Stackprint is open (every {x.Limits.Interval.TotalMinutes:0} min)" + (s.FromLogs ? " and those the app wrote in its log" : "") + ".";
         if (p.Short is { Share: null } sh2)
@@ -81,6 +103,35 @@ internal static partial class LimitsView
         sp.Children.Add(Txt(note, TextSize.Caption, false, Muted));
         return sp;
     }
+
+    /// <summary>
+    /// The 5-hour view: the same chart zoomed to the current short window, on its own scale (100 % = that window's quota), with its even pace (the
+    /// 5-hour pace), the weekly even pace on that scale and the forecast; alerts come only while the use is over the 5-hour pace (<see cref="LimitAlerts"/>).
+    /// </summary>
+    private static Control ShortChart(Ctx x, AppDefinition d, LimitSnapshot s, LimitPace week, ShortPace sh, Control? sw)
+    {
+        if (LimitPacing.Compute(s, x.Limits.History.Readings(d.Id), DateTime.Now, sh.Name) is not { } z)
+        {
+            return Reset(sh.Name, sw);
+        }
+
+        var weekly = sh.WeeklyLine(week.Used, week.Start, week.End);
+        var legend = new WrapPanel();
+        Legend(legend, $"{z.Name} use", weekly != null ? week.Name : null, z.Name);
+        var note = $"The current {z.Name} window, {z.Start:HH:mm} to {z.End:HH:mm}; 100% is its whole quota.";
+        note += weekly != null
+            ? $" A full {z.Name} window is about {sh.Share:0.#}% of the {week.Name.ToLowerInvariant()} limit: over the {week.Name.ToLowerInvariant()} pace line you use the week faster than it lasts."
+            : $" The {week.Name.ToLowerInvariant()} pace line shows once the {z.Name} limit has risen 10% between readings.";
+        return new StackPanel
+        {
+            Spacing = Space.L,
+            Children = { LegendRow(legend, sw), new PaceChart(z, true, weekly, week.End), Txt(note, TextSize.Caption, false, Muted) }
+        };
+    }
+
+    /// <summary>A window that has reset with no new one yet: what that means, with the switch on the same line.</summary>
+    private static Control Reset(string window, Control? sw) =>
+        LegendRow(Txt($"The {window} window has reset: a new one starts with your next use.", TextSize.Small, false, Muted), sw);
 
     private enum Mark { Good, Info, Warning }
 
@@ -112,6 +163,24 @@ internal static partial class LimitsView
     }
 
     /// <summary>A legend entry: a short piece of the line as the chart draws it, then its name.</summary>
+    /// <summary>The legend, the same in both views, in this order: Now, the use, the weekly pace, the 5-hour pace, Forecast; a pace without its line is left out.</summary>
+    private static void Legend(WrapPanel legend, string use, string? weekly, string? five)
+    {
+        legend.Children.Add(NowKey(PaceChart.UseKey));
+        legend.Children.Add(Key(use, PaceChart.UseKey, null));
+        if (weekly != null)
+        {
+            legend.Children.Add(Key($"{weekly} pace", PaceChart.WeekKey, PaceChart.PaceDash, width: PaceChart.PaceWidth));
+        }
+
+        if (five != null)
+        {
+            legend.Children.Add(Key($"{five} pace", PaceChart.FiveKey, PaceChart.PaceDash, width: PaceChart.PaceWidth));
+        }
+
+        legend.Children.Add(Key("Forecast", PaceChart.UseKey, PaceChart.ForecastDash, round: true));
+    }
+
     private static Control Key(string name, string key, double[]? dash, bool round = false, double width = Stroke.Medium)
     {
         var swatch = new Avalonia.Controls.Shapes.Line
@@ -135,7 +204,7 @@ internal static partial class LimitsView
     }
 
     /// <summary>The legend entry of "Now" as the chart draws it: the faint line across the chart with your use's dot on it.</summary>
-    private static Control NowKey()
+    private static Control NowKey(string key)
     {
         var mark = new Panel
         {
@@ -157,7 +226,7 @@ internal static partial class LimitsView
                     Height = Sizes.Dot,
                     HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
                     VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
-                }.Themed(Avalonia.Controls.Shapes.Shape.FillProperty, PaceChart.UseKey)
+                }.Themed(Avalonia.Controls.Shapes.Shape.FillProperty, key)
             }
         };
         return new StackPanel

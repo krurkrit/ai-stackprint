@@ -21,6 +21,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
 - `src/Core/Services`:
   - `AgentsExport` (builds an AGENTS.md from the loaded instruction files)
   - `AiFolders` (the hidden AI folders in a project: apps, contents, size)
+  - `AxisScale` (a chart's value axis: the top rounded up to 4 even steps with no extra digits, one unit for the labels)
   - `AppCatalog` (built-in `default/apps.json` + your custom apps in `apps.json`, `custom.` ids; a custom app for a tool that became built in is shadowed; older field names read)
   - `AppFolderProbe` (Add app: what a config folder holds, as rows of the apps.json lists, and the app built from the rows)
   - `Bookmarks` (steps you starred or wrote a note on in the log viewer; `state.json`, this machine only, never exported)
@@ -99,7 +100,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `AlertPopup` (our own alert window where there is no system notifier)
   - `AppActions`
   - `AppCategories` (the kinds of app in one order, for the Category help and the Add an app dialog)
-  - `AppDetailView` (+ `UsageCard`, `LimitsView` (`.Consent`: reset times, consent dialog, settings; `.Pace`: the weekly pace on the app page), `PaceChart` (the pace chart: use, even pace, 5-hour pace, forecast, hover))
+  - `AppDetailView` (`.Usage`: Usage › app, only limits and usage; `.Configs`: the app page's Instructions & settings with search, Level and Project filters; + `UsageCard`, `LimitsView` (`.Consent`: reset times, consent dialog, settings; `.Pace`: the weekly pace on Usage › app), `PaceChart` (the pace chart: use, even pace, 5-hour pace, forecast; `.Short`: the weekly view's 5-hour band and line; `.Weekly`: the 5-hour view's weekly pace and "Weekly reset" line; `.Hover`: the box under the pointer))
   - `AppearanceSection`
   - `AppHost` (the running app: settings, projects, live limits, the main window made when first opened, tray, widget; `.Alerts`: alerts after each reading, pause; `AppLifetime`: `IAppLifetime` wraps Avalonia's lifetime, so tests can fake it)
   - `AppsView` (`.Filters`: its fields on the filter tool bar: Status and Category, Group by Category and Status)
@@ -115,7 +116,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `CreditsSection` (Settings › Credits)
   - `Ctx`
   - `DashboardView` (+ `.Loading`: the first-scan page: title, buttons and one loading block; `.Plugins`: what plugins add, top keywords; `.Tiles`: bars, recent items, tiles; `PieChart`: animated donut; `RadarChart`: six-axis radar for the Models comparison)
-  - `DayBars` (per-day stacked bars shared by the Usage card and page)
+  - `DayBars` (per-day stacked bars shared by the Usage card and page, with a value axis and grid lines from `AxisScale`)
   - `Dialogs.Chrome` (a dialog window's size around its card and shadow) + `Dialogs.HookEvents` (the hook events diagram in a dialog)
   - `Dialogs` (+ `.Model`: edit or add one model; `.Transfer`: export choices and import preview)
   - `DotsLoader` (the loading icon drawn by `Busy`)
@@ -186,6 +187,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `SettingsView` (one subpage each: Appearance, Apps, Usage limits, Tray, Updates, Benchmarks, Export and import, About)
   - `SingleInstance` (one copy per user: a mutex or lock file, and a pipe for `show`, `show <page>`, `pause`)
   - `SkillFilter` (the skill, plugin and command fields of a `FilterBar` and the grouped rows)
+  - `ProjectField` (the Project filter menu of the Skills, Plugins, Commands, Agents, Servers and Hooks pages: each project folder and "Not in a project")
   - `SourceCell` ("from plugin X" link above a file path, for servers and hooks)
   - `StepContext` (one open file: its bookmarks and the links from a step)
   - `Table` (`.Build`: building the table; `Scrollable` keeps a table as wide as its scroll viewer, so star columns do not push the last ones off the card)
@@ -201,7 +203,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `TraySettings` (`Tray`: Keep running in the tray and Start at login, in Settings › Tray and `TraySettingsWindow`; `Widget`: the widget's gear, its app and window switches scroll after `WidgetLines`)
   - `UpdateView` (Settings › Updates, new-version notice; `.ModelData`: data in use, last check, Check model data now)
   - `UsageView` (Usage page: all apps)
-  - `UsageWidget` (+ `.Rows`: blocks, rows and `WidgetBar`; `.Settings`: the gear's pop-up)
+  - `UsageWidget` (+ `.Rows`: blocks, rows and `WidgetBar`; `.Settings`: the gear's pop-up), `WidgetLook` (the widget's own theme, background and text colors, set as resources on its window, and their settings)
   - `W.Inputs` (text boxes, buttons, the destructive button) + `W.Stepper` ([− value +] number box)
   - `W` (widget helpers; `.Cards`: cards, tiles, dots, icons; `.Choices`: pause box, check boxes, radios; `.Hover`: a row's hover color; `.Filters`: `Segmented` and `FilterMenu`, a filter drop-down of check boxes)
 - `tools/ModelData`: builds `default/models.json` from LiteLLM (`Generator`, `Checks`, `Writer`: stable layout; `Program`: arguments, report); tests in `tests/ModelData.Tests`.
@@ -289,10 +291,10 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
 ## Health (`Health`, `SkillCheck`)
 - Each SKILL.md against agentskills.io: front matter present and closed, name 1–64 lowercase/hyphens and same as its folder, description 1–1,024, compatibility ≤ 500, body under 500 lines, links broken or leaving the folder, references that link on further.
 - Claude Code's skill list: names + descriptions of skills the agent can load, against 1% of the context window of the model Claude Code used last (`UsageStats.LastModel`: the last model named in the final 256 KB of its newest log, found beside the scan), at about 4 characters per token (`SkillCheck.ClaudeListingBudget`; 8,000 characters, its documented fallback and 1% of a 200K window, when the model is unknown). Same skill name at several levels; plugins whose folder is missing, installed in several scopes, or with hooks / MCP servers. Projects: the context and project checks of every added project. Computed in the background after each scan; the nav shows the warning count.
-- Safety (`SafetyScan`, area "Safety"): findings to review in skill folders (SKILL.md's folder; a flat skill file alone) and agent plugin folders (plugins that add skills, commands, agents, hooks or servers; editor extensions are skipped).
-  - Text files up to 512 KB each and 4 MB per item, at most 300 files.
   - A skill's findings are kept in scan-cache.json (`ScanCache.Skill`) by the file's stamp and a hash of its folder's listing (names, sizes, times: links and nested references depend on the other files), so a start checks only skills whose file or folder changed. The whole-scan checks (skill-list budget, same name at several levels, plugins) run each time; they read no skill file.
   - The projects' checks run after the dashboard shows; until then the last run's results (`ProjectHealthCache`) are shown, so the count is there at once. When a project was not checked last time (just added) there is no count until the checks finish, as it would be too low.
+- Safety (`SafetyScan`, area "Safety"): findings to review in skill folders (SKILL.md's folder; a flat skill file alone) and agent plugin folders (plugins that add skills, commands, agents, hooks or servers; editor extensions are skipped).
+  - Text files up to 512 KB each and 4 MB per item, at most 300 files.
   - Rules: hidden Unicode (zero-width, direction control, tag characters; a leading BOM is fine), text that tells the agent to ignore earlier instructions or hide things from the user (prose files), download-and-run (`curl|sh`, `iwr|iex`, `DownloadString`, `-EncodedCommand`) as warnings; 200+ character encoded blocks (not embedded images), bare-IP and paste-site links, credential file names as information; a plugin's `hooks/hooks.json` that runs a script the plugin lacks (warning).
   - Offline: nothing is run or fetched, and no finding does not mean safe.
   - Results are cached per file by (path, size, modified time) and kept between runs in scan-cache.json (`ScanCache`, shared with the change fingerprints and skill checks: paths, sizes, times, rule ids, hashes and skill-check findings, never content), so a start reads only files that changed; a file with a line over 5,000 characters (minified) skips the text rules.
@@ -324,7 +326,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
 - `AiStackprintApp` makes the `AppHost`. Off (`trayEnabled` false) the app works as before: closing the window quits. On, the lifetime is `OnExplicitShutdown`; × hides the window (`MainWindow.Tray`: `Leave`, the page dropped, then `MemoryTrim` with the working set handed back on Windows), and only Quit (tray menu, the notice's Quit now) or the system ends the app. `--tray` (the login entry) shows no window and does not scan until the window is first opened; limits are then asked for the apps whose live limits are on.
 - `LimitsTimer` belongs to the app: every 20 s it asks `LimitsService` (which keeps to the refresh interval); paused when the tray is off and the window is minimized or hidden. After each reading the tray (ring, tooltip, menu), the widget and `LimitAlerts` are updated on the UI thread.
 - Tray icon: the ring of the most-used window the widget shows (all windows when it shows none), accent over the text color at 12 %, drawn as an .ico of 16, 20, 24 and 32 px in the taskbar's theme (Windows reads `SystemUsesLightTheme`); the app icon with no reading. Menu items are commands (tests run them).
-- Widget: its own borderless window, a fixed 300 wide (`Widths.Widget`: the longest line, a warning, fits in Segoe UI); the card background is `Surface` at `widgetOpacity` (30–100 %), the text, bars and border solid; opaque under the pointer. Rows and texts come from `WidgetRows` (see decisions.md › Tray, widget and alerts). Its place is saved when a drag ends (and on close) in `state.json`: per axis the side it is near, or the middle within ±100 (±75 up and down) DIPs, and its gap from that side (`WidgetPlacement`). It is put back at the same gap on the same screen (else the one holding the old one's middle, else the nearest), when it opens, changes size or the screens change, always wholly inside the work area.
+- Widget: its own borderless window, a fixed 300 wide (`Widths.Widget`: the longest line, a warning, fits in Segoe UI); the card background is `Surface` at `widgetOpacity` (30–100 %); `WidgetLook` puts the widget's own theme (`RequestedThemeVariant`) and `Surface`, `Text`, `Muted` and `BorderKey` on its window, so they reach its card and gear only; the text, bars and border solid; opaque under the pointer. Rows and texts come from `WidgetRows` (see decisions.md › Tray, widget and alerts). Its place is saved when a drag ends (and on close) in `state.json`: per axis the side it is near, or the middle within ±100 (±75 up and down) DIPs, and its gap from that side (`WidgetPlacement`). It is put back at the same gap on the same screen (else the one holding the old one's middle, else the nearest), when it opens, changes size or the screens change, always wholly inside the work area.
 - Alerts: `LimitAlerts.Check` (Core, pure) after each reading, with the keys sent so far (`UiState.AlertsSent`, dropped after 8 days) and the pause; sent only while the tray is on or the window is open. Windows: a toast through WinRT, called with COM function pointers so the app stays `net10.0` (no 25 MB SDK projection); unpackaged, it needs the app id `AiStackprint` (the toast's name and logo; an old id `AiStackprint.App`, which Windows showed raw, is removed) under `HKCU\Software\Classes\AppUserModelId` and the `aistackprint:` link under `HKCU\Software\Classes`, written only while alerts and the tray are on and removed when either is turned off or the app is uninstalled (Velopack hook). A click on the toast, and its Pause button, open that link, which starts a second copy that hands the message on. macOS and Linux, and Windows when a toast fails: `AlertPopup`, our own window at the bottom right (system notifiers there are still to do: `UNUserNotificationCenter` needs the signed bundle; D-Bus `org.freedesktop.Notifications` on Linux).
 - Login entry (`LoginItem`): written only while the tray and Start at login are on: the `HKCU\…\Run` value `AI Stackprint`, `~/Library/LaunchAgents/io.github.aistackprint.plist` or `~/.config/autostart/ai-stackprint.desktop`, with the running exe (Velopack keeps it in `current` across updates) and `--tray`.
 

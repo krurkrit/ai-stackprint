@@ -7,6 +7,7 @@ using AiStackprint.Ui;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 using Xunit;
 
@@ -64,6 +65,15 @@ public sealed class UsageViewTests : IDisposable
         var title = Ui.Texts(w);
         Assert.Equal(["Usage", "›", "Demo App"], title.SkipWhile(t => t != "Usage").Take(3));
         Assert.DoesNotContain("Apps", title);
+        Assert.DoesNotContain("Instructions & settings", title);   // usage only: the files, plugins and skills are on the app page
+        Assert.DoesNotContain(title, t => t.StartsWith("Plugins", StringComparison.Ordinal));
+        Assert.Contains("App page", Ui.ButtonTexts(w));
+
+        // The app page shows no usage: that is on the Usage page
+        w.Content = new AppDetailView(x).Build("demo");
         Dispatcher.UIThread.RunJobs();
+        Assert.Contains("Instructions & settings", Ui.Texts(w));
+        Assert.DoesNotContain("Tokens, cost and days from this app's logs", Ui.Texts(w));
+        Assert.DoesNotContain("Open usage", Ui.ButtonTexts(w));
     }
 }

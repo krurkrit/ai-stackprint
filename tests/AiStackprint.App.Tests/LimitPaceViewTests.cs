@@ -71,7 +71,7 @@ public sealed class LimitPaceViewTests : IDisposable
             Assert.Contains("Weekly limit", texts);
             Assert.Contains("At this pace", texts);
             Assert.All(says, s => Assert.Contains(s, texts));
-            Assert.Equal(name == "hot", texts.Contains("5-hour pace (current window)", StringComparison.Ordinal));   // the line shows once the 5-hour share is known
+            Assert.Equal(name == "hot", Ui.Texts(w).Contains("5-hour pace"));   // the line shows once the 5-hour share is known
 
             var chart = w.GetVisualDescendants().OfType<PaceChart>().Single();
             Assert.True(chart.Bounds.Width > 0);
@@ -90,6 +90,70 @@ public sealed class LimitPaceViewTests : IDisposable
 
             chart.RaiseEvent(new PointerEventArgs(InputElement.PointerExitedEvent, chart, new Pointer(1, PointerType.Mouse, true), w, default, 0, new PointerPointProperties(), KeyModifiers.None));
             Dispatcher.UIThread.RunJobs();
+            w.Close();
+        }
+    }
+
+    [AvaloniaTheory]
+    [InlineData("", 81)]
+    [InlineData("-week-resets", 1)]   // the week resets an hour from now, inside this 5-hour window: a "Weekly reset" line
+    public void The_chart_zooms_to_the_5_hour_window_with_its_pace_and_the_weekly_pace(string name, int hoursLeft)
+    {
+        var (x, now) = Week(40, [60.0, 62, 64, 66], [0.0, 25, 50, 75], hoursLeft);
+        foreach (var theme in new[] { "Light", "Dark" })
+        {
+            var settings = SettingsStore.Defaults();
+            settings.Theme = theme;
+            Theme.Appearance(Application.Current!, settings);
+            var w = Ui.Show(new Border { Child = LimitsView.Pace(x, _claude, now)!, Padding = new Thickness(Space.XXL) }.Themed(Border.BackgroundProperty, W.Surface));
+            Assert.Equal(["Weekly", "5-hour"], Ui.ButtonTexts(w).Take(2));
+            Ui.Click(w.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "5-hour"));
+            Dispatcher.UIThread.RunJobs();
+            var texts = string.Join(" | ", Ui.Texts(w));
+            Assert.Contains("5-hour use", texts);
+            Assert.Contains("5-hour pace", texts);
+            Assert.Contains("Weekly pace", texts);
+            Assert.DoesNotContain("Alert", texts);
+            Assert.Contains("The current 5-hour window", texts);
+            Assert.Contains("Weekly limit", texts);   // the cards stay
+            var frame = w.CaptureRenderedFrame();
+            Assert.NotNull(frame);
+            if (_out != null)
+            {
+                Directory.CreateDirectory(_out);
+#pragma warning disable CS0618 // Save(path) writes a PNG; see ScreenshotTests.Shot
+                frame.Save(Path.Combine(_out, $"feature-limit-pace-5-hour{name}-{theme.ToLowerInvariant()}.png"));
+#pragma warning restore CS0618
+            }
+
+            Ui.Click(w.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Weekly"));   // back, for the next test
+            w.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void With_three_windows_the_switch_goes_biggest_first_and_starts_on_the_biggest()
+    {
+        var (x, week) = Week(40, [60.0, 62, 64, 66], [0.0, 25, 50, 75]);
+        var now = week with { Windows = [.. week.Windows, new LimitWindow("Daily", 30, week.FetchedAt.AddHours(10))] };
+        foreach (var theme in new[] { "Light", "Dark" })
+        {
+            var settings = SettingsStore.Defaults();
+            settings.Theme = theme;
+            Theme.Appearance(Application.Current!, settings);
+            var w = Ui.Show(new Border { Child = LimitsView.Pace(x, _claude, now)!, Padding = new Thickness(Space.XXL) }.Themed(Border.BackgroundProperty, W.Surface));
+            Assert.Equal(["Weekly", "Daily", "5-hour"], Ui.ButtonTexts(w).Take(3));
+            Assert.Contains("Weekly limit", string.Join("\n", Ui.Texts(w)));
+            var frame = w.CaptureRenderedFrame();
+            Assert.NotNull(frame);
+            if (_out != null)
+            {
+                Directory.CreateDirectory(_out);
+#pragma warning disable CS0618 // Save(path) writes a PNG; see ScreenshotTests.Shot
+                frame.Save(Path.Combine(_out, $"feature-limit-pace-three-{theme.ToLowerInvariant()}.png"));
+#pragma warning restore CS0618
+            }
+
             w.Close();
         }
     }

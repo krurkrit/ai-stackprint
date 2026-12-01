@@ -103,7 +103,7 @@ internal static class SingleInstance
     }
 
     /// <summary>
-    /// The message for the first copy from this start's arguments: <c>--open &lt;page&gt;</c> or a notification's link (<c>aistackprint:open/App:claude-code</c>,
+    /// The message for the first copy from this start's arguments: <c>--open &lt;page&gt;</c> or a notification's link (<c>aistackprint:open/Usage:claude-code</c>,
     /// <c>aistackprint:pause</c>); <c>show</c> otherwise.
     /// </summary>
     public static string Message(IReadOnlyList<string> args)

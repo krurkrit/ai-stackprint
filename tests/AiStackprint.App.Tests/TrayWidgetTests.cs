@@ -9,6 +9,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
 
 using Xunit;
 
@@ -112,7 +113,7 @@ public sealed partial class TrayWidgetTests : IDisposable
     {
         var h = Host();
         var changed = 0;
-        var panel = TraySettings.Widget(h.S, h.Limits, () => changed++);
+        var panel = TraySettings.Widget(h.S, h.Limits, () => changed++, () => false);
         var win = Ui.Show(WidgetCard.Make("Widget", () => { }, panel).With(c => { c.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left; c.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top; }));   // as the gear shows it
         Dispatcher();
         if (_out != null)
@@ -135,10 +136,52 @@ public sealed partial class TrayWidgetTests : IDisposable
         Assert.True(h.S.Settings.WidgetOnTop);   // on by default
         Cb(panel, "Always on top").IsChecked = false;
         Assert.False(h.S.Settings.WidgetOnTop);
-        var list = panel.GetVisualDescendantsOf<ScrollViewer>().Single();
+        var list = panel.GetVisualDescendantsOf<ScrollViewer>().Single(v => v.FindAncestorOfType<TextBox>() == null);   // not a color box's own
         Assert.True(double.IsPositiveInfinity(list.MaxHeight));   // five lines: all show (a scroll only past ten)
         Assert.True(changed >= 4);
         Assert.Contains("widgetOpacity", File.ReadAllText(Path.Combine(DataFolder.Root, "settings.json")));
+        win.Close();
+        h.Quit();
+    }
+
+    [AvaloniaFact]
+    public void The_widget_has_its_own_theme_and_colors_apart_from_the_main_window()
+    {
+        var h = Host(set: s =>
+        {
+            s.WidgetEnabled = true;
+            s.WidgetTheme = "Dark";
+            s.WidgetBackground = "#102030";
+            s.WidgetText = "#F0E0D0";
+        });
+        Dispatcher();
+        var w = h.Widget!;
+        var app = Avalonia.Application.Current!.ActualThemeVariant;
+        Assert.Equal(Avalonia.Styling.ThemeVariant.Dark, w.ActualThemeVariant);
+        Assert.Equal(Avalonia.Media.Color.Parse("#102030"), ((Avalonia.Media.ISolidColorBrush)w.Resources[W.Surface]!).Color);
+        Assert.Equal(Avalonia.Media.Color.Parse("#F0E0D0"), ((Avalonia.Media.ISolidColorBrush)w.Resources[W.Text]!).Color);
+        Assert.True(w.Resources.ContainsKey(W.Muted));   // muted text and the border are made from the text color
+        Assert.Equal(app, Avalonia.Application.Current.ActualThemeVariant);   // the app keeps its own
+        if (_out != null)
+        {
+            Directory.CreateDirectory(_out);
+            w.CaptureRenderedFrame()?.Save(Path.Combine(_out, "feature-widget-own-colors.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+        }
+
+        var panel = TraySettings.Widget(h.S, h.Limits, h.Apply, () => w.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
+        var win = Ui.Show(WidgetCard.Make("Widget", () => { }, panel));
+        Ui.Click(panel.GetVisualDescendantsOf<Button>().First(b => b.Content as string == "Light"));
+        Dispatcher();
+        Assert.Equal("Light", h.S.Settings.WidgetTheme);
+        Assert.Equal(Avalonia.Styling.ThemeVariant.Light, w.ActualThemeVariant);
+        h.S.Settings.WidgetBackground = "";
+        h.S.Settings.WidgetText = "";
+        h.S.Settings.WidgetTheme = "App";
+        h.Apply();
+        Dispatcher();
+        Assert.False(w.Resources.ContainsKey(W.Surface));   // empty: the theme's own colors again
+        Assert.False(w.Resources.ContainsKey(W.Text));
+        Assert.Equal(app, w.ActualThemeVariant);   // App: the same as the main window
         win.Close();
         h.Quit();
     }
@@ -269,9 +312,8 @@ public sealed partial class TrayWidgetTests : IDisposable
         var xml = Notifier.WindowsToast.Xml(new(AlertKind.ShortNearlyFull, "k", "claude-code", "Claude Code: 5-hour limit at 80%", "It resets at 10:40 & soon.", true));
         Assert.Contains("<text>Claude Code: 5-hour limit at 80%</text>", xml);
         Assert.Contains("10:40 &amp; soon.", xml);
-        Assert.Contains("placement=\"appLogoOverride\"", xml);   // the logo, whatever icon Windows kept for the app id
-        Assert.Contains("app-icon.png", xml);
-        Assert.Contains("launch=\"aistackprint:open/App:claude-code\"", xml);   // a click on the toast opens the page: no Open button
+        Assert.DoesNotContain("<image", xml);   // the icon and "AI Stackprint" are only in the header Windows draws; the body is only the alert
+        Assert.Contains("launch=\"aistackprint:open/Usage:claude-code\"", xml);   // a click on the toast opens the page: no Open button
         Assert.DoesNotContain("content=\"Open\"", xml);
         Assert.Contains("arguments=\"aistackprint:pause\"", xml);
         Assert.DoesNotContain("<actions>", Notifier.WindowsToast.Xml(new(AlertKind.Reset, "k", "x", "t", "b", false)));

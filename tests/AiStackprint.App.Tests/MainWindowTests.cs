@@ -132,6 +132,12 @@ public sealed class MainWindowTests : IDisposable
         Settle(w);
         Ui.ClickText(w, "Claude Code");
         Settle(w);
+        Assert.DoesNotContain("Open usage", Ui.ButtonTexts(w));   // the app page has no usage: it is on Usage › Claude Code
+        Ui.Click(Nav(w, "Usage"));
+        Settle(w);
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("By app"));
+        Ui.ClickText(w, "Claude Code", Ui.Texts(w).Count(t => t == "Claude Code") - 1);   // the By app row, after the chart legend
+        Settle(w);
         Assert.Contains("Recent use", Ui.Texts(w));
         Press(w, "7 days", "30 days", "All", "Cost", "Tokens");
 

@@ -13,7 +13,7 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// The usage widget: a small borderless window with each limit the user chose (docs/mockups/tray-widget.png). Only the card's background is see-through
-/// (<see cref="Models.Settings.WidgetOpacity"/>); under the pointer it turns opaque. Dragged anywhere but a button; its place is kept per screen in state.json.
+/// (<see cref="Models.Settings.WidgetOpacity"/>); under the pointer it turns opaque. Its theme and colors are its own (<see cref="WidgetLook"/>). Dragged anywhere but a button; its place is kept per screen in state.json.
 /// </summary>
 internal sealed partial class UsageWidget : Window
 {
@@ -113,6 +113,7 @@ internal sealed partial class UsageWidget : Window
     public void Update()
     {
         Topmost = _h.S.Settings.WidgetOnTop;
+        WidgetLook.Apply(this, _h.S.Settings);
         _back.Opacity = IsPointerOver ? 1 : BackOpacity(_h);
         _body.Content = Rows(_h.WidgetApps());
     }

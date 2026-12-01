@@ -23,7 +23,7 @@ internal sealed partial class UsageWidget
         SettingsFlyout = new Flyout();
         var flyout = SettingsFlyout;
         flyout.FlyoutPresenterClasses.Add(InfoFlyout.PresenterClass);   // no background, border or padding of its own: only the card shows
-        flyout.Content = WidgetCard.Make("Widget", flyout.Hide, TraySettings.Widget(_h.S, _h.Limits, _h.Apply));
+        flyout.Content = WidgetCard.Make("Widget", flyout.Hide, TraySettings.Widget(_h.S, _h.Limits, _h.Apply, () => ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark));
         SettingsFlyout.Placement = PlacementMode.AnchorAndGravity;
         SettingsFlyout.PlacementAnchor = right ? Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.TopRight : Avalonia.Controls.Primitives.PopupPositioning.PopupAnchor.TopLeft;
         SettingsFlyout.PlacementGravity = right ? Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomLeft : Avalonia.Controls.Primitives.PopupPositioning.PopupGravity.BottomRight;
