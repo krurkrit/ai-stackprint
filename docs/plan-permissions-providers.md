@@ -1,6 +1,6 @@
 # Plan: permissions, providers, tags and own-change history (later)
 
-Not started. Nothing here is decided yet: each page is designed first (mockups in `docs/mockups/`, then `decisions.md`), then built. Delete this file when the last phase is merged.
+Phase 1 (Permissions) is done; the rest is not started. Nothing here is decided yet: each page is designed first (mockups in `docs/mockups/`, then `decisions.md`), then built. Delete this file when the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 

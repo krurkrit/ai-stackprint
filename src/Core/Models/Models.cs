@@ -192,6 +192,7 @@ public class AppState
     public IEnumerable<Services.HealthIssue> AllHealth => ProjectHealth == null ? Health : Health.Concat(ProjectHealth);
     public List<Services.McpServer> Mcp { get; set; } = [];                      // MCP and LSP servers in the config files and plugins of the last scan
     public List<Services.Hook> Hooks { get; set; } = [];                         // hooks in the settings and hook files and plugins of the last scan
+    public List<Services.Permission> Permissions { get; set; } = [];             // modes, allow / ask / deny rules, sandbox settings and guarding hooks of the last scan
 
     public List<AppDefinition> ShadowedApps { get; set; } = [];                  // your apps.json entries for tools that are now built in (not used)
 

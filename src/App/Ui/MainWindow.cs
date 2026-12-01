@@ -28,6 +28,7 @@ internal partial class MainWindow : Window
     private readonly HealthView _health;
     private readonly McpView _mcp;
     private readonly HooksView _hooks;
+    private readonly PermissionsView _permissions;
     private readonly UsageView _usage;
     private readonly ModelsView _models;
     private readonly AppDetailView _detail;
@@ -91,6 +92,7 @@ internal partial class MainWindow : Window
         _health = new HealthView(_x);
         _mcp = new McpView(_x);
         _hooks = new HooksView(_x);
+        _permissions = new PermissionsView(_x);
         _usage = new UsageView(_x);
         _models = new ModelsView(_x);
         _palette = new CommandPalette(_x, _overlay, Go);

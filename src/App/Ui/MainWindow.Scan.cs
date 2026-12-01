@@ -46,7 +46,7 @@ internal partial class MainWindow
         _s.Items = r.Items;
         _s.Apps = r.Apps;
         var items = _s.Items;
-        (_s.Changes, _s.Health, _s.Mcp, _s.Hooks) = await Task.Run(async () =>
+        (_s.Changes, _s.Health, _s.Mcp, _s.Hooks, _s.Permissions) = await Task.Run(async () =>
         {
             Say(DashboardView.Comparing);
             watch.Restart();   // not the wait for the UI thread between the two
@@ -54,6 +54,8 @@ internal partial class MainWindow
             Step("mcp");
             var hooks = Hooks.Read(items, PathUtil.Home).Concat(Hooks.FromPlugins(items, PathUtil.Home)).ToList();
             Step("hooks");
+            var permissions = Permissions.Read(items, hooks);
+            Step("permissions");
             // The four checks read the scan's items and do not depend on each other, so they run side by side (the scan cache is thread-safe);
             // each step's time is its own, so together they add up to more than the wall time
             var timed = new List<(string, long)>();
@@ -74,7 +76,7 @@ internal partial class MainWindow
             var all = health.Result.Concat(safety.Result).Concat(checks.Result).ToList();
             ScanCache.Save();
             Step("cache save");
-            return (changes.Result, all, mcp, hooks);
+            return (changes.Result, all, mcp, hooks, permissions);
         });
         _status = null;
         var first = !_scanned;

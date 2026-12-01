@@ -61,7 +61,7 @@ public sealed class MainWindowTests : IDisposable
         Assert.Contains("Dashboard", seen);
         foreach (var (label, title) in new[]
         {
-            ("Apps", "Apps"), ("Plugins", "Plugins"), ("Skills", "Skills"), ("Commands", "Commands"), ("Agents", "Agents"), ("Servers", "Servers"), ("Hooks", "Hooks"),
+            ("Apps", "Apps"), ("Plugins", "Plugins"), ("Skills", "Skills"), ("Commands", "Commands"), ("Agents", "Agents"), ("Servers", "Servers"), ("Hooks", "Hooks"), ("Permissions", "Permissions"),
             ("Usage", "Usage"), ("Models", "Models"), ("Logs", "Logs"), ("Health", "Health"), ("Settings", "Appearance"), ("Back to app", "Health"), ("Dashboard", "Dashboard"),
         })
         {

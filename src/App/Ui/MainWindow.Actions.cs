@@ -71,6 +71,7 @@ internal partial class MainWindow
             "Health" => _health.Build(),
             "Mcp" => _mcp.Build(),
             "Hooks" => _hooks.Build(),
+            "Permissions" => _permissions.Build(),
             "Usage" => _usage.Build(),
             _ when _view.StartsWith("Usage:") => _detail.Build(_view[6..], "Usage"),
             "Models" => _models.Build(),
@@ -148,6 +149,9 @@ internal partial class MainWindow
                 break;
             case "Hooks":
                 _hooks.Leave();
+                break;
+            case "Permissions":
+                _permissions.Leave();
                 break;
             case "Usage":
                 _usage.Leave();

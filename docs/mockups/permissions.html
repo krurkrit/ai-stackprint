@@ -1,0 +1,75 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Permissions page</title><script src="kit.js"></script></head><body><script>
+// Phase 1 of docs/plan-permissions-providers.md: what each agent may do without asking, per app and level. Sample data; not decided.
+P.shield = '<path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/>';
+P.hook = '<path d="M18 4v8a6 6 0 0 1-12 0v-2"/><path d="M3 13l3-3 3 3"/>';
+P.box = '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/>';
+
+function summary(t) {
+  const s = (icon, label, value, color, note) => `<div class="card" style="background:${t.card};border-color:${t.line};flex:1;padding:14px 16px">
+    <div style="display:flex;align-items:center;gap:8px;color:${t.muted}" class="sm">${ic(icon, 14, color || t.muted)}${label}</div>
+    <div style="font-size:24px;font-weight:600;margin-top:4px;color:${color || t.text}">${value}</div><div class="sm" style="color:${t.muted}">${note}</div></div>`;
+  return `<div style="display:flex;gap:12px">
+    ${s("warn", "Runs without asking", "2 apps", t.warnT, "Gemini CLI auto-accept, a project in bypass")}
+    ${s("check", "Allow rules", "23", "", "in 6 files")}
+    ${s("stop", "Deny rules", "7", "", "Claude Code only")}
+    ${s("hook", "Guarding hooks", "3", "", "PreToolUse in 2 files")}</div>`;
+}
+
+// Filter menus as in the rest of the app: a drop-down button with a check list, all checked by default; the button says what is shown.
+const box = (t, on) => `<span style="width:16px;height:16px;border-radius:4px;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;${on ? `background:${t.acc};border:1.5px solid ${t.acc}` : `border:1.5px solid ${t.muted}`}">${on ? ic("check", 12, t.onAcc, 3) : ""}</span>`;
+const drop = (t, label, value, open) => `<span class="input" style="border-color:${open ? t.acc : t.line};background:${t.card};padding:5px 10px;font-size:13px">
+  <span style="color:${t.muted}">${label}</span><span>${value}</span>${ic("down", 13, t.muted)}</span>`;
+function menu(t, items) {
+  return `<div class="dlg" style="position:absolute;top:38px;left:0;width:230px;padding:6px;background:${t.card};border-color:${t.line};z-index:2;font-size:13px">
+    ${items.map(([on, s, n]) => s === "-" ? `<div style="border-top:1px solid ${t.line};margin:4px 0"></div>` :
+      `<div style="display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px">${box(t, on)}<span>${s}</span><span class="sm" style="margin-left:auto;color:${t.muted}">${n ?? ""}</span></div>`).join("")}
+  </div>`;
+}
+function filters(t) {
+  return `<div style="display:flex;gap:8px;align-items:center;position:relative">
+    <span class="input" style="border-color:${t.line};background:${t.card};width:220px;color:${t.muted}">${ic("search", 14)}Search rules</span>
+    ${drop(t, "App", "All")}${drop(t, "Level", "All")}${drop(t, "Project", "All")}
+    <span style="position:relative">${drop(t, "Kind", "All", true)}${menu(t, [[true, "Select all"], ["", "-"], [true, "Mode", 4], [true, "Allow", 23], [true, "Ask", 5], [true, "Deny", 7], [true, "Sandbox", 1], [true, "Hook", 3]])}</span>
+    ${drop(t, "Risk", "All")}</div>`;
+}
+
+function appCard(t, icon, name, rows, note) {
+  const kind = k => k === "Allow" ? tag(t, "Allow", "ok") : k === "Deny" ? tag(t, "Deny", "err") : k === "Ask" ? tag(t, "Ask") : tag(t, k);
+  const row = ([risk, k, rule, level, file, why]) => `<tr>
+    <td style="border-color:${t.line};width:20px">${risk === "warn" ? ic("warn", 15, t.warnI) : risk === "info" ? ic("info", 15, t.muted) : ""}</td>
+    <td style="border-color:${t.line};width:70px">${kind(k)}</td>
+    <td style="border-color:${t.line}">${mono(rule)}${why ? `<div class="sm" style="color:${risk === "warn" ? t.warnT : t.muted};margin-top:2px">${why}</div>` : ""}</td>
+    <td style="border-color:${t.line};white-space:nowrap">${level}</td>
+    <td style="border-color:${t.line};white-space:nowrap;color:${t.link}" class="sm">${file}</td></tr>`;
+  return card(t, icon, name, note || "", `<table><tr style="color:${t.muted}"><th></th><th>Kind</th><th>Rule</th><th>Level</th><th>File</th></tr>${rows.map(row).join("")}</table>`);
+}
+
+function draw(t) {
+  return cap(t, `${t.name} · Permissions page (new, in the menu after Hooks) · sample data`) +
+  `<div style="display:flex;align-items:center;gap:10px">${tile(t, "shield")}<span style="font-size:22px;font-weight:600">Permissions</span>
+    <span style="margin-left:auto">${btn(t, "Open in Health", false, "heart")}</span></div>
+  <p class="sm" style="color:${t.muted};margin:-4px 0 0">What each agent may do without asking you, from its settings at every level. Read-only: a row opens its file.</p>` +
+  summary(t) + filters(t) +
+  appCard(t, "bot", "Claude Code · 14 rules", [
+    ["warn", "Mode", '"defaultMode": "bypassPermissions"', "Project · shop", ".claude/settings.local.json", "Tools run without asking in this project."],
+    ["warn", "Allow", "Bash(*)", "Project · shop", ".claude/settings.local.json", "Any shell command runs without asking."],
+    ["", "Allow", "Bash(npm run test:*)", "User", "~/.claude/settings.json"],
+    ["", "Allow", "WebFetch(domain:github.com)", "User", "~/.claude/settings.json"],
+    ["", "Ask", "Bash(git push:*)", "User", "~/.claude/settings.json"],
+    ["", "Deny", "Read(~/.ssh/**)", "User", "~/.claude/settings.json"],
+    ["", "Deny", "Read(./.env*)", "System", "managed-settings.json"],
+    ["info", "Hook", "PreToolUse · Bash → guard.ps1", "User", "~/.claude/settings.json", "Runs before each shell command and can block it."]
+  ], `<span class="sm" style="color:${t.muted}">+ 6 more</span>`) +
+  appCard(t, "term", "Codex CLI · 2 settings", [
+    ["", "Mode", 'approval_policy = "on-request"', "User", "~/.codex/config.toml", "Asks before commands outside the sandbox."],
+    ["", "Sandbox", 'sandbox_mode = "workspace-write"', "User", "~/.codex/config.toml", "Writes only inside the working folder; no network."]
+  ]) +
+  appCard(t, "sparkle", "Gemini CLI · 2 settings", [
+    ["warn", "Mode", '"autoAccept": true', "User", "~/.gemini/settings.json", "Tool calls it considers safe run without asking."],
+    ["", "Deny", '"excludeTools": ["run_shell_command(rm)"]', "User", "~/.gemini/settings.json"]
+  ]);
+}
+
+page(draw, 980);
+</script></body></html>

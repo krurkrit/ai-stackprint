@@ -1,0 +1,145 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+using AiStackprint.Services;
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Documents;
+
+using static AiStackprint.Ui.W;
+
+namespace AiStackprint.Ui;
+
+/// <summary>
+/// Permissions page: what each agent may do without asking (<see cref="Permissions"/>, read with each scan): modes, allow / ask / deny rules, sandbox settings
+/// and the hooks that guard tool calls, at every level. Totals on top, the tool bar (<see cref="FilterBar{T}"/>: search, App, Level, Project, Kind, Risk),
+/// then one card per app. Read-only: a row opens its file.
+/// </summary>
+internal class PermissionsView(Ctx x)
+{
+    private string _query = "";
+    private readonly HashSet<string> _offApps = [], _offLevels = [], _offProjects = [], _offKinds = [], _offRisks = [];
+    private FilterBar<Permission>? _bar;
+    private ContentControl _body = new();
+    private TextBox? _box;
+
+    /// <summary>The page was left: new controls for the next visit, so nothing here keeps the old page in memory (see <see cref="ItemBrowser.Leave"/>).</summary>
+    public void Leave()
+    {
+        _body = new();
+        _box = null;
+        _bar?.Leave();
+    }
+
+    private FilterBar<Permission> Bar()
+    {
+        if (_bar != null)
+        {
+            return _bar;
+        }
+
+        _bar = new FilterBar<Permission>(() => _query, Fill, () =>
+        {
+            _query = "";
+            _box?.Text = "";
+        });
+        _bar.Add("App", _offApps, p => p.Apps, x.AppName, vs => vs.OrderBy(x.AppName, StringComparer.OrdinalIgnoreCase));
+        _bar.Add("Level", _offLevels, p => [p.Level], order: vs => Levels.Order.Where(vs.Contains));
+        ProjectField.Add(_bar, _offProjects, p => p.Project);
+        _bar.Add("Kind", _offKinds, p => [p.Kind], order: vs => Permissions.Kinds.Where(vs.Contains));
+        _bar.Add("Risk", _offRisks, p => [p.Risk], order: vs => Permissions.Risks.Where(vs.Contains));
+        return _bar;
+    }
+
+    public Control Build()
+    {
+        var all = x.S.Permissions;
+        var head = Head();
+        var health = Btn("Open in Health", () => x.Go("Health"), icon: "heart_pulse");
+        DockPanel.SetDock(health, Dock.Right);
+        head.Children.Add(health);
+        head.Children.Add(H1("Permissions"));
+        var intro = Txt("What each agent may do without asking you, from its settings at every level: modes, allow, ask and deny rules, sandbox settings, " +
+            "and hooks that run before a tool and can block it. Read-only: a row opens its file. Gemini CLI, Qwen Code, OpenCode and Zed are read best effort.",
+            TextSize.Small, false, Muted);
+        _box ??= SearchBox("Search rule, app, note or file").With(b => b.Text = _query).OnPause(t =>
+        {
+            _query = t.Trim();
+            Fill();
+        });
+        var bar = Bar().Build(_box);
+        Fill();
+        return Page(head, intro, Totals(all), bar, _body.Free());
+    }
+
+    private static Control Totals(List<Permission> all)
+    {
+        var tiles = new WrapPanel();
+        void Tile(string label, string value) => tiles.Children.Add(UsageCard.Stat(label, value).With(s => s.Margin = new Thickness(0, 0, Space.L, 0)));
+        Tile("Apps that run something without asking", all.Where(p => p.Risk == Permissions.Warning).SelectMany(p => p.Apps).Distinct().Count().ToString("N0"));
+        Tile("Allow rules", all.Count(p => p.Kind == "Allow").ToString("N0"));
+        Tile("Deny rules", all.Count(p => p.Kind == "Deny").ToString("N0"));
+        Tile("Guarding hooks", all.Count(p => p.Kind == "Hook").ToString("N0"));
+        return tiles;
+    }
+
+    private void Fill()
+    {
+        var words = _query.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        var searched = x.S.Permissions.Where(p => words.All(w => Text(p).Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
+        var shown = Bar().Apply(searched, x.S.Permissions);
+        if (shown.Count == 0)
+        {
+            _body.Content = TableSurface(Table.Build(Columns(), [], x.S.Permissions.Count == 0
+                ? "No permission settings in the apps' settings files, and no hooks that guard tool calls." : "Nothing matches. Clear the search or filters."));
+            return;
+        }
+
+        var cards = new StackPanel { Spacing = Space.L };
+        foreach (var g in shown.GroupBy(p => p.Apps.FirstOrDefault() ?? "").OrderBy(g => x.AppName(g.Key), StringComparer.OrdinalIgnoreCase))
+        {
+            var rows = g.OrderBy(p => Array.IndexOf(Permissions.Kinds, p.Kind)).ThenBy(p => Levels.Rank(p.Level)).ThenBy(p => p.Rule, StringComparer.OrdinalIgnoreCase)
+                .Select(p => new TableRow(
+                [
+                    RiskMark(p.Risk),
+                    Txt(p.Kind, TextSize.Small, true, p.Kind switch { "Allow" => SuccessKey, "Deny" => ErrorKey, _ => Muted }),
+                    RuleCell(p),
+                    Level(p.Level, p.Project != null ? $"{p.Level} · {Ctx.ProjectName(p.Project)}" : p.Level, p.LevelLabel),
+                    SourceCell.For(x, null, g.Key, p.File),
+                    IconBtn("open", "Open file", () => PathUtil.OpenFile(p.File))
+                ])).ToList();
+            var title = $"{x.AppName(g.Key)} · {ReadableLog.Plural(rows.Count, "rule")}";
+            cards.Children.Add(Section("shield", title, Table.Build(Columns(), rows, "")));
+        }
+
+        _body.Content = cards;
+    }
+
+    private static Col[] Columns() => [new("", Px(IconSize.S + Space.S)), Cols.Type("Kind"), new("Rule", "3*", Min: 160), Cols.Level(), new("File", "2*"), Cols.Action()];
+
+    private static string Px(double v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    private static Control RiskMark(string risk) => risk switch
+    {
+        Permissions.Warning => Icon("warning", IconSize.S).Themed(TextElement.ForegroundProperty, WarningMark).With(i => ToolTip.SetTip(i, "Runs something without asking")),
+        Permissions.Information => Icon("info", IconSize.S).Themed(TextElement.ForegroundProperty, Muted).With(i => ToolTip.SetTip(i, "Runs some things without asking")),
+        _ => new Panel()
+    };
+
+    private static Control RuleCell(Permission p)
+    {
+        var rule = Mono(p.Rule, TextSize.Caption).With(t =>
+        {
+            t.TextWrapping = Avalonia.Media.TextWrapping.Wrap;
+            ToolTip.SetTip(t, p.Rule);
+        });
+        return p.Note == null ? rule : new StackPanel
+        {
+            Spacing = Space.XXS,
+            Children = { rule, Txt(p.Note, TextSize.Caption, false, p.Risk == Permissions.Warning ? WarningKey : Muted) }
+        };
+    }
+
+    private string Text(Permission p) => $"{p.Kind} {p.Rule} {string.Join(" ", p.Apps.Select(x.AppName))} {p.Note} {p.File} {p.Level} {p.Project} {p.Risk}";
+}
