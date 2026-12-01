@@ -19,6 +19,7 @@ Find the doc for the task here, then read only the section you need: search its 
 | `font-color-comparison.md` | font and color per place, side by side with Fluent UI 2 and Material 3 |
 | `plan-accounts.md` | plan, not started: several accounts of a tool on one machine (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`) |
 | `plan-languages.md` | plan, not started: a UI in more than one language |
+| `plan-permissions-providers.md` | plan, not started: Permissions (guardrails), Providers, API-key presence, Tags, and a history of the app's own changes |
 | `plan-plugin-updates.md` | plan, not started: checking plugins for updates and updating them, per app group |
 | `plan-team-limits.md` | plan, not started: a team shares limit readings (not quota or tokens) and hands tasks over |
 | `plan-usage-archive.md` | plan, not started: the app keeps daily usage counts after tools delete their logs, and a history for tools with none |
