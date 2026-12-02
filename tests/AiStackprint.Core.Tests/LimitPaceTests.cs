@@ -45,6 +45,16 @@ public class LimitPaceTests
     }
 
     [Fact]
+    public void Use_never_goes_down_before_the_reset_even_when_a_reading_is_lower()
+    {
+        List<LimitReading> history = [At(10, 40), At(11, 47), At(12, 45), At(13, 50)];   // 45 is a glitch
+        var p = LimitPacing.Compute(Snap(At(15, 49)), history, _now)!;
+
+        Assert.Equal([40.0, 47, 47, 50, 50], p.Points.Skip(1).Select(v => v.Used));
+        Assert.Equal(50, p.Used);
+    }
+
+    [Fact]
     public void Running_hot_reaches_the_limit_before_the_reset_and_the_5_hour_window_before_it_resets()
     {
         List<LimitReading> history = [At(15, 40, day: 11), At(12, 60, 0), At(13, 62, 25), At(14, 64, 50)];

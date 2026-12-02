@@ -21,8 +21,8 @@ public static class MonotoneCurve
         var res = new List<(double X, double Y)>();
         for (var i = 0; i < p.Count; i++)
         {
-            var starts = i == 0 || p[i].Y != p[i - 1].Y;
-            var ends = i == p.Count - 1 || p[i].Y != p[i + 1].Y;
+            var starts = i == 0 || !Same(p[i].Y, p[i - 1].Y);
+            var ends = i == p.Count - 1 || !Same(p[i].Y, p[i + 1].Y);
             if (starts || i == p.Count - 1)
             {
                 res.Add(p[i]);
@@ -30,7 +30,7 @@ public static class MonotoneCurve
             else if (ends)
             {
                 var from = i;
-                while (from > 0 && p[from - 1].Y == p[i].Y)
+                while (from > 0 && Same(p[from - 1].Y, p[i].Y))
                 {
                     from--;
                 }
@@ -46,6 +46,9 @@ public static class MonotoneCurve
 
         return res;
     }
+
+    /// <summary>The same reading: the y of equal percents, so equal up to rounding.</summary>
+    private static bool Same(double a, double b) => Math.Abs(a - b) < 1e-9;
 
     /// <summary>The Bézier pieces from the first point to each next one; empty with fewer than two points.</summary>
     public static List<CurveSegment> Segments(IReadOnlyList<(double X, double Y)> p)

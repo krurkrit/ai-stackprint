@@ -106,6 +106,15 @@ public static partial class LimitPacing
         var points = readings.Select(r => Find(r, main.Name, end) is { } w ? new PacePoint(r.At, w.UsedPercent) : null).OfType<PacePoint>()
             .DistinctBy(p => p.At).ToList();
         var used = main.UsedPercent;
+        var peak = 0.0;
+        for (var i = 0; i < points.Count; i++)
+        {
+            // Use only grows until the reset: a lower reading (a provider glitch, a stale answer) is not drawn as a dip
+            peak = Math.Max(peak, points[i].Used);
+            points[i] = points[i] with { Used = peak };
+        }
+
+        used = Math.Max(used, peak);
         if (points.Count == 0 || points[^1].At < now)
         {
             points.Add(new(now, used));
