@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Models: price against score</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data (made up, not real prices or scores). The Models page's third tab, next to Catalog and Compare. Not agreed; nothing is built.
+const PROV = t => t.name === "Light"
+  ? { anthropic: "#C2410C", openai: "#15803D", gemini: "#1450A0", xai: "#7E22CE", mistral: "#B45309", deepseek: "#0E7490" }
+  : { anthropic: "#FD7E14", openai: "#58DD64", gemini: "#74A8F4", xai: "#C084FC", mistral: "#FAB72A", deepseek: "#4FD1E5" };
+const NAME = { anthropic: "Anthropic", openai: "OpenAI", gemini: "Google", xai: "xAI", mistral: "Mistral", deepseek: "DeepSeek" };
+// [model, provider, blended USD per 1M tokens (3 input : 1 output), index, used in your logs]
+const M = [
+  ["claude-fable-5-1", "anthropic", 21, 71, 1], ["claude-opus-5-5", "anthropic", 12, 68, 1], ["claude-sonnet-5-5", "anthropic", 6.6, 62, 1], ["claude-haiku-5-5", "anthropic", 1.8, 48, 0],
+  ["gpt-6", "openai", 14, 70, 1], ["gpt-6-mini", "openai", 2.1, 55, 0], ["gpt-6-nano", "openai", .45, 38, 0], ["o5", "openai", 30, 69, 0], ["gpt-5-codex", "openai", 4.5, 63, 1],
+  ["gemini-3-pro", "gemini", 5.5, 66, 0], ["gemini-3-flash", "gemini", .75, 54, 0], ["gemini-3-flash-lite", "gemini", .22, 42, 0],
+  ["grok-5", "xai", 9, 63, 0], ["grok-5-mini", "xai", 1.1, 47, 0],
+  ["mistral-large-3", "mistral", 3.6, 51, 0], ["mistral-small-4", "mistral", .5, 36, 0], ["codestral-3", "mistral", .8, 40, 0],
+  ["deepseek-v4", "deepseek", .6, 58, 0], ["deepseek-r2", "deepseek", 1.3, 61, 0]
+];
+const lx = p => Math.log10(p);
+// least-squares line through the points in (log price, score)
+const n = M.length, mx = M.reduce((a, m) => a + lx(m[2]), 0) / n, my = M.reduce((a, m) => a + m[3], 0) / n;
+const slope = M.reduce((a, m) => a + (lx(m[2]) - mx) * (m[3] - my), 0) / M.reduce((a, m) => a + (lx(m[2]) - mx) ** 2, 0), icpt = my - slope * mx;
+const fit = p => icpt + slope * lx(p);
+
+function chart(t) {
+  const w = 600, h = 360, L = 46, Rr = 12, T = 14, B = 34, pw = w - L - Rr, ph = h - T - B;
+  const x0 = Math.log10(.15), x1 = Math.log10(40), y0 = 30, y1 = 76, X = p => L + (lx(p) - x0) / (x1 - x0) * pw, Y = s => T + (1 - (s - y0) / (y1 - y0)) * ph;
+  const prov = PROV(t), pick = M.find(m => m[0] === "gpt-5-codex");
+  const gridX = [.2, .5, 1, 2, 5, 10, 20, 40].map(p => `<line x1="${X(p)}" x2="${X(p)}" y1="${T}" y2="${T + ph}" stroke="${t.line}"/><text x="${X(p)}" y="${h - 14}" text-anchor="middle" font-size="10" fill="${t.muted}">$${p}</text>`).join("");
+  const gridY = [30, 40, 50, 60, 70].map(s => `<line x1="${L}" x2="${w - Rr}" y1="${Y(s)}" y2="${Y(s)}" stroke="${t.line}"/><text x="${L - 8}" y="${Y(s) + 3}" text-anchor="end" font-size="10" fill="${t.muted}">${s}</text>`).join("");
+  const line = `<line x1="${X(.15)}" y1="${Y(fit(.15))}" x2="${X(40)}" y2="${Y(fit(40))}" stroke="${t.muted}" stroke-width="1.5" stroke-dasharray="5 4" opacity=".7"/>`;
+  const dots = M.map(([nm, p, price, s, used]) => {
+    const above = s > fit(price), x = X(price), y = Y(s);
+    return `${used ? `<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${t.text}" stroke-width="1.5"/>` : ""}<circle cx="${x}" cy="${y}" r="5.5" fill="${prov[p]}" opacity="${above ? 1 : .55}"/>`;
+  }).join("");
+  const [hx, hy] = [X(pick[2]), Y(pick[3])];
+  const tip = `<g><line x1="${hx}" y1="${hy + 10}" x2="${hx}" y2="${hy + 38}" stroke="${t.text}" opacity=".5"/><rect x="${hx - 92}" y="${hy + 38}" width="184" height="62" rx="8" fill="${t.card}" stroke="${t.text}"/>
+    <text x="${hx - 82}" y="${hy + 56}" font-size="12" font-weight="600" fill="${t.text}">gpt-5-codex</text><text x="${hx - 82}" y="${hy + 72}" font-size="11" fill="${t.muted}">$4.50 per 1M tokens · score 63</text>
+    <text x="${hx - 82}" y="${hy + 88}" font-size="11" fill="${prov.openai}" font-weight="600">Above the line · used by Codex</text></g>`;
+  return `<svg width="${w}" height="${h}">${gridX}${gridY}${line}${dots}${tip}
+    <text x="${w - Rr}" y="${h - 1}" text-anchor="end" font-size="10" fill="${t.muted}">price per 1M tokens (3 in : 1 out, log) →</text><text x="${L + 4}" y="${T - 2}" font-size="10" fill="${t.muted}">↑ intelligence index</text></svg>`;
+}
+
+function value(t) {
+  const prov = PROV(t), side = [...M].map(m => ({ m, gap: m[3] - fit(m[2]) })).sort((a, b) => b.gap - a.gap);
+  const row = (nm, p, a, b, c) => `<div style="display:grid;grid-template-columns:12px 1fr auto auto;gap:8px;align-items:center;font-size:12px;padding:5px 0;border-top:1px solid ${t.line}"><i style="width:9px;height:9px;border-radius:5px;background:${prov[p]}"></i><span style="font-weight:500">${nm}</span><span style="color:${t.muted}">${a}</span><span style="color:${c || t.muted};min-width:54px;text-align:right">${b}</span></div>`;
+  const best = side.slice(0, 5).map(({ m, gap }) => row(m[0], m[1], "$" + m[2], "+" + gap.toFixed(0) + " pts", prov[m[1]])).join("");
+  const mine = M.filter(m => m[4]).map(m => ({ m, gap: m[3] - fit(m[2]) })).map(({ m, gap }) => row(m[0], m[1], "$" + m[2], (gap >= 0 ? "+" : "") + gap.toFixed(0) + " pts", gap >= 0 ? t.text : t.muted)).join("");
+  const legend = Object.keys(NAME).map(k => `<span style="display:flex;gap:5px;align-items:center"><i style="width:9px;height:9px;border-radius:5px;background:${prov[k]}"></i>${NAME[k]}</span>`).join("");
+  const tabs = `<div style="display:flex;gap:6px;margin-bottom:12px">${["Catalog", "Compare", "Value"].map(s => chip(t, s, s === "Value")).join("")}</div>`;
+  return card(t, "sparkle", "Models", "", `${tabs}
+    <div style="display:flex;gap:22px"><div>${chart(t)}
+      <div class="sm" style="display:flex;gap:14px;flex-wrap:wrap;color:${t.muted};margin:4px 0 0 46px">${legend}<span style="display:flex;gap:5px;align-items:center"><i style="width:11px;height:11px;border-radius:6px;border:1.5px solid ${t.text};box-sizing:border-box"></i>used in your logs</span></div></div>
+    <div style="flex:1;min-width:250px"><div style="font-size:13px;font-weight:600;margin-bottom:4px">Best value</div><div class="sm" style="color:${t.muted};margin-bottom:6px">Points furthest above the dashed line: more score than their price predicts.</div>${best}
+      <div style="font-size:13px;font-weight:600;margin:16px 0 4px">Models you used</div>${mine}</div></div>
+    ${cap(t, "Models › Value. Price from the model data (blended 3 input : 1 output; your own price overrides count), score from Artificial Analysis (opt-in, already downloaded). Pale points sit below the line. Hover a point for the model; a click opens it in the Catalog.")}`);
+}
+
+function empty(t) {
+  return card(t, "sparkle", "Models › Value, benchmarks off", "", `<div style="display:flex;gap:16px;align-items:center;padding:6px 0">
+    <svg width="200" height="110"><line x1="20" y1="90" x2="190" y2="90" stroke="${t.line}"/><line x1="20" y1="10" x2="20" y2="90" stroke="${t.line}"/><line x1="30" y1="78" x2="185" y2="22" stroke="${t.muted}" stroke-dasharray="5 4" opacity=".4"/>
+      ${[[50, 70], [80, 62], [120, 48], [150, 30], [95, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="${t.muted}" opacity=".25"/>`).join("")}</svg>
+    <div style="max-width:380px"><div style="font-size:14px;font-weight:600">Scores are off</div><div class="sm" style="color:${t.muted};margin:4px 0 10px;line-height:1.5">This chart needs benchmark scores. They come from Artificial Analysis with your own free key, at most once a day; nothing about you is sent.</div>${btn(t, "Turn on in Settings › Benchmarks", true)}</div></div>`);
+}
+
+page(t => cap(t, `${t.name} · models: price against score · sample data`) + `<div style="display:grid;gap:12px">${value(t)}${empty(t)}</div>`, 960);
+</script></body></html>
