@@ -32,8 +32,9 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
     private readonly List<string> _picked = [];   // the models in the slots, in slot order (that is their color)
     private readonly string?[] _slots = new string?[ModelCompare.MaxModels];   // the Compare tab's four boxes
     private ContentControl _results = new();   // under the slots: facts and charts
-    private ContentControl _catalogPane = new(), _comparePane = new();
+    private ContentControl _catalogPane = new(), _comparePane = new(), _valuePane = new();
     private TabControl? _tabs;
+    private static readonly string[] TabNames = ["Catalog", "Compare", "Value"];
 
     /// <summary>The page was left: new controls for the next visit, so nothing here keeps the old page in memory (see <see cref="ItemBrowser.Leave"/>).</summary>
     public void Leave()
@@ -42,6 +43,7 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
         _results = new();
         _catalogPane = new();
         _comparePane = new();
+        _valuePane = new();
         _tabs = null;
         _box = null;
         _selected = null;
@@ -106,10 +108,14 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
             Spacing = Space.L,
             Children = { bar, _table.Free() }
         };
-        var compareOpen = x.S.State.ModelsTab == "Compare";
-        if (compareOpen)
+        var tab = Array.IndexOf(TabNames, x.S.State.ModelsTab) is var at and >= 0 ? at : 0;
+        if (tab == 1)
         {
             FillComparePane();   // built only when the tab is open; opening it later builds it then
+        }
+        else if (tab == 2)
+        {
+            FillValuePane();
         }
 
         _tabs = new TabControl
@@ -122,8 +128,12 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
             {
                 Header = "Compare",
                 Content = _comparePane.Free()
+            }, new TabItem
+            {
+                Header = "Value",
+                Content = _valuePane.Free()
             } },
-            SelectedIndex = compareOpen ? 1 : 0
+            SelectedIndex = tab
         };
         _tabs.SelectionChanged += (_, e) =>
         {
@@ -132,11 +142,15 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
                 return;   // a combo box inside a tab said it
             }
 
-            x.S.State.ModelsTab = _tabs.SelectedIndex == 1 ? "Compare" : "Catalog";
+            x.S.State.ModelsTab = TabNames[Math.Max(0, _tabs.SelectedIndex)];
             _save(x.S.State);
             if (_tabs.SelectedIndex == 1)
             {
                 FillComparePane();
+            }
+            else if (_tabs.SelectedIndex == 2)
+            {
+                FillValuePane();
             }
         };
         return Page(head, intro, _tabs);

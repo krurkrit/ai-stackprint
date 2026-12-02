@@ -127,7 +127,7 @@ public sealed class ModelsViewTests : IDisposable
     {
         var (w, _) = Open();
         var tabs = w.GetVisualDescendants().OfType<TabControl>().Single();
-        Assert.Equal(["Catalog", "Compare"], tabs.Items.OfType<TabItem>().Select(i => i.Header));
+        Assert.Equal(["Catalog", "Compare", "Value"], tabs.Items.OfType<TabItem>().Select(i => i.Header));
         Assert.Equal(0, tabs.SelectedIndex);
         Assert.Empty(w.GetVisualDescendants().OfType<CheckBox>());
 

@@ -163,7 +163,7 @@ public class UiState
     public string? BenchmarkResult { get; set; }        // what it found, as shown in Settings
     public List<string> ComparedModels { get; set; } = [];   // models in the Compare tab's slots of the Models page, in slot order
     public List<Bookmark> Bookmarks { get; set; } = [];     // steps starred or noted in the log viewer: machine-only, never exported
-    public string ModelsTab { get; set; } = "Catalog";      // the tab the Models page was left on: Catalog or Compare
+    public string ModelsTab { get; set; } = "Catalog";      // the tab the Models page was left on: Catalog, Compare or Value
     public WidgetPlace? WidgetPosition { get; set; }        // where the usage widget was left, and the screen it was on
     public Dictionary<string, DateTime> AlertsSent { get; set; } = [];   // alert key → when it was sent (UTC): each alert fires at most once
     public DateTime? AlertsPausedUntil { get; set; }        // "Pause alerts for 1 hour" (UTC)
