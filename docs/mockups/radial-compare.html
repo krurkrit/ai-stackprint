@@ -1,0 +1,83 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Current against radial</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data (seeded). Each pair: the chart as it is now (top) and with the radial summary beside it (bottom). Not agreed; nothing is built.
+let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const C = t => t.name === "Light" ? ["#1450A0", "#C2410C"] : ["#74A8F4", "#FD7E14"];
+const R = (cx, cy, r, deg) => [cx + r * Math.sin(deg * Math.PI / 180), cy - r * Math.cos(deg * Math.PI / 180)];
+const arc = (cx, cy, r0, r1, a0, a1) => {
+  const [x0, y0] = R(cx, cy, r1, a0), [x1, y1] = R(cx, cy, r1, a1), [x2, y2] = R(cx, cy, r0, a1), [x3, y3] = R(cx, cy, r0, a0), big = a1 - a0 > 180 ? 1 : 0;
+  return `M${x0},${y0}A${r1},${r1} 0 ${big} 1 ${x1},${y1}L${x2},${y2}A${r0},${r0} 0 ${big} 0 ${x3},${y3}Z`;
+};
+function smooth(pts) {   // monotone path, as MonotoneCurve in Core
+  const n = pts.length, h = [], d = [], m = [];
+  for (let k = 0; k < n - 1; k++) { h[k] = pts[k + 1][0] - pts[k][0]; d[k] = (pts[k + 1][1] - pts[k][1]) / h[k]; }
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let k = 1; k < n - 1; k++) { const p = (d[k - 1] * h[k] + d[k] * h[k - 1]) / (h[k - 1] + h[k]); m[k] = (Math.sign(d[k - 1]) + Math.sign(d[k])) * Math.min(Math.abs(d[k - 1]), Math.abs(d[k]), .5 * Math.abs(p)); }
+  let s = `M${pts[0][0]},${pts[0][1]}`;
+  for (let k = 0; k < n - 1; k++) { const t = h[k] / 3; s += `C${pts[k][0] + t},${pts[k][1] + m[k] * t} ${pts[k + 1][0] - t},${pts[k + 1][1] - m[k + 1] * t} ${pts[k + 1][0]},${pts[k + 1][1]}`; }
+  return s;
+}
+const hours = (i, h) => { const work = i < 5 ? 1 : .25; return work * (Math.exp(-((h - 10.5) ** 2) / 6) + .8 * Math.exp(-((h - 15.5) ** 2) / 5)) + .03 * rnd(); };
+const data = days.map((_, i) => Array.from({ length: 24 }, (_, h) => hours(i, h)));
+const label = (t, s) => `<div style="font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:${t.muted};margin:6px 2px 4px">${s}</div>`;
+
+function lines(t, w) {   // the seven weekday lines, as built
+  const panelW = (w - 6 * 12) / 7, ht = 64;
+  return `<div style="display:flex;gap:12px">${days.map((d, i) => {
+    const pts = Array.from({ length: 24 }, (_, h) => [3 + (h + .5) / 24 * (panelW - 6), ht - 10 - data[i][h] * (ht - 16)]);
+    return `<svg width="${panelW}" height="${ht + 28}" style="overflow:visible"><text x="0" y="10" font-size="12" fill="${t.muted}">${d}</text>
+      <g transform="translate(0,16)"><line x1="0" x2="${panelW}" y1="${ht - 10}" y2="${ht - 10}" stroke="${t.line}"/><path d="${smooth(pts)}" fill="none" stroke="${C(t)[0]}" stroke-width="2" stroke-linecap="round"/>
+      ${[0, 12, 24].map(h => `<text x="${h / 24 * panelW}" y="${ht + 6}" text-anchor="${h == 0 ? "start" : h == 24 ? "end" : "middle"}" font-size="9" fill="${t.muted}">${h}</text>`).join("")}</g></svg>`;
+  }).join("")}</div>`;
+}
+
+function dayClock(t, s) {   // a spoke per hour, an average weekday
+  const cx = s / 2, cy = s / 2, base = s * .17, max = s / 2 - 22;
+  const v = Array.from({ length: 24 }, (_, h) => { let a = 0; for (let i = 0; i < 5; i++) a += data[i][h]; return a / 5; });
+  const sp = v.map((x, h) => { const [x0, y0] = R(cx, cy, base, h * 15 + 7.5), [x1, y1] = R(cx, cy, base + x * (max - base), h * 15 + 7.5); return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${C(t)[0]}" stroke-width="5" stroke-linecap="round"/>`; }).join("");
+  const rings = [0, 1].map(f => `<circle cx="${cx}" cy="${cy}" r="${base + f * (max - base)}" fill="none" stroke="${t.line}" stroke-dasharray="${f ? "2 4" : ""}"/>`).join("");
+  const lab = [0, 6, 12, 18].map(h => { const [x, y] = R(cx, cy, s / 2 - 7, h * 15); return `<text x="${x}" y="${y + 3}" text-anchor="middle" font-size="9" fill="${t.muted}">${h === 0 ? "24" : h}</text>`; }).join("");
+  const peak = v.indexOf(Math.max(...v)), [px, py] = R(cx, cy, base + v[peak] * (max - base) + 9, peak * 15 + 7.5);
+  return `<svg width="${s}" height="${s}">${rings}${sp}${lab}<circle cx="${px}" cy="${py}" r="3" fill="${C(t)[1]}"/><text x="${cx}" y="${cy + 3}" text-anchor="middle" font-size="9" fill="${t.muted}">Mon–Fri</text></svg>`;
+}
+
+function paceChart(t, w, h) {   // the straight weekly pace chart, as built
+  const L = 34, Rr = 8, T = 10, B = 22, pw = w - L - Rr, ph = h - T - B, now = .43, X = f => L + f * pw, Y = p => T + (1 - p / 100) * ph;
+  const use = [[0, 0], [.06, 6], [.1, 14], [.16, 15], [.2, 28], [.28, 29], [.34, 33], [.4, 47], [now, 52]].map(([f, p]) => [X(f), Y(p)]);
+  return `<svg width="${w}" height="${h}">${[0, 25, 50, 75, 100].map(p => `<line x1="${L}" x2="${w - Rr}" y1="${Y(p)}" y2="${Y(p)}" stroke="${t.line}"/><text x="${L - 6}" y="${Y(p) + 3}" text-anchor="end" font-size="9" fill="${t.muted}">${p}%</text>`).join("")}
+    ${days.map((d, i) => `<line x1="${X(i / 7)}" x2="${X(i / 7)}" y1="${Y(100)}" y2="${Y(0)}" stroke="${t.muted}" stroke-dasharray="2 5" opacity=".3"/><text x="${X((i + .5) / 7)}" y="${h - 6}" text-anchor="middle" font-size="9" fill="${t.muted}">${d}</text>`).join("")}
+    <line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(100)}" stroke="${C(t)[0]}" stroke-dasharray="6 4" stroke-width="1"/>
+    <path d="${smooth(use)}" fill="none" stroke="${C(t)[0]}" stroke-width="2" stroke-linecap="round"/>
+    <line x1="${X(now)}" x2="${X(now)}" y1="${T}" y2="${Y(0)}" stroke="${t.muted}" opacity=".5"/><line x1="${X(now)}" y1="${Y(52)}" x2="${X(.86)}" y2="${Y(88)}" stroke="${C(t)[0]}" stroke-width="2" stroke-dasharray="1 3" stroke-linecap="round"/>
+    <circle cx="${X(now)}" cy="${Y(52)}" r="4.5" fill="${C(t)[0]}" stroke="${t.card}" stroke-width="2"/></svg>`;
+}
+
+function paceClock(t, s) {
+  const cx = s / 2, cy = s / 2, ro = s / 2 - 28, ri = ro - 24, now = .43, used = .52, fc = .88, a = f => f * 360;
+  const ring = (f0, f1, r0, r1, fill, op = 1) => `<path d="${arc(cx, cy, r0, r1, a(f0), a(f1))}" fill="${fill}" opacity="${op}"/>`;
+  const d = days.map((n, i) => { const [x0, y0] = R(cx, cy, ri - 2, a(i / 7)), [x1, y1] = R(cx, cy, ro + 2, a(i / 7)), [x, y] = R(cx, cy, ro + 13, a((i + .5) / 7)); return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${t.line}"/><text x="${x}" y="${y + 3}" text-anchor="middle" font-size="9" fill="${t.muted}">${n}</text>`; }).join("");
+  const [ux, uy] = R(cx, cy, (ri + ro) / 2, a(used)), [hx, hy] = R(cx, cy, ro + 2, a(now));
+  return `<svg width="${s}" height="${s}">${ring(0, 1, ri, ro, t.line, .6)}${ring(0, used, ri + 3, ro - 3, C(t)[0])}${ring(used, fc, ri + 3, ro - 3, C(t)[0], .35)}${ring(0, now, ri - 10, ri - 5, C(t)[1], .85)}${d}
+    <line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="${t.text}" opacity=".45"/><circle cx="${ux}" cy="${uy}" r="4.5" fill="${C(t)[0]}" stroke="${t.card}" stroke-width="2"/>
+    <text x="${cx}" y="${cy + 2}" text-anchor="middle" font-size="22" font-weight="600" fill="${t.text}">52%</text><text x="${cx}" y="${cy + 17}" text-anchor="middle" font-size="10" fill="${t.muted}">pace 43%</text></svg>`;
+}
+
+const W = 900, inner = W - 56 - 40;
+const sub = (t, title, body, w) => `<div style="background:${t.card};border:1px solid ${t.line};border-radius:12px;padding:14px 16px;${w ? `width:${w}px;box-sizing:border-box` : ""}"><div style="font-size:13px;font-weight:600;margin-bottom:8px">${title}</div>${body}</div>`;
+
+function screen(t) {
+  const work = card(t, "cpu", "When you work", "", `
+    ${label(t, "Now")}${lines(t, inner)}
+    ${label(t, "With a day clock beside it")}
+    <div style="display:flex;gap:20px;align-items:center"><div style="flex:1">${lines(t, inner - 230)}</div>${dayClock(t, 210)}</div>
+    ${cap(t, "Top: as built. Bottom: the same lines in less width, and the shape of an average weekday at a glance (the busiest hour marked) in the room beside them.")}`);
+  const pace = card(t, "globe", "Plan & limits · Weekly", "", `
+    ${label(t, "Now")}${paceChart(t, inner, 190)}
+    ${label(t, "With a pace clock beside it")}
+    <div style="display:flex;gap:20px;align-items:center"><div style="flex:1">${paceChart(t, inner - 250, 190)}</div>${paceClock(t, 230)}</div>
+    ${cap(t, "Top: as built. Bottom: the straight chart keeps the exact values; the clock says in one look that use (blue) is ahead of the even pace (orange).")}`);
+  return cap(t, `${t.name} · current against radial · sample data`) + `<div style="display:grid;gap:12px">${work}${pace}</div>`;
+}
+page(screen, W);
+</script></body></html>
