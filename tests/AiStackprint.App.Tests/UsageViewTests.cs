@@ -56,6 +56,9 @@ public sealed class UsageViewTests : IDisposable
         Assert.Contains("Sessions", texts);
         Assert.Contains("By model", texts);
         Assert.Contains("x-model", texts);
+        Assert.Contains("When you work", texts);   // the hour-of-day lines, one panel per weekday
+        Assert.DoesNotContain("No hourly use yet in this period.", texts);
+        Assert.Equal(7, w.GetVisualDescendants().OfType<StackPanel>().Count(p => ToolTip.GetTip(p) is string tip && (tip.Contains("tokens on an average day", StringComparison.Ordinal) || tip.EndsWith(": no use", StringComparison.Ordinal))));
 
         // An app's row opens its page as Usage › Demo App, not Apps › Demo App
         Ui.ClickText(w, "Demo App", Ui.Texts(w).Count(t => t == "Demo App") - 1);   // the table row, after the chart legend

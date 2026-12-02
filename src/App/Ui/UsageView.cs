@@ -82,6 +82,18 @@ internal class UsageView(Ctx x)
         return Section("board", "By day", sp);
     }
 
+    /// <summary>"When you work": tokens by hour of day for each weekday, an average day of the period (30 or 7 days, like the chart above).</summary>
+    private Border Rhythm(List<AppUsage> all)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var days = UsageHours.ByWeekday(all.SelectMany(a => a.Result.Hours ?? []), today.AddDays(1 - _days), today);
+        Control body = days.Any(d => d.Any(v => v > 0))
+            ? WorkHours.Build(days)
+            : Txt("No hourly use yet in this period.", TextSize.Small, false, Muted);
+        var note = Txt($"Tokens by hour of day on an average day of the last {_days} days (local time), all weekdays on the same scale. Hover a weekday for its busiest hour.", TextSize.Caption, false, Muted);
+        return Section("weather_sunny", "When you work", new StackPanel { Spacing = Space.L, Children = { body, note } });
+    }
+
     private Control Show(List<AppUsage> apps)
     {
         if (apps.Count == 0)
@@ -157,7 +169,7 @@ internal class UsageView(Ctx x)
             Spacing = Space.XL,
             Children =
             {
-                tiles, chart,
+                tiles, chart, Rhythm(apps),
                 Section("data_pie", "By app", Table.Build([new Col("App", "2*"), new Col("Tokens", "1*", true), new Col("Cache read", "1*", true), new Col("Est. cost", "1*", true), new Col("Sessions", "1*", true)], appRows)),
                 Section("brain_circuit", "By model", Table.Build([new Col("Model", "2*"), new Col("Tokens", "1*", true), new Col("Cache read", "1*", true), new Col("Est. cost", "1*", true)], modelRows)),
                 note

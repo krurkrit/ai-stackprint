@@ -52,6 +52,9 @@ internal static class Ui
         Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         Dispatcher.UIThread.RunJobs();
         var cell = w.GetVisualDescendants().OfType<TextBlock>().Where(t => match(Text(t))).ElementAt(index);
+        cell.BringIntoView();   // a page taller than the window: scroll the text into view first
+        Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        Dispatcher.UIThread.RunJobs();
         var at = cell.TranslatePoint(new Point(2, 2), w)!.Value;
         Avalonia.Headless.HeadlessWindowExtensions.MouseDown(w, at, Avalonia.Input.MouseButton.Left);
         Avalonia.Headless.HeadlessWindowExtensions.MouseUp(w, at, Avalonia.Input.MouseButton.Left);
