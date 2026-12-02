@@ -1,0 +1,92 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Updates</title><script src="kit.js"></script></head><body><script>
+// Phase 1 of docs/plan-updates.md: how update checks and updates look. Sample data; not decided.
+const from = (t, a, b) => `<span class="mono" style="color:${t.muted}">${a}</span> <span style="color:${t.muted}">${ic("arrow", 12)}</span> <b class="mono" style="color:${t.okT}">${b}</b>`;
+const upBtn = (t, s = "Update") => btn(t, s, false, "up");
+
+function toolbar(t, open) {
+  return `<div style="display:flex;gap:8px;align-items:center;position:relative;margin-bottom:12px">
+    <span class="input" style="border-color:${t.line};background:${t.card};width:260px;color:${t.muted}">${ic("search", 14)}Search plugins</span>
+    ${drop(t, "App", "All")}
+    <span style="position:relative">${drop(t, "Updates", "All", open)}${open ? menu(t, [[true, "Select all"], ["", "-"], [true, "Update available", 4], [true, "Up to date", 11], [true, "Cannot check", 3]]) : ""}</span>
+    <span style="margin-left:auto;display:flex;gap:10px;align-items:center" class="sm"><span style="color:${t.muted}">Checked today 09:12</span>${btn(t, "Check now", false, "refresh")}</span></div>`;
+}
+
+function plugins(t) {
+  const row = (name, desc, app, icon, ver, status) => `<tr>
+    <td style="border-color:${t.line}"><div style="font-weight:500">${name}</div><div class="sm" style="color:${t.muted}">${desc}</div></td>
+    <td style="border-color:${t.line};white-space:nowrap"><span style="display:inline-flex;gap:6px;align-items:center">${ic(icon, 14)}${app}</span></td>
+    <td style="border-color:${t.line}">User</td>
+    <td style="border-color:${t.line};white-space:nowrap">${status === "new" ? from(t, ver[0], ver[1]) : status === "ok" ? `<span class="mono">${ver[0]}</span>` : `<span class="mono" style="color:${t.muted}">${ver[0] || "–"}</span>`}</td>
+    <td style="border-color:${t.line};white-space:nowrap" class="sm">${status === "new" ? "" : status === "ok" ? `<span style="color:${t.muted}">Up to date</span>` : `<span style="color:${t.muted}">Cannot check: from a local folder</span>`}</td>
+    <td style="border-color:${t.line}" class="r">${status === "new" ? upBtn(t) : ""}</td></tr>`;
+  return cap(t, `${t.name} · Plugins page: version column shows the change, Updates filter, Check now`) + card(t, "puzzle", "Plugins", "", `${toolbar(t, true)}
+    <table style="margin-top:150px"><tr style="color:${t.muted}"><th>Plugin</th><th>App</th><th>Level</th><th>Version</th><th>Update</th><th></th></tr>
+    ${row("git-helper", "Git tools", "Claude Code", "bot", ["1.2.0", "1.3.0"], "new")}
+    ${row("pdf-tools", "Read and fill PDFs", "Claude Code", "bot", ["2.0.1", "2.1.0"], "new")}
+    ${row("ms-python.python", "Python language support", "Cursor", "cpu", ["2026.4.0"], "ok")}
+    ${row("my-local-plugin", "From ~/work/plugins", "Claude Code", "bot", [""], "none")}
+    </table>`);
+}
+
+function apps(t) {
+  const row = (name, icon, ver, how, kind) => `<tr>
+    <td style="border-color:${t.line}"><span style="display:inline-flex;gap:8px;align-items:center;font-weight:500">${ic(icon, 16)}${name}</span></td>
+    <td style="border-color:${t.line};white-space:nowrap">${kind === "up" ? from(t, ver[0], ver[1]) : `<span class="mono">${ver[0]}</span>`}</td>
+    <td style="border-color:${t.line}" class="sm"><span style="color:${t.muted}">${how}</span></td>
+    <td style="border-color:${t.line}" class="r">${kind === "up" ? upBtn(t) : kind === "own" ? `<span class="sm" style="color:${t.muted}">Open the app to update</span>` : ""}</td></tr>`;
+  return cap(t, `${t.name} · Apps page: the same mark; apps with their own updater only say so`) + card(t, "layers", "Apps", "", `
+    <table><tr style="color:${t.muted}"><th>App</th><th>Version</th><th>Installed with</th><th></th></tr>
+    ${row("Claude Code", "bot", ["2.0.14", "2.0.21"], "npm package @anthropic-ai/claude-code", "up")}
+    ${row("Codex CLI", "term", ["0.46.0", "0.46.0"], "npm package @openai/codex · up to date", "ok")}
+    ${row("Gemini CLI", "sparkle", ["0.8.2", "0.9.0"], "npm package @google/gemini-cli", "up")}
+    ${row("Cursor", "cpu", ["1.7.3", "1.8.0"], "its own updater", "own")}
+    </table>`);
+}
+
+function tileAndSkills(t) {
+  const seg = (c, n, l) => `<span style="display:inline-flex;align-items:center;gap:6px" class="sm"><i style="width:8px;height:8px;border-radius:4px;background:${c}"></i>${l} ${n}</span>`;
+  const tileCard = card(t, "refresh", "Updates", "", `<div style="font-size:30px;font-weight:600;text-align:right">7</div>
+    <div style="display:flex;height:8px;border-radius:2px;overflow:hidden;margin:8px 0"><i style="flex:2;background:${t.acc}"></i><i style="flex:4;background:${t.okI}"></i><i style="flex:1;background:${t.warnI}"></i></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">${seg(t.acc, 2, "Apps")}${seg(t.okI, 4, "Plugins")}${seg(t.warnI, 1, "Skills")}</div>
+    <div class="sm" style="color:${t.muted};margin-top:8px">Checked today 09:12 · a click opens the list</div>`);
+  const skill = card(t, "sparkle", "Skills", "", `<table><tr style="color:${t.muted}"><th>Skill</th><th>Source</th><th>Version</th><th></th></tr>
+    <tr><td style="border-color:${t.line};font-weight:500">deploy</td><td style="border-color:${t.line}" class="sm">git clone · github.com/acme/skills</td>
+    <td style="border-color:${t.line}">${from(t, "a1b2c3d", "e4f5a6b")}</td><td style="border-color:${t.line}" class="r">${upBtn(t)}</td></tr>
+    <tr><td style="border-color:${t.line};font-weight:500">review</td><td style="border-color:${t.line}" class="sm" colspan="2"><span style="color:${t.muted}">No source recorded: cannot be checked</span></td><td style="border-color:${t.line}"></td></tr></table>`);
+  return cap(t, `${t.name} · Dashboard tile (same look as the other tiles) and a skill from a git clone`) + `<div style="display:grid;grid-template-columns:300px 1fr;gap:12px">${tileCard}${skill}</div>`;
+}
+
+function confirmDialogs(t) {
+  const upd = dialog(t, "Update Claude Code", `
+    <p style="margin:0 0 8px">Changes <b>2.0.14</b> to <b>2.0.21</b>. Claude Code's own update command runs, with your rights and no shell:</p>
+    <div class="diff" style="border-color:${t.line}"><div class="dl" style="background:${t.soft}">npm install -g @anthropic-ai/claude-code@latest</div></div>
+    <p class="sm" style="color:${t.muted};margin:10px 0 0">Close running Claude Code sessions first. Nothing else is changed; the next check shows the new version.</p>`,
+    btn(t, "Cancel", false) + btn(t, "Update", true, "up"), 520);
+  const skill = dialog(t, "Update skill deploy", `
+    <p style="margin:0 0 8px">Pulls <b>a1b2c3d</b> to <b>e4f5a6b</b> from github.com/acme/skills in the skill's own folder:</p>
+    <div class="diff" style="border-color:${t.line}"><div class="dl" style="background:${t.soft}">git -C ~/.claude/skills/deploy pull --ff-only</div></div>
+    <p class="sm" style="color:${t.muted};margin:10px 0 0">A copy of the folder goes to backups first. A pull that is not a fast-forward, or a folder with your own changes, is refused.</p>`,
+    btn(t, "Cancel", false) + btn(t, "Update", true, "up"), 520);
+  return cap(t, `${t.name} · the confirm dialog shows the command; skills are backed up first`) + `<div style="display:flex;gap:12px;align-items:flex-start">${upd}${skill}</div>`;
+}
+
+function settings(t) {
+  const host = (h, what, on) => `<tr><td style="border-color:${t.line}" class="mono">${h}</td><td style="border-color:${t.line}" class="sm">${what}</td><td style="border-color:${t.line}" class="r">${sw(t, on)}</td></tr>`;
+  const page = card(t, "refresh", "Updates", "", `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">${sw(t, true)}<span>Check apps, plugins and skills for updates once a day</span></div>
+    <p class="sm" style="color:${t.muted};margin:0 0 12px">AI Stackprint asks each source below for the latest version. Updates are never installed by themselves.</p>
+    <table><tr style="color:${t.muted}"><th>Source</th><th>Used for</th><th class="r">On</th></tr>
+    ${host("registry.npmjs.org", "Apps installed from npm", true)}${host("open-vsx.org", "Cursor, Windsurf and other editors' extensions", true)}${host("api.github.com", "Skills from a git clone; model data", false)}
+    <tr><td style="border-color:${t.line};color:${t.muted}" colspan="3" class="sm">Plugins of Claude Code are checked against the copy on this computer: no network.</td></tr></table>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:12px" class="sm"><span style="color:${t.muted}">Last check: today 09:12 · 3 sources · 7 updates</span>${btn(t, "Check now", false, "refresh")}</div>`);
+  const consent = dialog(t, "Check registry.npmjs.org?", `
+    <p style="margin:0 0 8px">AI Stackprint will ask <span class="mono">registry.npmjs.org</span> once a day for the latest version of these packages:</p>
+    <p class="mono" style="margin:0 0 8px;color:${t.muted}">@anthropic-ai/claude-code · @openai/codex · @google/gemini-cli</p>
+    <p class="sm" style="color:${t.muted};margin:0">Each request names one package. Nothing about you or this computer is sent. You can turn it off here at any time.</p>`,
+    btn(t, "Cancel", false) + btn(t, "Allow", true), 520);
+  return cap(t, `${t.name} · Settings › Updates: one switch, one switch per host, and the consent dialog that names what is asked`) + page + cap(t, "Turning on a host opens") + consent;
+}
+
+page(t => cap(t, `${t.name} · updates · sample data`) + plugins(t) + apps(t) + tileAndSkills(t) + confirmDialogs(t) + settings(t), 1000);
+</script></body></html>

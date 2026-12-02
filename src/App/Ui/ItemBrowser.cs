@@ -46,7 +46,7 @@ internal partial class ItemBrowser
         {
             _q = "";
             _search.Text = "";
-        });
+        }, kind == "Plugin" ? UpdateStatusOf : null);
         _wait.Tick += (_, _) =>
         {
             _wait.Stop();

@@ -41,6 +41,8 @@ public class Settings
     public int AlertLeftHours { get; set; }
     public int AlertLeftPercent { get; set; }
     public bool CheckUpdates { get; set; }
+    public bool CheckItemUpdates { get; set; }
+    public List<string> UpdateHosts { get; set; } = [];
     public bool BenchmarksEnabled { get; set; }
     public ThemeColors Light { get; set; } = new();
     public ThemeColors Dark { get; set; } = new();

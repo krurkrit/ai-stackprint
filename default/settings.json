@@ -47,5 +47,7 @@
   "alertLeftHours": 24,              // "usage left": this many hours before the long window's reset; 0 = off
   "alertLeftPercent": 25,            // ...when more than this percent would be left at the reset
   "checkUpdates": false,             // ask GitHub for the latest release and the model data at most once a day
+  "checkItemUpdates": false,         // look for newer versions of your apps, plugins and skills at most once a day, from the hosts below
+  "updateHosts": [],                 // the hosts you allowed for those checks (registry.npmjs.org, open-vsx.org, api.github.com); a source whose host is not listed is not asked
   "benchmarksEnabled": false         // download benchmark scores from artificialanalysis.ai with your API key (kept in state.json) at most once a day
 }

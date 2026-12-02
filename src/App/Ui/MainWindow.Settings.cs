@@ -29,7 +29,7 @@ internal partial class MainWindow
         var dock = new DockPanel();
         DockPanel.SetDock(foot, Dock.Bottom);
         dock.Children.Add(foot);
-        dock.Children.Add(new ScrollViewer { Content = nav });
+        dock.Children.Add(W.ScrollWithGutter(nav));
         _side.Child = dock;
     }
 }

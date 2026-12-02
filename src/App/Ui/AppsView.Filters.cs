@@ -29,6 +29,7 @@ internal partial class AppsView
         });
         _bar.Add("Category", _offCats, a => [a.Category], Plural);
         _bar.Add("Status", _offStatus, a => [StatusName(a)], order: vs => vs.OrderBy(v => v == "Installed" ? 0 : 1));
+        _bar.Add("Updates", _offUpdates, a => [ShowUpdates ? UpdateOf(a)?.Status ?? NotChecked : NotChecked], order: _updateOrder);
         _bar.GroupBy([("Category", ByCategory), ("Status", ByStatus)], _group, ByCategory);
         return _bar;
     }

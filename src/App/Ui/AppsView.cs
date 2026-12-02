@@ -81,8 +81,9 @@ internal partial class AppsView(Ctx x)
         var apps = Bar().Apply(found, [.. x.ShownApps]).OrderByDescending(a => a.Installed).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToList();
         // A count column that is empty for every app is left out: less to read, and the rest fit. Decided over all apps, not the filtered ones, so the columns stay put while filtering
         var counts = Counts().Where(c => x.ShownApps.Any(a => c.Of(a) > 0)).ToList();
-        var cols = new[] { Cols.Name("App"), Cols.Type("Category", HeaderHelp.Categories), Cols.Status() }.Concat(counts.Select(c => Cols.Count(c.Head))).ToArray();
-        var table = Table.Scrollable(Table.Build(cols, Rows(apps, counts, cols.Length), "No apps match. Clear the search or filters."), Table.MinWidth(cols));
+        var upd = ShowUpdates;   // the Update column, while the check has seen an app
+        var cols = new[] { Cols.Name("App"), Cols.Type("Category", HeaderHelp.Categories), Cols.Status() }.Concat(upd ? [new Col("Version", "0.8*", Min: 110)] : []).Concat(counts.Select(c => Cols.Count(c.Head))).ToArray();
+        var table = Table.Scrollable(Table.Build(cols, Rows(apps, counts, cols.Length, upd), "No apps match. Clear the search or filters."), Table.MinWidth(cols));
         // Expand all / Collapse all: icon buttons over the top right of the table, while it is grouped
         var all = new StackPanel
         {
@@ -115,12 +116,13 @@ internal partial class AppsView(Ctx x)
         ("Servers", a => x.S.Mcp.Count(m => m.Apps.Contains(a.Id))), ("Hooks", a => x.S.Hooks.Count(h => h.Apps.Contains(a.Id))), ("Config files", a => x.Count(a.Id, "Config"))
     ];
 
-    private IEnumerable<TableRow> Rows(List<Models.AppInfo> apps, List<(string Head, Func<Models.AppInfo, int> Of)> counts, int cols)
+    private IEnumerable<TableRow> Rows(List<Models.AppInfo> apps, List<(string Head, Func<Models.AppInfo, int> Of)> counts, int cols, bool upd)
     {
         TableRow Row(Models.AppInfo a) => new(
         [
             AppName(a.Logo, a.Category, a.Name).With(n => { if (!a.Installed) { n.Opacity = 0.6; } }), Txt(Cap(a.Category), TextSize.Small, false, Muted),
             a.Installed ? Status("Installed") : Txt("Not found", TextSize.Small, false, Muted),
+            .. (upd ? [UpdateCell(a)] : Array.Empty<Control>()),
             .. counts.Select(c => Shown(c.Of(a), a.Installed))
         ], () => x.Go("App:" + a.Id));
         if (_group.Count == 0)

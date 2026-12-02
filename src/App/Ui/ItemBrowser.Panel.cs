@@ -105,7 +105,7 @@ internal partial class ItemBrowser
         List<Control> cells = [Table.NameDesc(i.Name, i.Description, marks: _query), DetailPanel.AppLink(_x, i.App, i.Source), AppDetailView.LevelCell(i)];
         if (_kind == "Plugin")
         {
-            cells.Add(Txt(i.Version ?? "", TextSize.Small));
+            cells.Add(VersionCell(i));
         }
         else if (_kind == "Skill")
         {
@@ -138,6 +138,13 @@ internal partial class ItemBrowser
         {
             Grid.SetColumn(remove, 2);
             g.Children.Add(remove);
+        }
+
+        if (UpdateButton(i) is { } update)
+        {
+            update.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right;
+            Grid.SetColumn(update, 1);
+            g.Children.Add(update);
         }
 
         return g;

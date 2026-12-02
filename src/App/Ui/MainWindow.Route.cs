@@ -202,7 +202,7 @@ internal partial class MainWindow
         var dock = new DockPanel();
         DockPanel.SetDock(foot, Dock.Bottom);
         dock.Children.Add(foot);
-        dock.Children.Add(new ScrollViewer { Content = nav });
+        dock.Children.Add(ScrollWithGutter(nav));   // the scroll bar would lie over the menu items
         _side.Child = dock;
     }
 }

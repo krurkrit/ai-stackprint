@@ -1,41 +1,44 @@
-# Plan: plugin update checks and updates (later)
+# Plan: update checks and updates for apps, plugins and skills (later)
 
-Not started. Nothing here is decided yet: the interface is to be designed first (mockups in `docs/mockups/`, then `decisions.md`), then each app is implemented on its own. Delete this file when the last phase is merged.
+Not started. Replaces the plugin-only plan. The interface is designed first (mockups in `docs/mockups/`, then `decisions.md`), then each source is built on its own. Delete this file when the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 
 ## Goal
-Show which installed plugins have a newer version, and update them from the Plugins page.
+Show which installed apps, plugins and skills have a newer version, and update them from AI Stackprint, the way model data is kept fresh: a check at most once a day (and Check now), results cached, nothing sent about the user.
 
-## Rules that apply (from `AGENTS.md`)
-- Support an app by data in `default/apps.json` (a registry type and an `update` command), not by per-app branches in `Scanner`.
-- Network only for a registry the user turned on (Settings, with a consent dialog), one host per switch, at most once a day or on "Check now", nothing about the user sent. Same pattern as live limits and the update check. A check that needs no network (a local marketplace copy) needs no consent.
-- Changes go through `PluginManager`: the app's own CLI, no shell, whitelisted arguments, only after the user confirms in a dialog.
-- The scanner stays read-only.
+## How it works (same pattern as `ModelDataUpdate`)
+- **Off until turned on**: Settings › Updates gets "Check apps, plugins and skills for updates" (one switch per source host, with a consent dialog naming the hosts), and Check now. Daily at most; the last check time is shown.
+- **Check** (`UpdateCheck`-style service per source, behind an `IUpdateSource` list like `ILimitProvider`): installed version (read from files, never by running the app) against the latest (registry, or a local marketplace copy that needs no network). Results go to `cache/updates.json`; the last good copy stays on any failure.
+- **Show**: an "Update available" mark (`1.2.0 → 1.3.0`) on Apps, Plugins and Skills rows and in the detail panel; an Updates filter menu; a Dashboard tile "N updates"; a tray alert only if alerts are on.
+- **Update** (only after a confirm dialog that shows the command): the app's own updater, run without a shell with whitelisted arguments, like `PluginManager`. Skills are backed up to `backups/` first. Never automatic.
+- The scanner stays read-only; data per app is in `default/apps.json` (an `update` block: source type, package id, update command), no per-app `if`.
 
-## What each group of apps can do
-| Group | Apps | Check | Update |
+## Sources
+| Kind | Installed version | Latest | Update |
 |---|---|---|---|
-| Claude Code | Claude Code | Offline: installed version against the local marketplace copy (`~/.claude/plugins/marketplaces/`); a refresh needs the network | Its own CLI (`pluginCommands.update`) |
-| VS Code-style extensions (`vscode`) | Cursor, Windsurf, Kiro, Antigravity, Trae, Qoder | Version in the extension manifest against a registry (Open VSX or the VS Code marketplace; differs per app) | The app's CLI where it has one (to verify per app) |
-| npm packages (`opencode-config`) | OpenCode | npm registry (latest version of a named package) | Edit the config or run npm: to decide |
-| Plain folders (`folders`) | Gemini CLI, GitHub Copilot, Qwen Code, Hermes Agent, OpenClaw, Zed, Claude Desktop | Only where a folder records its source (git remote, manifest URL) | No app command: show version and source only |
-| Enabled lists and own formats | Factory Droid, Codex CLI, Goose, OpenCode files | No common source | No |
-
-Plugins with no version (tracked by git commit only) and plugins installed from a local folder cannot be checked.
+| Apps from npm (Claude Code, Codex CLI, Gemini CLI, Qwen Code, OpenCode …) | the global package's `package.json` | registry.npmjs.org `<package>/latest` | the app's own command where it has one (`claude update`), else `npm install -g <package>@latest` |
+| Desktop apps and editors (Cursor, Windsurf, Claude Desktop, Zed …) | the app's own version file or installed program entry | their own updater only | show "newer version: open the app to update"; no install by us |
+| Claude Code plugins | `installed_plugins.json` | the local marketplace copy (offline); refreshing it needs the network | `claude plugin update` (`pluginCommands.update`) |
+| VS Code-style extensions | the extension manifest | Open VSX or the VS Code marketplace (per app) | the app's CLI where it can install an extension by id |
+| Skills from a plugin | the plugin's version | as the plugin | updating the plugin |
+| Skills from a git clone | the folder's commit (read `.git` files) | the remote's head (git host API, or `git ls-remote`, to decide) | `git pull` in that folder, after a backup |
+| Skills installed by a skills tool (lock file with a source) | the lock file | its source | that tool's own update command |
+| Skills with no recorded source, plugins from a local folder | — | cannot be checked: say so | — |
 
 ## To verify before building
-- Claude Code: that `claude plugin update` exists in the installed versions, and the marketplace layout and refresh command.
+- Each npm app: its package name, where the global install lives on each OS, and its own update command.
+- Claude Code: `claude plugin update`, the marketplace layout and refresh command.
 - Each VS Code-style app: its registry, and whether its CLI can install or update an extension by id.
-- OpenCode: how a plugin version is pinned in its config.
+- Skills: which tools record a source (lock files), and whether checking a git remote should use the host's API or `git ls-remote`.
 
 ## Phases (order to be confirmed)
-1. **Interface.** Mockups first: an "Update available" mark on the Plugin row (version shown as `1.2.0 → 1.3.0`), an Updates filter menu in the tool bar, an Update button on the row and in the detail panel, the confirm dialog, a "Check for updates" button with its last-checked time, and the consent dialog and Settings switch for each registry. Decide it in `decisions.md`.
-2. **Core model.** `Item` gets the latest known version; a service compares versions (semver where possible, otherwise "different"); a cache in `cache/` with the last good copy kept on any failure.
-3. **Claude Code.** The offline check and the update command in `apps.json`; Update through `PluginManager`.
-4. **VS Code-style extensions.** One registry reader per registry, one phase per app after the first, each verified on a real install.
-5. **OpenCode (npm).**
-6. **The rest:** show installed version and source only.
+1. **Interface (done: `docs/mockups/updates.png`, `decisions.md` › Updates).** Mockups: the row mark, the Updates filter, the Dashboard tile, the confirm dialog with the command, Settings › Updates with the consent dialog and last check.
+2. **Core (done).** `IUpdateSource`, version comparison (semver where possible, else "different"), `cache/updates.json`, the daily schedule beside `ModelDataUpdate`.
+3. **Apps from npm (done)**, with the update command per app in `apps.json`. Found on a real install: Claude Code (native) keeps its versions in `~/.local/share/claude/versions`; Codex CLI's own installer records no version, so it says "Cannot check" unless it is an npm package; Gemini CLI is a global npm package.
+4. **Claude Code plugins (done, offline against the marketplace copy)**; VS Code-style extensions next, one app at a time, each verified on a real install. Found on a real install: a marketplace entry gives a `version`, or points at a plugin inside the marketplace (its own manifest has the version), or pins a git commit (`sha`, compared as a hash); an entry that pins nothing cannot be checked offline. Refreshing the marketplaces (`claude plugin marketplace update`) is left to Claude Code, which does it itself.
+5. **Skills**: from plugins, from git clones, from skills tools.
+6. **The rest**: show the installed version and where it came from only.
 
 ## Tests
-- Version comparison, the cache, the check for each registry with the network replaced by a test seam (`docs/testing.md`), the update command built with whitelisted arguments, and the UI (mark, filter, confirm dialog) headless.
+Version comparison; each source with the network replaced by a test seam (`docs/testing.md`) and installs on a made-up home; the cache keeps the last good copy; update commands built with whitelisted arguments only; the UI (mark, filter, tile, dialogs) headless. No test touches the network or runs a real updater.

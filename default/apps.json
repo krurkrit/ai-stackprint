@@ -4,7 +4,7 @@
   "version": 1,
   "apps": [
     {
-      "id": "claude-code", "context": "claude", "limits": "claude", "name": "Claude Code", "category": "agent", "logo": "claudecode",
+      "id": "claude-code", "update": {"npm": "@anthropic-ai/claude-code", "versions": "~/.local/share/claude/versions", "command": ["claude", "update"]}, "context": "claude", "limits": "claude", "name": "Claude Code", "category": "agent", "logo": "claudecode",
       "detect": ["~/.claude"],
       "skills": [
         {"path": "~/.claude/skills", "level": "User"},
@@ -41,14 +41,14 @@
       ],
       "pluginFormat": "claude",
       "pluginManifest": "~/.claude/plugins/installed_plugins.json",
-      "pluginCommands": {"install": ["claude", "plugin", "install", "{plugin}", "--scope", "{scope}"], "remove": ["claude", "plugin", "uninstall", "{plugin}", "--scope", "{scope}"]},
+      "pluginCommands": {"install": ["claude", "plugin", "install", "{plugin}", "--scope", "{scope}"], "remove": ["claude", "plugin", "uninstall", "{plugin}", "--scope", "{scope}"], "update": ["claude", "plugin", "update", "{plugin}"]},
       "logs": [
         {"path": "~/.claude/debug", "label": "Debug", "pattern": "*.txt"},
         {"path": "~/.claude/projects", "label": "Sessions", "pattern": "*.jsonl", "depth": 3, "format": "claude-session"}
       ]
     },
     {
-      "id": "opencode", "context": "opencode", "name": "OpenCode", "category": "agent", "logo": "opencode",
+      "id": "opencode", "update": {"npm": "opencode-ai", "command": ["opencode", "upgrade"]}, "context": "opencode", "name": "OpenCode", "category": "agent", "logo": "opencode",
       "detect": ["~/.config/opencode", "~/.opencode"],
       "skills": [
         {"path": "~/.config/opencode/skill", "level": "User"},
@@ -93,7 +93,7 @@
       "notes": "Config file paths are best-effort; edit apps.json if yours differ."
     },
     {
-      "id": "codex-cli", "context": "codex", "limits": "codex", "name": "Codex CLI", "category": "agent", "logo": "codex",
+      "id": "codex-cli", "update": {"npm": "@openai/codex"}, "context": "codex", "limits": "codex", "name": "Codex CLI", "category": "agent", "logo": "codex",
       "detect": ["~/.codex"],
       "skills": [
         {"path": "~/.codex/skills/.system", "level": "User", "label": "SYSTEM (bundled)", "bundled": true},
@@ -151,7 +151,7 @@
       "notes": "Skill paths are best-effort; edit apps.json if yours differ. Config file paths are best-effort. Log paths are best-effort. Plugin (~/.cursor/plugins) and extension paths are best-effort. Command folders (.cursor/commands, ~/.cursor/commands) are best-effort."
     },
     {
-      "id": "gemini-cli", "context": "gemini", "limits": "gemini", "name": "Gemini CLI", "category": "agent", "logo": "geminicli",
+      "id": "gemini-cli", "update": {"npm": "@google/gemini-cli"}, "context": "gemini", "limits": "gemini", "name": "Gemini CLI", "category": "agent", "logo": "geminicli",
       "detect": ["~/.gemini"],
       "skills": [
         {"path": "~/.gemini/skills", "level": "User"},
@@ -306,7 +306,7 @@
       "notes": "Skill and detect paths are best-effort; edit apps.json if yours differ. Config file paths are best-effort. Log paths on macOS and Linux are best-effort."
     },
     {
-      "id": "qwen-code", "context": "qwen", "name": "Qwen Code", "category": "agent", "logo": "qwen",
+      "id": "qwen-code", "update": {"npm": "@qwen-code/qwen-code"}, "context": "qwen", "name": "Qwen Code", "category": "agent", "logo": "qwen",
       "detect": ["~/.qwen"],
       "skills": [
         {"path": "~/.qwen/skills", "level": "User"},

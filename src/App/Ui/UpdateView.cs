@@ -44,7 +44,8 @@ internal static partial class UpdateView
                     "Off until you turn it on. New versions are downloaded from the release page, not by this app; the model data is saved for you alone.", TextSize.Small, false, Muted),
                 daily,
                 Row(Btn("Check now", () => CheckNow(x, result), false, "arrow_sync"), result),
-                ModelData(x)
+                ModelData(x),
+                ItemSettings(x)
             }
         });
     }
@@ -54,6 +55,7 @@ internal static partial class UpdateView
 
     private static async Task StartupAsync(Ctx x)
     {
+        await ItemUpdatesAsync(x);
         var st = x.S.Settings;
         if (!st.CheckUpdates)
         {

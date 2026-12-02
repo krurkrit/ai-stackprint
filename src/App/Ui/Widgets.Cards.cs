@@ -78,6 +78,28 @@ internal static partial class W
         return head;
     }
 
+    /// <summary>
+    /// A vertical list that scrolls, for lists that fill their width (the side menus): the scroll bar lies over the content, so while the list is taller
+    /// than its space the content leaves <see cref="Sizes.ScrollGutter"/> free on the right; when everything fits it uses the full width.
+    /// </summary>
+    public static ScrollViewer ScrollWithGutter(Control content)
+    {
+        var scroll = new ScrollViewer { Content = content, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+        scroll.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == ScrollViewer.ExtentProperty || e.Property == ScrollViewer.ViewportProperty)
+            {
+                var scrolls = scroll.Extent.Height > scroll.Viewport.Height;
+                if (scrolls != content.Margin.Right > 0)
+                {
+                    var m = content.Margin;
+                    content.Margin = new Thickness(m.Left, m.Top, scrolls ? Sizes.ScrollGutter : 0, m.Bottom);
+                }
+            }
+        };
+        return scroll;
+    }
+
     /// <summary>Scrollable page with the standard margins.</summary>
     public static ScrollViewer Page(params Control[] children)
     {

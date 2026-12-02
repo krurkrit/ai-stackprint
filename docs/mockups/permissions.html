@@ -16,16 +16,6 @@ function summary(t) {
     ${s("hook", "Guarding hooks", "3", "", "PreToolUse in 2 files")}</div>`;
 }
 
-// Filter menus as in the rest of the app: a drop-down button with a check list, all checked by default; the button says what is shown.
-const box = (t, on) => `<span style="width:16px;height:16px;border-radius:4px;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;${on ? `background:${t.acc};border:1.5px solid ${t.acc}` : `border:1.5px solid ${t.muted}`}">${on ? ic("check", 12, t.onAcc, 3) : ""}</span>`;
-const drop = (t, label, value, open) => `<span class="input" style="border-color:${open ? t.acc : t.line};background:${t.card};padding:5px 10px;font-size:13px">
-  <span style="color:${t.muted}">${label}</span><span>${value}</span>${ic("down", 13, t.muted)}</span>`;
-function menu(t, items) {
-  return `<div class="dlg" style="position:absolute;top:38px;left:0;width:230px;padding:6px;background:${t.card};border-color:${t.line};z-index:2;font-size:13px">
-    ${items.map(([on, s, n]) => s === "-" ? `<div style="border-top:1px solid ${t.line};margin:4px 0"></div>` :
-      `<div style="display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px">${box(t, on)}<span>${s}</span><span class="sm" style="margin-left:auto;color:${t.muted}">${n ?? ""}</span></div>`).join("")}
-  </div>`;
-}
 function filters(t) {
   return `<div style="display:flex;gap:8px;align-items:center;position:relative">
     <span class="input" style="border-color:${t.line};background:${t.card};width:220px;color:${t.muted}">${ic("search", 14)}Search rules</span>

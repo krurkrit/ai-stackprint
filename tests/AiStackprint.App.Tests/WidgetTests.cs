@@ -88,4 +88,24 @@ public class WidgetTests
             Toast.Host = null;
         }
     }
+
+    [AvaloniaFact]
+    public void A_scrolling_menu_leaves_room_for_its_scroll_bar_only_while_it_scrolls()
+    {
+        var list = new StackPanel();
+        for (var i = 0; i < 40; i++)
+        {
+            list.Children.Add(new Button { Content = $"Item {i}", Height = Sizes.NavItem, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch });
+        }
+
+        var host = new Border { Height = Sizes.NavItem * 5, Child = W.ScrollWithGutter(list) };
+        var w = Ui.Show(host);
+        Assert.Equal(Sizes.ScrollGutter, list.Margin.Right);   // taller than its space: the items keep clear of the bar
+
+        host.Height = Sizes.NavItem * 50;
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        w.UpdateLayout();
+        Assert.Equal(0, list.Margin.Right);   // everything fits: no bar, full width
+        w.Close();
+    }
 }

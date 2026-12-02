@@ -2,6 +2,7 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 using AiStackprint.Models;
+using AiStackprint.Services;
 using AiStackprint.Ui;
 
 using Avalonia.Controls;
@@ -167,5 +168,57 @@ public sealed class AppsViewTests
         Assert.Contains("Plugins", texts);
         Assert.Contains("Config files", texts);
         Assert.DoesNotContain("Servers", texts);   // still left out: no app has one
+    }
+
+    [AvaloniaFact]
+    public void The_Version_column_shows_the_installed_version_with_an_update_icon_only_while_the_check_is_on()
+    {
+        var (w, _) = Open(1600);
+        Assert.DoesNotContain("Update", Ui.ButtonTexts(w));   // no check yet: no column
+
+        var s = new AppState
+        {
+            Apps = [new AppInfo("a", "Alpha", "agent", null, true, null), new AppInfo("b", "Beta", "agent", null, true, null), new AppInfo("c", "Gamma", "agent", null, true, null)],
+            Defs = [new AppDefinition { Id = "a", Name = "Alpha", Update = new AppUpdate { Npm = "@x/alpha", Command = ["alpha", "update"] } }, new AppDefinition { Id = "b", Name = "Beta" }, new AppDefinition { Id = "c", Name = "Gamma" }],
+            Updates = new(DateTime.UtcNow, new()
+            {
+                ["npm"] = new(DateTime.UtcNow, true, "1 update",
+                [
+                    new("App", "@x/alpha", "Alpha", "a", "1.0.0", "1.1.0", UpdateStatus.Available),
+                    new("App", "@x/beta", "Beta", "b", "2.0.0", "2.0.0", UpdateStatus.UpToDate),
+                    new("App", "@x/gamma", "Gamma", "c", null, null, UpdateStatus.Unknown, "its version is not recorded"),
+                ])
+            })
+        };
+        s.Settings.HideNotInstalled = false;
+        s.Settings.CheckItemUpdates = true;
+        var win = new Window { Width = 1600, Height = 800 };
+        var x = new Ctx(s, win, _ => { }, () => { });
+        win.Content = new AppsView(x).Build();
+        win.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var texts = Ui.Texts(win);
+        Assert.Contains("Version", texts);                    // the column heading
+        Assert.Contains("1.0.0", texts);                      // the installed version only; the change is in the tip
+        Assert.DoesNotContain("1.1.0", texts);
+        Assert.Contains("2.0.0", texts);
+        Assert.DoesNotContain("Up to date · 2.0.0", texts);
+        Assert.DoesNotContain("Update", Ui.ButtonTexts(win));   // an icon, not a text button
+        Assert.Single(win.GetVisualDescendants().OfType<Button>(), b => Avalonia.Automation.AutomationProperties.GetName(b) == "Update Alpha");   // Alpha has a command of its own; Beta is current
+
+        s.UpdatingApps["a"] = "1.1.0";   // while its update runs: a spinner in place of the icon, "Updating to 1.1.0" as its tip
+        win.Content = new AppsView(x).Build();
+        Dispatcher.UIThread.RunJobs();
+        Assert.DoesNotContain(win.GetVisualDescendants().OfType<Button>(), b => Avalonia.Automation.AutomationProperties.GetName(b) == "Update Alpha");
+        Assert.Contains(win.GetVisualDescendants().OfType<Control>(), c => ToolTip.GetTip(c) as string == "Updating to 1.1.0…");
+        s.UpdatingApps.Clear();
+
+        s.Settings.CheckItemUpdates = false;
+        win.Content = new AppsView(x).Build();
+        Dispatcher.UIThread.RunJobs();
+        Assert.DoesNotContain("2.0.0", Ui.Texts(win));        // the switch is off: nothing shown
+        win.Close();
+        w.Close();
     }
 }

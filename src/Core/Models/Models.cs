@@ -81,10 +81,19 @@ public class LogSource
 public record LogFile(string App, string Label, string Path, long Size, DateTime Modified, string? Project, string? Format = null, string? Account = null);
 
 /// <summary>Argument lists for the app's own plugin CLI. Tokens: {plugin}, {scope}. Run without a shell.</summary>
+/// <summary>How an app is checked for a newer version: its npm package, where a native install keeps its versions, and the command that updates it.</summary>
+public class AppUpdate
+{
+    public string? Npm { get; set; }                           // npm package name: the latest version comes from registry.npmjs.org; the installed one from the global package
+    public string? Versions { get; set; }                      // folder with one entry per installed version (a native install); the newest name is the installed version
+    public List<string> Command { get; set; } = [];            // the app's own update command (argv, run without a shell); empty: npm install -g <package>@latest, for a global npm package only
+}
+
 public class PluginCommands
 {
     public List<string> Install { get; set; } = [];
     public List<string> Remove { get; set; } = [];
+    public List<string> Update { get; set; } = [];   // {plugin}: the plugin's own update command
 }
 
 /// <summary>
@@ -124,6 +133,7 @@ public class AppDefinition
     public List<LogSource> Usage { get; set; } = [];       // usage-only sources (an app's database): Usage card, not the Logs page
     public string? Context { get; set; }                       // IContextRule id: what the app loads into context in a project (claude, codex, gemini, copilot, cursor)
     public string? Limits { get; set; }                        // ILimitProvider id: live plan and usage limits from the app's saved sign-in
+    public AppUpdate? Update { get; set; }                     // how to check the app for a newer version and update it (npm package, versions folder, command)
     public string? Notes { get; set; }
     [JsonIgnore] public AppOrigin Origin { get; set; }
 }
@@ -191,6 +201,8 @@ public class AppState
     public bool HealthReady => ProjectHealth != null;
     public IEnumerable<Services.HealthIssue> AllHealth => ProjectHealth == null ? Health : Health.Concat(ProjectHealth);
     public List<Services.McpServer> Mcp { get; set; } = [];                      // MCP and LSP servers in the config files and plugins of the last scan
+    public Services.UpdateReport Updates { get; set; } = Services.UpdateReport.Empty;   // what the last update check found (cache/updates.json); empty while the check is off
+    public Dictionary<string, string> UpdatingApps { get; } = [];                // app id → the version being installed, while its update runs (the Apps page shows a spinner)
     public List<Services.Hook> Hooks { get; set; } = [];                         // hooks in the settings and hook files and plugins of the last scan
     public List<Services.Permission> Permissions { get; set; } = [];             // modes, allow / ask / deny rules, sandbox settings and guarding hooks of the last scan
 

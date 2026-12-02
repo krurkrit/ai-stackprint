@@ -27,7 +27,10 @@ const P = {
   sparkle: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
-  home: '<path d="M3 11l9-8 9 8v10H3z"/><path d="M9 21v-6h6v6"/>'
+  home: '<path d="M3 11l9-8 9 8v10H3z"/><path d="M9 21v-6h6v6"/>',
+  refresh: '<path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18 2v4h-4M6 22v-4h4"/>',
+  up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  puzzle: '<path d="M10 3a2 2 0 0 1 4 0v2h4v4h2a2 2 0 0 1 0 4h-2v7H4v-4h2a2 2 0 0 0 0-4H4V5h6z"/>'
 };
 const ic = (n, s = 14, c = "currentColor", w = 2) =>
   `<svg viewBox="0 0 24 24" style="width:${s}px;height:${s}px;flex:none;fill:none;stroke:${c};stroke-width:${w};stroke-linecap:round;stroke-linejoin:round">${P[n]}</svg>`;
@@ -49,6 +52,18 @@ const diff = (t, file, rows) => `<div class="diff" style="border-color:${t.line}
   <div class="dfh" style="color:${t.muted};border-color:${t.line}">${file}</div>
   ${rows.map(([k, s]) => `<div class="dl" style="background:${k === "-" ? t.del : k === "+" ? t.add : "transparent"};color:${k ? t.text : t.muted}"><b style="color:${k === "-" ? t.errT : t.okT}">${k || " "}</b>${s}</div>`).join("")}</div>`;
 const cap = (t, s) => `<p class="cap" style="color:${t.muted}">${s}</p>`;
+
+// Filter menus as in the rest of the app: a drop-down button with a check list, all checked by default; the button says what is shown.
+const box = (t, on) => `<span style="width:16px;height:16px;border-radius:4px;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;${on ? `background:${t.acc};border:1.5px solid ${t.acc}` : `border:1.5px solid ${t.muted}`}">${on ? ic("check", 12, t.onAcc, 3) : ""}</span>`;
+const drop = (t, label, value, open) => `<span class="input" style="border-color:${open ? t.acc : t.line};background:${t.card};padding:5px 10px;font-size:13px">
+  <span style="color:${t.muted}">${label}</span><span>${value}</span>${ic("down", 13, t.muted)}</span>`;
+function menu(t, items) {
+  return `<div class="dlg" style="position:absolute;top:38px;left:0;width:230px;padding:6px;background:${t.card};border-color:${t.line};z-index:2;font-size:13px">
+    ${items.map(([on, s, n]) => s === "-" ? `<div style="border-top:1px solid ${t.line};margin:4px 0"></div>` :
+      `<div style="display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px">${box(t, on)}<span>${s}</span><span class="sm" style="margin-left:auto;color:${t.muted}">${n ?? ""}</span></div>`).join("")}
+  </div>`;
+}
+const sw = (t, on) => `<span style="width:36px;height:20px;border-radius:10px;box-sizing:border-box;display:inline-flex;align-items:center;padding:2px;flex:none;${on ? `background:${t.acc};justify-content:flex-end` : `border:1.5px solid ${t.muted}`}"><i style="width:14px;height:14px;border-radius:7px;background:${on ? t.onAcc : t.muted}"></i></span>`;
 
 function page(draw, width) {
   const css = `body{margin:0;font-family:Inter,"Noto Sans","Segoe UI",sans-serif;display:flex;font-size:14px;line-height:1.4}

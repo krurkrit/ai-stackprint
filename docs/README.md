@@ -18,10 +18,10 @@ Find the doc for the task here, then read only the section you need: search its 
 | `fonts-inventory.md` | which family, size and weight each place on screen uses (and what differs from the ladder) |
 | `font-color-comparison.md` | font and color per place, side by side with Fluent UI 2 and Material 3 |
 | `plan-accounts.md` | plan, not started: several accounts of a tool on one machine (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`) |
-| `plan-charts.md` | plan, not started: new charts (work by hour and weekday, cost heatmap, models price against score, sessions strip, shared-items network) |
+| `plan-charts.md` | plan, not started: new charts (work by hour and weekday, cost heatmap, models price against score, sessions strip, shared-items network, code written per project and session) |
 | `plan-languages.md` | plan, not started: a UI in more than one language |
 | `plan-permissions-providers.md` | plan, phase 1 done (Permissions page): Providers, API-key presence, Tags, and a history of the app's own changes |
-| `plan-plugin-updates.md` | plan, not started: checking plugins for updates and updating them, per app group |
+| `plan-updates.md` | plan, not started: daily update checks for apps, plugins and skills (like model data), and updating them after a confirm |
 | `plan-team-limits.md` | plan, not started: a team shares limit readings (not quota or tokens) and hands tasks over |
 | `plan-usage-archive.md` | plan, not started: the app keeps daily usage counts after tools delete their logs, and a history for tools with none |
 | `history/` | finished plans (settings and models; tray, widget and alerts, with what is left to verify by hand). Reference only: the docs above hold what is true now |

@@ -94,6 +94,7 @@ internal static class Sizes
     internal const double PillCorner = CompactControl / 2;   // a pill button: fully round, the radius is half its height
     internal const double LargeControl = 40;     // the command palette search box (Fluent: large control)
     internal const double NavItem = 40;          // side menu entries
+    internal const double ScrollGutter = 12;     // room kept beside a list for its scroll bar, which lies over the content (Fluent's bar when the pointer is on it)
     internal const double LogoXL = 56;           // app or project logo beside a page title
     internal const double IconBox = 24;          // coordinate box icon paths are drawn in
     internal const double Swatch = 28;           // color swatch buttons

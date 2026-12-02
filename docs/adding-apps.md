@@ -51,12 +51,13 @@ Three ways, easiest first.
 | `commands` | Folders of command files (saved prompts you run, such as `/review`): the Commands page. |
 | `agents` | Folders of agent files (sub-agents the main agent hands work to): the Agents page. |
 | `pluginFormat` + `pluginManifest` | The app's own list of installed plugins and the `IPluginReader` that reads it. |
-| `pluginCommands` | The app's own CLI for installing and removing plugins. Each item is one argument; `{plugin}` and `{scope}` (`user`, `project`, `local`) are filled in. Project scopes run in the project folder. Without it, plugins are listed but not managed. |
+| `pluginCommands` | The app's own CLI for installing, removing and updating (`update`, with `{plugin}` only) plugins. Each item is one argument; `{plugin}` and `{scope}` (`user`, `project`, `local`) are filled in. Project scopes run in the project folder. Without it, plugins are listed but not managed. |
 | `plugins` | More plugin or extension folders, read the same way for every app (below). |
 | `logs` | Log files or folders for the Logs page (below). |
 | `usage` | Sources read only for the Usage card, not listed on the Logs page; same fields as `logs`. `opencode-db` reads OpenCode's SQLite database. |
 | `context` | Id of an `IContextRule`: what the app loads into context in a project (the project page's context budget). |
 | `limits` | Id of an `ILimitProvider`: live plan and usage limits, off until the user turns them on. |
+| `update` | `{ npm, versions, command }`: how the app is checked for a newer version. `npm`: its npm package name (the latest comes from registry.npmjs.org; the installed version from the global package). `versions`: a folder with one entry per installed version, for a native install (the newest name is the installed version). `command`: the app's own update command as an array, run without a shell; left out, `npm install -g <package>@latest` is used for a global npm package only. An app with no readable version says "Cannot check". |
 | `notes` | Shown on the app page. Say here when a path is not documented by the vendor ("best-effort"). |
 
 ### Fields every list item may have
