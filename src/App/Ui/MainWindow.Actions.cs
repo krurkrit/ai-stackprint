@@ -54,6 +54,11 @@ internal partial class MainWindow
         var samePage = _shownView == _view;
         if (!samePage)
         {
+            if (_shownView != "" && _body.Content is Avalonia.Controls.ScrollViewer leaving)
+            {
+                _scrollAt[_shownView] = leaving.Offset;   // Back and Forward open this page where it was left
+            }
+
             Leave(_shownView);
             _shownView = _view;
         }
@@ -86,6 +91,12 @@ internal partial class MainWindow
         {
             KeepScroll(page, at);
         }
+        else if (!samePage && _restoreScroll && _scrollAt.TryGetValue(_view, out var before) && _body.Content is Avalonia.Controls.ScrollViewer back)
+        {
+            KeepScroll(back, before);
+        }
+
+        _restoreScroll = false;
 
         if (!samePage && !_firstShow && _body.Content is Avalonia.Controls.Control shown)
         {
@@ -105,6 +116,8 @@ internal partial class MainWindow
     }
 
     private string _shownView = "";
+    private readonly Dictionary<string, Vector> _scrollAt = [];   // where each page was scrolled when it was left
+    private bool _restoreScroll;                                    // set by Back and Forward: the page opens where it was left; a side menu click opens at the top
 
     /// <summary>
     /// The same page built again (a setting changed, a rescan) opens where it was scrolled, not at the top. The offset is set once the new

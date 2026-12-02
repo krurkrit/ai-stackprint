@@ -19,12 +19,14 @@ internal partial class MainWindow
     {
         if (_back.Count == 0) { return; }
         _forward.Push(_view);
+        _restoreScroll = true;
         Show(_back.Pop());
     }
     private void Forward()
     {
         if (_forward.Count == 0) { return; }
         _back.Push(_view);
+        _restoreScroll = true;
         Show(_forward.Pop());
     }
 

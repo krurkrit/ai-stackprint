@@ -100,6 +100,17 @@ internal partial class DetailPanel
             Child = AppName(d?.Logo, d?.Category ?? "custom", d?.Name ?? fallback, Sizes.LogoS)
         };
         ToolTip.SetTip(b, "Open the app page");
+        // A link looks like one under the pointer: the name is underlined
+        void Underline(bool on)
+        {
+            foreach (var t in Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(b).OfType<TextBlock>())
+            {
+                t.TextDecorations = on ? Avalonia.Media.TextDecorations.Underline : null;
+            }
+        }
+
+        b.PointerEntered += (_, _) => Underline(true);
+        b.PointerExited += (_, _) => Underline(false);
         b.PointerReleased += (_, e) =>
         {
             if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Left)
