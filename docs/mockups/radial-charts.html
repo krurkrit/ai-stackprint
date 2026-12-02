@@ -1,0 +1,62 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Radial chart ideas</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data (seeded): the same data as the straight charts, drawn as circles (after a radial calendar infographic). Not agreed; nothing is built.
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const C = t => t.name === "Light" ? ["#1450A0", "#C2410C", "#15803D"] : ["#74A8F4", "#FD7E14", "#58DD64"];
+const R = (cx, cy, r, deg) => [cx + r * Math.sin(deg * Math.PI / 180), cy - r * Math.cos(deg * Math.PI / 180)];   // 0° at the top, clockwise
+const arc = (cx, cy, r0, r1, a0, a1) => {   // a ring segment between two radii and two angles
+  const [x0, y0] = R(cx, cy, r1, a0), [x1, y1] = R(cx, cy, r1, a1), [x2, y2] = R(cx, cy, r0, a1), [x3, y3] = R(cx, cy, r0, a0), big = a1 - a0 > 180 ? 1 : 0;
+  return `M${x0},${y0}A${r1},${r1} 0 ${big} 1 ${x1},${y1}L${x2},${y2}A${r0},${r0} 0 ${big} 0 ${x3},${y3}Z`;
+};
+const hours = (i, h) => { const work = i < 5 ? 1 : .25; return work * (Math.exp(-((h - 10.5) ** 2) / 6) + .8 * Math.exp(-((h - 15.5) ** 2) / 5)) + .03 * rnd(); };
+
+function weekClock(t) {   // 24 hours round the circle, a ring per weekday (Monday outermost), shade = tokens
+  const s = 330, cx = s / 2, cy = s / 2, r0 = 50, rw = 17, g = 2;
+  let seg = "";
+  days.forEach((d, i) => {
+    const ro = s / 2 - 26 - i * (rw + g), ri = ro - rw;
+    for (let h = 0; h < 24; h++) seg += `<path d="${arc(cx, cy, ri, ro, h * 15 + .6, h * 15 + 14.4)}" fill="${C(t)[0]}" opacity="${.07 + .93 * Math.min(1, hours(i, h))}"/>`;
+    seg += `<text x="${cx}" y="${cy - ro + 12}" text-anchor="middle" font-size="9" fill="${t.muted}" opacity=".0">${d}</text>`;
+  });
+  const marks = [0, 6, 12, 18].map(h => { const [x, y] = R(cx, cy, s / 2 - 10, h * 15); return `<text x="${x}" y="${y + 3}" text-anchor="middle" font-size="10" fill="${t.muted}">${h === 0 ? "24" : h}</text>`; }).join("");
+  const ticks = Array.from({ length: 24 }, (_, h) => { const [x0, y0] = R(cx, cy, s / 2 - 21, h * 15), [x1, y1] = R(cx, cy, s / 2 - 17, h * 15); return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${t.muted}" opacity=".5"/>`; }).join("");
+  const key = days.map((d, i) => `<text x="${cx + 4}" y="${cy - (s / 2 - 26 - i * (rw + g)) + 12.5}" font-size="9" fill="${t.text}">${d}</text>`).join("");
+  return card(t, "cpu", "A · When you work: a week clock", "", `<div style="display:flex;gap:20px;align-items:center"><svg width="${s}" height="${s}">${seg}${ticks}${marks}${key}
+    <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="11" fill="${t.muted}">tokens</text></svg>
+    <div class="sm" style="color:${t.muted};max-width:200px;line-height:1.5">Rings are weekdays, Monday outermost; the circle is the 24 hours, midnight at the top. Work shows as two dark arcs on the weekday rings and almost nothing on Sat and Sun.<br><br>Same data as the seven small lines, in a quarter of the room, but a shade is harder to read than a height.</div></div>
+    ${cap(t, "Usage page. The same hour buckets as the weekday lines (<code>UsageHours.ByWeekday</code>); hover a cell for the weekday, the hour and the tokens.")}`);
+}
+
+function spokes(t) {   // a day clock: a spoke per hour, length = tokens on an average day, plus a ring for the work hours
+  const s = 330, cx = s / 2, cy = s / 2, base = 52, max = s / 2 - 34;
+  const v = Array.from({ length: 24 }, (_, h) => { let a = 0; for (let i = 0; i < 5; i++) a += hours(i, h); return a / 5; });
+  const sp = v.map((x, h) => { const [x0, y0] = R(cx, cy, base, h * 15 + 7.5), [x1, y1] = R(cx, cy, base + x * (max - base), h * 15 + 7.5); return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${C(t)[0]}" stroke-width="7" stroke-linecap="round"/>`; }).join("");
+  const rings = [0, .5, 1].map(f => `<circle cx="${cx}" cy="${cy}" r="${base + f * (max - base)}" fill="none" stroke="${t.line}" stroke-dasharray="${f ? "2 4" : ""}"/>`).join("");
+  const night = `<path d="${arc(cx, cy, base - 8, base - 2, 0, 90)}" fill="${t.muted}" opacity=".35"/><path d="${arc(cx, cy, base - 8, base - 2, 270, 360)}" fill="${t.muted}" opacity=".35"/>`;
+  const lab = [0, 6, 12, 18].map(h => { const [x, y] = R(cx, cy, s / 2 - 12, h * 15); return `<text x="${x}" y="${y + 3}" text-anchor="middle" font-size="10" fill="${t.muted}">${h === 0 ? "24" : h}</text>`; }).join("");
+  const peak = v.indexOf(Math.max(...v)), [px, py] = R(cx, cy, base + v[peak] * (max - base) + 12, peak * 15 + 7.5);
+  return card(t, "cpu", "B · When you work: a day clock", "", `<div style="display:flex;gap:20px;align-items:center"><svg width="${s}" height="${s}">${rings}${night}${sp}${lab}
+    <circle cx="${px}" cy="${py}" r="3" fill="${C(t)[1]}"/><text x="${px + 8}" y="${py + 3}" font-size="10" fill="${t.text}">busiest ${peak}:00</text></svg>
+    <div class="sm" style="color:${t.muted};max-width:200px;line-height:1.5">One spoke per hour, as long as the tokens in that hour on an average weekday. Reads like the spiky centre of the calendar: you see the shape of a day at once, and the busiest hour is marked.<br><br>One day only: pick the weekday (Mon–Sun, Weekdays, Weekend) with the switch above.</div></div>
+    ${cap(t, "Usage page, instead of or beside the small lines. Lengths are linear from the centre ring, so a spoke is as honest as a bar.")}`);
+}
+
+function windowClock(t) {   // the weekly / 5-hour window as a clock face: use arc, even pace, forecast
+  const s = 330, cx = s / 2, cy = s / 2, ro = 130, ri = 104, now = 0.43, used = .52, pace = now, fc = .88;
+  const a = f => f * 360;
+  const ring = (f0, f1, r0, r1, fill, op = 1) => `<path d="${arc(cx, cy, r0, r1, a(f0), a(f1))}" fill="${fill}" opacity="${op}"/>`;
+  const d = Array.from({ length: 7 }, (_, i) => { const [x0, y0] = R(cx, cy, ri - 4, a(i / 7)), [x1, y1] = R(cx, cy, ro + 4, a(i / 7)); const [x, y] = R(cx, cy, ro + 17, a((i + .5) / 7)); return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${t.line}"/><text x="${x}" y="${y + 3}" text-anchor="middle" font-size="10" fill="${t.muted}">${days[i]}</text>`; }).join("");
+  const [nx, ny] = R(cx, cy, (ri + ro) / 2, a(now)), [ux, uy] = R(cx, cy, (ri + ro) / 2, a(used)), [px, py] = R(cx, cy, ri - 14, a(pace));
+  return card(t, "globe", "C · Weekly pace: the window as a clock", "", `<div style="display:flex;gap:20px;align-items:center"><svg width="${s}" height="${s}">
+    ${ring(0, 1, ri, ro, t.line, .6)}${ring(0, used, ri + 4, ro - 4, C(t)[0])}${ring(used, fc, ri + 4, ro - 4, C(t)[0], .35)}
+    ${ring(0, now, ri - 12, ri - 6, C(t)[1], .8)}${d}
+    <line x1="${cx}" y1="${cy}" x2="${R(cx, cy, ro + 4, a(now))[0]}" y2="${R(cx, cy, ro + 4, a(now))[1]}" stroke="${t.text}" opacity=".5"/>
+    <circle cx="${ux}" cy="${uy}" r="5" fill="${C(t)[0]}" stroke="${t.card}" stroke-width="2"/>
+    <text x="${cx}" y="${cy - 2}" text-anchor="middle" font-size="26" font-weight="600" fill="${t.text}">52%</text><text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="11" fill="${t.muted}">used · even pace 43%</text></svg>
+    <div class="sm" style="color:${t.muted};max-width:200px;line-height:1.5"><b style="color:${C(t)[0]}">Blue arc</b>: your use so far, the pale part the forecast to the reset. <b style="color:${C(t)[1]}">Orange ring</b>: where the even pace is. The window runs clockwise from its start (top) to the reset, one segment a day; the hand is now.<br><br>Ahead of the orange ring means ahead of pace, and the gap is readable at a glance. Exact values stay on the straight chart.</div></div>
+    ${cap(t, "Usage › app, as a summary card beside the straight pace chart (which keeps the exact values). The straight chart never goes down; so neither does this arc.")}`);
+}
+
+page(t => cap(t, `${t.name} · radial chart ideas · sample data`) + `<div style="display:grid;grid-template-columns:1fr;gap:12px">${weekClock(t)}${spokes(t)}${windowClock(t)}</div>`, 760);
+</script></body></html>
