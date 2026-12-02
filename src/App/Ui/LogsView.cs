@@ -30,6 +30,26 @@ internal partial class LogsView(Ctx x)
     private ContentControl _table = new();
     private LogFolderWatcher? _watcher;
     private string? _watching;   // app whose folders are watched
+    private string? _want;       // a session another page asked for: opened once the files are listed
+
+    /// <summary>Another page (a chart) opens a session: this app's page, with that file open in the viewer.</summary>
+    public void Select(string appId, string path)
+    {
+        if (appId != _app)
+        {
+            _app = appId;
+            _file = null;
+            _checked.Clear();
+            _rows = RowsStep;
+        }
+        else if (_files.FirstOrDefault(f => f.Path == path) is { } known)
+        {
+            _file = known;
+        }
+
+        _want = path;
+        _scroll = null;   // the page opens at the top, where the viewer is
+    }
 
     private IEnumerable<AppDefinition> Apps => x.S.Defs.Where(d => d.Logs.Count > 0 && x.ShownApps.Any(a => a.Id == d.Id));
 
@@ -110,6 +130,11 @@ internal partial class LogsView(Ctx x)
         if (def != null)
         {
             right.Children.Add(loading ? Section("data_pie", "Summary", Busy.Loading("Reading log folders…")) : _summary.Build(_files));
+            if (Dots(def, loading) is { } dots)
+            {
+                right.Children.Add(dots);
+            }
+
             // Follow first, then one Delete menu (four buttons did not fit on a line); each choice still asks before anything moves to the Recycle Bin
             var del = Btn("Delete…", () => { }, false, "delete");
             var menu = new MenuFlyout();

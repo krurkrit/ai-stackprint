@@ -4,6 +4,7 @@
 using AiStackprint.Models;
 using AiStackprint.Ui;
 
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
@@ -78,5 +79,35 @@ public sealed class UsageViewTests : IDisposable
         Assert.Contains("Instructions & settings", Ui.Texts(w));
         Assert.DoesNotContain("Tokens, cost and days from this app's logs", Ui.Texts(w));
         Assert.DoesNotContain("Open usage", Ui.ButtonTexts(w));
+    }
+
+    [AvaloniaFact]
+    public void A_heatmap_cell_lists_that_days_sessions_and_a_row_opens_the_session()
+    {
+        var t = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+        var file = Path.Combine(_tmp, "s.jsonl");
+        File.WriteAllText(file, $"{{\"type\":\"assistant\",\"timestamp\":\"{t}\",\"cwd\":\"/w/shop\",\"message\":{{\"id\":\"m1\",\"model\":\"claude-opus-5-5\",\"usage\":{{\"input_tokens\":1500,\"output_tokens\":500}},\"content\":[]}}}}\n");
+        var def = new AppDefinition { Id = "demo", Name = "Demo App", Logs = { new LogSource { Path = _tmp, Pattern = "*.jsonl", Format = "claude-session" } } };
+        var s = new AppState { Defs = [def], Apps = [new AppInfo("demo", "Demo App", "agent", null, true, null)] };
+        var w = new Window { Width = 1200, Height = 900 };
+        (string App, string Path)? opened = null;
+        UsageView? view = null;
+        var x = new Ctx(s, w, _ => { }, () => { }) { OpenSession = (a, p) => opened = (a, p), Refresh = () => w.Content = view!.Build() };
+        view = new UsageView(x);
+        w.Content = view.Build();
+        w.Show();
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("Where it went"));
+
+        Assert.DoesNotContain("Started", Ui.Texts(w));   // no cell chosen yet: no list
+        var cell = w.GetVisualDescendants().OfType<Border>().First(b => Avalonia.Automation.AutomationProperties.GetName(b) is { } n && n.StartsWith("shop, ", StringComparison.Ordinal) && !n.EndsWith("no use", StringComparison.Ordinal));
+        var at = cell.TranslatePoint(new Point(2, 2), w)!.Value;
+        Avalonia.Headless.HeadlessWindowExtensions.MouseDown(w, at, Avalonia.Input.MouseButton.Left);
+        Avalonia.Headless.HeadlessWindowExtensions.MouseUp(w, at, Avalonia.Input.MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Contains("Started", Ui.Texts(w));
+        Ui.ClickText(w, "Demo App", Ui.Texts(w).Count(x => x == "Demo App") - 1 - 1);   // the session's row: after the legend, before the By app row
+        Assert.Equal(("demo", file), opened);
+        w.Close();
     }
 }

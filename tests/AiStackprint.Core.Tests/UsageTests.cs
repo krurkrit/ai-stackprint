@@ -153,6 +153,9 @@ public class UsageTests
             Assert.Equal(1, all.Files);
             Assert.Equal(1330L, all.Buckets.Where(b => b.Model == "claude-opus-5-5").Sum(b => b.Input + b.Output + b.CacheRead + b.CacheWrite));
             Assert.Equal(2, all.Buckets.Sum(b => b.Messages));
+            var span = Assert.Single(all.Spans!);   // the file is one session, and the hours and the session come with the buckets
+            Assert.Equal((path, 2), (span.Path, span.Messages));
+            Assert.Equal(span.Tokens, all.Hours!.Sum(h => h.Tokens));
             var future = UsageStats.Compute([file], DateTime.Now.AddDays(2), TestContext.Current.CancellationToken);
             Assert.Empty(future.Buckets);
             var none = UsageStats.Compute([file with { Format = null }], DateTime.MinValue, TestContext.Current.CancellationToken);

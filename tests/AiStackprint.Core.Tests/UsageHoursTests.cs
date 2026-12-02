@@ -48,4 +48,26 @@ public sealed class UsageHoursTests
         Assert.Equal(0, UsageHours.Weekday(new(2026, 11, 9)));
         Assert.Equal(6, UsageHours.Weekday(new(2026, 11, 15)));
     }
+
+    [Fact]
+    public void A_file_is_a_session_from_its_first_to_its_last_reply_in_the_project_with_the_most_tokens()
+    {
+        var t = new DateTime(2026, 11, 9, 9, 0, 0, DateTimeKind.Local);
+        var span = UsageHours.Span([Ev(t, 10) with { Project = "/w/a" }, Ev(t.AddMinutes(90), 500, 5) with { Project = "/w/b" }, Ev(t.AddMinutes(30), 20) with { Project = "/w/a" }]);
+
+        Assert.NotNull(span);
+        Assert.Equal(("/w/b", t, t.AddMinutes(90), 535L, 3), (span.Project, span.Start, span.End, span.Tokens, span.Messages));
+        Assert.Equal(30 + 30, span.Active);   // a gap of 30 minutes, then one of 60 counted as 30: the user went away
+        Assert.Null(UsageHours.Span([]));
+        Assert.Equal(0, UsageHours.Span([Ev(t, 1)])!.Active);
+        Assert.Equal(60, new SessionUse("f", "p", span.Start, span.End, 1, 1, span.Active).Minutes);
+    }
+
+    [Fact]
+    public void A_dots_place_is_steady_and_inside_its_column()
+    {
+        Assert.Equal(UsageHours.Jitter("/a/session-1.jsonl"), UsageHours.Jitter("/a/session-1.jsonl"));
+        Assert.NotEqual(UsageHours.Jitter("/a/session-1.jsonl"), UsageHours.Jitter("/a/session-2.jsonl"));
+        Assert.All(Enumerable.Range(0, 200).Select(i => UsageHours.Jitter("/s/" + i)), j => Assert.InRange(j, 0, 0.999999999));
+    }
 }

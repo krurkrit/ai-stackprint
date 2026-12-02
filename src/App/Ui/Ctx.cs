@@ -28,6 +28,8 @@ internal class Ctx(AppState s, Window owner, Action<string> go, Action rescan)
     public Action<Item> Open { get; init; } = _ => { };
     /// <summary>Opens the Skills or Plugins page filtered to an app and/or a search text.</summary>
     public Action<string, string?, string?> Browse { get; init; } = (_, _, _) => { };
+    /// <summary>Opens a session of an app (its log file) in the log viewer on the Logs page.</summary>
+    public Action<string, string> OpenSession { get; init; } = (_, _) => { };
     /// <summary>Esc on the current page (closes an open panel); returns true when handled. Reset on every page change.</summary>
     public Func<bool>? Escape { get; set; }
     /// <summary>Live usage limits, shared by the dashboard and app pages.</summary>

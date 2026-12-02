@@ -28,7 +28,8 @@ internal partial class LogsView
 
         _files = found;
         _filesApp = def.Id;
-        _file = _files.FirstOrDefault(f => f.Path == _file?.Path) ?? _files.FirstOrDefault();
+        _file = _files.FirstOrDefault(f => f.Path == (_want ?? _file?.Path)) ?? _files.FirstOrDefault();
+        _want = null;
         _checked.IntersectWith(_files.Select(f => f.Path));
         pane.Content = BuildRight(def, false);   // the title and cards stay as they are; only what was loading fades in (the viewer and summary fade their own data)
         if (_table.Content is Control rows)

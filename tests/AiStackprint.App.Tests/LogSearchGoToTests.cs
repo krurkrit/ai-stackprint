@@ -41,7 +41,7 @@ public sealed class LogSearchGoToTests : IDisposable
             Logs = [new LogSource { Path = _tmp, Pattern = "*.jsonl", Format = "claude-session" }]
         };
         var s = new AppState { Defs = [def], Apps = [new AppInfo("app", "Test app", "cli", null, true, null)] };
-        var w = new Window { Width = 1200, Height = 800 };
+        var w = new Window { Width = 1200, Height = 1300 };   // tall: the Every session card sits above the viewer
         w.Content = new LogsView(new Ctx(s, w, _ => { }, () => { })).Build("app");
         w.Show();
         Ui.WaitUntil(() => Ui.Texts(w).Any(t => t.Contains("s0.jsonl", StringComparison.Ordinal)) && !Ui.Texts(w).Contains("Reading log folders…") && Ui.Texts(w).Any(t => t.Contains("filler", StringComparison.Ordinal)));

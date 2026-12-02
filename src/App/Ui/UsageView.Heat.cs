@@ -1,0 +1,174 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+using System.Globalization;
+
+using AiStackprint.Services;
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+
+using static AiStackprint.Ui.W;
+
+namespace AiStackprint.Ui;
+
+/// <summary>"Where it went" on the Usage page: cost per project per day as a heatmap; a cell lists that day's sessions in that project, and a row opens one in the log viewer.</summary>
+internal partial class UsageView
+{
+    private const int HeatRows = 7, HeatSteps = 4;
+    private const double CellHeight = 18, EmptyOpacity = 0.35, StepOpacity = 0.22, LabelMax = 160;
+
+    private (string Name, DateOnly Day)? _cell;
+
+    private Border Where(List<AppUsage> apps)
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var first = today.AddDays(1 - _days);
+        var map = UsageMap.Build(apps.SelectMany(a => a.Result.Buckets), first, today, HeatRows);
+        Control body = map.Rows.Count == 0
+            ? Txt("No cost in this period.", TextSize.Small, false, Muted)
+            : new StackPanel { Spacing = Space.L, Children = { HeatGrid(map, first), HeatLegend(map), Sessions(apps, map) } };
+        return Section("data_pie", "Where it went", body);
+    }
+
+    /// <summary>The step's opacity: the darkest step is fully opaque.</summary>
+    private static double StepOf(int level) => 1 - ((HeatSteps - level) * StepOpacity);
+
+    private Grid HeatGrid(HeatMap map, DateOnly first)
+    {
+        var days = map.Rows[0].Values.Length;
+        var grid = new Grid { RowSpacing = Space.XXS, ColumnSpacing = Space.XXS };
+        grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+        for (var d = 0; d < days; d++)
+        {
+            grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+        }
+
+        for (var r = 0; r < map.Rows.Count; r++)
+        {
+            var row = map.Rows[r];
+            grid.RowDefinitions.Add(new RowDefinition(CellHeight, GridUnitType.Pixel));
+            var name = Txt(row.Name, TextSize.Small, false, Muted).With(t =>
+            {
+                t.MaxWidth = LabelMax;
+                t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
+                t.VerticalAlignment = VerticalAlignment.Center;
+                t.Margin = new Thickness(0, 0, Space.M, 0);
+                if (row.Project != null)
+                {
+                    ToolTip.SetTip(t, row.Project);
+                }
+            });
+            Grid.SetRow(name, r);
+            grid.Children.Add(name);
+            for (var d = 0; d < days; d++)
+            {
+                var cell = Cell(map, row, d, first.AddDays(d));
+                Grid.SetRow(cell, r);
+                Grid.SetColumn(cell, d + 1);
+                grid.Children.Add(cell);
+            }
+        }
+
+        // A label every few days, like the day bars
+        grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+        var step = Math.Max(1, (int)Math.Ceiling(days / 8.0));
+        for (var d = 0; d < days; d += step)
+        {
+            var day = first.AddDays(d);
+            var label = Txt(day.Day == 1 ? day.ToString("MMM", CultureInfo.CurrentCulture) : day.Day.ToString(CultureInfo.CurrentCulture), TextSize.Tiny, false, Muted).With(t =>
+            {
+                t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
+                t.HorizontalAlignment = HorizontalAlignment.Left;
+                t.Margin = new Thickness(0, Space.XS, 0, 0);
+            });
+            Grid.SetRow(label, map.Rows.Count);
+            Grid.SetColumn(label, d + 1);
+            Grid.SetColumnSpan(label, Math.Min(step, days - d));
+            grid.Children.Add(label);
+        }
+
+        return grid;
+    }
+
+    private Border Cell(HeatMap map, HeatRow row, int d, DateOnly day)
+    {
+        var v = row.Values[d];
+        var level = map.Level(v, HeatSteps);
+        var selected = _cell is { } c && c.Name == row.Name && c.Day == day;
+        var cell = new Border
+        {
+            CornerRadius = new CornerRadius(Radius.XS),
+            Opacity = level == 0 ? EmptyOpacity : StepOf(level),
+            BorderThickness = new Thickness(selected ? Stroke.Medium : 0),
+            Cursor = v > 0 ? Hand : null
+        };
+        cell.Themed(Border.BackgroundProperty, level == 0 ? BorderKey : ChartKey(1));
+        if (selected)
+        {
+            cell.Themed(Border.BorderBrushProperty, Text);
+        }
+
+        var shown = v > 0 ? (map.Money ? UsageCard.Money((decimal)v) : UsageCard.Fmt((long)v) + " tokens") : "no use";
+        ToolTip.SetTip(cell, $"{row.Name} · {day.ToString("ddd d MMM", CultureInfo.CurrentCulture)}\n{shown}");
+        Avalonia.Automation.AutomationProperties.SetName(cell, $"{row.Name}, {day:yyyy-MM-dd}: {shown}");
+        if (v > 0)
+        {
+            cell.PointerReleased += (_, e) =>
+            {
+                if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Left)
+                {
+                    _cell = _cell is { } on && on.Name == row.Name && on.Day == day ? null : (row.Name, day);   // a second click closes the list
+                    x.Refresh();
+                }
+            };
+        }
+
+        return cell;
+    }
+
+    private static Control HeatLegend(HeatMap map)
+    {
+        var sw = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Space.XXS, VerticalAlignment = VerticalAlignment.Center };
+        for (var l = 1; l <= HeatSteps; l++)
+        {
+            sw.Children.Add(new Border { Width = CellHeight, Height = CellHeight / 2, CornerRadius = new CornerRadius(Radius.XS), Opacity = StepOf(l) }.Themed(Border.BackgroundProperty, ChartKey(1)));
+        }
+
+        var max = map.Money ? UsageCard.Money((decimal)map.Max) : UsageCard.Fmt((long)map.Max) + " tokens";
+        var what = map.Money ? "Cost per project per day." : "Tokens per project per day (no model here has a price).";
+        return Row(Txt("Less", TextSize.Caption, false, Muted), sw, Txt($"More (up to {max} a day)", TextSize.Caption, false, Muted), Txt(what + " Click a day for its sessions.", TextSize.Caption, false, Muted));
+    }
+
+    /// <summary>The sessions of the clicked cell: when, which app, how long, tokens; a row opens the session in the log viewer.</summary>
+    private Control Sessions(List<AppUsage> apps, HeatMap map)
+    {
+        if (_cell is not { } c || map.Rows.FirstOrDefault(r => r.Name == c.Name) is not { } row)
+        {
+            return new Panel();
+        }
+
+        var shown = map.Rows.Where(r => r.Project != null).Select(r => r.Project!).ToHashSet();
+        var list = apps.SelectMany(a => UsageMap.SessionsOn(a.Result.Spans ?? [], c.Day, row.Project, shown).Select(s => (a.App, Session: s))).OrderBy(p => p.Session.Start).ToList();
+        var title = Txt($"{row.Name} · {c.Day.ToString("dddd d MMMM", CultureInfo.CurrentCulture)}", TextSize.Body, true);
+        if (list.Count == 0)
+        {
+            return new StackPanel { Spacing = Space.M, Children = { title, Txt("No session file of an app with readable logs covers this day (a database such as OpenCode's keeps many sessions in one file).", TextSize.Small, false, Muted) } };
+        }
+
+        var rows = list.Select(p => new TableRow(
+        [
+            Txt(p.Session.Start.ToString("t", CultureInfo.CurrentCulture), TextSize.Small), AppName(p.App.Logo, p.App.Category, p.App.Name, Sizes.LogoS),
+            Txt(Minutes(p.Session.Minutes), TextSize.Small), Txt(UsageCard.Fmt(p.Session.Tokens), TextSize.Small)
+        ], () => x.OpenSession(p.App.Id, p.Session.Path)));
+        return new StackPanel
+        {
+            Spacing = Space.M,
+            Children = { title, Table.Build([new Col("Started", "1*"), new Col("App", "2*"), new Col("In use", "1*", true), new Col("Tokens", "1*", true)], rows) }
+        };
+    }
+
+    /// <summary>"42 min", "1 h 20 min", "under a minute".</summary>
+    internal static string Minutes(double minutes) => minutes < 1 ? "under a minute" : minutes < 60 ? $"{minutes:0} min" : $"{(int)(minutes / 60)} h {(int)(minutes % 60):00} min";
+}

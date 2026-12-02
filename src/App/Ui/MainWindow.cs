@@ -77,6 +77,7 @@ internal partial class MainWindow : Window
             Refresh = Refresh,
             Open = OpenItem,
             Browse = Browse,
+            OpenSession = OpenSession,
             Limits = host?.Limits ?? new LimitsService(() => _s.Settings),
             Host = host
         };

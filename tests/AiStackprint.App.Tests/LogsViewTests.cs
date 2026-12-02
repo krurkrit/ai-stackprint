@@ -67,6 +67,19 @@ public sealed class LogsViewTests : IDisposable
     private static int Named(Window w, string name) => Ui.Texts(w).Count(t => t == name || t.EndsWith("· " + name, StringComparison.Ordinal));
 
     [AvaloniaFact]
+    public void An_app_with_a_usage_parser_gets_Every_session_and_another_page_can_open_a_session_in_the_viewer()
+    {
+        var (w, view) = Page(5, "claude-session");
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("Every session"));
+        Ui.WaitUntil(() => Ui.Texts(w).Any(t => t.StartsWith("No session of this app", StringComparison.Ordinal) || t.Contains(" sessions, by weekday", StringComparison.Ordinal)));
+
+        view.Select("app", Path.Combine(_tmp, "log03.log"));   // what a click on a chart's dot does, before the page is shown
+        w.Content = view.Build("app");
+        Ui.WaitUntil(() => Named(w, "log03.log") == 2 && !Ui.Texts(w).Contains("Reading log folders…"));   // in the list, and as the viewer's title
+        w.Close();
+    }
+
+    [AvaloniaFact]
     public void The_files_list_shows_the_newest_50_and_a_button_for_older_ones()
     {
         var (w, _) = Page(60);

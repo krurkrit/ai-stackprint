@@ -14,7 +14,7 @@ namespace AiStackprint.Ui;
 /// Usage page: tokens and estimated cost across every app with readable logs (<see cref="UsageReport"/>) for the last 7 or 30 days: totals, a per-day chart stacked by app,
 /// a table by app (a row opens the app page) and by model. Read in the background once per scan and period.
 /// </summary>
-internal class UsageView(Ctx x)
+internal partial class UsageView(Ctx x)
 {
     // App id → its chart slot: taken the first time the app shows (largest first) and kept, so changing the period never repaints an app
     private int _days = 30;
@@ -169,7 +169,7 @@ internal class UsageView(Ctx x)
             Spacing = Space.XL,
             Children =
             {
-                tiles, chart, Rhythm(apps),
+                tiles, chart, Rhythm(apps), Where(apps),
                 Section("data_pie", "By app", Table.Build([new Col("App", "2*"), new Col("Tokens", "1*", true), new Col("Cache read", "1*", true), new Col("Est. cost", "1*", true), new Col("Sessions", "1*", true)], appRows)),
                 Section("brain_circuit", "By model", Table.Build([new Col("Model", "2*"), new Col("Tokens", "1*", true), new Col("Cache read", "1*", true), new Col("Est. cost", "1*", true)], modelRows)),
                 note

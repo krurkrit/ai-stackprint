@@ -126,6 +126,12 @@ internal partial class MainWindow
         Go(kind);
     }
 
+    private void OpenSession(string appId, string path)
+    {
+        _logs.Select(appId, path);
+        Go("Logs:" + appId);
+    }
+
     private LibraryView Library(string kind) => kind switch { "Plugin" => _plugins, "Command" => _commands, "Agent" => _agents, _ => _skills };
 
     /// <summary>Opens a skill, plugin, command or agent on its page with the panel showing it.</summary>
