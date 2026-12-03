@@ -26,7 +26,7 @@ public sealed class DataTransferTests : IDisposable
     private DataFiles Files(string name)
     {
         var d = Directory.CreateDirectory(Path.Combine(_root, name)).FullName;
-        return new(Path.Combine(d, "settings.json"), Path.Combine(d, "models.json"), Path.Combine(d, "apps.json"), Path.Combine(d, "projects.json"), Path.Combine(d, "backups"), _root);
+        return new(Path.Combine(d, "settings.json"), Path.Combine(d, "models.json"), Path.Combine(d, "apps.json"), Path.Combine(d, "projects.json"), Path.Combine(d, "backups"), _root, Path.Combine(d, "usage"));
     }
 
     private static JsonObject Export(DataFiles f, DataParts parts = DataParts.All, bool all = false) =>
@@ -161,5 +161,63 @@ public sealed class DataTransferTests : IDisposable
         Assert.Empty(plan.Changes);
         Assert.Contains(plan.Notes, n => n.Contains("built in", StringComparison.Ordinal));
         Assert.Null(DataImport.Apply(plan, here, new Dictionary<string, string>(), _now, _models));
+    }
+
+    private static UsageResult Used(int daysAgo, int messages, long output) =>
+        new([new(DateOnly.FromDateTime(DateTime.Today.AddDays(-daysAgo)), "claude-opus-5-5", "shop", 10, output, 0, 0, 0, messages, 0)], 1, 1, false);
+
+    [Fact]
+    public void The_usage_archive_goes_in_the_export_and_into_the_import_without_losing_a_fuller_day()
+    {
+        var there = Files("there");
+        new UsageArchive(there.Usage!).Save("claude-code", Used(40, 5, 500));
+        var export = Export(there);
+        Assert.Equal(5, export["usage"]!["claude-code"]!["buckets"]![0]!["messages"]!.GetValue<int>());
+        Assert.DoesNotContain("path", export["usage"]!.ToJsonString(), StringComparison.OrdinalIgnoreCase);   // counts only: no log path
+        Assert.Null(Export(there, DataParts.Settings)["usage"]);   // left out when not ticked
+
+        var here = Files("here");
+        var mine = new UsageArchive(here.Usage!);
+        mine.Save("claude-code", Used(10, 9, 900));   // a day only here
+        mine.Save("claude-code", Used(40, 8, 111));   // the same day, fuller here
+
+        var plan = Plan(export, here);
+        Assert.Empty(plan.Changes);   // nothing the file has that is new or fuller
+
+        var empty = Files("empty");
+        var fresh = Plan(export, empty);
+        var change = Assert.Single(fresh.Changes);
+        Assert.Equal((DataParts.Usage, "claude-code"), (change.Part, change.What));
+        Assert.Contains("1 day added", change.After, StringComparison.Ordinal);
+
+        var backup = DataImport.Apply(fresh, empty, new Dictionary<string, string>(), DateTime.Now, _models);
+        Assert.NotNull(backup);
+        Assert.Equal(500, Assert.Single(new UsageArchive(empty.Usage!).Read("claude-code", DateOnly.MinValue, DateOnly.MaxValue).Buckets).Output);
+
+        // a second import of the same file changes nothing, and one over a fuller day keeps the fuller one
+        Assert.Empty(Plan(export, empty).Changes);
+        DataImport.Apply(Plan(Export(there), here), here, new Dictionary<string, string>(), DateTime.Now, _models);
+        Assert.Equal(111, new UsageArchive(here.Usage!).Read("claude-code", DateOnly.MinValue, DateOnly.MaxValue).Buckets.Single(b => b.Messages == 8).Output);
+    }
+
+    [Fact]
+    public void The_usage_files_are_copied_to_the_backup_before_an_import_writes_them()
+    {
+        var there = Files("there");
+        new UsageArchive(there.Usage!).Save("claude-code", Used(3, 5, 500));
+        var here = Files("here");
+        new UsageArchive(here.Usage!).Save("claude-code", Used(20, 2, 20));
+
+        var backup = DataImport.Apply(Plan(Export(there), here), here, new Dictionary<string, string>(), DateTime.Now, _models)!;
+
+        Assert.Single(Directory.GetFiles(Path.Combine(backup, "usage"), "*.jsonl"));
+        Assert.Equal(2, new UsageArchive(here.Usage!).Read("claude-code", DateOnly.MinValue, DateOnly.MaxValue).Buckets.Count);
+    }
+
+    [Fact]
+    public void A_usage_archive_that_cannot_be_read_is_refused()
+    {
+        var json = """{ "version": 1, "exported": "2026-11-16", "usage": { "claude-code": { "buckets": [ { "day": "not a date" } ] } } }""";
+        Assert.Throws<ImportRefusedException>(() => DataImport.Plan(json, Files("here"), _models));
     }
 }

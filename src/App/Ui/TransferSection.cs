@@ -12,7 +12,7 @@ using static AiStackprint.Ui.W;
 
 namespace AiStackprint.Ui;
 
-/// <summary>Settings › Export and import (<see cref="DataExport"/>, <see cref="DataImport"/>): a file of your settings, models, apps and projects.</summary>
+/// <summary>Settings › Export and import (<see cref="DataExport"/>, <see cref="DataImport"/>): a file of your settings, models, apps, projects and usage archive.</summary>
 internal static class TransferSection
 {
     public static Control Build(Ctx x) =>
@@ -21,7 +21,7 @@ internal static class TransferSection
             Spacing = Space.L,
             Children =
             {
-                Txt("Export your settings, model changes, custom apps and project folders to one file; import it here or on another computer. An import shows every change first and backs up your files.", TextSize.Small, false, Muted),
+                Txt("Export your settings, model changes, custom apps, project folders and usage archive (the counts of past days) to one file; import it here or on another computer. An import shows every change first and backs up your files.", TextSize.Small, false, Muted),
                 Row(Btn("Export…", () => Export(x), false, "save"), Btn("Import…", () => Import(x), false, "folder_open")),
             }
         });

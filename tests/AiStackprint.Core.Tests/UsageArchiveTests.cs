@@ -200,4 +200,23 @@ public sealed class UsageArchiveTests : IDisposable
 
         Assert.Equal(old, File.GetLastWriteTimeUtc(file));
     }
+
+    [Fact]
+    public void Clear_moves_the_files_away_and_forgets_the_rows()
+    {
+        var a = Make();
+        a.Save("claude", Result([Bucket("2026-11-30", 2), Bucket("2026-12-01", 3)]));
+        a.Save("codex", Result([Bucket("2026-12-01", 7)]));
+        Assert.Equal(["claude", "codex"], a.AppIds());
+        var bin = Path.Combine(_dir, "bin");
+
+        Assert.Empty(a.Clear(bin));
+
+        Assert.Empty(a.Files());
+        Assert.Empty(a.AppIds());
+        Assert.Equal(0, a.Bytes());
+        Assert.Equal(2, Directory.GetFiles(Path.Combine(bin, "files")).Length);   // moved, not deleted
+        a.Save("claude", Result([Bucket("2026-12-02", 1)]));   // and it keeps working
+        Assert.Single(a.Files());
+    }
 }

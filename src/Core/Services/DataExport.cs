@@ -17,17 +17,19 @@ public enum DataParts
     Models = 2,
     Apps = 4,
     Projects = 8,
-    All = Settings | Models | Apps | Projects,
+    Usage = 16,
+    All = Settings | Models | Apps | Projects | Usage,
 }
 
 /// <summary>The files export reads and import writes; tests use a temp folder.</summary>
-public sealed record DataFiles(string Settings, string Models, string Apps, string Projects, string Backups, string Home)
+/// <param name="Usage">The folder of the usage archive (<see cref="UsageArchive"/>); null: the archive is not part of it.</param>
+public sealed record DataFiles(string Settings, string Models, string Apps, string Projects, string Backups, string Home, string? Usage = null)
 {
-    public static DataFiles Mine => new(SettingsStore.File, ModelCatalog.OverridesFile, AppCatalog.UserFile, ProjectStore.File, DataFolder.Backups, PathUtil.Home);
+    public static DataFiles Mine => new(SettingsStore.File, ModelCatalog.OverridesFile, AppCatalog.UserFile, ProjectStore.File, DataFolder.Backups, PathUtil.Home, Path.Combine(DataFolder.Root, "usage"));
 }
 
 /// <summary>
-/// One file with your settings, custom apps, project folders and model changes (in that order) (<c>ai-stackprint-export.json</c>): only your changes, or every value.
+/// One file with your settings, custom apps, project folders, model changes and the usage archive (<c>ai-stackprint-export.json</c>): only your changes, or every value.
 /// Never state, caches, logs or anything from the apps' own files; paths under your home folder are written as <c>~/…</c>.
 /// </summary>
 public static class DataExport
@@ -80,6 +82,11 @@ public static class DataExport
                 mine = all;
             }
             o["models"] = mine.DeepClone();
+        }
+
+        if (parts.HasFlag(DataParts.Usage) && f.Usage != null && new UsageArchive(f.Usage).ToJson() is { } usage)
+        {
+            o["usage"] = usage;   // counts of past days: no prompts, file names or paths
         }
 
         return o;

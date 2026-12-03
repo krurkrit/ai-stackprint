@@ -1,6 +1,6 @@
 # Plan: usage kept by the app (usage archive)
 
-Written 2026-11-28; decided and mocked up 2026-12-03 (`docs/mockups/usage-archive.png`, `decisions.md` › Usage archive). Phases 1, 2 and 3 are built (Every session and the readings view are not yet). Delete this file when the last phase is merged.
+Written 2026-11-28; decided and mocked up 2026-12-03 (`docs/mockups/usage-archive.png`, `decisions.md` › Usage archive). Phases 1, 2 and 3 are built, with the Settings card, the limit readings' retention and export/import (Every session on the Logs page and the readings view are not yet). Delete this file when the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 

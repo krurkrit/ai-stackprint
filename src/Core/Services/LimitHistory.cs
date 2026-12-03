@@ -33,6 +33,16 @@ public sealed class LimitHistory(string folder, Func<DateTime>? clock = null)
 
     public LimitHistory() : this(Path.Combine(DataFolder.Cache, "limits")) { }
 
+    /// <summary>The readings in <c>cache/limits</c>, with their files kept as many days as the usage archive (<see cref="UsageArchive.Days"/>) says: read at each start.</summary>
+    public LimitHistory(Func<int> retainDays) : this(Path.Combine(DataFolder.Cache, "limits"), null, retainDays) { }
+
+    public LimitHistory(string folder, Func<DateTime>? clock, Func<int> retainDays) : this(folder, clock) => _retainDays = retainDays;
+
+    private readonly Func<int>? _retainDays;
+
+    /// <summary>The size of the monthly files, in bytes.</summary>
+    public long Bytes() => Months().Sum(m => new FileInfo(m.File).Length);
+
     /// <summary>An app's readings, oldest first.</summary>
     public IReadOnlyList<LimitReading> Readings(string appId)
     {
@@ -99,7 +109,7 @@ public sealed class LimitHistory(string folder, Func<DateTime>? clock = null)
         _apps = [];
         foreach (var (file, month) in Months())
         {
-            if (month.AddMonths(1) < now - Retain)
+            if (month.AddMonths(1) < now - (_retainDays == null ? Retain : TimeSpan.FromDays(UsageArchive.Days(_retainDays()))))
             {
                 Delete(file);
                 continue;

@@ -130,6 +130,20 @@ public static partial class DataImport
             }
         }
 
+        if (data["usage"] is JsonObject usage && f.Usage != null)
+        {
+            var have = new UsageArchive(f.Usage);
+            foreach (var (id, read) in Usage(usage))
+            {
+                if (have.WouldChange(id, read) is { Count: > 0 } days)
+                {
+                    var kept = have.Span(id);
+                    changes.Add(new(DataParts.Usage, id, kept == null ? null : $"{have.Read(id, DateOnly.MinValue, DateOnly.MaxValue).Buckets.Select(b => b.Day).Distinct().Count()} days",
+                        $"{days.Count} day{(days.Count == 1 ? "" : "s")} added or updated, {days[0]:d MMM yyyy} to {days[^1]:d MMM yyyy}"));
+                }
+            }
+        }
+
         var all = data["values"] is JsonValue s && s.TryGetValue(out string? mode) && mode == "all";
         return new(data, all, changes, missing, notes);
     }
@@ -166,6 +180,12 @@ public static partial class DataImport
         JsonValue v when v.TryGetValue(out string? s) => s,
         _ => n.ToJsonString(),
     };
+
+    private static Dictionary<string, UsageResult> Usage(JsonObject usage)
+    {
+        try { return UsageArchive.FromJson(usage); }
+        catch (JsonException) { throw new ImportRefusedException("The usage archive in this export cannot be read."); }
+    }
 
     private static List<AppDefinition> Apps(JsonArray apps)
     {

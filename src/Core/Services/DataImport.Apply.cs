@@ -33,7 +33,25 @@ public static partial class DataImport
             }
         }
 
+        if (parts.HasFlag(DataParts.Usage) && f.Usage != null && Directory.Exists(f.Usage))
+        {
+            var kept = Directory.CreateDirectory(Path.Combine(backup, "usage")).FullName;
+            foreach (var file in Directory.GetFiles(f.Usage, "*.jsonl"))
+            {
+                File.Copy(file, Path.Combine(kept, Path.GetFileName(file)), true);
+            }
+        }
+
         var data = plan.Data;
+        if (parts.HasFlag(DataParts.Usage) && f.Usage != null && data["usage"] is JsonObject usage)
+        {
+            var archive = new UsageArchive(f.Usage);
+            foreach (var (id, read) in Usage(usage))
+            {
+                archive.Save(id, read, now);   // a day is replaced only when the file has at least as many replies; days past 90 are not kept
+            }
+        }
+
         if (parts.HasFlag(DataParts.Settings) && data["settings"] is JsonObject settings)
         {
             var mine = DataExport.MySettings(f.Settings);

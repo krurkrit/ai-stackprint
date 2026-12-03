@@ -93,4 +93,19 @@ public sealed class LimitHistoryTests : IDisposable
         h.Add("claude-code", At(_now, 1), _now);
         Assert.Single(New().Readings("claude-code"));
     }
+
+    [Fact]
+    public void The_files_are_kept_as_many_days_as_the_archive_setting_says_and_their_size_is_known()
+    {
+        var old = Path.Combine(Folder, "2026-09.jsonl");   // ended 30 September: 43 days before 12 November
+        Directory.CreateDirectory(Folder);
+        File.WriteAllText(old, "{\"at\":\"2026-09-20T10:00:00\",\"app\":\"codex-cli\",\"windows\":[{\"name\":\"Weekly\",\"usedPercent\":5,\"resetsAt\":\"2026-09-25T10:00:00\"}]}\n");
+
+        new LimitHistory(Folder, () => _now, () => 90).Readings("codex-cli");
+        Assert.True(File.Exists(old));   // 90 days: kept
+        Assert.True(new LimitHistory(Folder, () => _now, () => 90).Bytes() > 0);
+
+        new LimitHistory(Folder, () => _now, () => 30).Readings("codex-cli");
+        Assert.False(File.Exists(old));   // 30 days: gone
+    }
 }

@@ -50,7 +50,7 @@ public static class LogTrash
 
     public static (List<string> Moved, List<(string Path, string Reason)> Failed) Delete(IEnumerable<string> paths, IEnumerable<LogFile> allowed) => Delete(paths, allowed, null);
 
-    private static void ToTrash(string path, string? trashRoot)
+    internal static void ToTrash(string path, string? trashRoot)
     {
         if (trashRoot == null && OperatingSystem.IsWindows())
         {

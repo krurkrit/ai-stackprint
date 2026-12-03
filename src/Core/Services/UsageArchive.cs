@@ -35,9 +35,15 @@ public sealed partial class UsageArchive(string folder, Func<int>? retentionDays
         new(Path.Combine(DataFolder.Root, "usage"), () => settings().UsageArchiveDays, null, () => settings().UsageArchiveEnabled);
 
     /// <summary>Days kept, 1 to <see cref="MaxDays"/>: a setting outside that (0, negative, larger) is <see cref="MaxDays"/>. Older days are not kept: they are rarely looked at.</summary>
-    public int RetentionDays => retentionDays?.Invoke() is > 0 and <= MaxDays and var n ? n : MaxDays;
+    public int RetentionDays => Days(retentionDays?.Invoke());
+
+    /// <summary>The days a setting means (see <see cref="RetentionDays"/>); the limit readings follow it too.</summary>
+    public static int Days(int? setting) => setting is > 0 and <= MaxDays and var n ? n : MaxDays;
 
     public const int MaxDays = 90;
+
+    /// <summary>The folder the month files are in.</summary>
+    public string Folder => folder;
 
     /// <summary>The files (one per month), for the size and for removing them.</summary>
     public IReadOnlyList<string> Files() => Directory.Exists(folder) ? [.. Directory.GetFiles(folder, "*.jsonl").Order()] : [];
@@ -50,8 +56,37 @@ public sealed partial class UsageArchive(string folder, Func<int>? retentionDays
     {
         lock (_lock)
         {
-            var days = Days(Apps().GetValueOrDefault(appId));
+            var days = DaysOf(Apps().GetValueOrDefault(appId));
             return days.Count == 0 ? null : (days.Min(), days.Max());
+        }
+    }
+
+    /// <summary>The apps that have rows.</summary>
+    public IReadOnlyList<string> AppIds()
+    {
+        lock (_lock)
+        {
+            return [.. Apps().Where(a => DaysOf(a.Value).Count > 0).Select(a => a.Key).Order(StringComparer.Ordinal)];
+        }
+    }
+
+    /// <summary>Moves the month files to the Recycle Bin or Trash (<paramref name="trashRoot"/>: a folder instead, for tests) and forgets the rows. Returns the files that could not be moved.</summary>
+    public List<string> Clear(string? trashRoot = null)
+    {
+        lock (_lock)
+        {
+            var failed = new List<string>();
+            foreach (var f in Files())
+            {
+                try
+                {
+                    LogTrash.ToTrash(f, trashRoot);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException or PlatformNotSupportedException) { failed.Add(f); }
+            }
+
+            _apps = null;   // read again from what is left
+            return failed;
         }
     }
 
@@ -78,33 +113,53 @@ public sealed partial class UsageArchive(string folder, Func<int>? retentionDays
             var d = apps.GetValueOrDefault(appId) ?? ArchiveData.Empty;
             var today = DateOnly.FromDateTime(now ?? _clock());
             var changed = new HashSet<DateOnly>();
-            var days = read.Buckets.Where(b => b.Day <= today && InRetention(b.Day, today)).GroupBy(b => b.Day);
-            foreach (var day in days)
+            foreach (var (day, rows, hours, spans) in Pending(d, read, today))
             {
-                if (day.Sum(b => b.Messages) < d.Buckets.Where(b => b.Day == day.Key).Sum(b => b.Messages))
-                {
-                    continue;   // the logs lost part of this day: the archive has more
-                }
-
-                var hours = (read.Hours ?? []).Where(h => h.Day == day.Key).ToList();
-                var spans = (read.Spans ?? []).Where(s => DateOnly.FromDateTime(s.Start) == day.Key).Select(s => s with { Path = "" }).ToList();
-                if (d.Buckets.Where(b => b.Day == day.Key).ToHashSet().SetEquals(day) && d.Hours.Where(h => h.Day == day.Key).ToHashSet().SetEquals(hours)
-                    && d.Spans.Where(s => DateOnly.FromDateTime(s.Start) == day.Key).ToHashSet().SetEquals(spans))
-                {
-                    continue;   // nothing new: the file is not written again
-                }
-
-                d.Buckets.RemoveAll(b => b.Day == day.Key);
-                d.Hours.RemoveAll(h => h.Day == day.Key);
-                d.Spans.RemoveAll(s => DateOnly.FromDateTime(s.Start) == day.Key);
-                d.Buckets.AddRange(day);
+                d.Buckets.RemoveAll(b => b.Day == day);
+                d.Hours.RemoveAll(h => h.Day == day);
+                d.Spans.RemoveAll(s => DateOnly.FromDateTime(s.Start) == day);
+                d.Buckets.AddRange(rows);
                 d.Hours.AddRange(hours);
                 d.Spans.AddRange(spans);
-                changed.Add(day.Key);
+                changed.Add(day);
             }
 
             apps[appId] = d;
             Write(apps, changed.Select(Month).Concat(Drop(apps, today)).ToHashSet());
+        }
+    }
+
+    /// <summary>The days of <paramref name="read"/> that <see cref="Save"/> would write: inside the retention, not newer than today, with at least as many replies as kept, and not the same as kept.</summary>
+    private List<(DateOnly Day, List<UsageBucket> Rows, List<HourUse> Hours, List<SessionUse> Spans)> Pending(ArchiveData d, UsageResult read, DateOnly today)
+    {
+        var pending = new List<(DateOnly, List<UsageBucket>, List<HourUse>, List<SessionUse>)>();
+        foreach (var day in read.Buckets.Where(b => b.Day <= today && InRetention(b.Day, today)).GroupBy(b => b.Day))
+        {
+            if (day.Sum(b => b.Messages) < d.Buckets.Where(b => b.Day == day.Key).Sum(b => b.Messages))
+            {
+                continue;   // the logs lost part of this day: the archive has more
+            }
+
+            var hours = (read.Hours ?? []).Where(h => h.Day == day.Key).ToList();
+            var spans = (read.Spans ?? []).Where(s => DateOnly.FromDateTime(s.Start) == day.Key).Select(s => s with { Path = "" }).ToList();
+            if (d.Buckets.Where(b => b.Day == day.Key).ToHashSet().SetEquals(day) && d.Hours.Where(h => h.Day == day.Key).ToHashSet().SetEquals(hours)
+                && d.Spans.Where(s => DateOnly.FromDateTime(s.Start) == day.Key).ToHashSet().SetEquals(spans))
+            {
+                continue;   // nothing new: the file is not written again
+            }
+
+            pending.Add((day.Key, [.. day], hours, spans));
+        }
+
+        return pending;
+    }
+
+    /// <summary>The days <see cref="Save"/> of <paramref name="read"/> would add or replace (what an import changes).</summary>
+    public List<DateOnly> WouldChange(string appId, UsageResult read, DateTime? now = null)
+    {
+        lock (_lock)
+        {
+            return [.. Pending(Apps().GetValueOrDefault(appId) ?? ArchiveData.Empty, read, DateOnly.FromDateTime(now ?? _clock())).Select(p => p.Day).Order()];
         }
     }
 
@@ -126,7 +181,7 @@ public sealed partial class UsageArchive(string folder, Func<int>? retentionDays
         var months = new List<string>();
         foreach (var d in apps.Values)
         {
-            foreach (var day in Days(d).Where(x => !InRetention(x, today)).ToList())
+            foreach (var day in DaysOf(d).Where(x => !InRetention(x, today)).ToList())
             {
                 d.Buckets.RemoveAll(b => b.Day == day);
                 d.Hours.RemoveAll(h => h.Day == day);
@@ -138,7 +193,7 @@ public sealed partial class UsageArchive(string folder, Func<int>? retentionDays
         return months;
     }
 
-    private static HashSet<DateOnly> Days(ArchiveData? d) => d == null ? [] : [.. d.Buckets.Select(b => b.Day), .. d.Hours.Select(h => h.Day), .. d.Spans.Select(s => DateOnly.FromDateTime(s.Start))];
+    private static HashSet<DateOnly> DaysOf(ArchiveData? d) => d == null ? [] : [.. d.Buckets.Select(b => b.Day), .. d.Hours.Select(h => h.Day), .. d.Spans.Select(s => DateOnly.FromDateTime(s.Start))];
 
     private static string Month(DateOnly day) => day.ToString("yyyy-MM", CultureInfo.InvariantCulture);
 

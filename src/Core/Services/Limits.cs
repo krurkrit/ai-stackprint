@@ -56,7 +56,7 @@ public class LimitHttpException(HttpStatusCode code, TimeSpan? retryAfter) : Htt
 public sealed partial class LimitsService(Func<Settings> settings, LimitHistory? history = null)
 {
     /// <summary>Every reading kept for the pace chart (<see cref="LimitPacing"/>).</summary>
-    public LimitHistory History { get; } = history ?? new LimitHistory();
+    public LimitHistory History { get; } = history ?? new LimitHistory(() => settings().UsageArchiveDays);
 
     /// <summary>The HTTP client this feature uses. Tests give it one that answers from a function, so no request leaves the machine.</summary>
     internal static HttpClient Http { get; set; } = new() { Timeout = TimeSpan.FromSeconds(10) };

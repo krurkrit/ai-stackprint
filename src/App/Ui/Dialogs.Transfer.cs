@@ -36,7 +36,7 @@ internal static partial class Dialogs
                 new WrapPanel
                 {
                     ItemSpacing = Space.XL,
-                    Children = { Part("Settings", DataParts.Settings), Part("Models", DataParts.Models), Part("Apps", DataParts.Apps), Part("Projects", DataParts.Projects) }
+                    Children = { Part("Settings", DataParts.Settings), Part("Models", DataParts.Models), Part("Apps", DataParts.Apps), Part("Projects", DataParts.Projects), Part("Usage archive", DataParts.Usage) }
                 },
                 Radios([("Only my changes", "c"), ("All values", "a")], "c", v => all = v == "a"),
                 Txt("Only my changes: what you changed from the defaults and the model data. All values: every setting and every model, as this version has them.", TextSize.Caption, false, Muted),
