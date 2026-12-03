@@ -1,5 +1,5 @@
-# Release: push a tag v<major>.<minor>.<patch> (the version itself: MinVer reads it) and this builds the Velopack installers
-# for Windows, Linux and macOS and publishes them as one GitHub release, with notes from git-cliff (cliff.toml).
+# Release: push a tag v<major>.<minor>.<patch> (the version itself: MinVer reads it) and this builds the Velopack installer
+# for Windows and publishes it as a GitHub release (Linux and macOS are off for now: add their matrix lines and channels back), with notes from git-cliff (cliff.toml).
 # Runs only on such tags. See docs/releasing.md.
 name: Release
 
@@ -32,12 +32,10 @@ jobs:
   pack:
     needs: notes
     strategy:
-      fail-fast: false   # each platform finishes its tests, so one run shows every failure; publish still needs all three
+      fail-fast: false   # each platform finishes its tests, so one run shows every failure; publish still needs every platform
       matrix:
         include:
           - { os: windows-latest, rid: win-x64, channel: win }
-          - { os: ubuntu-latest, rid: linux-x64, channel: linux }
-          - { os: macos-latest, rid: osx-arm64, channel: osx }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -88,12 +86,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release-notes
-      # One release, three channels; uploaded one after another so they merge instead of racing
+      # One release, one channel per platform; uploaded one after another so they merge instead of racing
       - name: Upload to GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          for c in win linux osx; do
+          for c in win; do
             vpk upload github -o "packs/releases-$c" -c "$c" --repoUrl "${{ github.server_url }}/${{ github.repository }}" \
               --token "$GH_TOKEN" --tag "${{ github.ref_name }}" --releaseName "AI Stackprint ${{ github.ref_name }}" --merge --publish
           done
