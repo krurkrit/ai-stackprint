@@ -22,15 +22,14 @@ internal partial class MainWindow
     private void Scan() => Fire.Forget(ScanAsync(ScanKind.Asked));
 
     /// <summary>
-    /// The start: the last run's scan at once when it was saved for these apps, projects and settings (<see cref="ScanSnapshot"/>), then, once the dashboard
-    /// has shown, the scan that checks it. Without a saved scan the loading dashboard shows until the scan is done, as before.
+    /// The start: the last run's scan at once when it was saved for the same data files (<see cref="ScanSnapshot"/>, read while Avalonia started), then, once
+    /// the dashboard has shown, the scan that checks it. The window first shows its loading cards (drawing the whole dashboard takes about 0.3 s: the window
+    /// would open that much later). Without a saved scan the loading dashboard shows until the scan is done, as before.
     /// </summary>
     private async Task StartAsync()
     {
-        var defs = SettingsStore.Visible(_s.Defs, _s.Settings);
         var projects = _s.Projects.Where(Directory.Exists).ToList();
-        var settings = _s.Settings;
-        var (last, lastProjects) = await Task.Run(() => (ScanSnapshot.Load(ScanSnapshot.Key(defs, projects, settings)), ProjectHealthCache.Load(projects)));
+        var (last, lastProjects) = await Task.Run(() => (ScanSnapshot.Load(), ProjectHealthCache.Load(projects)));
         if (last == null)
         {
             await ScanAsync(ScanKind.Asked);
@@ -67,7 +66,7 @@ internal partial class MainWindow
     {
         if (_scanning)
         {
-            _watchPending |= kind == ScanKind.Watch;   // files changed during this scan: once more after it
+            ScanPending.Waiting |= kind == ScanKind.Watch;   // files changed during this scan: once more after it
             return;
         }
 
@@ -76,7 +75,6 @@ internal partial class MainWindow
         ProjectFiles.Forget();   // a scan lists each project folder anew
         var defs = SettingsStore.Visible(_s.Defs, _s.Settings);
         var projects = _s.Projects.Where(Directory.Exists).ToList();   // a missing folder is greyed in the menu until relocated or removed
-        var settings = _s.Settings;
         var status = _status;   // set while the first scan's loading dashboard is shown
         void Say(string text) { if (status != null) { Dispatcher.UIThread.Post(() => status(text)); } }
         var steps = new List<(string, long)>();
@@ -126,7 +124,7 @@ internal partial class MainWindow
             watch.Restart();
             var scan = new ScanSnapshot(items, r.Apps, [.. health.Result.Concat(safety.Result).Concat(checks.Result)], mcp, hooks, permissions);
             ScanCache.Save();
-            var differs = ScanSnapshot.Save(ScanSnapshot.Key(defs, projects, settings), scan);   // the next start shows it at once
+            var differs = ScanSnapshot.Save(scan);   // the next start shows it at once
             Step("cache save");
             return (changes.Result, scan, differs, ScanWatcher.For(defs, projects));
         });
@@ -160,7 +158,7 @@ internal partial class MainWindow
         }
 
         UpdateRescan();
-        Watch(targets);
+        Watch(targets, projects);
         if (kind == ScanKind.Asked && !first)
         {
             Toast.Show($"Scanned: {ReadableLog.Plural(_s.Apps.Count(a => a.Installed), "app")}, {ReadableLog.Plural(_s.Items.Count(i => i.Kind == "Skill"), "skill")}, {ReadableLog.Plural(_s.Items.Count(i => i.Kind == "Plugin"), "plugin")}", "scan_text");

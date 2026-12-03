@@ -11,6 +11,9 @@ public static partial class Scanner
     private static readonly HashSet<string> _skip = new(StringComparer.OrdinalIgnoreCase)
         { "node_modules", ".git", "bin", "obj", ".venv", "venv", "__pycache__" };
 
+    /// <summary>A folder the scan never looks in (dependencies, builds, git's own files).</summary>
+    internal static bool Skipped(string name) => _skip.Contains(name);
+
     /// <summary>How deep "nested" project roots and files are searched below the project folder.</summary>
     internal const int NestedDepth = 3;
 

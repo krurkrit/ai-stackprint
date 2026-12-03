@@ -161,6 +161,7 @@ internal partial class MainWindow : Window
         FitFrame();
         _body.Content = DashboardView.Loading(out var status);
         _status = status;   // the first scan: the dashboard's controls, each card with the loading icon
+
         Keys();
         Limits();
         // Right-click on any text copies it (the selection, or the whole block): also for text in buttons and clickable rows, where a drag cannot select (one shared menu, no per-block cost)
@@ -176,7 +177,11 @@ internal partial class MainWindow : Window
             }
 
             _perfOpened = System.Diagnostics.Stopwatch.GetTimestamp();
-            _s.Use(AppCatalog.Read());
+            if (_host == null)
+            {
+                _s.Use(AppCatalog.Read());   // the app's host read it already
+            }
+
             Fire.Forget(StartAsync());
         };
         Closed += (_, _) => StopWatching();

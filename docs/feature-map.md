@@ -71,7 +71,7 @@ Rules that shape every change: the scanner is read-only; only `SkillManager`, `P
 | Search and command palette (Ctrl+K) | overlay | `ItemSearch`, `SearchQuery` | `CommandPalette` | none | `SearchHighlightTests` |
 | Crash report | on next start | `CrashLog`, `CrashReport` | `CrashNotice` | `logs/crash.log` | `CrashReportTests` |
 | Scan cache, start-up speed | none | `ScanCache`, `PerfLog` | `MainWindow.Perf`, `MemoryTrim`, `Reveal`, `Busy` | `cache/scan-cache.json`, `logs/perf.log` | `ScanCacheTests`, `PerfLogTests` |
-| Start from the last scan, rescan on file changes | `Dashboard` | `ScanSnapshot`, `ScanWatcher`, `ScanDiff.Then` | `MainWindow.Scan`, `MainWindow.Watch`, `DashboardView.ShowChanges` | `cache/scan-result.json` | `ScanSnapshotTests`, `MainWindowTests` |
+| Start from the last scan, rescan and check projects on file changes | `Dashboard` | `ScanSnapshot`, `ScanWatcher`, `ScanDiff.Then` | `MainWindow.Scan`, `MainWindow.Watch`, `DashboardView.ShowChanges` | `cache/scan-result.json` | `ScanSnapshotTests`, `MainWindowTests` |
 
 ## Model data pipeline (the weekly action)
 

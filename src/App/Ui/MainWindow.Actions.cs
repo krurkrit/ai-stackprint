@@ -219,6 +219,7 @@ internal partial class MainWindow
             ProjectHealthCache.Save(projects, f);
             return f;
         });
+        ProjectsChecked();
         if (run != _healthRun)
         {
             return;

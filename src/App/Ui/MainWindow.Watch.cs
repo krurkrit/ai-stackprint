@@ -9,44 +9,67 @@ using Avalonia.Threading;
 namespace AiStackprint.Ui;
 
 /// <summary>
-/// Scans again when files the scan reads change (<see cref="ScanWatcher"/>), instead of on a timer: 2 s after the last change, at most once every 15 s,
-/// and only while the window is shown. While it is hidden or minimized a change is only noted; the scan runs when the window shows again.
+/// Checks again when files change (<see cref="ScanWatcher"/>), instead of on a timer: what the scan reads starts a scan, a project's files start only its
+/// checks. Each 2 s after the last change, at most once every 15 s, and only while the window is shown: while it is hidden or minimized a change is only
+/// noted, and checked when the window shows again. Projects are not watched on Linux, where a watch per folder of a large tree can use up the system's watches.
 /// </summary>
 internal partial class MainWindow
 {
     private static readonly TimeSpan _watchQuiet = TimeSpan.FromSeconds(2), _watchGap = TimeSpan.FromSeconds(15);
 
-    private ScanWatcher? _watcher;
-    private bool _watchPending;          // files changed while the window was hidden or a scan ran
-    private DateTime _lastScan;          // when the last scan ended (UTC)
-    private DispatcherTimer? _watchWait; // until the gap after the last scan has passed
-    private long _perfShown;             // when the dashboard showed the last run's scan (Stopwatch time stamp; 0: there was none)
-
-    /// <summary>Watches what the scan read; the watcher stays when the apps and projects ask for the same folders.</summary>
-    private void Watch(List<ScanWatcher.Target> targets)
+    /// <summary>One kind of check that files start: when it last ran, whether a change waits for it, and the timer until the gap has passed.</summary>
+    private sealed class Pending(Action run)
     {
-        if (_closed || (_watcher != null && _watcher.Targets.SequenceEqual(targets)))
+        public ScanWatcher? Watcher;
+        public bool Waiting;
+        public DateTime Last;
+        public DispatcherTimer? Timer;
+        public Action Run { get; } = run;
+    }
+
+    private Pending? _scanPending, _projectPending;
+    private bool _closed;
+    private long _perfShown;   // when the dashboard showed the last run's scan (Stopwatch time stamp; 0: there was none)
+
+    private Pending ScanPending => _scanPending ??= new(() => Fire.Forget(ScanAsync(ScanKind.Watch)));
+
+    private Pending ProjectPending => _projectPending ??= new(() =>
+    {
+        ProjectFiles.Forget();   // the projects' file lists are read anew
+        LoadProjectHealth(SettingsStore.Visible(_s.Defs, _s.Settings), [.. _s.Projects.Where(Directory.Exists)]);
+    });
+
+    /// <summary>Watches what the scan read and the projects' files; a watcher stays when it would watch the same folders.</summary>
+    private void Watch(List<ScanWatcher.Target> targets, List<string> projects)
+    {
+        Rewatch(ScanPending, targets, false);
+        Rewatch(ProjectPending, OperatingSystem.IsLinux() ? [] : [.. projects.Select(p => new ScanWatcher.Target(p, null, true))], true);
+    }
+
+    private void Rewatch(Pending p, List<ScanWatcher.Target> targets, bool projects)
+    {
+        if (_closed || (p.Watcher != null && p.Watcher.Targets.SequenceEqual(targets)))
         {
             return;
         }
 
-        _watcher?.Dispose();
-        _watcher = new ScanWatcher(targets, () => Dispatcher.UIThread.Post(FilesChanged), _watchQuiet);
+        p.Watcher?.Dispose();
+        p.Watcher = targets.Count == 0 ? null : new ScanWatcher(targets, () => Dispatcher.UIThread.Post(() => Changed(p)), _watchQuiet, skipBuilds: projects);
     }
-
-    private bool _closed;
 
     private void StopWatching()
     {
         _closed = true;
-        _watchWait?.Stop();
-        _watcher?.Dispose();
-        _watcher = null;
+        foreach (var p in new[] { _scanPending, _projectPending })
+        {
+            p?.Timer?.Stop();
+            p?.Watcher?.Dispose();
+        }
     }
 
     private bool Hidden => !IsVisible || WindowState == WindowState.Minimized;
 
-    private void FilesChanged()
+    private void Changed(Pending p)
     {
         if (_closed)
         {
@@ -55,48 +78,55 @@ internal partial class MainWindow
 
         if (Hidden || _scanning)
         {
-            _watchPending = true;   // nothing runs in the background; a running scan may have read the file before it changed
+            p.Waiting = true;   // nothing runs in the background; a running scan may have read the file before it changed
             return;
         }
 
-        var wait = _lastScan + _watchGap - DateTime.UtcNow;
+        var wait = p.Last + _watchGap - DateTime.UtcNow;
         if (wait > TimeSpan.Zero)
         {
-            _watchPending = true;
-            if (_watchWait is not { IsEnabled: true })
+            p.Waiting = true;
+            if (p.Timer is not { IsEnabled: true })
             {
-                _watchWait = new DispatcherTimer { Interval = wait };
-                _watchWait.Tick += (_, _) =>
+                p.Timer = new DispatcherTimer { Interval = wait };
+                p.Timer.Tick += (_, _) =>
                 {
-                    _watchWait?.Stop();
-                    FilesChanged();
+                    p.Timer?.Stop();
+                    Changed(p);
                 };
-                _watchWait.Start();
+                p.Timer.Start();
             }
 
             return;
         }
 
-        _watchPending = false;
-        Fire.Forget(ScanAsync(ScanKind.Watch));
+        p.Waiting = false;
+        p.Last = DateTime.UtcNow;
+        p.Run();
     }
 
-    /// <summary>The window shows again (from the tray or the taskbar): the files that changed while it was hidden are scanned now.</summary>
+    /// <summary>The window shows again (from the tray or the taskbar): what changed while it was hidden is checked now.</summary>
     private void ShownAgain()
     {
-        if (_watchPending && !Hidden)
+        foreach (var p in new[] { _scanPending, _projectPending })
         {
-            FilesChanged();
+            if (p is { Waiting: true } && !Hidden)
+            {
+                Changed(p);
+            }
         }
     }
 
     /// <summary>After every scan: a change seen meanwhile is scanned next.</summary>
     private void Scanned()
     {
-        _lastScan = DateTime.UtcNow;
-        if (_watchPending)
+        ScanPending.Last = DateTime.UtcNow;
+        if (ScanPending.Waiting)
         {
-            FilesChanged();
+            Changed(ScanPending);
         }
     }
+
+    /// <summary>After the projects' checks: they ran, so the gap counts from now.</summary>
+    private void ProjectsChecked() => ProjectPending.Last = DateTime.UtcNow;
 }

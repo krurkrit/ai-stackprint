@@ -25,11 +25,14 @@ public sealed class ScanWatcher : IDisposable
     private readonly Timer _timer;
     private readonly TimeSpan _quiet;
     private readonly Action _changed;
+    private readonly bool _skipBuilds;
     private volatile bool _closed;
 
     /// <param name="changed">Called on a pool thread, <paramref name="quiet"/> after the last change seen.</param>
-    public ScanWatcher(IReadOnlyList<Target> targets, Action changed, TimeSpan quiet)
+    /// <param name="skipBuilds">Changes inside node_modules, .git, bin, obj and the like do not count (a project's whole tree is watched).</param>
+    public ScanWatcher(IReadOnlyList<Target> targets, Action changed, TimeSpan quiet, bool skipBuilds = false)
     {
+        _skipBuilds = skipBuilds;
         Targets = targets;
         _changed = changed;
         _quiet = quiet;
@@ -56,7 +59,7 @@ public sealed class ScanWatcher : IDisposable
                 IncludeSubdirectories = targets.Any(t => t.Deep),
                 NotifyFilter = NotifyFilters.FileName | NotifyFilters.DirectoryName | NotifyFilters.LastWrite | NotifyFilters.Size
             };
-            void On(string? path) { if (path != null && Relevant(folder, path, all, names)) { Poke(); } }
+            void On(string? path) { if (path != null && Relevant(folder, path, all, names, _skipBuilds)) { Poke(); } }
             w.Created += (_, e) => On(e.FullPath);
             w.Deleted += (_, e) => On(e.FullPath);
             w.Changed += (_, e) => { if (!Directory.Exists(e.FullPath)) { On(e.FullPath); } };   // a folder's own time changes whenever something in it does: the files say what
@@ -68,16 +71,20 @@ public sealed class ScanWatcher : IDisposable
         catch (Exception e) when (e is IOException or ArgumentException or UnauthorizedAccessException or PlatformNotSupportedException) { }   // gone meanwhile, or no more watches: the next scan still finds it
     }
 
-    private static bool Relevant(string folder, string path, bool all, HashSet<string> names)
+    private static bool Relevant(string folder, string path, bool all, HashSet<string> names, bool skipBuilds)
     {
-        if (all)
+        if (path.StartsWith(Path.TrimEndingDirectorySeparator(DataFolder.Root) + Path.DirectorySeparatorChar, _paths == StringComparer.Ordinal ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase))
         {
-            return true;
+            return false;   // this app's own files (a project or app folder that holds the data folder): its caches must not start a check again
         }
 
-        var rel = Path.GetRelativePath(folder, path);
-        var first = rel.Split(_separators)[0];
-        return names.Contains(first);
+        var parts = Path.GetRelativePath(folder, path).Split(_separators);
+        if (skipBuilds && parts.Any(Scanner.Skipped))
+        {
+            return false;   // node_modules, .git, bin, obj…: a build or a fetch, nothing a scan reads
+        }
+
+        return all || names.Contains(parts[0]);
     }
 
     private void Poke()

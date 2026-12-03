@@ -17,7 +17,12 @@ public sealed class ScanSnapshotTests : IDisposable
 
     private string File => Path.Combine(_dir, "scan-result.json");
 
-    private static readonly AppDefinition[] _defs = [new() { Id = "demo", Name = "Demo" }];
+    private string Data(string name, string text)
+    {
+        var f = Path.Combine(_dir, name);
+        System.IO.File.WriteAllText(f, text);
+        return f;
+    }
 
     private static ScanSnapshot Scan(string skill = "review")
     {
@@ -29,7 +34,7 @@ public sealed class ScanSnapshotTests : IDisposable
     [Fact]
     public void A_saved_scan_is_read_back_under_the_same_key_with_each_issue_pointing_at_its_item()
     {
-        var key = ScanSnapshot.Key(_defs, ["/p"], SettingsStore.Defaults());
+        var key = ScanSnapshot.Key([Data("settings.json", "{}")]);
         Assert.True(ScanSnapshot.Save(key, Scan(), File));
 
         var back = ScanSnapshot.Load(key, File);
@@ -44,16 +49,21 @@ public sealed class ScanSnapshotTests : IDisposable
     }
 
     [Fact]
-    public void Other_apps_projects_or_settings_or_a_damaged_file_give_nothing()
+    public void A_changed_data_file_or_a_damaged_file_gives_nothing()
     {
-        var settings = SettingsStore.Defaults();
-        var key = ScanSnapshot.Key(_defs, ["/p"], settings);
+        string[] files = [Data("settings.json", "{}"), Data("apps.json", "[]"), Path.Combine(_dir, "projects.json")];   // the last one is not there: the defaults
+        var key = ScanSnapshot.Key(files);
         ScanSnapshot.Save(key, Scan(), File);
+        Assert.Equal(key, ScanSnapshot.Key(files));
+        Assert.NotNull(ScanSnapshot.Load(key, File));
 
-        Assert.Null(ScanSnapshot.Load(ScanSnapshot.Key(_defs, ["/p", "/q"], settings), File));
-        Assert.Null(ScanSnapshot.Load(ScanSnapshot.Key([new AppDefinition { Id = "other" }], ["/p"], settings), File));
-        settings.UsageArchiveDays = 30;
-        Assert.Null(ScanSnapshot.Load(ScanSnapshot.Key(_defs, ["/p"], settings), File));
+        Data("projects.json", """["/p"]""");
+        Assert.NotEqual(key, ScanSnapshot.Key(files));   // a project added
+        Data("projects.json", "");
+        Assert.NotEqual(key, ScanSnapshot.Key(files));   // an empty file is not a missing one
+        System.IO.File.Delete(files[2]);
+        Data("settings.json", """{"theme":"Dark"}""");
+        Assert.Null(ScanSnapshot.Load(ScanSnapshot.Key(files), File));
 
         System.IO.File.WriteAllText(File, "{ cut sh");
         Assert.Null(ScanSnapshot.Load(key, File));
@@ -63,7 +73,7 @@ public sealed class ScanSnapshotTests : IDisposable
     [Fact]
     public void Saving_the_same_scan_again_says_so_and_does_not_write()
     {
-        var key = ScanSnapshot.Key(_defs, [], SettingsStore.Defaults());
+        var key = ScanSnapshot.Key([]);
         Assert.True(ScanSnapshot.Save(key, Scan(), File));
         var written = System.IO.File.GetLastWriteTimeUtc(File);
         System.IO.File.SetLastWriteTimeUtc(File, written.AddMinutes(-5));
@@ -108,6 +118,30 @@ public sealed class ScanSnapshotTests : IDisposable
         Assert.Contains(new ScanWatcher.Target(home, ".later", false), t);   // not there yet: its first missing name
         Assert.Contains(new ScanWatcher.Target(project, ".demo", false), t);
         Assert.DoesNotContain(t, x => x.Folder.Length < project.Length && x.Name == "proj");   // never above the project
+    }
+
+    [Fact]
+    public async Task A_project_watcher_does_not_count_builds_or_dependencies()
+    {
+        var project = Directory.CreateDirectory(Path.Combine(_dir, "proj")).FullName;
+        var modules = Directory.CreateDirectory(Path.Combine(project, "node_modules", "left-pad")).FullName;
+        var bin = Directory.CreateDirectory(Path.Combine(project, "src", "bin")).FullName;
+        var calls = 0;
+        using var w = new ScanWatcher([new ScanWatcher.Target(project, null, true)], () => Interlocked.Increment(ref calls), TimeSpan.FromMilliseconds(200), skipBuilds: true);
+        var ct = TestContext.Current.CancellationToken;
+
+        await System.IO.File.WriteAllTextAsync(Path.Combine(modules, "index.js"), "x", ct);
+        await System.IO.File.WriteAllTextAsync(Path.Combine(bin, "app.dll"), "x", ct);
+        await Task.Delay(700, ct);
+        Assert.Equal(0, calls);
+
+        await System.IO.File.WriteAllTextAsync(Path.Combine(project, "src", "app.ts"), "x", ct);
+        for (var i = 0; i < 50 && Volatile.Read(ref calls) == 0; i++)
+        {
+            await Task.Delay(100, ct);
+        }
+
+        Assert.Equal(1, calls);
     }
 
     [Fact]
