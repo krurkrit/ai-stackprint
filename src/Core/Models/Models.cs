@@ -196,6 +196,7 @@ public class AppState
     public List<Item> Items { get; set; } = [];
     public List<AppInfo> Apps { get; set; } = [];
     public Services.ScanChanges Changes { get; set; } = new([], null);   // since the scan before this one (saved between runs)
+    public bool Checking { get; set; }                                         // the start shows the last run's scan (ScanSnapshot) while a scan checks it: Changes is not known yet
     public List<Services.HealthIssue> Health { get; set; } = [];                 // checks of the last scan, except the projects' (they follow the scan: see ProjectHealth)
     public List<Services.HealthIssue>? ProjectHealth { get; set; }               // the projects' checks of the last scan; null until they are done (they run after the dashboard shows)
     public bool HealthReady => ProjectHealth != null;

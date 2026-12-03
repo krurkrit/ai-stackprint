@@ -75,6 +75,25 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void The_next_start_shows_the_last_scan_at_once_and_checks_it_after()
+    {
+        var first = Open();
+        var shown = Ui.Texts(first).Count;
+        first.Close();
+        Assert.True(File.Exists(Services.ScanSnapshot.File));
+
+        var w = new MainWindow();
+        w.Show();
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("Checking for changes…"));   // the dashboard with the saved scan, the Changes card waiting for the check
+        Assert.Contains("Dashboard", Ui.Texts(w));
+        Settle(w);
+        Assert.DoesNotContain("Checking for changes…", Ui.Texts(w));
+        Assert.Contains("Nothing was added, removed or edited.", Ui.Texts(w));
+        Assert.Equal(shown, Ui.Texts(w).Count);   // the check found the same scan: the page is as before
+        w.Close();
+    }
+
+    [AvaloniaFact]
     public void Keys_and_the_title_bar_work_the_menu_the_palette_rescan_and_history()
     {
         var w = Open();

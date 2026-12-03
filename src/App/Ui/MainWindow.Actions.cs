@@ -224,9 +224,10 @@ internal partial class MainWindow
             return;
         }
 
+        var same = _s.ProjectHealth is { } shown && System.Text.Json.JsonSerializer.Serialize(shown) == System.Text.Json.JsonSerializer.Serialize(found);   // the last run's, shown at start: usually the same
         _s.ProjectHealth = found;
         RefreshNav();
-        if (_view is "Dashboard" or "Health")
+        if (!same && _view is "Dashboard" or "Health")
         {
             Refresh();
         }

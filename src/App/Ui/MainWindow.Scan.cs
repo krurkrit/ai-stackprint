@@ -2,6 +2,7 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 using AiStackprint.Services;
+
 using Avalonia.Threading;
 
 namespace AiStackprint.Ui;
@@ -10,19 +11,72 @@ internal partial class MainWindow
 {
     private static readonly TimeSpan _settle = TimeSpan.FromSeconds(1);
 
-    private void Scan() => Fire.Forget(ScanAsync());
+    /// <summary>
+    /// Asked: F5, the Rescan button, a changed setting, app or project, or a start with no saved scan: the page is built again. Check: the start's scan
+    /// that checks the saved one shown. Watch: files changed (<see cref="ScanWatcher"/>). Check and Watch build the page again only when the result differs.
+    /// </summary>
+    private enum ScanKind { Asked, Check, Watch }
 
-    private async Task ScanAsync()
+    private bool _started;   // the first scan of this run is done
+
+    private void Scan() => Fire.Forget(ScanAsync(ScanKind.Asked));
+
+    /// <summary>
+    /// The start: the last run's scan at once when it was saved for these apps, projects and settings (<see cref="ScanSnapshot"/>), then, once the dashboard
+    /// has shown, the scan that checks it. Without a saved scan the loading dashboard shows until the scan is done, as before.
+    /// </summary>
+    private async Task StartAsync()
+    {
+        var defs = SettingsStore.Visible(_s.Defs, _s.Settings);
+        var projects = _s.Projects.Where(Directory.Exists).ToList();
+        var settings = _s.Settings;
+        var (last, lastProjects) = await Task.Run(() => (ScanSnapshot.Load(ScanSnapshot.Key(defs, projects, settings)), ProjectHealthCache.Load(projects)));
+        if (last == null)
+        {
+            await ScanAsync(ScanKind.Asked);
+            return;
+        }
+
+        Use(last);
+        _s.ProjectHealth = lastProjects;
+        _s.Checking = true;   // the Changes card waits for the check
+        _status = null;
+        _scanned = true;
+        Refresh();
+        await Dispatcher.UIThread.InvokeAsync(() => _perfShown = System.Diagnostics.Stopwatch.GetTimestamp(), DispatcherPriority.Background);   // after the dashboard is drawn
+        if (!PerfRun)
+        {
+            await Task.Delay(_settle);   // the dashboard's first animation runs on a quiet CPU
+        }
+
+        RequestLimits();
+        await ScanAsync(ScanKind.Check);
+    }
+
+    private void Use(ScanSnapshot r)
+    {
+        _s.Items = r.Items;
+        _s.Apps = r.Apps;
+        _s.Health = r.Issues;
+        _s.Mcp = r.Mcp;
+        _s.Hooks = r.Hooks;
+        _s.Permissions = r.Permissions;
+    }
+
+    private async Task ScanAsync(ScanKind kind)
     {
         if (_scanning)
         {
+            _watchPending |= kind == ScanKind.Watch;   // files changed during this scan: once more after it
             return;
         }
 
         _scanning = true;
+        UpdateRescan();
         ProjectFiles.Forget();   // a scan lists each project folder anew
         var defs = SettingsStore.Visible(_s.Defs, _s.Settings);
         var projects = _s.Projects.Where(Directory.Exists).ToList();   // a missing folder is greyed in the menu until relocated or removed
+        var settings = _s.Settings;
         var status = _status;   // set while the first scan's loading dashboard is shown
         void Say(string text) { if (status != null) { Dispatcher.UIThread.Post(() => status(text)); } }
         var steps = new List<(string, long)>();
@@ -42,11 +96,8 @@ internal partial class MainWindow
             Step("collect");
             return (c, last);
         });   // the safety, skill and change results of the last run: only changed files are read again
-        _s.ProjectHealth = lastProjects;   // the projects' checks of the last run until they are checked again after the dashboard shows; null (no count yet) when a project is new
-        _s.Items = r.Items;
-        _s.Apps = r.Apps;
-        var items = _s.Items;
-        (_s.Changes, _s.Health, _s.Mcp, _s.Hooks, _s.Permissions) = await Task.Run(async () =>
+        var items = r.Items;
+        var (changes, scan, differs, targets) = await Task.Run(async () =>
         {
             Say(DashboardView.Comparing);
             watch.Restart();   // not the wait for the UI thread between the two
@@ -73,52 +124,89 @@ internal partial class MainWindow
             await Task.WhenAll(changes, health, safety, checks).ConfigureAwait(false);
             steps.AddRange(timed);
             watch.Restart();
-            var all = health.Result.Concat(safety.Result).Concat(checks.Result).ToList();
+            var scan = new ScanSnapshot(items, r.Apps, [.. health.Result.Concat(safety.Result).Concat(checks.Result)], mcp, hooks, permissions);
             ScanCache.Save();
+            var differs = ScanSnapshot.Save(ScanSnapshot.Key(defs, projects, settings), scan);   // the next start shows it at once
             Step("cache save");
-            return (changes.Result, all, mcp, hooks, permissions);
+            return (changes.Result, scan, differs, ScanWatcher.For(defs, projects));
         });
         _status = null;
-        var first = !_scanned;
+        var first = !_started;
         if (first)
         {
             _perfScanMs = (long)System.Diagnostics.Stopwatch.GetElapsedTime(_perfOpened).TotalMilliseconds;
             _perfSteps = steps;
         }
+
         _scanning = false;
-        _scanned = true;
-        Refresh();
-        if (!first)
+        _started = true;
+        _s.Checking = false;
+        _s.Changes = first ? changes : ScanDiff.Then(_s.Changes, changes);   // since the run's first scan compared with the run before
+        var rebuild = kind == ScanKind.Asked || differs;
+        if (rebuild)
+        {
+            Use(scan);
+            if (kind == ScanKind.Asked)
+            {
+                _s.ProjectHealth = lastProjects;   // the projects' checks of the last run until they are checked again; null (no count yet) when a project is new
+            }
+
+            _scanned = true;
+            Refresh();
+        }
+        else if (_body.Content is Avalonia.Controls.Control page)
+        {
+            DashboardView.ShowChanges(page, _x);   // the same scan: only the Changes card is new (and only on the dashboard)
+        }
+
+        UpdateRescan();
+        Watch(targets);
+        if (kind == ScanKind.Asked && !first)
         {
             Toast.Show($"Scanned: {ReadableLog.Plural(_s.Apps.Count(a => a.Installed), "app")}, {ReadableLog.Plural(_s.Items.Count(i => i.Kind == "Skill"), "skill")}, {ReadableLog.Plural(_s.Items.Count(i => i.Kind == "Plugin"), "plugin")}", "scan_text");
         }
 
-        if (first && !PerfRun)
+        if (first && kind == ScanKind.Asked && !PerfRun)
         {
             await Task.Delay(_settle);   // the dashboard's first animation (the donut unfolds) runs on a quiet CPU: the project checks start after it
         }
 
-        RequestLimits();
-        LoadProjectHealth(defs, projects);
-        if (first && PerfRun)
+        if (kind == ScanKind.Asked)
+        {
+            RequestLimits();
+        }
+
+        if (first || rebuild)
+        {
+            LoadProjectHealth(defs, projects);
+        }
+
+        Scanned();
+        if (first)
+        {
+            Started();
+        }
+    }
+
+    /// <summary>What follows the run's first scan: the --perf run, or the update check, problems found at start and the crash notice.</summary>
+    private void Started()
+    {
+        if (PerfRun)
         {
             RunPerf();   // no update check or crash notice in a measuring run
             return;
         }
 
-        if (first)
+        UpdateView.Startup(_x);
+        foreach (var problem in new[] { DataFolder.MoveProblem, SettingsStore.Problem, ProjectStore.Problem, AppCatalog.Problem, ModelCatalog.Problem })
         {
-            UpdateView.Startup(_x);
-            foreach (var problem in new[] { DataFolder.MoveProblem, SettingsStore.Problem, ProjectStore.Problem, AppCatalog.Problem, ModelCatalog.Problem })
+            if (problem != null)
             {
-                if (problem != null)
-                {
-                    Toast.Show(problem, "warning", 10);
-                }
+                Toast.Show(problem, "warning", 10);
             }
         }
 
-        if (first && CrashLog.TakeNew())
+        if (CrashLog.TakeNew())
         {
             CrashNotice.Show(_x);
         }

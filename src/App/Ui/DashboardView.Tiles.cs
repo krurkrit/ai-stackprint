@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using static AiStackprint.Ui.W;
 
 namespace AiStackprint.Ui;
@@ -75,7 +76,12 @@ internal static partial class DashboardView
         var c = x.S.Changes;
         var title = c.Since is { } since ? $"Changed since {(since.Date == DateTime.Today ? since.ToString("HH:mm") : since.ToString("yyyy-MM-dd HH:mm"))}" : "Changes";
         Control body;
-        if (c.Since == null)
+        if (x.S.Checking)
+        {
+            title = "Changes";
+            body = Busy.Status("Checking for changes…", out _);   // the start shows the last scan: what changed since is known once the scan that checks it is done
+        }
+        else if (c.Since == null)
         {
             body = Txt("Changes show here from the next scan on.", TextSize.Small, false, Muted);
         }
@@ -100,7 +106,21 @@ internal static partial class DashboardView
                 ((StackPanel)body).Children.Add(Txt($"… and {c.Changes.Count - 12} more", TextSize.Caption, false, Muted));
             }
         }
-        return Section("arrow_sync", title, body);
+        return Section("arrow_sync", title, body).With(b => b.Name = ChangesName);
+    }
+
+    private const string ChangesName = "dashboard-changes";
+
+    /// <summary>Builds the Changes card of a shown dashboard again, and nothing else (a check found the scan the same as the one shown); false when no dashboard is shown.</summary>
+    public static bool ShowChanges(Control page, Ctx x)
+    {
+        if (page.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == ChangesName) is not { Parent: Panel panel } old)
+        {
+            return false;
+        }
+
+        panel.Children[panel.Children.IndexOf(old)] = Recent(x);
+        return true;
     }
 
     /// <summary>The Health tile while the projects' checks run (after the dashboard shows): a count now would be too low.</summary>

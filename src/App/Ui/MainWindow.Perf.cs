@@ -39,6 +39,8 @@ internal partial class MainWindow
             var start = (long)(DateTime.UtcNow - p.StartTime.ToUniversalTime()).TotalMilliseconds;   // the process start has no stopwatch: clock time
             var launch = start - (long)Stopwatch.GetElapsedTime(_perfOpened).TotalMilliseconds;
             rows.Add(new PerfRow(at, version, "Launch", launch, launch, 0, 0, 0));   // until the window opened
+            var shownMs = _perfShown == 0 ? 0 : start - (long)Stopwatch.GetElapsedTime(_perfShown).TotalMilliseconds;
+            rows.Add(new PerfRow(at, version, "Shown", shownMs, shownMs, 0, 0, 0));   // until the dashboard showed the last run's scan (0: none was saved, the start waited for the scan)
             rows.Add(new PerfRow(at, version, "Scan", _perfScanMs, _perfScanMs, 0, 0, 0));   // the first scan and its checks (background)
             rows.AddRange(_perfSteps.Select(t => new PerfRow(at, version, "Scan: " + t.Name, t.Ms, t.Ms, 0, 0, 0)));
             rows.Add(new PerfRow(at, version, "Start", start, start, (long)s.Cpu.TotalMilliseconds, s.HeapMb, s.WorkingSetMb));   // launch until the dashboard is complete (live limits included)

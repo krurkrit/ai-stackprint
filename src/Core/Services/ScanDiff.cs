@@ -88,6 +88,37 @@ public static class ScanDiff
 
     public static ScanChanges Update(IEnumerable<Item> items, string file) => Update(items, file, null, null);
 
+    /// <summary>
+    /// The changes shown, then those of a later scan (a rescan after files changed): one list since the earlier time. Added then removed is gone,
+    /// added then edited stays added, removed then added is edited, edited then removed is removed.
+    /// </summary>
+    public static ScanChanges Then(ScanChanges shown, ScanChanges later)
+    {
+        var merged = shown.Changes.ToDictionary(c => (c.Kind, c.Path, c.Name));
+        foreach (var c in later.Changes)
+        {
+            var key = (c.Kind, c.Path, c.Name);
+            if (!merged.TryGetValue(key, out var was))
+            {
+                merged[key] = c;
+            }
+            else if (was.What == "Added" && c.What == "Removed")
+            {
+                merged.Remove(key);
+            }
+            else if (was.What == "Added")
+            {
+                merged[key] = was;
+            }
+            else
+            {
+                merged[key] = was.What == "Removed" && c.What == "Added" ? c with { What = "Edited" } : c;
+            }
+        }
+
+        return new([.. merged.Values], shown.Since ?? later.Since);
+    }
+
     /// <summary>Null when nothing changed; otherwise what changed ("" when only the time did).</summary>
     private static string? Edit(Entry b, Entry e)
     {

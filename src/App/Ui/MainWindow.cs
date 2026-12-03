@@ -152,6 +152,11 @@ internal partial class MainWindow : Window
             {
                 FitFrame();
             }
+
+            if (e.Property == WindowStateProperty)
+            {
+                ShownAgain();   // restored from the taskbar: files that changed meanwhile are scanned now
+            }
         };
         FitFrame();
         _body.Content = DashboardView.Loading(out var status);
@@ -166,13 +171,15 @@ internal partial class MainWindow : Window
         {
             if (_perfOpened != 0)
             {
-                return;   // shown again from the tray: the scan already ran
+                ShownAgain();   // from the tray: the scan already ran
+                return;
             }
 
             _perfOpened = System.Diagnostics.Stopwatch.GetTimestamp();
             _s.Use(AppCatalog.Read());
-            Scan();
+            Fire.Forget(StartAsync());
         };
+        Closed += (_, _) => StopWatching();
     }
 
     /// <summary>The line stays inside the screen when the window is maximized (Windows draws a maximized window a few pixels beyond the screen edge).</summary>
