@@ -18,7 +18,18 @@ public record HeatMap(List<HeatRow> Rows, DateOnly First, bool Money, double Max
 public static class UsageMap
 {
     /// <summary>The name of a project folder, or "No project".</summary>
-    public static string Name(string? project) => string.IsNullOrWhiteSpace(project) ? "No project" : Path.GetFileName(project.TrimEnd('/', '\\')) is { Length: > 0 } n ? n : project;
+    public static string Name(string? project)
+    {
+        if (string.IsNullOrWhiteSpace(project))
+        {
+            return "No project";
+        }
+
+        // Both slash styles on every OS: a Windows path in a log read on Linux must still give its folder.
+        var trimmed = project.TrimEnd('/', '\\');
+        var name = trimmed[(trimmed.LastIndexOfAny(['/', '\\']) + 1)..];
+        return name.Length > 0 ? name : project;
+    }
 
     /// <param name="maxRows">Projects shown with a row of their own, the most spent first; the rest are summed in one "Other" row.</param>
     public static HeatMap Build(IEnumerable<UsageBucket> buckets, DateOnly first, DateOnly last, int maxRows)
