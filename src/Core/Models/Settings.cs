@@ -25,7 +25,7 @@ public class Settings
     public List<string> LimitsEnabled { get; set; } = [];
     /// <summary>Keep the counts of each day's usage (<see cref="Services.UsageArchive"/>).</summary>
     public bool UsageArchiveEnabled { get; set; }
-    /// <summary>Days the archive keeps; 0 = every day.</summary>
+    /// <summary>Days the archive keeps, 1 to 90 (anything else is 90).</summary>
     public int UsageArchiveDays { get; set; }
     public bool TrayEnabled { get; set; }
     public bool StartAtLogin { get; set; }

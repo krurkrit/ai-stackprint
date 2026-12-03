@@ -34,10 +34,10 @@ public sealed partial class UsageArchive(string folder, Func<int>? retentionDays
     public static UsageArchive Default(Func<Models.Settings> settings) =>
         new(Path.Combine(DataFolder.Root, "usage"), () => settings().UsageArchiveDays, null, () => settings().UsageArchiveEnabled);
 
-    /// <summary>Days kept: 0 = every day, never deleted.</summary>
-    public int RetentionDays => Math.Max(0, retentionDays?.Invoke() ?? DefaultDays);
+    /// <summary>Days kept, 1 to <see cref="MaxDays"/>: a setting outside that (0, negative, larger) is <see cref="MaxDays"/>. Older days are not kept: they are rarely looked at.</summary>
+    public int RetentionDays => retentionDays?.Invoke() is > 0 and <= MaxDays and var n ? n : MaxDays;
 
-    public const int DefaultDays = 90;
+    public const int MaxDays = 90;
 
     /// <summary>The files (one per month), for the size and for removing them.</summary>
     public IReadOnlyList<string> Files() => Directory.Exists(folder) ? [.. Directory.GetFiles(folder, "*.jsonl").Order()] : [];
@@ -118,7 +118,7 @@ public sealed partial class UsageArchive(string folder, Func<int>? retentionDays
         }
     }
 
-    private bool InRetention(DateOnly day, DateOnly today) => RetentionDays <= 0 || day > today.AddDays(-RetentionDays);
+    private bool InRetention(DateOnly day, DateOnly today) => day > today.AddDays(-RetentionDays);
 
     /// <summary>Removes the rows past the retention from memory; the months they were in.</summary>
     private List<string> Drop(Dictionary<string, ArchiveData> apps, DateOnly today)

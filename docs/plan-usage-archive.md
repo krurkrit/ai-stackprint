@@ -27,7 +27,7 @@ Usage history that does not depend on the tools keeping their files:
 - **Health hint:** Claude Code's `cleanupPeriodDays` at its default: a Health item says transcripts older than 30 days are deleted by Claude Code and that the archive keeps counts only; a button raises the setting through `ConfigEditor` (backup first, confirm dialog).
 
 ## Size estimate (measured 2026-12-03 on the author's machine: Claude Code 850 MB of logs over 51 days, Codex 335 MB over 6 days)
-Retention is **90 days** (asked by the user; `usageArchiveDays`, default 90). One row is about 120 bytes without a project name, about 170 with one.
+Retention is **90 days** at most (asked by the user; `usageArchiveDays`, default 90). One row is about 120 bytes without a project name, about 170 with one.
 
 | Kept | Rows per day (measured) | Per day | 90 days |
 |---|---|---|---|
@@ -48,7 +48,7 @@ Everything for Claude Code and Codex together is **under 1 MB for 90 days** (abo
 ## Decisions as first written (kept for the reasons)
 1. On by default? It writes only counts on this machine; turning it off deletes nothing already kept (or asks).
 2. Keep a project name per day (useful: usage per project; a little more personal), or app and model only.
-3. Retention: **90 days** (decided by the user; the size above is small enough that a longer default, even 24 months at about 8 MB, would also be fine).
+3. Retention: **90 days at most** (decided by the user: older days are rarely looked at). The setting is 1 to 90, offered as 30, 60 or 90; 0 or more than 90 is 90.
 4. Export and import: include the archive in `DataExport` (it is the user's history) or not.
 
 ## To verify before building

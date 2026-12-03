@@ -32,7 +32,7 @@
 
   // Usage archive (Settings › Usage archive)
   "usageArchiveEnabled": true,       // keep the counts of each day (tokens, replies, cost, project names, hours; no prompts or file names) so the Usage page still has them after a tool deletes its logs
-  "usageArchiveDays": 90,            // days kept (30, 60, 90, 180, 365); 0 = every day. The limit readings follow the same number
+  "usageArchiveDays": 90,            // days kept: 1 to 90 (30, 60 or 90 in Settings); more than that is 90. The limit readings follow the same number
 
   // Tray, widget and alerts (Settings › Tray, the tray menu's Settings, the widget's gear)
   "trayEnabled": true,               // keep running in the tray: × hides the window, and limit checks, the widget and alerts go on

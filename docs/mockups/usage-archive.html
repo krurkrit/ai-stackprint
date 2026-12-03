@@ -66,7 +66,7 @@ const screen4 = t => cap(t, `${t.name} · 4 Settings › Usage archive`) + card(
   row(t, "Saved now", "<span class='mono'>~/.ai-stackprint/usage</span> · 5 Sep to 3 Dec · Claude Code, Codex CLI", `<span style="font-weight:600">0.9 MB</span>`) +
   row(t, "Limit readings", "<span class='mono'>~/.ai-stackprint/cache/limits</span> · follow the same number of days", `<span style="font-weight:600">2.4 MB</span>`) +
   `<div style="display:flex;gap:8px;margin-top:6px;padding-top:12px;border-top:1px solid ${t.line}">${btn(t, "Open folder")}${btn(t, "Clear the archive…")}<span style="margin-left:auto;font-size:12px;color:${t.muted};align-self:center">Included in Settings › Export (tick “Usage archive”)</span></div>`) +
-  cap(t, "On by default, 90 days. Options for Keep for: 30, 60, 90, 180 days, 1 year, Always. Clear the archive asks first and moves the files to the Recycle Bin. Export and import include the archive after a preview; import backs up to backups/import-… first.");
+  cap(t, "On by default, 90 days. Options for Keep for: 30, 60 or 90 days (never longer). Clear the archive asks first and moves the files to the Recycle Bin. Export and import include the archive after a preview; import backs up to backups/import-… first.");
 
 page(t => [screen1, screen2, screen3, screen4].map(f => `<div style="margin-bottom:18px">${f(t)}</div>`).join(""), 780);
 </script></body></html>

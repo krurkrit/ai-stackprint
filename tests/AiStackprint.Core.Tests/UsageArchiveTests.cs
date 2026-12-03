@@ -97,14 +97,24 @@ public sealed class UsageArchiveTests : IDisposable
         Assert.Empty(a.Files());
     }
 
-    [Fact]
-    public void Zero_days_keeps_every_day()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-5)]
+    [InlineData(365)]
+    public void A_setting_outside_one_to_ninety_days_is_ninety(int setting)
     {
-        _days = 0;
+        _days = setting;
         var a = Make();
-        a.Save("claude", Result([Bucket("2024-01-05", 2)]));
-        a.Trim(_now);
-        Assert.Single(Make().Read("claude", new(2024, 1, 1), new(2024, 12, 31)).Buckets);
+        Assert.Equal(90, a.RetentionDays);
+        a.Save("claude", Result([Bucket("2026-09-01", 2), Bucket("2026-09-10", 2)]));   // 3 Dec - 90 days = 4 Sep
+        Assert.Equal([new DateOnly(2026, 9, 10)], Make().Read("claude", new(2026, 1, 1), new(2026, 12, 31)).Buckets.Select(b => b.Day));
+    }
+
+    [Fact]
+    public void A_shorter_retention_is_used_as_set()
+    {
+        _days = 7;
+        Assert.Equal(7, Make().RetentionDays);
     }
 
     [Fact]
