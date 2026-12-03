@@ -61,7 +61,7 @@ public sealed class FilterBarTests
         var filter = new SkillFilter("Skill", null, () => "", () => { }, () => { });
         Assert.Equal(3, filter.Apply(items, items).Count);   // every project at first
         Assert.Equal(["/work/api", "/work/web", ProjectField.None], ProjectField.Order([ProjectField.None, "/work/web", "/work/api"]));
-        Assert.Equal("Not in a project", ProjectField.Name(ProjectField.None));
+        Assert.Equal("No project", ProjectField.Name(ProjectField.None));
         filter.Bar.Only(ProjectField.Label, "/work/web");
         Assert.Equal(["web"], filter.Apply(items, items).Select(i => i.Name));
         filter.Reset();

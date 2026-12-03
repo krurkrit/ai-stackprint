@@ -13,10 +13,10 @@ namespace AiStackprint.Ui;
 /// <summary>Preferences: appearance, and which apps are shown. Hidden apps are not scanned and do not appear anywhere else.</summary>
 internal class SettingsView(Ctx x)
 {
-    /// <summary>The subpages in the side menu while Settings is open: name, icon. About comes last, at the bottom of the menu.</summary>
+    /// <summary>The subpages in the side menu while Settings is open, A to Z: name, icon. About comes last, at the bottom of the menu.</summary>
     public static readonly (string Name, string Icon)[] Pages =
     [
-        ("Appearance", "text_font"), ("Apps", "eye_off"), ("Usage limits", "data_pie"), ("Tray", "window"), ("Usage archive", "board"), ("Updates", "arrow_sync"), ("Benchmarks", "brain_circuit"), ("Export and import", "save")
+        ("Appearance", "text_font"), ("Apps", "eye_off"), ("Benchmarks", "brain_circuit"), ("Export and import", "save"), ("Tray", "window"), ("Updates", "arrow_sync"), ("Usage archive", "board"), ("Usage limits", "data_pie")
     ];
 
     /// <summary>One subpage (<see cref="Pages"/> or "About").</summary>

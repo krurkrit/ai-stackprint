@@ -204,7 +204,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `SettingsView` (one subpage each: Appearance, Apps, Usage limits, Tray, Updates, Benchmarks, Export and import, About)
   - `SingleInstance` (one copy per user: a mutex or lock file, and a pipe for `show`, `show <page>`, `pause`)
   - `SkillFilter` (the skill, plugin and command fields of a `FilterBar` and the grouped rows)
-  - `ProjectField` (the Project filter menu of the Skills, Plugins, Commands, Agents, Servers and Hooks pages: each project folder and "Not in a project")
+  - `ProjectField` (the Project filter menu of the Skills, Plugins, Commands, Agents, Servers and Hooks pages: each project folder and "No project")
   - `SourceCell` ("from plugin X" link above a file path, for servers and hooks)
   - `StepContext` (one open file: its bookmarks and the links from a step)
   - `Table` (`.Build`: building the table; `Scrollable` keeps a table as wide as its scroll viewer, so star columns do not push the last ones off the card)

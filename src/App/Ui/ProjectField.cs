@@ -16,10 +16,10 @@ internal static class ProjectField
 
     public static string Value(string? project) => string.IsNullOrEmpty(project) ? None : project;
 
-    /// <summary>A project's folder name; "Not in a project" for the rest.</summary>
-    public static string Name(string value) => value == None ? "Not in a project" : Ctx.ProjectName(value);
+    /// <summary>A project's folder name; "No project" for the rest.</summary>
+    public static string Name(string value) => value == None ? "No project" : Ctx.ProjectName(value);
 
-    /// <summary>Projects by name, then "Not in a project".</summary>
+    /// <summary>Projects by name, then "No project".</summary>
     public static IEnumerable<string> Order(IEnumerable<string> values)
     {
         var list = values.ToList();
