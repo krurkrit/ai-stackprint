@@ -160,7 +160,7 @@ internal sealed class FakeHome : IDisposable
 
     public void Dispose()
     {
-        PathUtil.UseHome(null);
+        PathUtil.UseHome(TestHome.Root);   // never the real home: a late callback of this test writes there
         try { Directory.Delete(Root, true); }
         catch (IOException) { }   // something still open: the temp folder is cleaned later
     }
