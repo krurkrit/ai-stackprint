@@ -24,7 +24,7 @@ public sealed class LogsViewTests : IDisposable
     /// <summary>A Logs page for one app whose folder holds <paramref name="count"/> log files, newest first: log00.log … </summary>
     private (Window W, LogsView View) Page(int count) => Page(count, null);
 
-    private (Window W, LogsView View) Page(int count, string? format)
+    private (Window W, LogsView View) Page(int count, string? format, AiStackprint.Services.UsageArchive? archive = null)
     {
         for (var i = 0; i < count; i++)
         {
@@ -55,7 +55,7 @@ public sealed class LogsViewTests : IDisposable
             Width = 1200,
             Height = 700
         };
-        var x = new Ctx(s, w, _ => { }, () => { });
+        var x = new Ctx(s, w, _ => { }, () => { }) { Archive = archive };
         var view = new LogsView(x);
         w.Content = view.Build("app");
         w.Show();
@@ -174,5 +174,22 @@ public sealed class LogsViewTests : IDisposable
         var listed = Ui.Texts(popup);
         Assert.Contains("Errors (4)", listed);
         Assert.Equal(4, listed.Count(t => t.Contains("Line ", StringComparison.Ordinal)));
+    }
+
+    [AvaloniaFact]
+    public void Every_session_adds_the_sessions_the_archive_keeps_and_says_they_cannot_be_opened()
+    {
+        var day = DateTime.Today.AddDays(-5);
+        var kept = new AiStackprint.Services.SessionUse("", "shop", day.AddHours(10), day.AddHours(11), 5000, 4, 55);
+        var archive = new AiStackprint.Services.UsageArchive(Path.Combine(_tmp, "archive"), () => 90);
+        archive.Save("app", new AiStackprint.Services.UsageResult([new(DateOnly.FromDateTime(day), "x-model", "shop", 1, 1, 0, 0, 0, 4, 0)], 1, 1, false, null, [], [kept]));
+
+        var (w, _) = Page(3, "claude-session", archive);
+
+        Ui.WaitUntil(() => Ui.Texts(w).Any(t => t.Contains(" sessions, by weekday", StringComparison.Ordinal)));
+        Assert.Contains(Ui.Texts(w), t => t.Contains("Faded dots are kept by AI Stackprint", StringComparison.Ordinal));
+        Assert.True(SessionDots.Kept(kept));
+        Assert.False(SessionDots.Kept(kept with { Path = @"C:\logs.jsonl" }));
+        w.Close();
     }
 }

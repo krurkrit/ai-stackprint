@@ -33,7 +33,7 @@ internal partial class LogsView
     {
         var files = _files.ToList();
         var since = DateTime.Today.AddDays(1 - _dotDays);
-        Busy.Into(body, "Reading sessions…", ct => UsageStats.Compute(files, since, ct), r =>
+        Busy.Into(body, "Reading sessions…", ct => Merged(def, UsageStats.Compute(files, since, ct), since), r =>
         {
             var sessions = (r.Spans ?? []).Where(s => s.End >= since).ToList();
             var period = Segmented([("7 days", "7"), ("30 days", "30"), ("90 days", "90")], _dotDays.ToString(), v =>
@@ -48,7 +48,8 @@ internal partial class LogsView
             });
             var what = sessions.Count == 0
                 ? "No session of this app in this period."
-                : $"{sessions.Count:N0} sessions, by weekday. A dot is a session: its height is its {(_dotTokens ? "tokens" : "minutes in use, pauses over 30 minutes counted as 30")}. Hover for what it was, click to open it.";
+                : $"{sessions.Count:N0} sessions, by weekday. A dot is a session: its height is its {(_dotTokens ? "tokens" : "minutes in use, pauses over 30 minutes counted as 30")}. Hover for what it was, click to open it."
+                    + (sessions.Any(SessionDots.Kept) ? " Faded dots are kept by AI Stackprint: the tool no longer has the conversation." : "");
             var head = LegendRow(Txt(what, TextSize.Small, false, Muted), Row(period, metric));
             if (sessions.Count == 0)
             {
@@ -62,6 +63,9 @@ internal partial class LogsView
             };
         });
     }
+
+    /// <summary>The read with the sessions the archive keeps of days the logs lost (see <see cref="UsageArchive"/>).</summary>
+    private UsageResult Merged(AppDefinition def, UsageResult read, DateTime since) => x.Archive?.Apply(def.Id, read, since) ?? read;
 
     private void OpenDot(AppDefinition def, SessionUse s)
     {

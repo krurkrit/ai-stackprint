@@ -18,7 +18,7 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal sealed class SessionDots : Control
 {
-    private const double Left = 44, Right = 8, Top = 10, Bottom = 22, PlotHeight = 180, Dot = 3.5, Reach = 7, DotOpacity = 0.7;
+    private const double Left = 44, Right = 8, Top = 10, Bottom = 22, PlotHeight = 180, Dot = 3.5, Reach = 7, DotOpacity = 0.7, KeptOpacity = 0.35;
     private const int Days = 7;
 
     private readonly List<SessionUse> _sessions;
@@ -40,6 +40,9 @@ internal sealed class SessionDots : Control
 
     private double Value(SessionUse s) => _tokens ? s.Tokens : s.Minutes;
 
+    /// <summary>A session the usage archive keeps: its log file is gone (no path), so it cannot be opened.</summary>
+    public static bool Kept(SessionUse s) => s.Path.Length == 0;
+
     protected override Size MeasureOverride(Size availableSize) =>
         new(double.IsInfinity(availableSize.Width) ? Widths.Legend * 2 : availableSize.Width, Top + PlotHeight + Bottom);
 
@@ -53,7 +56,7 @@ internal sealed class SessionDots : Control
     private Point At(SessionUse s)
     {
         var day = UsageHours.Weekday(DateOnly.FromDateTime(s.Start));
-        var x = Left + (ColumnWidth * (day + 0.1 + (0.8 * UsageHours.Jitter(s.Path))));
+        var x = Left + (ColumnWidth * (day + 0.1 + (0.8 * UsageHours.Jitter(Kept(s) ? s.Start.Ticks.ToString(CultureInfo.InvariantCulture) : s.Path))));
         var y = Top + PlotHeight - (Value(s) / _axis.Top * PlotHeight);
         return new(x, y);
     }
@@ -83,11 +86,14 @@ internal sealed class SessionDots : Control
         }
 
         var fill = Brush(W.ChartKey(1));
-        using (context.PushOpacity(DotOpacity))
+        foreach (var (kept, opacity) in new[] { (false, DotOpacity), (true, KeptOpacity) })
         {
-            foreach (var s in _sessions.Where(s => s != _over))
+            using (context.PushOpacity(opacity))
             {
-                context.DrawEllipse(fill, null, At(s), Dot, Dot);
+                foreach (var s in _sessions.Where(s => s != _over && Kept(s) == kept))
+                {
+                    context.DrawEllipse(fill, null, At(s), Dot, Dot);
+                }
             }
         }
 
@@ -110,8 +116,8 @@ internal sealed class SessionDots : Control
         }
 
         _over = hit;
-        Cursor = hit == null ? null : W.Hand;
-        ToolTip.SetTip(this, hit == null ? null : $"{hit.Start.ToString("ddd d MMM HH:mm", CultureInfo.CurrentCulture)} · {UsageView.Minutes(hit.Minutes)} · {UsageCard.Fmt(hit.Tokens)} tokens · {UsageMap.Name(hit.Project)}\nClick to open");
+        Cursor = hit == null || Kept(hit) ? null : W.Hand;
+        ToolTip.SetTip(this, hit == null ? null : $"{hit.Start.ToString("ddd d MMM HH:mm", CultureInfo.CurrentCulture)} · {UsageView.Minutes(hit.Minutes)} · {UsageCard.Fmt(hit.Tokens)} tokens · {UsageMap.Name(hit.Project)}\n" + (Kept(hit) ? "Kept by AI Stackprint: the conversation is gone" : "Click to open"));
         InvalidateVisual();
     }
 
@@ -127,7 +133,7 @@ internal sealed class SessionDots : Control
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        if (e.InitialPressMouseButton == MouseButton.Left && Nearest(e.GetPosition(this)) is { } s)
+        if (e.InitialPressMouseButton == MouseButton.Left && Nearest(e.GetPosition(this)) is { } s && !Kept(s))
         {
             _open(s);
         }

@@ -1,6 +1,6 @@
 # Plan: usage kept by the app (usage archive)
 
-Written 2026-11-28; decided and mocked up 2026-12-03 (`docs/mockups/usage-archive.png`, `decisions.md` › Usage archive). Phases 1, 2 and 3 are built, with the Settings card, the limit readings' retention and export/import (Every session on the Logs page and the readings view are not yet). Delete this file when the last phase is merged.
+Written 2026-11-28; decided and mocked up 2026-12-03 (`docs/mockups/usage-archive.png`, `decisions.md` › Usage archive). Phases 1, 2 and 3 are built, with the Settings card, the limit readings' retention and export/import and Every session on the Logs page (the readings view for Cursor, Gemini CLI and Copilot is not yet). Delete this file when the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 
@@ -59,7 +59,7 @@ Everything for Claude Code and Codex together is **under 1 MB for 90 days** (abo
 ## Phases (order to be confirmed)
 1. **Decide and mock up (done):** the archived-days note, the readings view for Cursor, Gemini and Copilot, the Health item, the setting.
 2. **Core store (done):** `UsageArchive` with day replace, retention and tests (append, replace, month files, a broken line skipped).
-3. **Claude Code and Codex (done, except Every session on the Logs page):** write after each usage read; the Usage page and card merge logs and archive.
+3. **Claude Code and Codex (done):** write after each usage read; the Usage page and card merge logs and archive.
 4. **Readings history** for Cursor, Gemini CLI and Copilot on the Usage page; `LimitHistory` retention follows the setting.
 5. **Health hint** for `cleanupPeriodDays`.
 6. **Later, if wanted:** usage of API-key accounts from the provider's own usage API with the user's admin key (Anthropic, OpenAI), under the Benchmarks key rules (off until the key is saved, once a day, only that host). Endpoints to verify.
