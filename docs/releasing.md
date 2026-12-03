@@ -10,7 +10,7 @@ The version is the git tag; no file holds it. [MinVer](https://github.com/adamra
    git tag v0.2.0
    git push origin v0.2.0
    ```
-2. `.github/workflows/release.yml` runs on the tag. It checks that MinVer works out the tag's version, runs the tests, builds on Windows, Linux and macOS, and publishes one GitHub release with all three and its release notes.
+2. `.github/workflows/release.yml` runs on the tag. It checks that MinVer works out the tag's version, runs the tests, builds on Windows and publishes one GitHub release with its release notes. Linux and macOS are off for now (the macOS runner could not be acquired once); to turn them on again add their lines (`ubuntu-latest`/`linux-x64`/`linux`, `macos-latest`/`osx-arm64`/`osx`) to the `pack` matrix and their channels to the `for c in …` loop in `publish`.
 
 ## Old releases
 After publishing, the workflow keeps the newest 5 releases (`KEEP` in the "Delete old releases" step) and deletes older ones with their files. Tags stay: history, git-cliff and MinVer use them. Drafts are not touched.
@@ -25,7 +25,7 @@ After publishing, the workflow keeps the newest 5 releases (`KEEP` in the "Delet
 Users with the update check turned on (Settings › Updates) then see the new version and a link to its release page.
 
 ## What each platform gets
-Windows file names are from a local build; Linux and macOS names come from vpk on those platforms (not built locally yet).
+Only Windows is released for now; the Linux and macOS rows are what those builds give when turned on. Windows file names are from a local build; Linux and macOS names come from vpk on those platforms (not built locally yet).
 
 | Platform | Files | Install |
 |---|---|---|
