@@ -14,6 +14,7 @@ Decisions agreed with the owner. Read before UI work. Rules in `AGENTS.md` win o
 ## Typography and appearance
 - Inter is the UI font, with lighter weights. All menu items use weight 500.
 - Appearance settings: fonts, sizes, weights, log font and size, log line numbers (hidden by default), and accent, hover and selection colors per theme. There is no Theme row; the theme switch (System, Dark, Light in one rounded group, the chosen one filled) is at the right of the title bar, before the window buttons (on macOS, at the right edge), so it looks the same whether the side menu is open or collapsed.
+- Side menu entries (Fluent NavigationView): 36 px tall, 4 px apart; the selected one has the selection color behind it, accent text and icon, and a 3 x 16 accent pill at its left edge (open and collapsed).
 - Title bar, left to right: the menu toggle (expand/collapse the side menu), the name, back and forward; the search box (Ctrl+K) centered in the window; the theme switch and the window buttons. The side menu starts with its pages; it has no toggle or search of its own.
 - UI and log font sizes both use a typed number input, not a dropdown. Log size defaults to 14, range 10–18.
 - Body and Emphasis weights share one list.

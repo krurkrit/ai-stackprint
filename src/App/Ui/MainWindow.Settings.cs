@@ -16,7 +16,7 @@ internal partial class MainWindow
 
     private void RefreshSettingsNav()
     {
-        var nav = new StackPanel { Spacing = Space.XXS };
+        var nav = new StackPanel { Spacing = Space.XS };
         nav.Children.Add(NavBtn("arrow_left", "Back to app", () => Go(_beforeSettings)));
         nav.Children.Add(Section("SETTINGS"));
         foreach (var (name, icon) in SettingsView.Pages)

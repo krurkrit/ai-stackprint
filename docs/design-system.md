@@ -79,7 +79,8 @@ Weights come from Appearance (`W.Body`, `W.Emphasis`, `W.Heading`); never set a 
 | `Sizes.LogoS` / `LogoM` / `LogoL` / `LogoXL` | 24 / 28 / 32 / 56 | app logos: charts, tables, headers, page titles |
 | `Sizes.CompactControl` | 24 | pills, toolbar buttons (Fluent small control) |
 | `Theme.InputHeight` | ≈32 (33 for Inter 14) | inputs and standard buttons (Fluent default control), measured from the font |
-| `Sizes.NavItem` | 40 | side menu entries |
+| `Sizes.NavItem` | 36 | side menu entries, 4 apart (Fluent: 2 px above and below, a row every 40) |
+| `Sizes.NavIndicator` | 16 | the accent pill of the selected side menu entry (`Stroke.Indicator` 3 wide) |
 | `Sizes.LargeControl` | 40 | command palette search box (Fluent large control) |
 | `Widths.Field` / `FieldM` / `FieldS` | 220 / 160 / 120 | drop-down in a settings row / in a filter row / number box |
 | `Widths.Search` | 280 | the narrowest search in a filter tool bar row (narrower: its own row) |

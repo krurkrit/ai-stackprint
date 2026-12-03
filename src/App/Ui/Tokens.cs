@@ -63,6 +63,7 @@ internal static class Stroke
 {
     internal const double Thin = 1;     // borders, dividers
     internal const double Medium = 2;   // rings, chart lines, focus marks
+    internal const double Indicator = 3;   // the selected side menu entry's pill (Fluent selection indicator)
     internal const double Outline = 1.5;   // the ring in the surface color around a dot of the sub-agent graph
 }
 
@@ -93,7 +94,8 @@ internal static class Sizes
     internal const double CompactControl = 24;   // pills, toolbar and inline buttons (Fluent: small control)
     internal const double PillCorner = CompactControl / 2;   // a pill button: fully round, the radius is half its height
     internal const double LargeControl = 40;     // the command palette search box (Fluent: large control)
-    internal const double NavItem = 40;          // side menu entries
+    internal const double NavItem = 36;          // side menu entries (Fluent: 36 with 2 px above and below, so a row every 40)
+    internal const double NavIndicator = 16;     // the accent pill at the left of the selected side menu entry
     internal const double ScrollGutter = 12;     // room kept beside a list for its scroll bar, which lies over the content (Fluent's bar when the pointer is on it)
     internal const double LogoXL = 56;           // app or project logo beside a page title
     internal const double IconBox = 24;          // coordinate box icon paths are drawn in

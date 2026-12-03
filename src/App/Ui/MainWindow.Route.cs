@@ -21,6 +21,9 @@ internal partial class MainWindow
         {
             Orientation = Orientation.Horizontal,
             Spacing = Space.L,
+            Margin = new Thickness(full ? Space.L : 0, 0),
+            HorizontalAlignment = full ? HorizontalAlignment.Left : HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
             Children = { glyph }
         };
         if (full)
@@ -33,15 +36,17 @@ internal partial class MainWindow
             });
         }
 
+        var row = new Grid { Children = { content } };   // the pill sits at the row's left edge, outside the content's margin
         var b = new Button
         {
-            Content = content,
+            Content = row,
             HorizontalAlignment = HorizontalAlignment.Stretch,
             MinHeight = Sizes.NavItem,
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),
-            HorizontalContentAlignment = full ? HorizontalAlignment.Left : HorizontalAlignment.Center,
-            Padding = new Thickness(full ? Space.L : 0, 0),
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            VerticalContentAlignment = VerticalAlignment.Stretch,
+            Padding = new Thickness(0),
             FontWeight = MenuWeight,
             FontSize = Size(TextSize.Body * MenuScale)
         };
@@ -52,7 +57,16 @@ internal partial class MainWindow
 
         if (active)
         {
-            b.Themed(BackgroundProperty, Surface).Themed(ForegroundProperty, Accent);
+            // Fluent: the selection color behind the entry, accent text and icon, and an accent pill at the left
+            b.Themed(BackgroundProperty, Selected).Themed(ForegroundProperty, Accent);
+            row.Children.Add(new Border
+            {
+                Width = Stroke.Indicator,
+                Height = Sizes.NavIndicator,
+                CornerRadius = new CornerRadius(Radius.Pill),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                VerticalAlignment = VerticalAlignment.Center
+            }.Themed(Border.BackgroundProperty, Accent));
             b.CornerRadius = new CornerRadius(Radius.L);
             Motion.Glide(b, "nav", text);   // the fill glides from the last page's item
         }
@@ -174,7 +188,7 @@ internal partial class MainWindow
             return;
         }
 
-        var nav = new StackPanel { Spacing = Space.XXS };
+        var nav = new StackPanel { Spacing = Space.XS };   // Fluent: 2 px above and below each entry
         nav.Children.Add(Go("board", "Dashboard", "Dashboard"));
         nav.Children.Add(Go("apps", "Apps", "Apps"));
         nav.Children.Add(Go("puzzle_piece", "Plugins", "Plugin"));
