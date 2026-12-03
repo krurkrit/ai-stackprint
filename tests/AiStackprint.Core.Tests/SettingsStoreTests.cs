@@ -174,4 +174,14 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Contains("comparedModels", System.IO.File.ReadAllText(file));
         Assert.Equal(["gpt-6", "claude-opus-5-5"], StateStore.Load(file).ComparedModels);
     }
+
+    [Fact]
+    public void The_widget_is_dark_by_default_and_the_usage_archive_keeps_90_days()
+    {
+        var d = SettingsStore.Defaults();
+        Assert.Equal("Dark", d.WidgetTheme);
+        Assert.True(d.UsageArchiveEnabled);
+        Assert.Equal(90, d.UsageArchiveDays);
+        Assert.DoesNotContain("widgetTheme", SettingsStore.Changes(d).ToJsonString(), StringComparison.Ordinal);   // a default is not written to the user's file
+    }
 }

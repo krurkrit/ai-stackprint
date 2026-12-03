@@ -40,7 +40,7 @@
   "widgetEnabled": false,            // show the usage widget (remembered: it shows at the next start too, at login as well)
   "widgetOnTop": true,               // the widget stays above other windows
   "widgetOpacity": 80,               // the widget card's background opacity, 30 to 100 percent (text, bars and border stay solid)
-  "widgetTheme": "App",              // App (the same as the main window) | Light | Dark: the widget's own theme
+  "widgetTheme": "Dark",             // Dark (the default) | Light | App (the same as the main window): the widget's own theme
   "widgetBackground": "",            // the widget card's background as #RRGGBB; empty: its theme's card color
   "widgetText": "",                  // the widget's text as #RRGGBB (muted text and the border are made from it); empty: its theme's text color
   "widgetShow": {},                  // app id → limit windows the widget shows; an app missing shows all its windows, an empty list none
