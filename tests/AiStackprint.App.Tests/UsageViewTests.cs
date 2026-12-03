@@ -132,4 +132,33 @@ public sealed class UsageViewTests : IDisposable
         Assert.Contains("Demo App", Ui.Texts(w));
         w.Close();
     }
+
+    [AvaloniaFact]
+    public void An_app_with_no_token_counts_shows_its_limit_readings_by_day_on_Usage_and_on_its_page()
+    {
+        var cursor = new AppDefinition { Id = "cursor", Name = "Cursor", Limits = "cursor" };
+        var s = new AppState { Defs = [cursor], Apps = [new AppInfo("cursor", "Cursor", "editor", null, true, null)] };
+        var history = new Services.LimitHistory(Path.Combine(_tmp, "limits"));
+        var now = DateTime.Now;
+        var yesterday = DateTime.Today.AddDays(-1).AddHours(12);
+        history.Add("cursor", [new(yesterday, [new("Requests", 20, null)]), new(yesterday.AddHours(3), [new("Requests", 35, null), new("Premium", 60, null)])], now);
+        var w = new Window { Width = 1200, Height = 900 };
+        var x = new Ctx(s, w, _ => { }, () => { }) { Limits = new Services.LimitsService(() => s.Settings, history) };
+        w.Content = new UsageView(x).Build();
+        w.Show();
+        Ui.WaitUntil(() => Ui.Texts(w).Contains(ReadingsCard.Tag));
+
+        var texts = Ui.Texts(w);
+        Assert.Contains("Cursor", texts);
+        Assert.Contains("Highest percent of its limits seen each day · 2 readings kept", texts);
+        Assert.Contains("100%", texts);   // a percent axis
+        Assert.Contains(w.GetVisualDescendants().OfType<Grid>(), g => ToolTip.GetTip(g) is string tip && tip.StartsWith(yesterday.ToString("yyyy-MM-dd"), StringComparison.Ordinal)
+            && tip.Contains("Premium: 60 %", StringComparison.Ordinal) && tip.Contains("Requests: 35 %", StringComparison.Ordinal));
+        Assert.Contains(w.GetVisualDescendants().OfType<Grid>(), g => ToolTip.GetTip(g) is string tip && tip.EndsWith("No reading", StringComparison.Ordinal));
+
+        w.Content = new AppDetailView(x).Build("cursor", "Usage");
+        Ui.WaitUntil(() => Ui.Texts(w).Contains(ReadingsCard.Tag));
+        Assert.Contains("90 days", Ui.Texts(w));   // its own period switch
+        w.Close();
+    }
 }

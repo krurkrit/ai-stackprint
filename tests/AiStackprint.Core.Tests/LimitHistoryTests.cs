@@ -108,4 +108,28 @@ public sealed class LimitHistoryTests : IDisposable
         new LimitHistory(Folder, () => _now, () => 30).Readings("codex-cli");
         Assert.False(File.Exists(old));   // 30 days: gone
     }
+
+    [Fact]
+    public void Readings_by_day_give_each_day_its_highest_percent_from_every_month_kept()
+    {
+        var h = new LimitHistory(Folder, () => _now, () => 90);
+        Directory.CreateDirectory(Folder);
+        File.WriteAllText(Path.Combine(Folder, "2026-10.jsonl"), """
+            {"at":"2026-10-20T10:00:00","app":"cursor","windows":[{"name":"Requests","usedPercent":40,"resetsAt":null}]}
+            {"at":"2026-10-20T10:00:00","app":"cursor","windows":[{"name":"Requests","usedPercent":40,"resetsAt":null}]}
+            {"at":"2026-10-20T18:00:00","app":"cursor","windows":[{"name":"Requests","usedPercent":55,"resetsAt":null},{"name":"Premium","usedPercent":120,"resetsAt":null}]}
+            {"at":"2026-10-01T09:00:00","app":"cursor","windows":[{"name":"Requests","usedPercent":5,"resetsAt":null}]}
+            """);   // the second line repeats the first
+        h.Add("gemini-cli", new LimitReading(_now.AddHours(-1), [new("gemini-2.5-pro", 30, null)]), _now);
+
+        var all = h.Daily(new DateOnly(2026, 10, 15), DateOnly.FromDateTime(_now));
+        var cursor = all["cursor"];
+        Assert.Equal(2, cursor.Readings);   // 1 October is before the period; a repeat counts once
+        var day = Assert.Single(cursor.Days);
+        Assert.Equal(new DateOnly(2026, 10, 20), day.Day);
+        Assert.Equal(100, day.High);   // over 100 is shown as 100
+        Assert.Equal([("Premium", 100.0), ("Requests", 55.0)], day.Windows);
+        Assert.Equal(30, Assert.Single(all["gemini-cli"].Days).High);
+        Assert.Empty(h.Daily(new DateOnly(2026, 9, 1), new DateOnly(2026, 9, 30)));
+    }
 }

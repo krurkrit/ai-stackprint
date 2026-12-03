@@ -33,10 +33,11 @@ internal static class DayBars
     /// <param name="keys">Theme color key of each part.</param>
     /// <param name="money">The values are cost: the axis labels start with "$" and may have cents; otherwise they are token counts.</param>
     /// <param name="archived">Days drawn faded: they come from the usage archive, not from the logs.</param>
-    public static Control Build(List<(DateOnly Day, double[] Parts, string Tip)> bars, string[] keys, bool money = false, IReadOnlySet<DateOnly>? archived = null)
+    /// <param name="percent">The values are percents: the axis runs 0 %, 50 %, 100 % whatever the largest day.</param>
+    public static Control Build(List<(DateOnly Day, double[] Parts, string Tip)> bars, string[] keys, bool money = false, IReadOnlySet<DateOnly>? archived = null, bool percent = false)
     {
         const double barHeight = 140;
-        var axis = AxisScale.For(bars.Max(v => v.Parts.Sum()), whole: !money);
+        var axis = percent ? AxisScale.For(100, sections: 2) : AxisScale.For(bars.Max(v => v.Parts.Sum()), whole: !money);
         var max = axis.Top;
         var grid = new Grid
         {
@@ -101,14 +102,14 @@ internal static class DayBars
         }
         // the columns grow up the first time these numbers show; the day labels stay still
         Motion.Grow([.. grid.Children.OfType<Grid>().Select(c => c.Children[0])], grid, "days:" + string.Join(",", keys) + ":" + string.Join(",", bars.Select(b => $"{b.Day}={string.Join("+", b.Parts)}")), up: true);
-        return WithAxis(grid, axis, barHeight, money ? "$" : "");
+        return WithAxis(grid, axis, barHeight, money ? "$" : "", percent ? "%" : "");
     }
 
     /// <summary>
     /// The value labels at the left and a grid line at each step behind the bars. Each label sits in a row one step tall, centered on its line:
     /// the rows run half a step above the top line and below the bottom one, so the bars start half a step down.
     /// </summary>
-    private static Grid WithAxis(Grid bars, AxisScale axis, double barHeight, string prefix)
+    private static Grid WithAxis(Grid bars, AxisScale axis, double barHeight, string prefix, string suffix)
     {
         var step = barHeight / axis.Sections;
         var top = (step / 2) + bars.Margin.Top;   // the top line: half a label row down
@@ -122,7 +123,7 @@ internal static class DayBars
         for (var i = axis.Sections; i >= 0; i--)
         {
             labels.RowDefinitions.Add(new RowDefinition(step, GridUnitType.Pixel));
-            var label = Txt(axis.Label(i, prefix), TextSize.Tiny, false, Muted).With(t =>
+            var label = Txt(axis.Label(i, prefix) + suffix, TextSize.Tiny, false, Muted).With(t =>
             {
                 t.HorizontalAlignment = HorizontalAlignment.Right;
                 t.VerticalAlignment = VerticalAlignment.Center;
@@ -140,6 +141,7 @@ internal static class DayBars
         }
 
         bars.Margin = new Thickness(0, top, 0, 0);
+        bars.VerticalAlignment = VerticalAlignment.Top;   // with few steps the labels are taller than the bars: centered, they would sit below the lines
         var plot = new Grid { Children = { lines, bars } };
         var chart = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*") };
         Grid.SetColumn(plot, 1);

@@ -34,6 +34,10 @@ internal partial class AppDetailView
         {
             cards.Add(new UsageCard(x, d, _usage).Build());
         }
+        else if (x.Limits?.History is { } history && LimitsView.Has(d))
+        {
+            cards.Add(Readings(d, history));
+        }
 
         if (cards.Count == 1)
         {
@@ -41,5 +45,23 @@ internal partial class AppDetailView
         }
 
         return Page([.. cards]);
+    }
+
+    private int _readingDays = 30;
+
+    /// <summary>An app that keeps no token counts: its limit readings by day (<see cref="ReadingsCard"/>), over 90, 30 or 7 days; nothing until one is saved.</summary>
+    private ContentControl Readings(AppDefinition d, Services.LimitHistory history)
+    {
+        var host = new ContentControl();
+        var days = _readingDays;
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        Busy.Into(host, "Reading the saved limit readings…", _ => history.Daily(today.AddDays(1 - days), today).GetValueOrDefault(d.Id), r => r is { Days.Count: > 0 }
+            ? ReadingsCard.Build(x, d, r, days, Segmented([("90 days", "90"), ("30 days", "30"), ("7 days", "7")], days.ToString(System.Globalization.CultureInfo.InvariantCulture), v =>
+            {
+                _readingDays = int.Parse(v, System.Globalization.CultureInfo.InvariantCulture);
+                x.Refresh();
+            }))
+            : new Panel());   // no reading in the period: the limits card above says what there is
+        return host;
     }
 }

@@ -20,7 +20,7 @@ internal partial class UsageView(Ctx x)
     private int _days = 30;
     private object? _scan;
     private int _cachedDays;
-    private List<AppUsage>? _last;
+    private (List<AppUsage> Apps, Dictionary<string, ReadingDays> Readings)? _last;
     private ContentControl _host = new();
 
     /// <summary>The page was left: new controls for the next visit, so nothing here keeps the old page in memory (see <see cref="ItemBrowser.Leave"/>).</summary>
@@ -39,17 +39,18 @@ internal partial class UsageView(Ctx x)
         var intro = Txt("Tokens and estimated cost from the session logs of every app that keeps them. Cost is the app's own figure where its log has one, else an estimate from list prices; edit prices on the Models page.", TextSize.Small, false, Muted);
         if (_last != null)
         {
-            _host.Content = Show(_last);
+            _host.Content = Show(_last.Value.Apps, _last.Value.Readings);
         }
         else
         {
             var defs = x.S.Defs.Where(d => x.ShownApps.Any(a => a.Id == d.Id)).ToList();
             var projects = x.S.Projects.ToList();
             var since = DateTime.Today.AddDays(1 - _days);
-            Busy.Into(_host, "Calculating usage from the logs…", ct => UsageReport.Compute(defs, projects, since, ct, x.Archive), r =>
+            var history = x.Limits?.History;
+            Busy.Into(_host, "Calculating usage from the logs…", ct => (UsageReport.Compute(defs, projects, since, ct, x.Archive), history?.Daily(DateOnly.FromDateTime(since), DateOnly.FromDateTime(DateTime.Today)) ?? []), r =>
             {
                 _last = r;
-                return Show(r);
+                return Show(r.Item1, r.Item2);
             });
         }
 
@@ -99,11 +100,20 @@ internal partial class UsageView(Ctx x)
         return Section("weather_sunny", "When you work", new StackPanel { Spacing = Space.L, Children = { body, note } });
     }
 
-    private Control Show(List<AppUsage> apps)
+    /// <summary>The cards of apps that keep no token counts, from their limit readings (<see cref="ReadingsCard"/>): those with a reading in the period.</summary>
+    private IEnumerable<Control> ReadingCards(List<AppUsage> apps, Dictionary<string, ReadingDays> readings) =>
+        x.ShownApps.Where(a => apps.All(u => u.App.Id != a.Id) && readings.TryGetValue(a.Id, out var r) && r.Days.Count > 0)
+            .Select(a => x.S.Def(a.Id)).OfType<Models.AppDefinition>().Where(d => !UsageStats.Supports(d))   // an app with readable logs that was idle has no card
+            .Select(d => ReadingsCard.Build(x, d, readings[d.Id], _days));
+
+    private Control Show(List<AppUsage> apps, Dictionary<string, ReadingDays> readings)
     {
         if (apps.Count == 0)
         {
-            return Days(Txt("No usage in this period. Apps that keep session logs (Claude Code, Codex, OpenCode and others) show up here.", TextSize.Small, false, Muted));
+            var empty = new StackPanel { Spacing = Space.XL };
+            empty.Children.Add(Days(Txt("No usage in this period. Apps that keep session logs (Claude Code, Codex, OpenCode and others) show up here.", TextSize.Small, false, Muted)));
+            empty.Children.AddRange(ReadingCards(apps, readings));
+            return empty;
         }
 
         var all = apps.SelectMany(a => a.Result.Buckets).ToList();
@@ -180,7 +190,7 @@ internal partial class UsageView(Ctx x)
             ? $" Prices are from model data of {data}, over {ModelDataUpdate.StaleAfter.Days} days old: turn on Settings › Updates, or update AI Stackprint, for newer prices."
             : "";
         var note = Txt("Tokens are input, output and cache writes; cache reads are counted apart. Models without a price are left out of the cost; a model row opens it on the Models page, to add or change its price." + stale, TextSize.Caption, false, Muted);
-        return new StackPanel
+        var page = new StackPanel
         {
             Spacing = Space.XL,
             Children =
@@ -191,5 +201,7 @@ internal partial class UsageView(Ctx x)
                 note
             }
         };
+        page.Children.InsertRange(2, ReadingCards(apps, readings));   // under By day: the same days, for apps that keep no token counts
+        return page;
     }
 }
