@@ -11,7 +11,8 @@ namespace AiStackprint.Services;
 public record LimitWindow(string Name, double UsedPercent, DateTime? ResetsAt);
 
 /// <param name="Plan">The plan the provider or the local sign-in names (Pro, Max 20x, Plus…).</param>
-public record LimitSnapshot(string? Plan, List<LimitWindow> Windows, DateTime FetchedAt, string? Note = null, bool FromLogs = false);
+/// <param name="Resets">The limit resets that can still be used, when the provider lists them; null when it does not or the list could not be read.</param>
+public record LimitSnapshot(string? Plan, List<LimitWindow> Windows, DateTime FetchedAt, string? Note = null, bool FromLogs = false, IReadOnlyList<LimitReset>? Resets = null);
 
 public enum LimitState { Off, Ok, NoSignIn, Expired, SignInAgain, RateLimited, Offline, Error }
 
@@ -33,6 +34,12 @@ public interface ILimitProvider
     LimitSnapshot? FromLogs(AppDefinition d, IReadOnlyList<string> projects) => null;
     /// <summary>Every reading the app wrote in its own logs, for the pace chart (no network); empty when it writes none.</summary>
     IReadOnlyList<LimitReading> HistoryFromLogs(AppDefinition d, IReadOnlyList<string> projects) => [];
+    /// <summary>
+    /// The limit resets the app has not used (read only; never redeems one), asked from <see cref="Host"/> after each refresh; null when the provider has none.
+    /// A provider that does says so in <see cref="AlsoAsks"/>, which the consent dialog repeats.
+    /// </summary>
+    Task<IReadOnlyList<LimitReset>?> Resets(HttpClient http, Credential c, CancellationToken ct) => Task.FromResult<IReadOnlyList<LimitReset>?>(null);
+    string? AlsoAsks => null;
 }
 
 /// <summary>An HTTP reply that is not a success; 401/403 mean the saved sign-in is no longer accepted.</summary>
@@ -46,7 +53,7 @@ public class LimitHttpException(HttpStatusCode code, TimeSpan? retryAfter) : Htt
 /// between calls the last reading is shown. Network calls only for apps the user turned on in Settings. Tokens stay in memory and are never logged.
 /// Never refreshes a token or writes to a credential file: an expired token waits for the app itself to sign in again.
 /// </summary>
-public sealed class LimitsService(Func<Settings> settings, LimitHistory? history = null)
+public sealed partial class LimitsService(Func<Settings> settings, LimitHistory? history = null)
 {
     /// <summary>Every reading kept for the pace chart (<see cref="LimitPacing"/>).</summary>
     public LimitHistory History { get; } = history ?? new LimitHistory();
@@ -131,6 +138,8 @@ public sealed class LimitsService(Func<Settings> settings, LimitHistory? history
         LimitStatus next;
         DateTime retry = default;
         LimitSnapshot? logs = null;
+        var resets = old?.Resets;
+        var asked = false;   // the reset list was asked for in this refresh
         try
         {
             logs = p.FromLogs(d, projects);
@@ -161,13 +170,15 @@ public sealed class LimitsService(Func<Settings> settings, LimitHistory? history
             }
             else if (logs != null && DateTime.UtcNow - logs.FetchedAt.ToUniversalTime() < TimeSpan.FromMinutes(10))
             {
-                next = new(LimitState.Ok, logs, old, null, false);   // the app's own log is fresh: no call
+                next = new(LimitState.Ok, logs, old, null, false);   // the app's own log is fresh: no usage call
+                (resets, asked) = (await ReadResets(p, c, resets).ConfigureAwait(false), true);
             }
             else
             {
                 e.CredStamp = Stamp(c.File);
                 var snap = await p.Fetch(Http, c, CancellationToken.None).ConfigureAwait(false);
                 next = new(LimitState.Ok, snap with { Plan = snap.Plan ?? c.Plan }, old, null, false);
+                (resets, asked) = (await ReadResets(p, c, resets).ConfigureAwait(false), true);
             }
         }
         catch (LimitHttpException ex) when (ex.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
@@ -195,6 +206,11 @@ public sealed class LimitsService(Func<Settings> settings, LimitHistory? history
                 }
             }
         }
+        if (asked && resets != null && next is { State: LimitState.Ok, Data: { } shown })
+        {
+            next = next with { Data = shown with { Resets = resets } };
+        }
+
         lock (_lock)
         {
             e.Status = next;

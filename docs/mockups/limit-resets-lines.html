@@ -1,0 +1,59 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Limit resets: the lines</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data (made up from the real Codex dates of 3 Dec). The Limit resets chart: the Weekly chart's scale (7 days across the view, 0-100 % up), longer to the right; scroll sideways.
+// Lines: use + Now dot, weekly pace, reset line(s) with their date and time on top, and (only with 2+ resets) the pace line to each reset's line. No 5-hour pace, no forecast. Not agreed; nothing is built.
+const DAYS = ["Wed", "Thu", "Fri", "Sat", "Sun", "Mon", "Tue"], WEEK = 7, TOTAL = 25, PH = 174, T0 = 30, B = 24, VIEW = 860, L = 44, Rr = 10, PD = (VIEW - L - Rr) / WEEK;
+// chart colors 1 and 2 of the app's palette (Theme.LightChart / DarkChart); the reset line uses the warning mark
+const C = t => t.name === "Light" ? { c1: "#1958BB", c2: "#994403" } : { c1: "#F7791A", c2: "#42ACFF" };
+const NOW = 1.146, USE = [[0, 0], [.25, 3], [.6, 7], [.9, 11], [NOW, 15]];   // days from Wed 2 Dec 11:31 (the weekly window's start); now = Thu 3 Dec 15:00
+const RESETS = [{ d: 10.75, at: "Sun 13 Dec 05:30", from: 7 }, { d: 24.07, at: "Sat 26 Dec 13:07", from: 21 }];   // from = the weekly reset before it
+
+function chart(t, scroll, pace) {
+  const c = C(t), PW = VIEW - L - Rr, X = d => (d - scroll) * PD, Y = p => T0 + (1 - p / 100) * PH, H = T0 + PH + B;
+  const path = pts => pts.map(([d, p], i) => `${i ? "L" : "M"}${X(d)},${Y(p)}`).join("");
+  const grid = [0, 25, 50, 75, 100].map(p => `<line x1="0" x2="${PW}" y1="${Y(p)}" y2="${Y(p)}" stroke="${t.line}"/>`).join("");
+  const labels = [0, 25, 50, 75, 100].map(p => `<text x="${L - 6}" y="${Y(p) + 3}" text-anchor="end" font-size="10" fill="${t.muted}">${p}%</text>`).join("");
+  // midnights (the window starts 11:31) and the day names at noon; the weekly reset is where the pace line ends
+  const days = Array.from({ length: TOTAL }, (_, k) => { const m = .52 + k; return `<line x1="${X(m)}" x2="${X(m)}" y1="${Y(100)}" y2="${Y(0)}" stroke="${t.muted}" stroke-dasharray="2 6" opacity=".35"/>
+    ${X(m + .5) > 14 && X(m + .5) < PW - 14 ? `<text x="${X(m + .5)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="${t.muted}">${DAYS[(k + 1) % 7]}</text>` : ""}`; }).join("");
+  const weeks = [0, 1, 2, 3].map(w => `<line x1="${X(7 * w)}" y1="${Y(0)}" x2="${X(7 * w + 7)}" y2="${Y(100)}" stroke="${c.c1}" stroke-width="1" stroke-dasharray="6 4"/>
+    <text x="${X(7 * w + 7) - 3}" y="${Y(100) - 5}" text-anchor="end" font-size="10" fill="${t.muted}">Reset</text>`).join("");
+  const toReset = pace ? RESETS.map(r => `<line x1="${X(r.from)}" y1="${Y(0)}" x2="${X(r.d)}" y2="${Y(100)}" stroke="${c.c2}" stroke-width="1" stroke-dasharray="6 4"/>`).join("") : "";
+  const lines = RESETS.map(r => `<line x1="${X(r.d)}" x2="${X(r.d)}" y1="${T0 - 12}" y2="${Y(0)}" stroke="${t.warnI}" stroke-width="1.5"/>
+    <text x="${X(r.d)}" y="${T0 - 17}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${t.warnT}">${r.at}</text>`).join("");
+  const inView = RESETS.some(r => X(r.d) >= 0 && X(r.d) <= PW), next = RESETS.find(r => X(r.d) > PW);
+  const pin = !inView && next ? `<text x="${L + PW}" y="${T0 - 17}" text-anchor="end" font-size="10.5" font-weight="600" fill="${t.warnT}">${next.at} ▸</text>` : "";
+  const use = `<path d="${path(USE)}" fill="none" stroke="${c.c1}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="${X(NOW)}" x2="${X(NOW)}" y1="${T0}" y2="${Y(0)}" stroke="${t.muted}" opacity=".5"/>
+    <circle cx="${X(NOW)}" cy="${Y(15)}" r="4.5" fill="${c.c1}" stroke="${t.card}" stroke-width="2"/>`;
+  const track = PW, thumb = track * WEEK / TOTAL, pos = (track - thumb) * scroll / (TOTAL - WEEK);
+  return `<svg width="${VIEW}" height="${H}" style="display:block">${labels}
+    <svg x="${L}" y="0" width="${PW}" height="${H}">${grid}${days}${weeks}${toReset}${lines}${use}</svg>${pin}</svg>
+    <div style="margin:4px ${Rr}px 0 ${L}px;height:5px;border-radius:3px;background:${t.soft};position:relative"><div style="position:absolute;left:${pos}px;width:${thumb}px;height:5px;border-radius:3px;background:${t.muted};opacity:.55"></div></div>`;
+}
+
+// the legend as the app draws it, above the chart: Now, use, weekly pace, then the new entries
+function legend(t, pace) {
+  const c = C(t), k = (svg, s) => `<span style="display:inline-flex;align-items:center;gap:8px;margin-right:20px;font-size:12px;color:${t.muted}">${svg}${s}</span>`;
+  const line = (col, w, dash) => `<svg width="24" height="10"><line x1="0" x2="24" y1="5" y2="5" stroke="${col}" stroke-width="${w}" ${dash ? `stroke-dasharray="${dash}"` : ""}/></svg>`;
+  const now = `<svg width="24" height="10"><line x1="0" x2="24" y1="5" y2="5" stroke="${t.muted}" opacity=".5"/><circle cx="12" cy="5" r="3.5" fill="${c.c1}"/></svg>`;
+  const reset = `<svg width="24" height="12"><line x1="12" x2="12" y1="0" y2="12" stroke="${t.warnI}" stroke-width="1.5"/></svg>`;
+  return `<div style="margin:0 0 8px 44px;display:flex;flex-wrap:wrap">${k(now, "Now")}${k(line(c.c1, 2), "Weekly use")}${k(line(c.c1, 1, "6 4"), "Weekly pace")}${pace ? k(line(c.c2, 1, "6 4"), "Pace to the next reset") : ""}${k(reset, "Reset expires")}</div>`;
+}
+const note = (t, s) => `<div style="font-size:12px;color:${t.muted};margin:10px 0 0 44px;line-height:1.5">${s}</div>`;
+
+function screen(t) {
+  const one = (title, scroll, pace, tg, text) => card(t, "globe", title, tg, `${legend(t, pace)}${chart(t, scroll, pace)}${note(t, text)}`);
+  return cap(t, `${t.name} · Limit resets: the lines · sample data`) + `<div style="display:grid;gap:12px">
+    ${one("Codex · Limit resets", 0, true, tag(t, "2 resets", "ok") + tag(t, "opens here", ""),
+      "The same scale as Weekly: 7 days across, 0 to 100% up. The first reset line is further right: its date and time stay at the edge (▸) until you scroll to it.")}
+    ${one("Codex · Limit resets", 6.6, true, tag(t, "scrolled to the first reset", ""),
+      "Reset 1: be at 100% by Sun 13 Dec 05:30, then use it. From the weekly reset (Wed 9 Dec 11:31) that is 27% a day. After the line it is gone.")}
+    ${one("Codex · Limit resets", 18, true, tag(t, "scrolled to the last reset", ""),
+      "Reset 2: be at 100% by Sat 26 Dec 13:07: 33% a day from the weekly reset (Wed 23 Dec 11:31).")}
+    ${one("Codex · Limit resets · only one reset left", 6.6, false, tag(t, "1 reset", "ok"),
+      "With one reset the pace line to it is not drawn: only the weekly pace and the reset line.")}
+    ${cap(t, "Lines: your use with the Now dot, the weekly pace (a dashed line each week, as in Weekly), the reset line(s) with their date and time on top, and, only with two or more resets, a dashed pace line from each weekly reset to its reset line. The legend is the app's own, above the chart. The 5-hour pace and the forecast are not drawn here.")}</div>`;
+}
+page(screen, 1000);
+</script></body></html>

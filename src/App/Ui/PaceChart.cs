@@ -18,15 +18,18 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal sealed partial class PaceChart : Control
 {
-    private const double Left = 40, Right = 8, Top = 16, Bottom = 26, LabelGap = 6, EndDot = 4.5, FullDot = 4, BandOpacity = 0.10, Top100 = 110;
+    /// <summary>The plot's margins and the height of the 100 % line: <see cref="ResetChart"/> takes the same, so the two charts share one scale.</summary>
+    internal const double Left = 40, Right = 8, Top = 16, Bottom = 26, LabelGap = 6, EndDot = 4.5, Top100 = 110;
+
+    private const double FullDot = 4, BandOpacity = 0.10;
 
     /// <summary>The "Now" line is a faint guide; the legend draws its key the same.</summary>
     public const double NowOpacity = 0.5;
     private const double TipPad = 8, TipGap = 12;
-    private const double FlatMin = 24;   // a value that lasts this many pixels or more is drawn flat (idle); shorter repeats are joined to the next value
-
     /// <summary>Height for a width (the example's 680 × 300), between <see cref="Heights.Chart"/> and <see cref="MaxHeightFor"/>.</summary>
     private const double Aspect = 300.0 / 680, MaxHeightFor = 360;
+
+    internal static double HeightFor(double width) => Math.Clamp(width * Aspect, Heights.Chart, MaxHeightFor);
 
     /// <summary>
     /// The same in both views: your use, "Now" and the forecast and the weekly pace in chart color 1, the 5-hour pace (and its band) in chart
@@ -71,7 +74,7 @@ internal sealed partial class PaceChart : Control
     protected override Size MeasureOverride(Size availableSize)
     {
         var w = double.IsInfinity(availableSize.Width) ? Widths.Legend * 2 : availableSize.Width;
-        return new(w, Math.Clamp(w * Aspect, Heights.Chart, MaxHeightFor));
+        return new(w, HeightFor(w));
     }
 
     protected override void OnPointerMoved(PointerEventArgs e)
@@ -204,33 +207,5 @@ internal sealed partial class PaceChart : Control
     }
 
     /// <summary>Your use: the readings joined up; the stretch from the reset to the first reading (not measured) is thin.</summary>
-    private void Use(DrawingContext c)
-    {
-        var pts = _p.Points;
-        if (pts.Count > 1 && !pts[0].Measured)
-        {
-            c.DrawLine(new Pen(Brush(UseKey), Stroke.Thin, new DashStyle([2, 2], 0)), new Point(X(pts[0].At), Y(pts[0].Used)), new Point(X(pts[1].At), Y(pts[1].Used)));
-        }
-
-        var measured = pts.Where(p => p.Measured).ToList();
-        if (measured.Count < 2)
-        {
-            return;
-        }
-
-        var geo = new StreamGeometry();
-        using (var g = geo.Open())
-        {
-            g.BeginFigure(new Point(X(measured[0].At), Y(measured[0].Used)), false);
-            var steps = MonotoneCurve.Steps([.. measured.Select(p => (X(p.At), Y(p.Used)))], FlatMin);   // whole-percent readings: join where the value changes, not every repeat
-            foreach (var s in MonotoneCurve.Segments(steps))
-            {
-                g.CubicBezierTo(new Point(s.C1X, s.C1Y), new Point(s.C2X, s.C2Y), new Point(s.X, s.Y));   // smooth, but never above or below the readings it joins
-            }
-
-            g.EndFigure(false);
-        }
-
-        c.DrawGeometry(null, new Pen(Brush(UseKey), Stroke.Medium, lineCap: PenLineCap.Round, lineJoin: PenLineJoin.Round), geo);
-    }
+    private void Use(DrawingContext c) => UseLine.Draw(c, _p.Points, X, Y, Brush(UseKey));
 }

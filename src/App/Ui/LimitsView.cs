@@ -27,7 +27,14 @@ internal static partial class LimitsView
         }
 
         var host = new ContentControl();
-        void Render() => host.Content = Body(x, d, compact: false);
+        var resets = new ContentControl();   // the Limit resets card: only while the app lists resets to use
+        void Render()
+        {
+            host.Content = Body(x, d, compact: false);
+            resets.Content = ResetsCard(x, d);
+            resets.IsVisible = resets.Content != null;
+        }
+
         Render();
         var refresh = IconBtn("arrow_sync", "Refresh now (at most once a minute)", () => x.Limits.Request(d, x.S.Projects, force: true));
         var card = Section("data_pie", "Plan & limits", host, refresh);
@@ -37,7 +44,7 @@ internal static partial class LimitsView
             x.Limits.Request(d, x.S.Projects);
         };
         card.DetachedFromVisualTree += (_, _) => MainWindow.LimitsChanged -= Render;
-        return card;
+        return new StackPanel { Spacing = Space.XXL, Children = { card, resets } };
     }
 
     /// <summary>Dashboard: one row per installed app with a provider.</summary>

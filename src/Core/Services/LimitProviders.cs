@@ -147,8 +147,8 @@ public partial class ClaudeLimits : ILimitProvider
     private static partial System.Text.RegularExpressions.Regex TierMultiplier();
 }
 
-/// <summary>Codex: the rate_limits it writes in its session logs (no network); with live limits on, also GET chatgpt.com/backend-api/wham/usage with ~/.codex/auth.json.</summary>
-public class CodexLimits : ILimitProvider
+/// <summary>Codex: the rate_limits it writes in its session logs (no network); with live limits on, also GET chatgpt.com/backend-api/wham/usage with ~/.codex/auth.json (and its limit reset list: <see cref="Resets"/>).</summary>
+public partial class CodexLimits : ILimitProvider
 {
     public string Id => "codex";
     public string Host => "chatgpt.com";

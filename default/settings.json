@@ -28,7 +28,7 @@
 
   // Network (each is off until you turn it on)
   "limitsEnabled": [],               // app ids whose saved sign-in may be used to ask for live limits
-  "limitsRefreshMinutes": 1,         // at most one call per app per this many minutes (at least 1)
+  "limitsRefreshMinutes": 1,         // at most one call per app per this many minutes (at least 1; Codex also asks its limit reset list in the same refresh)
 
   // Tray, widget and alerts (Settings › Tray, the tray menu's Settings, the widget's gear)
   "trayEnabled": true,               // keep running in the tray: × hides the window, and limit checks, the widget and alerts go on
