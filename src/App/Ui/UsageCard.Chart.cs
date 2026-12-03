@@ -37,13 +37,20 @@ internal partial class UsageCard
         }
 
         var bars = new List<(DateOnly Day, double[] Parts, string Tip)>();
+        var kept = new HashSet<DateOnly>();
         for (var d = first; d <= today; d = d.AddDays(1))
         {
             var list = byDay.GetValueOrDefault(d) ?? [];
             long i = list.Sum(v => v.Input), o = list.Sum(v => v.Output), w = list.Sum(v => v.CacheWrite), c = list.Sum(v => v.CacheRead);
             var money = list.Sum(v => ModelCatalog.Cost(v) ?? 0m);
             var parts = (cost ? new[] { (double)money } : [i, o, w, c]).Where((_, k) => keep[k]).ToArray();
-            bars.Add((d, parts, $"{d:yyyy-MM-dd}\nInput {Fmt(i)} · Output {Fmt(o)}\n" + (writes ? $"Cache write {Fmt(w)} · " : "") + $"Cache read {Fmt(c)}" + (priced ? $"\nEst. cost {Money(money)}" : "")));
+            var isKept = _last?.Archived?.Contains(d) == true;
+            if (isKept)
+            {
+                kept.Add(d);
+            }
+
+            bars.Add((d, parts, $"{d:yyyy-MM-dd}\nInput {Fmt(i)} · Output {Fmt(o)}\n" + (writes ? $"Cache write {Fmt(w)} · " : "") + $"Cache read {Fmt(c)}" + (priced ? $"\nEst. cost {Money(money)}" : "") + (isKept ? "\n" + DayBars.KeptTip : "")));
         }
         var max = bars.Max(v => v.Parts.Sum());
         if (max <= 0)
@@ -51,7 +58,11 @@ internal partial class UsageCard
             return Txt(!cost ? "No tokens in this period." : "No cost to show: the models used in this period have no price.", TextSize.Small, false, Muted);
         }
 
-        return DayBars.Build(bars, keys, cost);
+        return kept.Count == 0 ? DayBars.Build(bars, keys, cost) : new StackPanel
+        {
+            Spacing = Space.S,
+            Children = { DayBars.Build(bars, keys, cost, kept), Txt(DayBars.KeptNote, TextSize.Caption, false, Muted) }
+        };
     }
 
     /// <summary>Limits the app reports (Codex) and use in the last 5 hours / 7 days / current 5-hour block (all apps with usage logs).</summary>

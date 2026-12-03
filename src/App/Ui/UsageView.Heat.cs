@@ -161,7 +161,7 @@ internal partial class UsageView
         [
             Txt(p.Session.Start.ToString("t", CultureInfo.CurrentCulture), TextSize.Small), AppName(p.App.Logo, p.App.Category, p.App.Name, Sizes.LogoS),
             Txt(Minutes(p.Session.Minutes), TextSize.Small), Txt(UsageCard.Fmt(p.Session.Tokens), TextSize.Small)
-        ], () => x.OpenSession(p.App.Id, p.Session.Path)));
+        ], p.Session.Path == "" ? null : () => x.OpenSession(p.App.Id, p.Session.Path)));   // a day kept by the archive has no file to open
         return new StackPanel
         {
             Spacing = Space.M,

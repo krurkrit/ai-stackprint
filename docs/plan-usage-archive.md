@@ -1,6 +1,6 @@
 # Plan: usage kept by the app (usage archive)
 
-Not started. Written 2026-11-28. Nothing is decided yet: the decisions below come first, then mockups (`docs/mockups/`), then `decisions.md`. Delete this file when the last phase is merged.
+Written 2026-11-28; decided and mocked up 2026-12-03 (`docs/mockups/usage-archive.png`, `decisions.md` › Usage archive). Phases 1, 2 and 3 are built (Every session and the readings view are not yet). Delete this file when the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 
@@ -26,10 +26,29 @@ Usage history that does not depend on the tools keeping their files:
 - **Retention:** a setting `usageArchiveMonths` (default to decide: 24, or 0 = keep everything). The limit readings move to the same retention (today 90 days).
 - **Health hint:** Claude Code's `cleanupPeriodDays` at its default: a Health item says transcripts older than 30 days are deleted by Claude Code and that the archive keeps counts only; a button raises the setting through `ConfigEditor` (backup first, confirm dialog).
 
-## Decisions needed
+## Size estimate (measured 2026-12-03 on the author's machine: Claude Code 850 MB of logs over 51 days, Codex 335 MB over 6 days)
+Retention is **90 days** (asked by the user; `usageArchiveDays`, default 90). One row is about 120 bytes without a project name, about 170 with one.
+
+| Kept | Rows per day (measured) | Per day | 90 days |
+|---|---|---|---|
+| Day × model × price bucket, no project | 1.6 (2.5 with fast, tier and US-only splits) | 0.3 KB | about 27 KB |
+| Day × model × project | 29 | 5 KB | about 450 KB |
+| Hours (the "When you work" chart) | 9 | 0.6 KB | about 50 KB |
+| Session spans (the "Every session" chart) | 28 sessions | 2 KB | about 180 KB |
+| Limit readings (already kept, `cache/limits`) | | 27 KB | about 2.4 MB |
+
+Everything for Claude Code and Codex together is **under 1 MB for 90 days** (about 0.1% of the 1.2 GB of logs it replaces), so size is not a deciding factor; the limit readings are the largest file and already exist. A heavier user (10× the projects and sessions) stays under 10 MB. Months are separate files (`usage/YYYY-MM.jsonl`); a month older than 90 days is deleted whole once its last day is past.
+
+## Decisions (2026-12-03, by the user)
+1. **On by default** (`usageArchiveEnabled`). It writes only counts on this machine; turning it off deletes nothing already kept.
+2. **Project name kept per day**, so per-project views work for archived days.
+3. **Retention 90 days** (`usageArchiveDays`).
+4. **Included in the data export and import** (preview first; import backs up to `backups/import-…`).
+
+## Decisions as first written (kept for the reasons)
 1. On by default? It writes only counts on this machine; turning it off deletes nothing already kept (or asks).
 2. Keep a project name per day (useful: usage per project; a little more personal), or app and model only.
-3. Retention default.
+3. Retention: **90 days** (decided by the user; the size above is small enough that a longer default, even 24 months at about 8 MB, would also be fine).
 4. Export and import: include the archive in `DataExport` (it is the user's history) or not.
 
 ## To verify before building
@@ -38,9 +57,9 @@ Usage history that does not depend on the tools keeping their files:
 - Claude Code: that `cleanupPeriodDays` is still the setting name and how `0` behaves (reports differ).
 
 ## Phases (order to be confirmed)
-1. **Decide and mock up:** the archived-days note, the readings view for Cursor, Gemini and Copilot, the Health item, the setting.
-2. **Core store:** `UsageArchive` with day replace, retention and tests (append, replace, month files, a broken line skipped).
-3. **Claude Code and Codex:** write after each usage read; the Usage page and card merge logs and archive.
+1. **Decide and mock up (done):** the archived-days note, the readings view for Cursor, Gemini and Copilot, the Health item, the setting.
+2. **Core store (done):** `UsageArchive` with day replace, retention and tests (append, replace, month files, a broken line skipped).
+3. **Claude Code and Codex (done, except Every session on the Logs page):** write after each usage read; the Usage page and card merge logs and archive.
 4. **Readings history** for Cursor, Gemini CLI and Copilot on the Usage page; `LimitHistory` retention follows the setting.
 5. **Health hint** for `cleanupPeriodDays`.
 6. **Later, if wanted:** usage of API-key accounts from the provider's own usage API with the user's admin key (Anthropic, OpenAI), under the Benchmarks key rules (off until the key is saved, once a day, only that host). Endpoints to verify.

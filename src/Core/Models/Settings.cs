@@ -23,6 +23,10 @@ public class Settings
     public int VirtualListRows { get; set; }
     public int LimitsRefreshMinutes { get; set; }
     public List<string> LimitsEnabled { get; set; } = [];
+    /// <summary>Keep the counts of each day's usage (<see cref="Services.UsageArchive"/>).</summary>
+    public bool UsageArchiveEnabled { get; set; }
+    /// <summary>Days the archive keeps; 0 = every day.</summary>
+    public int UsageArchiveDays { get; set; }
     public bool TrayEnabled { get; set; }
     public bool StartAtLogin { get; set; }
     public bool WidgetEnabled { get; set; }

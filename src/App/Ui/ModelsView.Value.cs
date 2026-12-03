@@ -50,7 +50,8 @@ internal partial class ModelsView
         var defs = x.S.Defs.Where(d => x.ShownApps.Any(a => a.Id == d.Id)).ToList();
         var projects = x.S.Projects.ToList();
         var rows = _rows;
-        Busy.Into(host, "Reading your logs…", ct => UsedModels(UsageReport.Compute(defs, projects, DateTime.Today.AddDays(1 - UsedDays), ct)),
+        var archive = x.Archive;
+        Busy.Into(host, "Reading your logs…", ct => UsedModels(UsageReport.Compute(defs, projects, DateTime.Today.AddDays(1 - UsedDays), ct, archive)),
             used => Show(ModelValue.Build(rows, scores, used)));
         return Section("data_pie", title, host);
     }

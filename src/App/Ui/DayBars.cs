@@ -22,10 +22,18 @@ internal static class DayBars
     private const double ColumnWidth = 28;   // widest column
     private const double LabelWidth = 2 * ColumnWidth;   // a day label: wider than a narrow column, centered on it and overhanging into the unlabeled ones beside it
 
+    /// <summary>Over a day only the archive has.</summary>
+    internal const string KeptTip = "Kept by AI Stackprint: counts only, no prompts";
+
+    /// <summary>Under a chart that shows such days.</summary>
+    internal const string KeptNote = "Faded days are kept by AI Stackprint: the tool no longer has its logs of them, so only the counts remain (no prompts or file names).";
+    private const double KeptOpacity = 0.5;
+
     /// <param name="bars">One entry per day, in order: the parts (same order and count as <paramref name="keys"/>) and the tooltip text.</param>
     /// <param name="keys">Theme color key of each part.</param>
     /// <param name="money">The values are cost: the axis labels start with "$" and may have cents; otherwise they are token counts.</param>
-    public static Control Build(List<(DateOnly Day, double[] Parts, string Tip)> bars, string[] keys, bool money = false)
+    /// <param name="archived">Days drawn faded: they come from the usage archive, not from the logs.</param>
+    public static Control Build(List<(DateOnly Day, double[] Parts, string Tip)> bars, string[] keys, bool money = false, IReadOnlySet<DateOnly>? archived = null)
     {
         const double barHeight = 140;
         var axis = AxisScale.For(bars.Max(v => v.Parts.Sum()), whole: !money);
@@ -50,7 +58,8 @@ internal static class DayBars
             var stack = new StackPanel
             {
                 VerticalAlignment = VerticalAlignment.Bottom,
-                MaxWidth = ColumnWidth
+                MaxWidth = ColumnWidth,
+                Opacity = archived?.Contains(bars[i].Day) == true ? KeptOpacity : 1
             };
             for (var j = bars[i].Parts.Length - 1; j >= 0; j--)
             {

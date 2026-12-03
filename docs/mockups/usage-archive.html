@@ -1,0 +1,72 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Usage archive</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. The usage archive (docs/plan-usage-archive.md): 1 the Usage page's By day chart over 90 days with archived days marked,
+// 2 the readings view for apps with no usage files, 3 the Health item for Claude Code's cleanupPeriodDays and its confirm dialog, 4 Settings › Usage archive.
+// Not agreed; nothing is built.
+const C = t => t.name === "Light" ? { c1: "#1958BB", c2: "#994403" } : { c1: "#F7791A", c2: "#42ACFF" };
+const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+const hatch = (t, id, col) => `<pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="${col}" opacity=".45"/><line x1="0" y1="0" x2="0" y2="5" stroke="${t.card}" stroke-width="2"/></pattern>`;
+const key = (t, sw, s) => `<span style="display:inline-flex;align-items:center;gap:8px;margin-right:20px;font-size:12px;color:${t.muted}">${sw}${s}</span>`;
+const box12 = col => `<svg width="12" height="12"><rect width="12" height="12" rx="2" fill="${col}"/></svg>`;
+const seg = (t, items, on) => `<span style="display:inline-flex;border:1px solid ${t.line};border-radius:6px;overflow:hidden;font-size:12px">${items.map((s, i) =>
+  `<span style="padding:3px 12px;${i === on ? `background:${t.acc};color:${t.onAcc}` : `color:${t.text}`}">${s}</span>`).join("")}</span>`;
+
+// 1. By day over 90 days: stacked bars per app; the days the logs no longer cover come from the archive (hatched)
+function byDay(t) {
+  const c = C(t), W = 700, H = 170, L = 44, N = 90, LOGS = 30, bw = (W - L) / N, id = "h" + t.name;
+  const data = Array.from({ length: N }, (_, i) => { const w = (i % 7 === 5 || i % 7 === 6) ? .35 : 1; return [rnd() * 7 * w + .4, rnd() * 2.4 * w * (i > 63 ? 1 : 0.15)]; });
+  const max = 10, Y = v => 14 + (1 - v / max) * (H - 36);
+  const bars = data.map(([a, b], i) => {
+    const old = i < N - LOGS, x = L + i * bw + .6, w = bw - 1.4, f1 = old ? `url(#${id}1)` : c.c1, f2 = old ? `url(#${id}2)` : c.c2;
+    return `<rect x="${x}" y="${Y(a)}" width="${w}" height="${Y(0) - Y(a)}" fill="${f1}"/><rect x="${x}" y="${Y(a + b)}" width="${w}" height="${Y(a) - Y(a + b)}" fill="${f2}"/>`;
+  }).join("");
+  const grid = [0, 5, 10].map(v => `<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="${t.line}"/><text x="${L - 6}" y="${Y(v) + 3}" text-anchor="end" font-size="10" fill="${t.muted}">$${v}</text>`).join("");
+  const cut = L + (N - LOGS) * bw, ticks = [[0, "5 Sep"], [30, "5 Oct"], [60, "4 Nov"], [89, "3 Dec"]].map(([i, s]) =>
+    `<text x="${Math.min(L + i * bw + bw / 2, W - 14)}" y="${H - 4}" text-anchor="${i === 0 ? "start" : "middle"}" font-size="10" fill="${t.muted}">${s}</text>`).join("");
+  const br = (x1, x2, s, col) => `<path d="M${x1} 9v-4h${x2 - x1}v4" fill="none" stroke="${col}"/><text x="${(x1 + x2) / 2}" y="-2" text-anchor="middle" font-size="10.5" fill="${col}">${s}</text>`;
+  return `<div style="display:flex;align-items:center;margin-bottom:10px">${seg(t, ["7 days", "30 days", "90 days"], 2)}<span style="margin-left:18px;display:flex">${key(t, box12(c.c1), "Claude Code")}${key(t, box12(c.c2), "Codex CLI")}
+    ${key(t, `<svg width="12" height="12"><rect width="12" height="12" rx="2" fill="url(#${id}1)"/></svg>`, "Kept by AI Stackprint")}</span></div>
+    <svg width="${W}" height="${H + 14}" style="display:block;overflow:visible;margin-top:12px"><defs>${hatch(t, id + "1", c.c1)}${hatch(t, id + "2", c.c2)}</defs>
+    <g transform="translate(0 4)">${br(L + 2, cut - 3, "Kept by AI Stackprint · counts only", t.muted)}${br(cut + 3, W - 2, "From the logs", t.muted)}</g>
+    <g transform="translate(0 14)">${grid}${bars}<line x1="${cut}" x2="${cut}" y1="8" y2="${Y(0)}" stroke="${t.muted}" stroke-dasharray="2 4" opacity=".7"/>${ticks}</g></svg>`;
+}
+const screen1 = t => cap(t, `${t.name} · 1 Usage › By day over 90 days`) + card(t, "layers", "By day", tag(t, "Estimated cost", ""), byDay(t)) +
+  cap(t, "A new 90 days switch. Days the logs still cover are solid; older days come from the archive (hatched, with a label above): counts only, so the cost is priced again with today's prices. A day is never counted twice. Hover a hatched day: “Kept by AI Stackprint: counts only, no prompts”. Where it went, When you work and Every session use the archive the same way (projects and hours are kept).");
+
+// 2. Apps with no usage files: the highest percent of the plan seen each day, from the limit readings
+function readings(t, app, win, seed, shape) {
+  const c = C(t), W = 700, H = 96, L = 44, N = 30, bw = (W - L) / N, Y = v => 6 + (1 - v / 100) * (H - 22);
+  let v = seed; const d = Array.from({ length: N }, (_, i) => shape === "month" ? Math.min(100, 4 + i * 2.7 + rnd() * 6) : (i % 7 > 4 ? rnd() * 12 : 20 + rnd() * 70));
+  const bars = d.map((p, i) => `<rect x="${L + i * bw + 1}" y="${Y(p)}" width="${bw - 2.2}" height="${Y(0) - Y(p)}" fill="${c.c1}" opacity="${i === N - 1 ? 1 : .8}"/>`).join("");
+  const grid = [0, 50, 100].map(p => `<line x1="${L}" x2="${W}" y1="${Y(p)}" y2="${Y(p)}" stroke="${t.line}"/><text x="${L - 6}" y="${Y(p) + 3}" text-anchor="end" font-size="10" fill="${t.muted}">${p}%</text>`).join("");
+  return `<svg width="${W}" height="${H}" style="display:block">${grid}${bars}<text x="${L}" y="${H - 2}" font-size="10" fill="${t.muted}">3 Nov</text><text x="${W - 14}" y="${H - 2}" text-anchor="middle" font-size="10" fill="${t.muted}">3 Dec</text></svg>`;
+}
+const screen2 = t => cap(t, `${t.name} · 2 Usage › apps with no usage files`) + `<div style="display:grid;gap:12px">` +
+  card(t, "cpu", "Cursor", tag(t, "from limit readings", "") + tag(t, "Pro", ""), `<div style="font-size:12px;color:${t.muted};margin-bottom:8px">Highest percent of the monthly request limit seen each day · 38 readings kept</div>${readings(t, "Cursor", "month", 0, "month")}`) +
+  card(t, "sparkle", "Gemini CLI", tag(t, "from limit readings", ""), `<div style="font-size:12px;color:${t.muted};margin-bottom:8px">Highest percent of the daily quota seen each day · 61 readings kept</div>${readings(t, "Gemini", "day", 0, "day")}`) +
+  `</div>` + cap(t, "These apps keep no token counts on the machine, so the Usage page shows percent of plan per day instead of tokens and cost. Taken from the readings this app already saves while live limits are on (kept 90 days, like the archive). A day with no reading is empty; where the provider's answer also has counts (requests used of allowed), they show on hover.");
+
+// 3. Health item and its confirm dialog
+const screen3 = t => cap(t, `${t.name} · 3 Health › Claude Code deletes old transcripts`) +
+  card(t, "heart", "Health · Usage", tag(t, "1 warning", "warn"), `<div style="display:flex;gap:12px;align-items:flex-start;border-top:1px solid ${t.line};padding-top:12px">
+    <span style="color:${t.warnI};margin-top:2px">${ic("warn", 18, t.warnI)}</span><div style="flex:1"><div style="font-weight:600">Claude Code deletes transcripts older than 30 days</div>
+    <div style="font-size:13px;color:${t.muted};margin-top:4px">Its <span class="mono">cleanupPeriodDays</span> is at the default (30), so Claude Code removes older session files when it starts. AI Stackprint keeps the counts of those days (tokens, cost, projects) for 90 days; the conversations themselves are gone.
+    Raise it to 90 to keep the conversations as long as the counts.</div>
+    <div style="margin-top:10px;display:flex;gap:8px">${btn(t, "Set to 90 days", true)}${btn(t, "Open settings.json")}</div></div><span style="font-size:12px;color:${t.muted};white-space:nowrap">Claude Code · User</span></div>`) +
+  `<div style="margin-top:6px">${dialog(t, "Change Claude Code's settings?", `<div style="font-size:13px;color:${t.muted};margin-bottom:12px">Sets <span class="mono">cleanupPeriodDays</span> to 90 in your user settings. A backup is saved first, and the change is refused if the file changed since it was read.</div>` +
+    diff(t, "~/.claude/settings.json", [["", "{"], ["", '  "model": "opus",'], ["-", '  "theme": "dark"'], ["+", '  "theme": "dark",'], ["+", '  "cleanupPeriodDays": 90'], ["", "}"]]),
+    btn(t, "Cancel") + btn(t, "Save", true), 620)}</div>` +
+  cap(t, "Shown only while the setting is missing or under 90. Setting it to 0 is not offered: reports differ on what 0 does. Saved through the config editor path (backup, confirm, refused if the file changed).");
+
+// 4. Settings › Usage archive
+const row = (t, label, hint, right) => `<div style="display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid ${t.line}"><div style="flex:1"><div>${label}</div><div style="font-size:12px;color:${t.muted};margin-top:2px">${hint}</div></div>${right}</div>`;
+const screen4 = t => cap(t, `${t.name} · 4 Settings › Usage archive`) + card(t, "layers", "Usage archive", "", `<div style="font-size:13px;color:${t.muted};margin-bottom:6px">Keeps the counts of each day (tokens, replies, cost, project names, hours) so the Usage page still has them after a tool deletes its logs. No prompts, replies or file names. The files stay on this computer.</div>` +
+  row(t, "Keep usage counts", "Turning it off keeps what is already saved", sw(t, true)) +
+  row(t, "Keep for", "Older days are deleted, a month at a time", `<span class="input" style="border-color:${t.line};padding:5px 12px;font-size:13px;gap:20px">90 days${ic("down", 13, t.muted)}</span>`) +
+  row(t, "Saved now", "<span class='mono'>~/.ai-stackprint/usage</span> · 5 Sep to 3 Dec · Claude Code, Codex CLI", `<span style="font-weight:600">0.9 MB</span>`) +
+  row(t, "Limit readings", "<span class='mono'>~/.ai-stackprint/cache/limits</span> · follow the same number of days", `<span style="font-weight:600">2.4 MB</span>`) +
+  `<div style="display:flex;gap:8px;margin-top:6px;padding-top:12px;border-top:1px solid ${t.line}">${btn(t, "Open folder")}${btn(t, "Clear the archive…")}<span style="margin-left:auto;font-size:12px;color:${t.muted};align-self:center">Included in Settings › Export (tick “Usage archive”)</span></div>`) +
+  cap(t, "On by default, 90 days. Options for Keep for: 30, 60, 90, 180 days, 1 year, Always. Clear the archive asks first and moves the files to the Recycle Bin. Export and import include the archive after a preview; import backs up to backups/import-… first.");
+
+page(t => [screen1, screen2, screen3, screen4].map(f => `<div style="margin-bottom:18px">${f(t)}</div>`).join(""), 780);
+</script></body></html>

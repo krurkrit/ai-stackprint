@@ -79,6 +79,7 @@ internal partial class MainWindow : Window
             Browse = Browse,
             OpenSession = OpenSession,
             Limits = host?.Limits ?? new LimitsService(() => _s.Settings),
+            Archive = host?.Archive ?? UsageArchive.Default(() => _s.Settings),
             Host = host
         };
         _skills = new LibraryView(_x, "Skill");

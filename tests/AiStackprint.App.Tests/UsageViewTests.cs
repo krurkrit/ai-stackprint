@@ -110,4 +110,26 @@ public sealed class UsageViewTests : IDisposable
         Assert.Equal(("demo", file), opened);
         w.Close();
     }
+
+    [AvaloniaFact]
+    public void A_day_the_logs_lost_comes_from_the_archive_and_is_marked()
+    {
+        var t = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
+        File.WriteAllText(Path.Combine(_tmp, "s.jsonl"), $"{{\"type\":\"assistant\",\"timestamp\":\"{t}\",\"cwd\":\"/w/p\",\"message\":{{\"id\":\"m1\",\"model\":\"x-model\",\"usage\":{{\"input_tokens\":1500,\"output_tokens\":500}},\"content\":[]}}}}\n");
+        var def = new AppDefinition { Id = "demo", Name = "Demo App", Logs = { new LogSource { Path = _tmp, Pattern = "*.jsonl", Format = "claude-session" } } };
+        var kept = DateOnly.FromDateTime(DateTime.Today.AddDays(-5));
+        var archive = new Services.UsageArchive(Path.Combine(_tmp, "archive"), () => 90);
+        archive.Save("demo", new Services.UsageResult([new(kept, "x-model", "p", 700, 300, 0, 0, 0, 4, 0)], 1, 1, false));   // a day the tool deleted
+        var s = new AppState { Defs = [def], Apps = [new AppInfo("demo", "Demo App", "agent", null, true, null)] };
+        var w = new Window { Width = 1200, Height = 900 };
+        var x = new Ctx(s, w, _ => { }, () => { }) { Archive = archive };
+        w.Content = new UsageView(x).Build();
+        w.Show();
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("By app"));
+
+        Assert.Contains(DayBars.KeptNote, Ui.Texts(w));
+        Assert.Contains(w.GetVisualDescendants().OfType<Grid>(), g => ToolTip.GetTip(g) is string tip && tip.StartsWith(kept.ToString("yyyy-MM-dd"), StringComparison.Ordinal) && tip.Contains(DayBars.KeptTip, StringComparison.Ordinal));
+        Assert.Contains("Demo App", Ui.Texts(w));
+        w.Close();
+    }
 }

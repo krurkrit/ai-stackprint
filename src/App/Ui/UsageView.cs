@@ -11,7 +11,7 @@ using static AiStackprint.Ui.W;
 namespace AiStackprint.Ui;
 
 /// <summary>
-/// Usage page: tokens and estimated cost across every app with readable logs (<see cref="UsageReport"/>) for the last 7 or 30 days: totals, a per-day chart stacked by app,
+/// Usage page: tokens and estimated cost across every app with readable logs (<see cref="UsageReport"/>) for the last 7, 30 or 90 days: totals, a per-day chart stacked by app,
 /// a table by app (a row opens the app page) and by model. Read in the background once per scan and period.
 /// </summary>
 internal partial class UsageView(Ctx x)
@@ -46,7 +46,7 @@ internal partial class UsageView(Ctx x)
             var defs = x.S.Defs.Where(d => x.ShownApps.Any(a => a.Id == d.Id)).ToList();
             var projects = x.S.Projects.ToList();
             var since = DateTime.Today.AddDays(1 - _days);
-            Busy.Into(_host, "Calculating usage from the logs…", ct => UsageReport.Compute(defs, projects, since, ct), r =>
+            Busy.Into(_host, "Calculating usage from the logs…", ct => UsageReport.Compute(defs, projects, since, ct, x.Archive), r =>
             {
                 _last = r;
                 return Show(r);
@@ -58,16 +58,16 @@ internal partial class UsageView(Ctx x)
 
     /// <summary>
     /// The per-day chart's card, laid out like an app's limit chart on Usage › app: the legend (or what there is to say) with the period switch
-    /// (30 or 7 days, 30 at first) at the left of the same line, then the bars.
+    /// (90, 30 or 7 days, 30 at first) at the left of the same line, then the bars.
     /// </summary>
-    private Border Days(Control legend, Control? bars = null)
+    private Border Days(Control legend, Control? bars = null, bool kept = false)
     {
         var sp = new StackPanel
         {
             Spacing = Space.L,
             Children =
             {
-                LegendRow(legend, Segmented([("30 days", "30"), ("7 days", "7")], _days.ToString(), v =>
+                LegendRow(legend, Segmented([("90 days", "90"), ("30 days", "30"), ("7 days", "7")], _days.ToString(), v =>
                 {
                     _days = int.Parse(v);
                     x.Refresh();
@@ -77,6 +77,11 @@ internal partial class UsageView(Ctx x)
         if (bars != null)
         {
             sp.Children.Add(bars);
+        }
+
+        if (kept)
+        {
+            sp.Children.Add(Txt(DayBars.KeptNote, TextSize.Caption, false, Muted));
         }
 
         return Section("board", "By day", sp);
@@ -130,11 +135,13 @@ internal partial class UsageView(Ctx x)
         }
 
         var bars = new List<(DateOnly Day, double[] Parts, string Tip)>();
+        var kept = new HashSet<DateOnly>();   // days only the archive has (see UsageArchive)
         var today = DateOnly.FromDateTime(DateTime.Today);
         for (var d = today.AddDays(1 - _days); d <= today; d = d.AddDays(1))
         {
             var parts = new double[series.Length];
             var lines = new List<string>();
+            bool fromLogs = false, fromArchive = false;
             for (var i = 0; i < apps.Count; i++)
             {
                 var t = apps[i].Result.Buckets.Where(b => b.Day == d).Sum(b => b.Input + b.Output + b.CacheWrite);
@@ -142,13 +149,22 @@ internal partial class UsageView(Ctx x)
                 if (t > 0)
                 {
                     lines.Add($"{apps[i].App.Name} {UsageCard.Fmt(t)}");
+                    var archived = apps[i].Result.Archived?.Contains(d) == true;
+                    fromArchive |= archived;
+                    fromLogs |= !archived;
                 }
+            }
+
+            if (fromArchive && !fromLogs)
+            {
+                kept.Add(d);
+                lines.Add(DayBars.KeptTip);
             }
 
             bars.Add((d, parts, d.ToString("yyyy-MM-dd") + (lines.Count > 0 ? "\n" + string.Join("\n", lines) : "\nNo usage")));
         }
 
-        var chart = bars.Max(b => b.Parts.Sum()) > 0 ? Days(legend, DayBars.Build(bars, series)) : Days(Txt("No tokens in this period.", TextSize.Small, false, Muted));
+        var chart = bars.Max(b => b.Parts.Sum()) > 0 ? Days(legend, DayBars.Build(bars, series, archived: kept), kept.Count > 0) : Days(Txt("No tokens in this period.", TextSize.Small, false, Muted));
 
         var appRows = apps.Select(a => new TableRow(
         [

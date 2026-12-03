@@ -1,0 +1,197 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace AiStackprint.Services;
+
+/// <summary>What the archive holds for one app: usage buckets, tokens per hour and sessions, each of the days it keeps.</summary>
+public sealed record ArchiveData(List<UsageBucket> Buckets, List<HourUse> Hours, List<SessionUse> Spans)
+{
+    public static ArchiveData Empty => new([], [], []);
+}
+
+/// <summary>
+/// The usage of past days, kept by the app so the Usage page does not lose a day when the tool deletes its logs (Claude Code removes
+/// transcripts older than 30 days). One file per month in <c>usage/YYYY-MM.jsonl</c>, one <c>{t, app, v}</c> per line: <c>b</c> a bucket
+/// (day, model, project, price split, token counts), <c>h</c> the tokens of an hour, <c>s</c> a session (without the log file's path).
+/// Counts only: no prompts, replies or file names. <see cref="Save"/> replaces the rows of a day with the logs' when those hold at least as
+/// many replies as the archive (a day half-deleted by the tool keeps the archive's rows); days older than the retention are deleted.
+/// Month files are written whole, to a temporary file first. A line that cannot be read is skipped. See <see cref="Merge"/>.
+/// </summary>
+public sealed partial class UsageArchive(string folder, Func<int>? retentionDays = null, Func<DateTime>? clock = null, Func<bool>? enabled = null)
+{
+    private static readonly JsonSerializerOptions _json = new(JsonSerializerDefaults.Web) { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault };
+    private readonly Func<DateTime> _clock = clock ?? (() => DateTime.Now);
+    private readonly Lock _lock = new();
+    private Dictionary<string, ArchiveData>? _apps;
+
+    private sealed record Line<TRow>([property: JsonPropertyName("t")] string Kind, string App, TRow V);
+
+    /// <summary>The archive in <c>~/.ai-stackprint/usage</c>, as the settings say (read each time: a changed setting counts at once).</summary>
+    public static UsageArchive Default(Func<Models.Settings> settings) =>
+        new(Path.Combine(DataFolder.Root, "usage"), () => settings().UsageArchiveDays, null, () => settings().UsageArchiveEnabled);
+
+    /// <summary>Days kept: 0 = every day, never deleted.</summary>
+    public int RetentionDays => Math.Max(0, retentionDays?.Invoke() ?? DefaultDays);
+
+    public const int DefaultDays = 90;
+
+    /// <summary>The files (one per month), for the size and for removing them.</summary>
+    public IReadOnlyList<string> Files() => Directory.Exists(folder) ? [.. Directory.GetFiles(folder, "*.jsonl").Order()] : [];
+
+    /// <summary>Their size in bytes.</summary>
+    public long Bytes() => Files().Sum(f => new FileInfo(f).Length);
+
+    /// <summary>The first and last day kept for the app, or null when it has none.</summary>
+    public (DateOnly First, DateOnly Last)? Span(string appId)
+    {
+        lock (_lock)
+        {
+            var days = Days(Apps().GetValueOrDefault(appId));
+            return days.Count == 0 ? null : (days.Min(), days.Max());
+        }
+    }
+
+    /// <summary>An app's rows from <paramref name="from"/> to <paramref name="to"/> (both included).</summary>
+    public ArchiveData Read(string appId, DateOnly from, DateOnly to)
+    {
+        lock (_lock)
+        {
+            var d = Apps().GetValueOrDefault(appId) ?? ArchiveData.Empty;
+            return new([.. d.Buckets.Where(b => b.Day >= from && b.Day <= to)], [.. d.Hours.Where(h => h.Day >= from && h.Day <= to)],
+                [.. d.Spans.Where(s => DateOnly.FromDateTime(s.Start) >= from && DateOnly.FromDateTime(s.Start) <= to)]);
+        }
+    }
+
+    /// <summary>
+    /// Keeps the days of <paramref name="read"/> (a usage read of the app's logs) that are inside the retention, and deletes the days past it.
+    /// A day already kept is replaced only when the logs hold at least as many replies for it.
+    /// </summary>
+    public void Save(string appId, UsageResult read, DateTime? now = null)
+    {
+        lock (_lock)
+        {
+            var apps = Apps();
+            var d = apps.GetValueOrDefault(appId) ?? ArchiveData.Empty;
+            var today = DateOnly.FromDateTime(now ?? _clock());
+            var changed = new HashSet<DateOnly>();
+            var days = read.Buckets.Where(b => b.Day <= today && InRetention(b.Day, today)).GroupBy(b => b.Day);
+            foreach (var day in days)
+            {
+                if (day.Sum(b => b.Messages) < d.Buckets.Where(b => b.Day == day.Key).Sum(b => b.Messages))
+                {
+                    continue;   // the logs lost part of this day: the archive has more
+                }
+
+                var hours = (read.Hours ?? []).Where(h => h.Day == day.Key).ToList();
+                var spans = (read.Spans ?? []).Where(s => DateOnly.FromDateTime(s.Start) == day.Key).Select(s => s with { Path = "" }).ToList();
+                if (d.Buckets.Where(b => b.Day == day.Key).ToHashSet().SetEquals(day) && d.Hours.Where(h => h.Day == day.Key).ToHashSet().SetEquals(hours)
+                    && d.Spans.Where(s => DateOnly.FromDateTime(s.Start) == day.Key).ToHashSet().SetEquals(spans))
+                {
+                    continue;   // nothing new: the file is not written again
+                }
+
+                d.Buckets.RemoveAll(b => b.Day == day.Key);
+                d.Hours.RemoveAll(h => h.Day == day.Key);
+                d.Spans.RemoveAll(s => DateOnly.FromDateTime(s.Start) == day.Key);
+                d.Buckets.AddRange(day);
+                d.Hours.AddRange(hours);
+                d.Spans.AddRange(spans);
+                changed.Add(day.Key);
+            }
+
+            apps[appId] = d;
+            Write(apps, changed.Select(Month).Concat(Drop(apps, today)).ToHashSet());
+        }
+    }
+
+    /// <summary>Deletes the days past the retention (the app calls it after a setting change; <see cref="Save"/> does it too).</summary>
+    public void Trim(DateTime? now = null)
+    {
+        lock (_lock)
+        {
+            var apps = Apps();
+            Write(apps, Drop(apps, DateOnly.FromDateTime(now ?? _clock())).ToHashSet());
+        }
+    }
+
+    private bool InRetention(DateOnly day, DateOnly today) => RetentionDays <= 0 || day > today.AddDays(-RetentionDays);
+
+    /// <summary>Removes the rows past the retention from memory; the months they were in.</summary>
+    private List<string> Drop(Dictionary<string, ArchiveData> apps, DateOnly today)
+    {
+        var months = new List<string>();
+        foreach (var d in apps.Values)
+        {
+            foreach (var day in Days(d).Where(x => !InRetention(x, today)).ToList())
+            {
+                d.Buckets.RemoveAll(b => b.Day == day);
+                d.Hours.RemoveAll(h => h.Day == day);
+                d.Spans.RemoveAll(s => DateOnly.FromDateTime(s.Start) == day);
+                months.Add(Month(day));
+            }
+        }
+
+        return months;
+    }
+
+    private static HashSet<DateOnly> Days(ArchiveData? d) => d == null ? [] : [.. d.Buckets.Select(b => b.Day), .. d.Hours.Select(h => h.Day), .. d.Spans.Select(s => DateOnly.FromDateTime(s.Start))];
+
+    private static string Month(DateOnly day) => day.ToString("yyyy-MM", CultureInfo.InvariantCulture);
+
+    private Dictionary<string, ArchiveData> Apps()
+    {
+        if (_apps != null)
+        {
+            return _apps;
+        }
+
+        _apps = [];
+        foreach (var file in Files())
+        {
+            foreach (var (kind, app, v) in ReadLines(file))
+            {
+                if (!_apps.TryGetValue(app, out var d))
+                {
+                    _apps[app] = d = ArchiveData.Empty;
+                }
+
+                switch (kind)
+                {
+                    case "b" when v.Deserialize<UsageBucket>(_json) is { } b: d.Buckets.Add(b); break;
+                    case "h" when v.Deserialize<HourUse>(_json) is { } h: d.Hours.Add(h); break;
+                    case "s" when v.Deserialize<SessionUse>(_json) is { } s: d.Spans.Add(s); break;
+                }
+            }
+        }
+
+        return _apps;
+    }
+
+    private static IEnumerable<(string Kind, string App, JsonElement V)> ReadLines(string file)
+    {
+        var lines = new List<(string, string, JsonElement)>();
+        try
+        {
+            foreach (var text in File.ReadLines(file))
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(text);
+                    var r = doc.RootElement;
+                    if (r.TryGetProperty("t", out var t) && r.TryGetProperty("app", out var a) && r.TryGetProperty("v", out var v) && t.GetString() is { } k && a.GetString() is { } app)
+                    {
+                        lines.Add((k, app, v.Clone()));
+                    }
+                }
+                catch (JsonException) { }   // a line cut short or not ours: the others are kept
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+
+        return lines;
+    }
+}

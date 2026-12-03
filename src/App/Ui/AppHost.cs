@@ -27,6 +27,7 @@ internal sealed partial class AppHost
 
     public AppState S { get; } = new();
     public LimitsService Limits { get; }
+    public UsageArchive Archive { get; }
     public LimitsTimer Timer { get; }
     public bool Quitting { get; private set; }
 
@@ -49,6 +50,7 @@ internal sealed partial class AppHost
         S.Use(AppCatalog.Read());
         Theme.Appearance(Application.Current!, S.Settings);
         Limits = new LimitsService(() => S.Settings);
+        Archive = UsageArchive.Default(() => S.Settings);
         Timer = new LimitsTimer(Limits, () => LimitsTimer.Apps(S, Limits.Enabled), () => S.Projects, Paused);
         Timer.Changed += Changed;
     }

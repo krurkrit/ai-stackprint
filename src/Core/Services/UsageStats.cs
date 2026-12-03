@@ -35,7 +35,8 @@ public record UsageLive(List<LimitSample> Limits, WindowUse Last5h, WindowUse La
 /// <param name="Sessions">Files with usage in the period.</param>
 /// <param name="Files">Log files that have a usage parser.</param>
 /// <param name="Capped">Some file was longer than the part that is read.</param>
-public record UsageResult(List<UsageBucket> Buckets, int Sessions, int Files, bool Capped, UsageLive? Live = null, List<HourUse>? Hours = null, List<SessionUse>? Spans = null);
+/// <param name="Archived">Days whose rows come from the <see cref="UsageArchive"/> (the tool deleted its logs of them), or null.</param>
+public record UsageResult(List<UsageBucket> Buckets, int Sessions, int Files, bool Capped, UsageLive? Live = null, List<HourUse>? Hours = null, List<SessionUse>? Spans = null, IReadOnlySet<DateOnly>? Archived = null);
 
 /// <summary>Usage per app from session logs. Buckets per file are cached by path + size + time, so re-opening is instant and the cache stays small.</summary>
 public static partial class UsageStats

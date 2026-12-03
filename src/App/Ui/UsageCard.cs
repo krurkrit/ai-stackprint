@@ -80,7 +80,13 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
                     files = [.. files.Where(f => (f.Account ?? "Default") == prefs.Account)];
                 }
 
-                return (UsageStats.Compute(files, since, cts.Token), UsageStats.Live(files, DateTime.Now, cts.Token), names);
+                var read = UsageStats.Compute(files, since, cts.Token);
+                if (prefs.Account == "" || !names.Contains(prefs.Account))
+                {
+                    read = x.Archive?.Apply(d.Id, read, since) ?? read;   // the archive has no accounts: only a read of all of them is kept and added to
+                }
+
+                return (read, UsageStats.Live(files, DateTime.Now, cts.Token), names);
             }, cts.Token);
             if (cts.IsCancellationRequested)
             {

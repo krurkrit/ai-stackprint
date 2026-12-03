@@ -33,13 +33,15 @@ public record AppUsage(AppDefinition App, UsageResult Result)
 public static class UsageReport
 {
     /// <param name="since">Only usage from this day on; DateTime.MinValue = all.</param>
-    public static List<AppUsage> Compute(IEnumerable<AppDefinition> defs, IReadOnlyList<string> projects, DateTime since, CancellationToken ct)
+    /// <param name="archive">Keeps each app's days and adds the days its logs no longer hold; null = the logs only.</param>
+    public static List<AppUsage> Compute(IEnumerable<AppDefinition> defs, IReadOnlyList<string> projects, DateTime since, CancellationToken ct, UsageArchive? archive = null)
     {
         var res = new List<AppUsage>();
         foreach (var d in defs.Where(UsageStats.Supports))
         {
             ct.ThrowIfCancellationRequested();
             var r = UsageStats.Compute(LogReader.Find(d, projects, usage: true), since, ct);
+            r = archive?.Apply(d.Id, r, since) ?? r;
             if (r.Buckets.Count > 0)
             {
                 res.Add(new(d, r));
