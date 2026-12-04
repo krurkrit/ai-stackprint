@@ -128,7 +128,7 @@ internal static partial class DashboardView
     private static Border HealthPending(Ctx x)
     {
         // The same stack as the finished tile (number, bar, legend line), so the card keeps its size when the count arrives
-        var card = Section("heart_pulse", "Health", new StackPanel
+        var card = Section("stethoscope", "Health", new StackPanel
         {
             Spacing = Space.L,
             Children =

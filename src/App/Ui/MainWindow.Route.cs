@@ -202,7 +202,7 @@ internal partial class MainWindow
         nav.Children.Add(Go("brain_circuit", "Models", "Models"));
         nav.Children.Add(Go("document_text", "Logs", "Logs"));
         var warnings = _s.HealthReady ? _s.AllHealth.Count(h => h.Finding.Warning) : 0;   // no count until the projects are checked: it would be too low
-        nav.Children.Add(Go("heart_pulse", warnings > 0 && _navOpen ? $"Health · {warnings}" : "Health", "Health"));
+        nav.Children.Add(Go("stethoscope", warnings > 0 && _navOpen ? $"Health · {warnings}" : "Health", "Health"));
         nav.Children.Add(Section("PROJECTS"));
         foreach (var p in _s.Projects)
         {

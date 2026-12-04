@@ -37,7 +37,7 @@ internal static partial class LimitsView
 
         Render();
         var refresh = IconBtn("arrow_sync", "Refresh now (at most once a minute)", () => x.Limits.Request(d, x.S.Projects, force: true));
-        var card = Section("data_pie", "Plan & limits", host, refresh);
+        var card = Section("top_speed", "Plan & limits", host, refresh);
         card.AttachedToVisualTree += (_, _) =>
         {
             MainWindow.LimitsChanged += Render;

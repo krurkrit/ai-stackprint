@@ -47,7 +47,7 @@ internal static partial class DashboardView
             Tile("puzzle_piece", "Plugins", Count(x, "Plugin").ToString("N0"), () => x.Go("Plugin"), ByLevel(x, "Plugin")),
             Tile("sparkle", "Skills", Count(x, "Skill").ToString("N0"), () => x.Go("Skill"), ByInvoked(x)),
             Tile("server", "Servers", s.Mcp.Count.ToString("N0"), () => x.Go("Mcp"), Ranked([.. Levels.Order.Select(l => (l, s.Mcp.Count(m => m.Level == l)))])),
-            s.HealthReady ? Tile("heart_pulse", "Health", warn.ToString("N0"), () => x.Go("Health"), ("Warnings", warn, WarningMark), ("Guidelines", all.Count - warn, ChartKey(1))) : HealthPending(x)
+            s.HealthReady ? Tile("stethoscope", "Health", warn.ToString("N0"), () => x.Go("Health"), ("Warnings", warn, WarningMark), ("Guidelines", all.Count - warn, ChartKey(1))) : HealthPending(x)
         };
         var radar = Categories(apps, () => x.Go("Apps"));
         Grid.SetRowSpan(radar, 2);

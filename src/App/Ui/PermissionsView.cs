@@ -56,7 +56,7 @@ internal class PermissionsView(Ctx x)
     {
         var all = x.S.Permissions;
         var head = Head();
-        var health = Btn("Open in Health", () => x.Go("Health"), icon: "heart_pulse");
+        var health = Btn("Open in Health", () => x.Go("Health"), icon: "stethoscope");
         DockPanel.SetDock(health, Dock.Right);
         head.Children.Add(health);
         head.Children.Add(H1("Permissions"));

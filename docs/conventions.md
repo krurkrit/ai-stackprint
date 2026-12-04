@@ -10,7 +10,7 @@ Short, checkable rules the user has asked for. Follow them in any new list, card
 | Routes (`MainWindow.Go`) | `Dashboard`, `Apps`, `Plugin`, `Skill`, `Part`, `Mcp`, `Hooks`, `Permissions`, `Usage`, `Models`, `Logs`, `Health`, `Settings`, `App:<id>`, `Project:<path>` |
 | Pair order | "Plugins and skills" (cards, charts, text). Never "Skills and plugins" |
 | Servers | MCP and LSP together; the Type filter says MCP / LSP |
-| Dashboard Health tile and menu icon | `heart_pulse`; Usage = `data_pie`; Commands = `prompt`; Agents = `bot` |
+| Dashboard Health tile and menu icon | `stethoscope`; Usage = `data_pie`; Usage limits = `top_speed`; Tray = `tray`; Commands = `prompt`; Agents = `bot` |
 | Capital letters | "Plugins and skills by author" |
 
 ## Lists (tables)

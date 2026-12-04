@@ -99,7 +99,7 @@ internal static partial class LimitsView
             };
             return new TableRow([AppName(d.Logo, d.Category, d.Name), Txt(LimitProviders.Find(d.Limits)!.Host, TextSize.Small, false, Muted), sw]);
         });
-        return Section("data_pie", "Usage limits", new StackPanel
+        return Section("top_speed", "Usage limits", new StackPanel
         {
             Spacing = Space.L,
             Children =

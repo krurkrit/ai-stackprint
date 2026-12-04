@@ -23,7 +23,7 @@ internal class SettingsView(Ctx x)
         ("Tray", "tray"),
         ("Updates", "arrow_sync"),
         ("Usage archive", "archive"),
-        ("Usage limits", "data_pie")
+        ("Usage limits", "top_speed")
     ];
 
     /// <summary>One subpage (<see cref="Pages"/> or "About").</summary>

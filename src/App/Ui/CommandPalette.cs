@@ -100,7 +100,7 @@ internal class CommandPalette(Ctx x, Panel layer, Action<string> go)
         {
             new("board", "Dashboard", "Page", () => go("Dashboard")), new("apps", "Apps", "Page", () => go("Apps")),
             new("puzzle_piece", "Plugins", "Page", () => go("Plugin")), new("sparkle", "Skills", "Page", () => go("Skill")), new("prompt", "Commands", "Page", () => go("Command")), new("bot", "Agents", "Page", () => go("Agent")), new("server", "Servers", "Page", () => go("Mcp")), new("flash", "Hooks", "Page", () => go("Hooks")), new("shield", "Permissions", "Page", () => go("Permissions")), new("data_pie", "Usage", "Page", () => go("Usage")), new("brain_circuit", "Models", "Page", () => go("Models")),
-            new("document_text", "Logs", "Page", () => go("Logs")), new("heart_pulse", "Health", "Page", () => go("Health")), new("settings", "Settings", "Page", () => go("Settings")),
+            new("document_text", "Logs", "Page", () => go("Logs")), new("stethoscope", "Health", "Page", () => go("Health")), new("settings", "Settings", "Page", () => go("Settings")),
             new("scan_text", "Rescan", "Action", x.Rescan), new("folder_add", "Add project folder", "Action", x.AddProject), new("add", "Add app", "Action", x.AddApp),
         };
         foreach (var a in x.ShownApps.OrderBy(a => a.Name))
