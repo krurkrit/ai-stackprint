@@ -12,7 +12,7 @@ namespace AiStackprint.Ui;
 internal static partial class DashboardView
 {
     /// <summary>
-    /// "App toolkits": which app has how many plugins, skills, commands, agents and servers (<see cref="AppToolkit"/> drawn by <see cref="FlowChart"/>).
+    /// "Apps": which app has how many plugins, skills, commands, agents and servers (<see cref="AppToolkit"/> drawn by <see cref="FlowChart"/>).
     /// Null when there is nothing to show, so the page has no empty card.
     /// </summary>
     internal static Control? AppToolkits(Ctx x)
@@ -23,14 +23,9 @@ internal static partial class DashboardView
             return null;
         }
 
-        var key = new WrapPanel();
-        foreach (var k in flow.Kinds)
-        {
-            key.Children.Add(DotText(k.Name, FlowChart.KindKey(k.Id!)).With(t => t.Margin = new Avalonia.Thickness(0, 0, Space.XL, Space.S)));
-        }
-
-        var body = new StackPanel { Spacing = Space.M, Children = { key, Motion.Grow(new FlowChart(flow, r => Open(x, flow, r)), "toolkit:" + string.Join(",", flow.Ribbons.Select(r => $"{r.AppIndex}{r.Kind}{r.Count}"))) } };
-        return Section("flow", "App toolkits", body);
+        var key = flow.Kinds.Select(k => (Control)DotText(k.Name, FlowChart.KindKey(k.Id!))).ToArray();   // the legend, top right
+        var chart = Motion.Grow(new FlowChart(flow, r => Open(x, flow, r)), "toolkit:" + string.Join(",", flow.Ribbons.Select(r => $"{r.AppIndex}{r.Kind}{r.Count}")));
+        return Section("apps", "Apps", chart, key);
     }
 
     /// <summary>A ribbon opens the list of its kind for its app; the "Others" ribbons and the servers open the whole list.</summary>

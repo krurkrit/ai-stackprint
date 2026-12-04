@@ -24,7 +24,7 @@ One chart that shows, at a glance, how many plugins, skills, commands, agents an
   - ribbons as cubic Bézier bands (`StreamGeometry`), filled with the kind's chart color (`ChartKey(n)`, order fixed by kind, not by size) at low opacity; hover raises the ribbon to full opacity and dims the others;
   - height follows the total (min and max from `Tokens.cs`), so a machine with 20 items and one with 500 both read well; a ribbon thinner than 1 px is drawn at 1 px;
   - tooltip: "Claude Code → Skills: 84"; click: `x.Go(kind)` with the app filter set to that app.
-- **Place**: a full-width Dashboard card "App toolkits" (`W.Section`), under the stat tiles, above "Plugins by app".  "Plugins by app" and "Skills by app" stay (decided 2026-12-04).
+- **Place**: a full-width Dashboard card "Apps" (`W.Section`), under the stat tiles, above "Plugins by app".  "Plugins by app" and "Skills by app" stay (decided 2026-12-04).
 - **Empty and small**: no rows → the card is not shown; a single app → still drawn (one fan from one node).
 - **Motion**: ribbons grow from the left the first time the numbers show (`Motion`), like the bars elsewhere.
 
@@ -34,6 +34,6 @@ One chart that shows, at a glance, how many plugins, skills, commands, agents an
 3. **Polish (optional)**: a Level switch on the card (All, System, Local, Project, User) that recounts the ribbons; keyboard focus on ribbons (Tab, Enter opens the list).
 
 ## Open questions
-- ~~Replace "Plugins by app" and "Skills by app", or keep them?~~ Decided 2026-12-04: keep both; "App toolkits" is added above them.
+- ~~Replace "Plugins by app" and "Skills by app", or keep them?~~ Decided 2026-12-04: keep both; "Apps" is added above them.
 - ~~Count hooks too (a sixth kind)?~~ Decided: no; the chart keeps to what the list pages call items (`decisions.md` › Dashboard).
 - ~~App logos on the nodes?~~ Decided: names only.

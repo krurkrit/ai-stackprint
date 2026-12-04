@@ -5,7 +5,7 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <summary>What the "App toolkits" chart draws: apps on the left, kinds (plugins, skills, commands, agents, servers) on the right, a ribbon per app and kind.</summary>
+/// <summary>What the "Apps" chart draws: apps on the left, kinds (plugins, skills, commands, agents, servers) on the right, a ribbon per app and kind.</summary>
 public sealed record AppToolkit(IReadOnlyList<ToolkitNode> Apps, IReadOnlyList<ToolkitNode> Kinds, IReadOnlyList<ToolkitRibbon> Ribbons)
 {
     /// <summary>Kind keys in the order they are drawn; the first four are <see cref="Item.Kind"/> values, the last one is MCP and LSP servers.</summary>

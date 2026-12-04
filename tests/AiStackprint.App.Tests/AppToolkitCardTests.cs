@@ -44,14 +44,13 @@ public sealed class AppToolkitCardTests
     }
 
     [AvaloniaFact]
-    public void The_dashboard_has_a_Your_stack_card_when_there_is_something_to_show_and_none_when_there_is_not()
+    public void The_dashboard_has_an_Apps_card_when_there_is_something_to_show_and_none_when_there_is_not()
     {
         var with = Show(DashboardView.Build(new Ctx(State(true), new Window(), _ => { }, () => { })));
-        Assert.Contains("App toolkits", Ui.Texts(with));
         Assert.Single(with.GetVisualDescendants().OfType<FlowChart>());
 
         var without = Show(DashboardView.Build(new Ctx(State(false), new Window(), _ => { }, () => { })));
-        Assert.DoesNotContain("App toolkits", Ui.Texts(without));
+        Assert.Empty(without.GetVisualDescendants().OfType<FlowChart>());
     }
 
     [AvaloniaFact]

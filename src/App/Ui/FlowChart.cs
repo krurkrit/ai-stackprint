@@ -13,7 +13,7 @@ using Avalonia.Media;
 namespace AiStackprint.Ui;
 
 /// <summary>
-/// The "App toolkits" chart (<see cref="AppToolkit"/>): an app on the left per node, a kind on the right per node, and between them a ribbon
+/// The "Apps" chart (<see cref="AppToolkit"/>): an app on the left per node, a kind on the right per node, and between them a ribbon
 /// per app and kind whose width is the count. A ribbon under the pointer comes to full color, the others dim, and a tip says what it is;
 /// a click opens the list of that kind for that app.
 /// </summary>
@@ -37,7 +37,7 @@ internal sealed class FlowChart : Control
         ClipToBounds = false;
         Focusable = true;
         ActualThemeVariantChanged += (_, _) => InvalidateVisual();
-        Avalonia.Automation.AutomationProperties.SetName(this, $"App toolkits: {flow.Apps.Sum(a => a.Count)} items in {flow.Apps.Count} app nodes");
+        Avalonia.Automation.AutomationProperties.SetName(this, $"Apps: {flow.Apps.Sum(a => a.Count)} items in {flow.Apps.Count} app nodes");
     }
 
     /// <summary>The ribbon's text: "Claude Code → Skills: 84".</summary>
