@@ -1,6 +1,6 @@
 # Plan: App toolkit (apps → what they have, in one chart)
 
-Written 2026-12-03; phases 1 and 2 built 2026-12-04 (ribbons grow in the first time, like the bars). Chosen from three ideas (rings, flow, dot print) shown in chat on 2026-12-03. Delete this file when the last phase is merged.
+Written 2026-12-03; phases 1 and 2 built 2026-12-04 (ribbons grow in the first time, like the bars). Chosen from three ideas (rings, flow, dot print) shown in chat on 2026-12-03. Only the optional phase 3 is left. Delete this file when it is built or dropped.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated (`architecture.md` file map, `feature-map.md` row, `decisions.md` › Dashboard).
 
@@ -35,5 +35,5 @@ One chart that shows, at a glance, how many plugins, skills, commands, agents an
 
 ## Open questions
 - ~~Replace "Plugins by app" and "Skills by app", or keep them?~~ Decided 2026-12-04: keep both; "App toolkits" is added above them.
-- Count hooks too (a sixth kind), or keep the chart to what the list pages call items?
-- Show the app's logo on its node (from `logos.json`) or the name only?
+- ~~Count hooks too (a sixth kind)?~~ Decided: no; the chart keeps to what the list pages call items (`decisions.md` › Dashboard).
+- ~~App logos on the nodes?~~ Decided: names only.
