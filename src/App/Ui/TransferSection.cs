@@ -22,7 +22,7 @@ internal static class TransferSection
             Children =
             {
                 Txt("Export your settings, model changes, custom apps, project folders and usage archive (the counts of past days) to one file; import it here or on another computer. An import shows every change first and backs up your files.", TextSize.Small, false, Muted),
-                Row(Btn("Export…", () => Export(x), false, "save"), Btn("Import…", () => Import(x), false, "folder_open")),
+                Row(Btn("Export…", () => Export(x), false, "export"), Btn("Import…", () => Import(x), false, "folder_open")),
             }
         });
 
@@ -52,7 +52,7 @@ internal static class TransferSection
         try
         {
             DataExport.Write(path, DataExport.Build(c.Parts, c.All, DataFiles.Mine, DateOnly.FromDateTime(DateTime.Today)));
-            Toast.Show("Exported to " + path, "save", 4);
+            Toast.Show("Exported to " + path, "export", 4);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Toast.Show("Could not write the export: " + e.Message, "warning", 8); }
     }

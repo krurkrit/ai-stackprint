@@ -16,7 +16,7 @@ internal partial class LogViewer
 
     /// <summary>The toolbar button; null unless a session (not a text log) is shown as a conversation.</summary>
     private Avalonia.Controls.Button? ExportButton() =>
-        ShowReadable && !IsLines ? IconBtn("save", "Export this session as Markdown or HTML", () => Fire.Forget(ExportAsync())) : null;
+        ShowReadable && !IsLines ? IconBtn("export", "Export this session as Markdown or HTML", () => Fire.Forget(ExportAsync())) : null;
 
     private async Task ExportAsync()
     {
@@ -42,7 +42,7 @@ internal partial class LogViewer
         {
             var html = path.EndsWith(".html", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".htm", StringComparison.OrdinalIgnoreCase);
             await File.WriteAllTextAsync(path, html ? SessionExport.Html(session, name) : SessionExport.Markdown(session, name), _utf8, CancellationToken.None);
-            Toast.Show("Exported to " + path, "save", 4);
+            Toast.Show("Exported to " + path, "export", 4);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Toast.Show("Could not write the export: " + e.Message, "warning", 8); }
     }
