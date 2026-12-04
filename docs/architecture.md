@@ -444,7 +444,7 @@ Settings › Appearance: font family (installed fonts), base size 12–18, body 
 - Theme: System (default, follows the OS), Light or Dark; saved in `settings.json`.
 
 ## Icons
-- `src/App/Assets/icons.json`: UI icons (Fluent UI System Icons, 24 regular). `src/App/Assets/logos.json`: app logos (LobeHub Icons, Simple Icons). Both embedded.
+- `src/App/Assets/icons.json`: UI icons (Fluent UI System Icons, 24 regular; `prompt`, `server` and `delete` are our own, drawn in that style: 24 px grid, 1.5 px line). `src/App/Assets/logos.json`: app logos (LobeHub Icons, Simple Icons). Both embedded.
 - Format: `{ "name": [ { "d": "<path data>", "o": <opacity, optional> } ] }` on a 24x24 grid; a leading `F1 ` means nonzero fill.
 - `W.Icon(name)` and `W.AppLogo(logo, category)` render them in the inherited text color, so they follow the theme. Monochrome by design (no brand hex).
 - App icon: an orange cat head whose face is the white stack of layers. `src/App/Assets/app-icon.svg` is the source (clear down to 16 px, so one drawing for every size); `app-icon.ico` (16 to 256 px, rendered from it) is the exe, window and Windows installer icon; `build/pack.ps1` makes the Linux and macOS icons from the SVG.

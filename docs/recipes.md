@@ -44,7 +44,7 @@ Step lists for the common changes, so an agent does them without exploring. Each
 
 ## Icons and logos
 
-- UI icon: path data in `src/App/Assets/icons.json` under a snake_case key. Source: Fluent UI System Icons, 24 px regular (`https://github.com/microsoft/fluentui-system-icons`, `assets/<Name>/SVG/ic_fluent_<name>_24_regular.svg`). Take the SVG `d`, prefix `F1 `, one `{"d": …}` per `<path>`. Use the key in a call like `Go("heart_pulse", …)` or `Icon("name", IconSize.S)`.
+- UI icon: path data in `src/App/Assets/icons.json` under a snake_case key. Source: Fluent UI System Icons, 24 px regular (`https://github.com/microsoft/fluentui-system-icons`, `assets/<Name>/SVG/ic_fluent_<name>_24_regular.svg`). Take the SVG `d`, prefix `F1 `, one `{"d": …}` per `<path>`. Use the key in a call like `Go("heart_pulse", …)` or `Icon("name", IconSize.S)`. When Fluent has no fitting icon, draw one in its style: 24 px grid, 3 px margin, 1.5 px line as a filled outline (nonzero), round ends and corners.
 - App logo: `logos.json` (LobeHub Icons, Simple Icons), referenced by the app's `logo` field.
 - Preview all: generate an HTML sheet from the two JSON files (strip the `F0/F1` prefix), do not commit it.
 
