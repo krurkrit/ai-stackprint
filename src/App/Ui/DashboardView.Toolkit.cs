@@ -24,7 +24,8 @@ internal static partial class DashboardView
         }
 
         var key = flow.Kinds.Select(k => (Control)DotText(k.Name, FlowChart.KindKey(k.Id!))).ToArray();   // the legend, top right
-        var chart = Motion.Grow(new FlowChart(flow, r => Open(x, flow, r)), "toolkit:" + string.Join(",", flow.Ribbons.Select(r => $"{r.AppIndex}{r.Kind}{r.Count}")));
+        var chart = new FlowChart(flow, r => Open(x, flow, r));
+        chart.Enter("toolkit:" + string.Join(",", flow.Ribbons.Select(r => $"{r.AppIndex}{r.Kind}{r.Count}")));   // sweeps in app by app, the numbers count up
         return Section("apps", "Apps", chart, key);
     }
 

@@ -85,6 +85,18 @@ public sealed class AppToolkitCardTests
     }
 
     [Fact]
+    public void Apps_sweep_in_one_after_the_other_and_end_complete()
+    {
+        // 3 apps: the first starts at once, the last when half the time has gone; each takes half the time
+        Assert.Equal(0, FlowChart.Sweep(0, 0, 3));
+        Assert.True(FlowChart.Sweep(0.25, 0, 3) > 0);
+        Assert.Equal(0, FlowChart.Sweep(0.25, 2, 3));
+        Assert.True(FlowChart.Sweep(0.5, 0, 3) > FlowChart.Sweep(0.5, 1, 3));
+        Assert.Equal(1, FlowChart.Sweep(1, 2, 3));
+        Assert.Equal(1, FlowChart.Sweep(0.5, 0, 1));   // one app: it starts at once and is whole at half time
+    }
+
+    [Fact]
     public void A_server_node_says_when_it_is_shared()
     {
         var servers = new[] { new McpServer("m", "", "f", null, false) { Apps = ["a", "b"] } };

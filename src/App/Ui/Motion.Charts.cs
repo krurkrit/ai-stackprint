@@ -56,6 +56,21 @@ internal static partial class Motion
     }
 
     /// <summary>
+    /// Runs <paramref name="frame"/> with the time from 0 to 1 over <see cref="Duration.Reveal"/> (linear: the chart shapes it) the first time <paramref name="data"/> shows or changes;
+    /// <paramref name="done"/> ends it at 1. Nothing runs when motion is off or the data was already shown: the chart is drawn complete.
+    /// </summary>
+    public static void Play(Control host, string data, Action<double> frame, Action done)
+    {
+        if (!_grown.Add(data) || !On)
+        {
+            return;
+        }
+
+        frame(0);
+        Tween(host, Duration.Reveal, frame, done);
+    }
+
+    /// <summary>
     /// A number tile counts from the number it showed last (0 the first time) to <paramref name="to"/> (<see cref="Duration.Slow"/>, ease-out);
     /// still when it did not change. <paramref name="key"/> names the tile.
     /// </summary>

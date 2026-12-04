@@ -26,6 +26,7 @@ internal sealed class FlowChart : Control
     private Layout? _layout;
     private double _layoutWidth;
     private int _hot = -1;
+    private double _time = 1;   // the entrance, 0 to 1: ribbons sweep in app by app while the numbers count up; 1 = drawn complete
 
     /// <summary>Where everything is for one width: the node bars, and a ribbon's outline and its two ends.</summary>
     private sealed record Layout(double Height, List<Rect> Apps, List<Rect> Kinds, List<(Geometry Shape, int Kind)> Bands);
@@ -40,12 +41,33 @@ internal sealed class FlowChart : Control
         Avalonia.Automation.AutomationProperties.SetName(this, $"Apps: {flow.Apps.Sum(a => a.Count)} items in {flow.Apps.Count} app nodes");
     }
 
+    /// <summary>Plays the entrance the first time <paramref name="data"/> (what the chart shows) is new: each app's ribbons sweep in from the left one app after the other, and the counts count up.</summary>
+    internal void Enter(string data) => Motion.Play(this, data, t =>
+    {
+        _time = t;
+        InvalidateVisual();
+    }, () =>
+    {
+        _time = 1;
+        InvalidateVisual();
+    });
+
+    private const double Overlap = 0.5;   // an app's ribbons take half the time; the apps start spread over the other half
+
+    private static double Ease(double t) => 1 - Math.Pow(1 - Math.Clamp(t, 0, 1), 3);
+
+    /// <summary>How far a ribbon has swept (0 to 1): its app starts a little after the one above it.</summary>
+    internal static double Sweep(double time, int app, int apps) => Ease((time - (apps <= 1 ? 0 : (1 - Overlap) * app / (apps - 1))) / Overlap);
+
+    /// <summary>A count on its way up while the entrance plays.</summary>
+    private int Shown(int n) => _time >= 1 ? n : (int)Math.Round(n * Ease(_time));
+
     /// <summary>The ribbon's text: "Claude Code → Skills: 84".</summary>
     internal static string Tip(AppToolkit flow, ToolkitRibbon r) => $"{flow.Apps[r.AppIndex].Name} → {AppToolkit.KindName(r.Kind)}: {r.Count.ToString("N0", CultureInfo.CurrentCulture)}";
 
     /// <summary>The kind node's second line: its count, and "shared by up to N apps" when a server serves several.</summary>
-    internal static string KindLine(AppToolkit flow, ToolkitNode k) =>
-        k.Count.ToString("N0", CultureInfo.CurrentCulture) + (flow.Shared(k.Id!) ? $" · shared by up to {flow.Ribbons.Count(r => r.Kind == k.Id)} apps" : "");
+    internal static string KindLine(AppToolkit flow, ToolkitNode k, int? shown = null) =>
+        (shown ?? k.Count).ToString("N0", CultureInfo.CurrentCulture) + (flow.Shared(k.Id!) ? $" · shared by up to {flow.Ribbons.Count(r => r.Kind == k.Id)} apps" : "");
 
     protected override Size MeasureOverride(Size availableSize)
     {
@@ -217,6 +239,14 @@ internal sealed class FlowChart : Control
         for (var n = 0; n < layout.Bands.Count; n++)
         {
             var (shape, kind) = layout.Bands[n];
+            var swept = _time >= 1 ? 1 : Sweep(_time, _flow.Ribbons[n].AppIndex, _flow.Apps.Count);
+            if (swept <= 0)
+            {
+                continue;
+            }
+
+            var b = shape.Bounds;
+            using (context.PushClip(new Rect(b.X, 0, b.Width * swept, layout.Height)))
             using (context.PushOpacity(_hot < 0 ? Rest : n == _hot ? Hot : Dim))
             {
                 context.DrawGeometry(Brush(KindKey(_flow.Kinds[kind].Id!)), null, shape);
@@ -226,13 +256,13 @@ internal sealed class FlowChart : Control
         for (var i = 0; i < _flow.Apps.Count; i++)
         {
             context.DrawRectangle(Brush(W.Muted), null, layout.Apps[i], Radius.XS, Radius.XS);
-            Label(context, layout.Apps[i], _flow.Apps[i].Name, _flow.Apps[i].Count.ToString("N0", CultureInfo.CurrentCulture) + (_flow.Apps[i].Folded > 0 ? $" in {_flow.Apps[i].Folded} apps" : ""), false);
+            Label(context, layout.Apps[i], _flow.Apps[i].Name, Shown(_flow.Apps[i].Count).ToString("N0", CultureInfo.CurrentCulture) + (_flow.Apps[i].Folded > 0 ? $" in {_flow.Apps[i].Folded} apps" : ""), false);
         }
 
         for (var i = 0; i < _flow.Kinds.Count; i++)
         {
             context.DrawRectangle(Brush(KindKey(_flow.Kinds[i].Id!)), null, layout.Kinds[i], Radius.XS, Radius.XS);
-            Label(context, layout.Kinds[i], _flow.Kinds[i].Name, KindLine(_flow, _flow.Kinds[i]), true);
+            Label(context, layout.Kinds[i], _flow.Kinds[i].Name, KindLine(_flow, _flow.Kinds[i], Shown(_flow.Kinds[i].Count)), true);
         }
     }
 
