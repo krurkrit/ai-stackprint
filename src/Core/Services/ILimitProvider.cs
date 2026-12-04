@@ -23,4 +23,6 @@ public interface ILimitProvider
     /// </summary>
     Task<IReadOnlyList<LimitReset>?> Resets(HttpClient http, Credential c, CancellationToken ct) => Task.FromResult<IReadOnlyList<LimitReset>?>(null);
     string? AlsoAsks => null;
+    /// <summary>The app's own sign-in command (program first, fixed arguments), run in a terminal after the user confirms; null when the app has none to run from here.</summary>
+    IReadOnlyList<string>? SignIn => null;
 }

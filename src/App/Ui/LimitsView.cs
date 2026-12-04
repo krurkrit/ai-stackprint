@@ -150,6 +150,11 @@ internal static partial class LimitsView
             sp.Children.Add(Row(Icon(st.State is LimitState.Off ? "info" : "warning", IconSize.S).Themed(TextElement.ForegroundProperty, st.State is LimitState.Off ? Muted : WarningMark), Txt(st.Message, TextSize.Caption, false, Muted)));
         }
 
+        if (on && st.State is (LimitState.NoSignIn or LimitState.Expired or LimitState.SignInAgain) && LimitProviders.Find(d.Limits)?.SignIn is { } command)
+        {
+            sp.Children.Add(Btn(st.State == LimitState.NoSignIn ? "Sign in" : "Sign in again", () => SignIn(x, d, command), true, "arrow_right").With(b => b.MinHeight = Sizes.CompactControl));
+        }
+
         if (x.Limits.Fetched(d.Id) is { } at)
         {
             sp.Children.Add(Busy.Inline(st.Busy, $"Updated {Ago(at)}" + (on ? "" : " · live calls off")));

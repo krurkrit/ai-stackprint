@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Limits: sign in button</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. A "Sign in" button on a live-limits card that has no usable sign-in (no file, expired, or refused).
+// Click: a confirm dialog shows the exact command; Run opens the CLI's own login in a terminal window (no shell, fixed argument).
+// The app never sees the token: the CLI writes its credentials file, the app already watches it and the card fills in. Not agreed; nothing is built.
+
+const msg = (t, kind, s) => `<div style="display:flex;gap:8px;align-items:flex-start;margin:0 0 12px;font-size:13px;color:${kind === "err" ? t.errT : t.warnT}">
+  ${ic(kind === "err" ? "stop" : "warn", 16, kind === "err" ? t.errT : t.warnI)}<span style="color:${t.text}">${s}</span></div>`;
+
+const code = (t, s) => `<div class="mono" style="padding:8px 12px;border:1px solid ${t.line};border-radius:8px;background:${t.soft};margin:10px 0">${s}</div>`;
+
+// the card as the Limits page draws it: a header, the message, then the button row
+function limitCard(t, title, tg, text, kind, buttons) {
+  return card(t, "globe", title, tg,
+    `${msg(t, kind, text)}<div style="display:flex;gap:10px;align-items:center">${buttons}</div>`);
+}
+
+function screen(t) {
+  const off = (s) => `<span style="font-size:12px;color:${t.muted}">${s}</span>`;
+  const claudeDlg = dialog(t, "Sign in to Claude Code",
+    `<div style="font-size:14px;line-height:1.55">AI Stackprint will open a terminal and run Claude Code's own sign-in:
+      ${code(t, "claude auth login")}
+      Your browser opens so you can sign in to Anthropic. Claude Code saves the sign-in in <span class="mono">~/.claude/.credentials.json</span>; AI Stackprint only reads that file, as before, and never sees your password.
+      <div style="color:${t.muted};font-size:12px;margin-top:10px">Close the terminal when it says you are signed in. The card updates by itself.</div></div>`,
+    btn(t, "Cancel", false) + btn(t, "Open terminal and sign in", true, "term"), 560);
+  const noCli = dialog(t, "Sign in to Codex",
+    `<div style="font-size:14px;line-height:1.55">The <span class="mono">codex</span> command was not found on this computer, so AI Stackprint cannot start its sign-in.
+      <div style="color:${t.muted};font-size:12px;margin-top:10px">Install Codex, or sign in from the Codex app. This card picks up the sign-in by itself.</div></div>`,
+    btn(t, "Close", true), 560);
+  return cap(t, `${t.name} · Limits: sign in · sample data`) + `<div style="display:grid;gap:12px">
+    ${limitCard(t, "Claude Code · Live limits", tag(t, "No sign-in", "warn"),
+      "No saved sign-in was found in a file (it may be in the system keychain).", "warn", btn(t, "Sign in", true, "arrow") + off("runs <span class='mono'>claude auth login</span> in a terminal"))}
+    ${limitCard(t, "Claude Code · Live limits", tag(t, "Expired", "warn"),
+      "The saved sign-in for Claude Code expired on Wed 2 Dec 11:31. Sign in again.", "warn", btn(t, "Sign in again", true, "arrow") + btn(t, "Check again", false, "refresh"))}
+    ${limitCard(t, "Codex · Live limits", tag(t, "Refused", "err"),
+      "Codex no longer accepts the saved sign-in.", "err", btn(t, "Sign in again", true, "arrow") + off("runs <span class='mono'>codex login</span> in a terminal"))}
+    ${limitCard(t, "Cursor · Live limits", tag(t, "No sign-in", "warn"),
+      "No saved sign-in was found in a file.", "warn", off("Sign in from Cursor itself: it has no sign-in command to run from here."))}
+    <div style="background:${t.scrim};border-radius:12px;padding:28px;display:flex;justify-content:center">${claudeDlg}</div>
+    <div style="background:${t.scrim};border-radius:12px;padding:28px;display:flex;justify-content:center">${noCli}</div>
+    ${cap(t, "The button shows only when a provider has a sign-in command (Claude Code: claude auth login, Codex: codex login); others say where to sign in. Click opens the confirm dialog with the exact command; the app runs it in a terminal window without a shell and with a fixed argument, never through a link or setting. The app never sees or stores the token: the CLI writes its own credentials file and the card refreshes when that file changes. If the command is missing, a dialog says so.")}</div>`;
+}
+page(screen, 1000);
+</script></body></html>

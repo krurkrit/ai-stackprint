@@ -83,6 +83,7 @@ public partial class ClaudeLimits : ILimitProvider
 {
     public string Id => "claude";
     public string Host => "api.anthropic.com";
+    public IReadOnlyList<string>? SignIn => ["claude", "auth", "login"];
 
     public Credential? Credential(string home) => Find(home, Environment.GetEnvironmentVariable);
 
@@ -155,6 +156,7 @@ public partial class CodexLimits : ILimitProvider
 {
     public string Id => "codex";
     public string Host => "chatgpt.com";
+    public IReadOnlyList<string>? SignIn => ["codex", "login"];
 
     public Credential? Credential(string home)
     {
