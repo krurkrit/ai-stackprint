@@ -77,7 +77,7 @@ public sealed class AppToolkitTests
         Assert.Equal("App 1", flow.Apps[0].Name);
         var other = flow.Apps[^1];
         Assert.Null(other.Id);
-        Assert.Equal("Other apps", other.Name);
+        Assert.Equal("Others", other.Name);
         Assert.Equal(3, other.Folded);
         Assert.Equal(3 + 2 + 1, other.Count);   // apps 7, 8 and 9 have 3, 2 and 1 items
         Assert.Equal(other.Count, flow.Ribbons.Where(r => r.AppIndex == 6).Sum(r => r.Count));
@@ -113,19 +113,5 @@ public sealed class AppToolkitTests
         Assert.True(flow.Empty);
         Assert.Empty(flow.Apps);
         Assert.Empty(flow.Kinds);
-    }
-
-    [Fact]
-    public void A_level_counts_only_what_lives_there_servers_too()
-    {
-        var project = I("claude", "Skill", "p") with { Level = "Project" };
-        var server = new McpServer("m", "", "f", null, false) { Apps = ["claude"], Level = "Project" };
-
-        var all = AppToolkit.From([project, I("claude", "Skill", "u")], [server, S("n", "claude")], _apps);
-        var only = AppToolkit.From([project, I("claude", "Skill", "u")], [server, S("n", "claude")], _apps, "Project");
-
-        Assert.Equal(4, all.Apps.Single().Count);
-        Assert.Equal(2, only.Apps.Single().Count);
-        Assert.True(AppToolkit.From([project], [], _apps, "User").Empty);
     }
 }

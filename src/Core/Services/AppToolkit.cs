@@ -20,7 +20,7 @@ public sealed record AppToolkit(IReadOnlyList<ToolkitNode> Apps, IReadOnlyList<T
         ["Server"] = "Servers",
     };
 
-    /// <summary>Apps with a node of their own; the rest fold into one "Other apps" node.</summary>
+    /// <summary>Apps with a node of their own; the rest fold into one "Others" node.</summary>
     public const int MaxApps = 6;
 
     /// <summary>The kind's name as the chart says it ("Skills").</summary>
@@ -30,11 +30,9 @@ public sealed record AppToolkit(IReadOnlyList<ToolkitNode> Apps, IReadOnlyList<T
     public bool Empty => Ribbons.Count == 0;
 
     /// <summary>Counts per app and kind. A skill, command or agent inside a plugin counts once, under its own kind (the plugin counts as a plugin).
-    /// A server used by several apps adds a ribbon to each, and counts once in its node. With <paramref name="level"/> only what lives at that level is counted.</summary>
-    public static AppToolkit From(IEnumerable<Item> items, IEnumerable<McpServer> servers, IEnumerable<AppInfo> apps, string? level = null)
+    /// A server used by several apps adds a ribbon to each, and counts once in its node.</summary>
+    public static AppToolkit From(IEnumerable<Item> items, IEnumerable<McpServer> servers, IEnumerable<AppInfo> apps)
     {
-        items = items.Where(i => level == null || i.Level == level);
-        servers = servers.Where(s => level == null || s.Level == level);
         var names = apps.GroupBy(a => a.Id).ToDictionary(g => g.Key, g => g.First().Name);
         var counts = new Dictionary<string, Dictionary<string, int>>();   // app id -> kind -> count
 
@@ -80,7 +78,7 @@ public sealed record AppToolkit(IReadOnlyList<ToolkitNode> Apps, IReadOnlyList<T
 
         if (rest.Count > 0)
         {
-            left.Add(new ToolkitNode(null, "Other apps", rest.Sum(a => a.Total), rest.Count));
+            left.Add(new ToolkitNode(null, "Others", rest.Sum(a => a.Total), rest.Count));
             ribbons.AddRange(KindKeys.Select(k => (Kind: k, Count: rest.Sum(a => a.Kinds.GetValueOrDefault(k)))).Where(k => k.Count > 0)
                 .Select(k => new ToolkitRibbon(left.Count - 1, k.Kind, k.Count)));
         }

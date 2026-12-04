@@ -15,7 +15,7 @@ One chart that shows, at a glance, how many plugins, skills, commands, agents an
 
 ## Design
 - **Data (Core, `AppToolkit`)**: `AppToolkit.From(items, mcp, apps)` returns the nodes and ribbons, UI-free so it can be tested:
-  - left nodes: installed apps that have at least one counted row, largest total first; apps past the 6th fold into "Other apps";
+  - left nodes: installed apps that have at least one counted row, largest total first; apps past the 6th fold into "Others";
   - right nodes: Plugins, Skills, Commands, Agents, Servers in that fixed order (no kind with 0);
   - ribbons: (app, kind, count). Skills, commands and agents inside a plugin count once, under their own kind (the plugin also counts as a plugin);
   - a server used by two apps adds a ribbon to each: the Servers node shows the distinct count, and its tip says "shared by N apps" when the ribbons add up to more.
@@ -29,7 +29,7 @@ One chart that shows, at a glance, how many plugins, skills, commands, agents an
 - **Motion**: ribbons grow from the left the first time the numbers show (`Motion`), like the bars elsewhere.
 
 ## Phases
-1. **Data**: `AppToolkit` in Core with tests: counts per app and kind, plugin contents counted once, shared servers, the "Other apps" fold, the fixed kind order, empty input.
+1. **Data**: `AppToolkit` in Core with tests: counts per app and kind, plugin contents counted once, shared servers, the "Others" fold, the fixed kind order, empty input.
 2. **Chart**: `FlowChart` and the Dashboard card, light and dark; headless tests for the card's presence, tooltip text and the click target; a screenshot in `build/test-and-capture.ps1`. Mockup first (`docs/mockups/app-toolkit.png`) and the look agreed in `decisions.md` › Dashboard.
 3. **Polish (optional)**: a Level switch on the card (All, System, Local, Project, User) that recounts the ribbons; keyboard focus on ribbons (Tab, Enter opens the list).
 

@@ -17,40 +17,23 @@ internal static partial class DashboardView
     /// </summary>
     internal static Control? AppToolkits(Ctx x)
     {
-        if (AppToolkit.From(x.S.Items, x.S.Mcp, x.S.Apps).Empty)
+        var flow = AppToolkit.From(x.S.Items, x.S.Mcp, x.S.Apps);
+        if (flow.Empty)
         {
             return null;
         }
 
-        var host = new StackPanel { Spacing = Space.M };
-        var level = "";   // "" = all levels
-        void Show()
+        var key = new WrapPanel();
+        foreach (var k in flow.Kinds)
         {
-            var flow = AppToolkit.From(x.S.Items, x.S.Mcp, x.S.Apps, level == "" ? null : level);
-            var key = new WrapPanel();
-            foreach (var k in flow.Kinds)
-            {
-                key.Children.Add(DotText(k.Name, FlowChart.KindKey(k.Id!)).With(t => t.Margin = new Avalonia.Thickness(0, 0, Space.XL, Space.S)));
-            }
-
-            Control chart = flow.Empty
-                ? Txt("Nothing at this level.", TextSize.Small, false, Muted)
-                : Motion.Grow(new FlowChart(flow, r => Open(x, flow, r)), $"toolkit:{level}:" + string.Join(",", flow.Ribbons.Select(r => $"{r.AppIndex}{r.Kind}{r.Count}")));
-            host.Children.Clear();
-            host.Children.Add(Segmented([("All", ""), .. Levels.Order.Select(l => (l, l))], level, v =>
-            {
-                level = v;
-                Show();
-            }));
-            host.Children.Add(key);
-            host.Children.Add(chart);
+            key.Children.Add(DotText(k.Name, FlowChart.KindKey(k.Id!)).With(t => t.Margin = new Avalonia.Thickness(0, 0, Space.XL, Space.S)));
         }
 
-        Show();
-        return Section("flow", "App toolkits", host);
+        var body = new StackPanel { Spacing = Space.M, Children = { key, Motion.Grow(new FlowChart(flow, r => Open(x, flow, r)), "toolkit:" + string.Join(",", flow.Ribbons.Select(r => $"{r.AppIndex}{r.Kind}{r.Count}"))) } };
+        return Section("flow", "App toolkits", body);
     }
 
-    /// <summary>A ribbon opens the list of its kind for its app; the "Other apps" ribbons and the servers open the whole list.</summary>
+    /// <summary>A ribbon opens the list of its kind for its app; the "Others" ribbons and the servers open the whole list.</summary>
     internal static void Open(Ctx x, AppToolkit flow, ToolkitRibbon r)
     {
         if (r.Kind == "Server")

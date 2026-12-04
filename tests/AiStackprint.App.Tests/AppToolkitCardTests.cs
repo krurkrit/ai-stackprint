@@ -85,18 +85,6 @@ public sealed class AppToolkitCardTests
         Assert.True(chart.Focusable);
     }
 
-    [AvaloniaFact]
-    public void The_level_switch_recounts_the_card()
-    {
-        var s = State(true);
-        s.Items = [.. s.Items, I("codex", "Skill", "proj") with { Level = "Project" }];
-        var w = Show(DashboardView.Build(new Ctx(s, new Window(), _ => { }, () => { })));
-        Assert.Contains("Project", Ui.Texts(w));
-        Assert.Contains("User", Ui.Texts(w));
-        Assert.Contains("All", Ui.Texts(w));
-        Assert.Single(w.GetVisualDescendants().OfType<FlowChart>());
-    }
-
     [Fact]
     public void A_server_node_says_when_it_is_shared()
     {

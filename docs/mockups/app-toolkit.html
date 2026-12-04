@@ -6,7 +6,7 @@
 const KINDS = ["Plugins", "Skills", "Commands", "Agents", "Servers"];
 const COL = t => t.name === "Light" ? ["#1958BB", "#994403", "#056A3E", "#7C4096", "#BC8302"] : ["#F7791A", "#42ACFF", "#42DC9A", "#C888E3", "#F8C739"];
 // [app, plugins, skills, commands, agents, servers]; the 6 largest, the rest folded
-const APPS = [["Claude Code", 14, 84, 31, 12, 9], ["Codex", 3, 41, 0, 0, 6], ["Cursor", 5, 12, 8, 0, 7], ["Gemini CLI", 2, 9, 4, 0, 3], ["Copilot", 1, 6, 0, 3, 2], ["OpenCode", 0, 5, 2, 1, 2], ["Other apps (3)", 0, 4, 1, 0, 2]];
+const APPS = [["Claude Code", 14, 84, 31, 12, 9], ["Codex", 3, 41, 0, 0, 6], ["Cursor", 5, 12, 8, 0, 7], ["Gemini CLI", 2, 9, 4, 0, 3], ["Copilot", 1, 6, 0, 3, 2], ["OpenCode", 0, 5, 2, 1, 2], ["Others (3)", 0, 4, 1, 0, 2]];
 const W = 900, LX = 150, RX = 740, NW = 10, GAP = 16, TOP = 8, SCALE = 1.45;
 
 function chart(t, hot) {
@@ -51,7 +51,7 @@ function screen(t) {
   const tg = (s, k) => tag(t, s, k);
   return cap(t, `${t.name} · App toolkits · sample data`) + `<div style="display:grid;gap:12px">
     ${card(t, "layers", "App toolkits", tg("7 apps", "") + tg("284 items", "ok"),
-      key(t) + chart(t, null) + note(t, "Apps on the left (largest first, after 6 the rest fold into “Other apps”), kinds on the right in a fixed order. A ribbon is one app and one kind; its width is the count."))}
+      key(t) + chart(t, null) + note(t, "Apps on the left (largest first, after 6 the rest fold into “Others”), kinds on the right in a fixed order. A ribbon is one app and one kind; its width is the count."))}
     ${card(t, "layers", "App toolkits", tg("hover", ""),
       key(t) + chart(t, [0, 1]) + note(t, "Hover a ribbon: it comes to full color, the others dim, and a tooltip says “Claude Code → Skills: 84”. Click opens the Skills list filtered to Claude Code."))}
     ${cap(t, "A server used by several apps adds a ribbon to each app; the Servers node shows the distinct count and says “shared by N apps”. Skills, commands and agents inside a plugin count under their own kind. The card sits full width under the stat tiles, above “Plugins by app”.")}</div>`;
