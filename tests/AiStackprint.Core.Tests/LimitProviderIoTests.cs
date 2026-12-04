@@ -39,6 +39,19 @@ public sealed class LimitProviderIoTests : IDisposable
     private static string B64(string s) => Convert.ToBase64String(Encoding.UTF8.GetBytes(s)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
 
     [Fact]
+    public void Claude_uses_the_token_in_the_environment_only_when_the_sign_in_file_has_none()
+    {
+        var p = new ClaudeLimits();
+        string? Env(string k) => k switch { "CLAUDE_CODE_OAUTH_TOKEN" => " env-token ", "CLAUDE_CONFIG_DIR" => Path.Combine(_home, "cl"), _ => null };
+
+        Assert.Equal("env-token", p.Credential(_home, Env)!.Token);
+        Assert.Null(p.Credential(_home, _ => null));
+
+        Write("cl/.credentials.json", """{ "claudeAiOauth": { "accessToken": "file-token" } }""");
+        Assert.Equal("file-token", p.Credential(_home, Env)!.Token);
+    }
+
+    [Fact]
     public async Task Copilot_reads_the_cli_token_in_either_form_and_asks_the_github_api()
     {
         var dir = Path.Combine(_home, "cop");

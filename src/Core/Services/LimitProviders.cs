@@ -78,21 +78,24 @@ public static class LimitProviders
         : e.OptNum(name) is { } n && n > 1e9 ? DateTimeOffset.FromUnixTimeSeconds((long)(n > 1e12 ? n / 1000 : n)).LocalDateTime : null;
 }
 
-/// <summary>Claude Code: ~/.claude/.credentials.json (claudeAiOauth), GET api.anthropic.com/api/oauth/usage — the reply /usage shows.</summary>
+/// <summary>Claude Code: ~/.claude/.credentials.json (claudeAiOauth) or CLAUDE_CODE_OAUTH_TOKEN, GET api.anthropic.com/api/oauth/usage — the reply /usage shows.</summary>
 public partial class ClaudeLimits : ILimitProvider
 {
     public string Id => "claude";
     public string Host => "api.anthropic.com";
 
-    public Credential? Credential(string home)
+    public Credential? Credential(string home) => Credential(home, Environment.GetEnvironmentVariable);
+
+    /// <summary>The sign-in file first; without one, the token in CLAUDE_CODE_OAUTH_TOKEN (read from <paramref name="env"/>), kept in memory like the file's.</summary>
+    public Credential? Credential(string home, Func<string, string?> env)
     {
-        var dir = Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR") is { Length: > 0 } c ? c : Path.Combine(home, ".claude");
+        var dir = env("CLAUDE_CONFIG_DIR") is { Length: > 0 } c ? c : Path.Combine(home, ".claude");
         var file = Path.Combine(dir, ".credentials.json");
         using var doc = LimitProviders.ReadJson(file);
         var o = doc?.RootElement.Get("claudeAiOauth") ?? default;
         if (o.OptStr("accessToken") is not { Length: > 0 } token)
         {
-            return null;
+            return env("CLAUDE_CODE_OAUTH_TOKEN") is { Length: > 0 } fromEnv ? new(fromEnv.Trim(), null, file, null) : null;
         }
 
         DateTime? exp = o.OptNum("expiresAt") is { } ms ? DateTimeOffset.FromUnixTimeMilliseconds((long)ms).UtcDateTime : null;
