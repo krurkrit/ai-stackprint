@@ -5,15 +5,6 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <summary>One node of the chart: an app on the left (<see cref="Id"/> null for the folded rest), a kind on the right (<see cref="Id"/> is its key).</summary>
-/// <param name="Folded">For "Other apps": how many apps it holds.</param>
-public record ToolkitNode(string? Id, string Name, int Count, int Folded = 0);
-
-/// <summary>The band between an app and a kind; its width is <see cref="Count"/>.</summary>
-/// <param name="AppIndex">Index in <see cref="AppToolkit.Apps"/>.</param>
-/// <param name="Kind">One of <see cref="AppToolkit.Kinds"/>' keys.</param>
-public record ToolkitRibbon(int AppIndex, string Kind, int Count);
-
 /// <summary>What the "App toolkits" chart draws: apps on the left, kinds (plugins, skills, commands, agents, servers) on the right, a ribbon per app and kind.</summary>
 public sealed record AppToolkit(IReadOnlyList<ToolkitNode> Apps, IReadOnlyList<ToolkitNode> Kinds, IReadOnlyList<ToolkitRibbon> Ribbons)
 {
