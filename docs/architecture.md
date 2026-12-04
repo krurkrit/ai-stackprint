@@ -202,7 +202,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
     - `.Follow`: a followed session's new steps added at the end
   - `Reveal` (fade-in)
   - `SearchHelp` (the ⓘ button explaining the skill and plugin search)
-  - `SettingsView` (one subpage each: Appearance, Apps, Usage limits, Tray, Updates, Benchmarks, Export and import, About)
+  - `SettingsView` (one subpage each: App visibility, Appearance, Usage limits, Tray, Updates, Benchmarks, Export and import, About)
   - `SingleInstance` (one copy per user: a mutex or lock file, and a pipe for `show`, `show <page>`, `pause`)
   - `SkillFilter` (the skill, plugin and command fields of a `FilterBar` and the grouped rows)
   - `ProjectField` (the Project filter menu of the Skills, Plugins, Commands, Agents, Servers and Hooks pages: each project folder and "No project")

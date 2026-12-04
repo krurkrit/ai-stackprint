@@ -16,19 +16,26 @@ internal class SettingsView(Ctx x)
     /// <summary>The subpages in the side menu while Settings is open, A to Z: name, icon. About comes last, at the bottom of the menu.</summary>
     public static readonly (string Name, string Icon)[] Pages =
     [
-        ("Appearance", "text_font"), ("Apps", "eye_off"), ("Benchmarks", "brain_circuit"), ("Export and import", "save"), ("Tray", "window"), ("Updates", "arrow_sync"), ("Usage archive", "board"), ("Usage limits", "data_pie")
+        ("App visibility", "eye_off"),
+        ("Appearance", "text_font"),
+        ("Benchmarks", "brain_circuit"),
+        ("Export and import", "save"),
+        ("Tray", "window"),
+        ("Updates", "arrow_sync"),
+        ("Usage archive", "board"),
+        ("Usage limits", "data_pie")
     ];
 
     /// <summary>One subpage (<see cref="Pages"/> or "About").</summary>
     public Control Build(string page) => page switch
     {
-        "Apps" => One("App visibility", Visibility()),
-        "Usage limits" => One(page, LimitsView.Settings(x)),
-        "Tray" => One(page, LimitsView.TraySettingsPage(x)),
-        "Usage archive" => One(page, UsageArchiveSection.Build(x)),
-        "Updates" => One(page, UpdateView.Settings(x)),
+        "App visibility" => One(page, Visibility()),
         "Benchmarks" => One(page, BenchmarksSection.Build(x)),
         "Export and import" => One(page, TransferSection.Build(x)),
+        "Tray" => One(page, LimitsView.TraySettingsPage(x)),
+        "Usage limits" => One(page, LimitsView.Settings(x)),
+        "Usage archive" => One(page, UsageArchiveSection.Build(x)),
+        "Updates" => One(page, UpdateView.Settings(x)),
         "About" => One(page, CreditsSection.Build(x)),
         _ => One("Appearance", AppearanceSection.Build(x))
     };

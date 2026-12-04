@@ -128,7 +128,7 @@ public sealed class SettingsFlowsTests : IDisposable
         Press(w, "Reset level colors");
         Press(w, "Reset to defaults");
         Assert.Contains("Appearance", Ui.Texts(w));
-        Press(w, "Apps");
+        Press(w, "App visibility");
         Toggle(w, "Hide apps that are not installed").IsChecked = true;
         Settle(w);
         w.Close();
@@ -139,7 +139,7 @@ public sealed class SettingsFlowsTests : IDisposable
     {
         var w = OpenSettings();
         var seen = Ui.Texts(w);
-        foreach (var name in new[] { "Back to app", "Appearance", "Apps", "Usage limits", "Tray", "Updates", "Benchmarks", "Export and import", "About" })
+        foreach (var name in new[] { "Back to app", "App visibility", "Appearance", "Usage limits", "Tray", "Updates", "Benchmarks", "Export and import", "About" })
         {
             Assert.Contains(name, seen);
         }
