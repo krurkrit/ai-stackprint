@@ -1,6 +1,6 @@
 # Plan: Stack flow (apps → what they have, in one chart)
 
-Written 2026-12-03; not started. Chosen from three ideas (rings, flow, dot print) shown in chat on 2026-12-03. Delete this file when the last phase is merged.
+Written 2026-12-03; phases 1 and 2 built 2026-12-04 (the card has no motion yet: ribbons do not grow in). Chosen from three ideas (rings, flow, dot print) shown in chat on 2026-12-03. Delete this file when the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated (`architecture.md` file map, `feature-map.md` row, `decisions.md` › Dashboard).
 
@@ -24,7 +24,7 @@ One chart that shows, at a glance, how many plugins, skills, commands, agents an
   - ribbons as cubic Bézier bands (`StreamGeometry`), filled with the kind's chart color (`ChartKey(n)`, order fixed by kind, not by size) at low opacity; hover raises the ribbon to full opacity and dims the others;
   - height follows the total (min and max from `Tokens.cs`), so a machine with 20 items and one with 500 both read well; a ribbon thinner than 1 px is drawn at 1 px;
   - tooltip: "Claude Code → Skills: 84"; click: `x.Go(kind)` with the app filter set to that app.
-- **Place**: a full-width Dashboard card "Your stack" (`W.Section`), under the stat tiles, above "Plugins by app". It may replace "Plugins by app" and "Skills by app", which then say the same thing twice: decide when phase 2 is seen.
+- **Place**: a full-width Dashboard card "Your stack" (`W.Section`), under the stat tiles, above "Plugins by app".  "Plugins by app" and "Skills by app" stay (decided 2026-12-04).
 - **Empty and small**: no rows → the card is not shown; a single app → still drawn (one fan from one node).
 - **Motion**: ribbons grow from the left the first time the numbers show (`Motion`), like the bars elsewhere.
 
@@ -34,6 +34,6 @@ One chart that shows, at a glance, how many plugins, skills, commands, agents an
 3. **Polish (optional)**: a Level switch on the card (All, System, Local, Project, User) that recounts the ribbons; keyboard focus on ribbons (Tab, Enter opens the list).
 
 ## Open questions
-- Replace "Plugins by app" and "Skills by app", or keep them?
+- ~~Replace "Plugins by app" and "Skills by app", or keep them?~~ Decided 2026-12-04: keep both; "Your stack" is added above them.
 - Count hooks too (a sixth kind), or keep the chart to what the list pages call items?
 - Show the app's logo on its node (from `logos.json`) or the name only?

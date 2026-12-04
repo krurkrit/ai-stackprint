@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Stack flow</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. The Dashboard card "Your stack" (docs/plan-stack-flow.md): left one node per app, right one node per kind,
+// a ribbon per app and kind whose width is the count. Hover a ribbon: its count (tooltip) and the others dim; click: that list filtered to that app.
+// Colors: the app's chart slots 1-5 by kind (fixed order, not by size), as Theme.LightChart / DarkChart. Not agreed; nothing is built.
+const KINDS = ["Plugins", "Skills", "Commands", "Agents", "Servers"];
+const COL = t => t.name === "Light" ? ["#1958BB", "#994403", "#056A3E", "#7C4096", "#BC8302"] : ["#F7791A", "#42ACFF", "#42DC9A", "#C888E3", "#F8C739"];
+// [app, plugins, skills, commands, agents, servers]; the 6 largest, the rest folded
+const APPS = [["Claude Code", 14, 84, 31, 12, 9], ["Codex", 3, 41, 0, 0, 6], ["Cursor", 5, 12, 8, 0, 7], ["Gemini CLI", 2, 9, 4, 0, 3], ["Copilot", 1, 6, 0, 3, 2], ["OpenCode", 0, 5, 2, 1, 2], ["Other apps (3)", 0, 4, 1, 0, 2]];
+const W = 900, LX = 150, RX = 740, NW = 10, GAP = 16, TOP = 8, SCALE = 1.45;
+
+function chart(t, hot) {
+  const col = COL(t), tot = a => a.slice(1).reduce((s, n) => s + n, 0);
+  // right side counts (servers: distinct, here the sum minus the shared ones)
+  const kt = KINDS.map((_, k) => APPS.reduce((s, a) => s + a[k + 1], 0));
+  const lh = APPS.map(a => Math.max(tot(a) * SCALE, 6)), rh = kt.map(n => n * SCALE);
+  const H = Math.max(lh.reduce((s, h) => s + h, 0) + GAP * (APPS.length - 1), rh.reduce((s, h) => s + h, 0) + GAP * 4) + TOP * 2;
+  let y = TOP; const ly = lh.map(h => { const v = y; y += h + GAP; return v; });
+  y = TOP + (H - TOP * 2 - rh.reduce((s, h) => s + h, 0) - GAP * 4) / 2; const ry = rh.map(h => { const v = y; y += h + GAP; return v; });
+  const lo = ly.slice(), ro = ry.slice(); let ribbons = "";
+  KINDS.forEach((_, k) => APPS.forEach((a, i) => {
+    const n = a[k + 1]; if (!n) return;
+    const h = Math.max(n * SCALE, 1), y1 = lo[i], y2 = ro[k]; lo[i] += h; ro[k] += h;
+    const x1 = LX + NW, x2 = RX, mx = (x1 + x2) / 2, on = hot && hot[0] === i && hot[1] === k;
+    const op = !hot ? .34 : on ? .9 : .1;
+    ribbons += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2} L${x2},${y2 + h} C${mx},${y2 + h} ${mx},${y1 + h} ${x1},${y1 + h}Z" fill="${col[k]}" opacity="${op}"/>`;
+  }));
+  const left = APPS.map((a, i) => lh[i] >= 30
+    ? `<rect x="${LX}" y="${ly[i]}" width="${NW}" height="${lh[i]}" rx="2" fill="${t.muted}"/>
+    <text x="${LX - 10}" y="${ly[i] + lh[i] / 2 - 1}" text-anchor="end" font-size="13" font-weight="500" fill="${t.text}">${a[0]}</text>
+    <text x="${LX - 10}" y="${ly[i] + lh[i] / 2 + 13}" text-anchor="end" font-size="11" fill="${t.muted}">${tot(a)} items</text>`
+    : `<rect x="${LX}" y="${ly[i]}" width="${NW}" height="${lh[i]}" rx="2" fill="${t.muted}"/>
+    <text x="${LX - 10}" y="${ly[i] + lh[i] / 2 + 4}" text-anchor="end" font-size="12" fill="${t.text}">${a[0]} <tspan fill="${t.muted}" font-size="11">· ${tot(a)}</tspan></text>`).join("");
+  const right = KINDS.map((k, i) => `<rect x="${RX}" y="${ry[i]}" width="${NW}" height="${rh[i]}" rx="2" fill="${col[i]}"/>
+    <text x="${RX + NW + 10}" y="${ry[i] + rh[i] / 2 - 1}" font-size="13" font-weight="500" fill="${t.text}">${k}</text>
+    <text x="${RX + NW + 10}" y="${ry[i] + rh[i] / 2 + 13}" font-size="11" fill="${t.muted}">${kt[i]}${i === 4 ? " · shared by up to 4 apps" : ""}</text>`).join("");
+  let tip = "";
+  if (hot) {
+    const [i, k] = hot, n = APPS[i][k + 1], tx = (LX + RX) / 2 - 20, ty = ly[i] + lh[i] / 2 - 46;
+    tip = `<g><rect x="${tx}" y="${ty}" width="168" height="28" rx="6" fill="${t.card}" stroke="${t.line}"/>
+      <text x="${tx + 10}" y="${ty + 18}" font-size="12" fill="${t.text}">${APPS[i][0]} → ${KINDS[k]}: <tspan font-weight="600">${n}</tspan></text></g>`;
+  }
+  return `<svg width="${W}" height="${H}" style="display:block;max-width:100%">${ribbons}${left}${right}${tip}</svg>`;
+}
+
+const key = t => `<div style="display:flex;gap:18px;margin:0 0 6px;font-size:12px;color:${t.muted}">${KINDS.map((k, i) =>
+  `<span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:3px;background:${COL(t)[i]}"></i>${k}</span>`).join("")}</div>`;
+const note = (t, s) => `<div style="font-size:12px;color:${t.muted};margin:10px 0 0;line-height:1.5">${s}</div>`;
+
+function screen(t) {
+  const tg = (s, k) => tag(t, s, k);
+  return cap(t, `${t.name} · Your stack · sample data`) + `<div style="display:grid;gap:12px">
+    ${card(t, "layers", "Your stack", tg("7 apps", "") + tg("284 items", "ok"),
+      key(t) + chart(t, null) + note(t, "Apps on the left (largest first, after 6 the rest fold into “Other apps”), kinds on the right in a fixed order. A ribbon is one app and one kind; its width is the count."))}
+    ${card(t, "layers", "Your stack", tg("hover", ""),
+      key(t) + chart(t, [0, 1]) + note(t, "Hover a ribbon: it comes to full color, the others dim, and a tooltip says “Claude Code → Skills: 84”. Click opens the Skills list filtered to Claude Code."))}
+    ${cap(t, "A server used by several apps adds a ribbon to each app; the Servers node shows the distinct count and says “shared by N apps”. Skills, commands and agents inside a plugin count under their own kind. The card sits full width under the stat tiles, above “Plugins by app”.")}</div>`;
+}
+page(screen, 1000);
+</script></body></html>
