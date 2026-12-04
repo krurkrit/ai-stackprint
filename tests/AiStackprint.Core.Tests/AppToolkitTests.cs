@@ -8,7 +8,7 @@ using Xunit;
 
 namespace AiStackprint.Core.Tests;
 
-public sealed class StackFlowTests
+public sealed class AppToolkitTests
 {
     private static Item I(string app, string kind, string name = "x", string? plugin = null) =>
         new(kind, name, "", "", "User", "/p/" + name) { App = app, Plugin = plugin };
@@ -22,7 +22,7 @@ public sealed class StackFlowTests
     [Fact]
     public void Counts_per_app_and_kind_the_largest_app_first_and_kinds_in_a_fixed_order()
     {
-        var flow = StackFlow.From(
+        var flow = AppToolkit.From(
             [I("codex", "Skill", "a"), I("claude", "Skill", "b"), I("claude", "Skill", "c"), I("claude", "Plugin", "d"), I("claude", "Agent", "e")],
             [S("m", "claude")], _apps);
 
@@ -30,15 +30,15 @@ public sealed class StackFlowTests
         Assert.Equal([5, 1], flow.Apps.Select(a => a.Count));
         Assert.Equal(["Plugins", "Skills", "Agents", "Servers"], flow.Kinds.Select(k => k.Name));
         Assert.Equal([1, 3, 1, 1], flow.Kinds.Select(k => k.Count));
-        Assert.Contains(new StackRibbon(0, "Skill", 2), flow.Ribbons);
-        Assert.Contains(new StackRibbon(1, "Skill", 1), flow.Ribbons);
+        Assert.Contains(new ToolkitRibbon(0, "Skill", 2), flow.Ribbons);
+        Assert.Contains(new ToolkitRibbon(1, "Skill", 1), flow.Ribbons);
         Assert.DoesNotContain(flow.Ribbons, r => r.Kind == "Command");
     }
 
     [Fact]
     public void A_skill_inside_a_plugin_counts_once_under_skills_and_the_plugin_counts_as_a_plugin()
     {
-        var flow = StackFlow.From([I("claude", "Plugin", "p"), I("claude", "Skill", "s", "p"), I("claude", "Command", "c", "p")], [], _apps);
+        var flow = AppToolkit.From([I("claude", "Plugin", "p"), I("claude", "Skill", "s", "p"), I("claude", "Command", "c", "p")], [], _apps);
 
         Assert.Equal([1, 1, 1], flow.Kinds.Select(k => k.Count));
         Assert.Equal(3, flow.Apps[0].Count);
@@ -47,7 +47,7 @@ public sealed class StackFlowTests
     [Fact]
     public void A_server_used_by_two_apps_has_a_ribbon_to_each_and_counts_once()
     {
-        var flow = StackFlow.From([], [S("shared", "claude", "codex"), S("mine", "claude")], _apps);
+        var flow = AppToolkit.From([], [S("shared", "claude", "codex"), S("mine", "claude")], _apps);
 
         var servers = Assert.Single(flow.Kinds);
         Assert.Equal(2, servers.Count);
@@ -58,7 +58,7 @@ public sealed class StackFlowTests
     [Fact]
     public void Servers_that_no_app_uses_are_not_drawn_and_the_same_app_twice_counts_once()
     {
-        var flow = StackFlow.From([], [S("none"), S("twice", "claude", "claude")], _apps);
+        var flow = AppToolkit.From([], [S("none"), S("twice", "claude", "claude")], _apps);
 
         Assert.Equal(1, Assert.Single(flow.Kinds).Count);
         Assert.Equal(1, Assert.Single(flow.Ribbons).Count);
@@ -71,7 +71,7 @@ public sealed class StackFlowTests
         var apps = Enumerable.Range(1, 9).Select(n => A("a" + n, "App " + n)).ToArray();
         var items = Enumerable.Range(1, 9).SelectMany(n => Enumerable.Range(0, 10 - n).Select(k => I("a" + n, k % 2 == 0 ? "Skill" : "Plugin", $"i{n}-{k}"))).ToList();
 
-        var flow = StackFlow.From(items, [], apps);
+        var flow = AppToolkit.From(items, [], apps);
 
         Assert.Equal(7, flow.Apps.Count);
         Assert.Equal("App 1", flow.Apps[0].Name);
@@ -88,7 +88,7 @@ public sealed class StackFlowTests
     public void Exactly_six_apps_are_all_shown_and_ties_are_ordered_by_name()
     {
         var apps = Enumerable.Range(1, 6).Select(n => A("a" + n, "App " + (7 - n))).ToArray();
-        var flow = StackFlow.From(apps.Select(a => I(a.Id, "Skill")), [], apps);
+        var flow = AppToolkit.From(apps.Select(a => I(a.Id, "Skill")), [], apps);
 
         Assert.Equal(6, flow.Apps.Count);
         Assert.DoesNotContain(flow.Apps, a => a.Id == null);
@@ -98,7 +98,7 @@ public sealed class StackFlowTests
     [Fact]
     public void Other_kinds_rows_without_an_app_and_apps_not_in_the_list_are_handled()
     {
-        var flow = StackFlow.From([I("claude", "Config"), I("claude", "Hook"), I("", "Skill"), I("unknown", "Skill")], [], _apps);
+        var flow = AppToolkit.From([I("claude", "Config"), I("claude", "Hook"), I("", "Skill"), I("unknown", "Skill")], [], _apps);
 
         var app = Assert.Single(flow.Apps);
         Assert.Equal("unknown", app.Name);   // no AppInfo: the id stands in for the name
@@ -108,7 +108,7 @@ public sealed class StackFlowTests
     [Fact]
     public void Nothing_to_draw_is_empty()
     {
-        var flow = StackFlow.From([], [], _apps);
+        var flow = AppToolkit.From([], [], _apps);
 
         Assert.True(flow.Empty);
         Assert.Empty(flow.Apps);

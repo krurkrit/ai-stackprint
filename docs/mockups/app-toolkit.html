@@ -1,6 +1,6 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Stack flow</title><script src="kit.js"></script></head><body><script>
-// Mock only, sample data. The Dashboard card "Your stack" (docs/plan-stack-flow.md): left one node per app, right one node per kind,
+<html><head><meta charset="utf-8"><title>App toolkit</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. The Dashboard card "App toolkits" (docs/plan-app-toolkit.md): left one node per app, right one node per kind,
 // a ribbon per app and kind whose width is the count. Hover a ribbon: its count (tooltip) and the others dim; click: that list filtered to that app.
 // Colors: the app's chart slots 1-5 by kind (fixed order, not by size), as Theme.LightChart / DarkChart. Not agreed; nothing is built.
 const KINDS = ["Plugins", "Skills", "Commands", "Agents", "Servers"];
@@ -49,10 +49,10 @@ const note = (t, s) => `<div style="font-size:12px;color:${t.muted};margin:10px 
 
 function screen(t) {
   const tg = (s, k) => tag(t, s, k);
-  return cap(t, `${t.name} · Your stack · sample data`) + `<div style="display:grid;gap:12px">
-    ${card(t, "layers", "Your stack", tg("7 apps", "") + tg("284 items", "ok"),
+  return cap(t, `${t.name} · App toolkits · sample data`) + `<div style="display:grid;gap:12px">
+    ${card(t, "layers", "App toolkits", tg("7 apps", "") + tg("284 items", "ok"),
       key(t) + chart(t, null) + note(t, "Apps on the left (largest first, after 6 the rest fold into “Other apps”), kinds on the right in a fixed order. A ribbon is one app and one kind; its width is the count."))}
-    ${card(t, "layers", "Your stack", tg("hover", ""),
+    ${card(t, "layers", "App toolkits", tg("hover", ""),
       key(t) + chart(t, [0, 1]) + note(t, "Hover a ribbon: it comes to full color, the others dim, and a tooltip says “Claude Code → Skills: 84”. Click opens the Skills list filtered to Claude Code."))}
     ${cap(t, "A server used by several apps adds a ribbon to each app; the Servers node shows the distinct count and says “shared by N apps”. Skills, commands and agents inside a plugin count under their own kind. The card sits full width under the stat tiles, above “Plugins by app”.")}</div>`;
 }

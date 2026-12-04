@@ -22,7 +22,7 @@ Find the doc for the task here, then read only the section you need: search its 
 | `plan-languages.md` | plan, not started: a UI in more than one language |
 | `plan-permissions-providers.md` | plan, phase 1 done (Permissions page): Providers, API-key presence, Tags, and a history of the app's own changes |
 | `plan-updates.md` | plan, not started: daily update checks for apps, plugins and skills (like model data), and updating them after a confirm |
-| `plan-stack-flow.md` | plan, not started: one Dashboard chart with ribbons from each app to its plugins, skills, commands, agents and servers |
+| `plan-app-toolkit.md` | plan, not started: one Dashboard chart with ribbons from each app to its plugins, skills, commands, agents and servers |
 | `plan-team-limits.md` | plan, not started: a team shares limit readings (not quota or tokens) and hands tasks over |
 | `plan-usage-archive.md` | plan, not started: the app keeps daily usage counts after tools delete their logs, and a history for tools with none |
 | `history/` | finished plans (settings and models; tray, widget and alerts, with what is left to verify by hand). Reference only: the docs above hold what is true now |

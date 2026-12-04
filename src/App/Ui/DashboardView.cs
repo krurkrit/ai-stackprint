@@ -78,7 +78,7 @@ internal static partial class DashboardView
         Grid.SetColumn(right, 1);
         charts.Children.Add(left);
         charts.Children.Add(right);
-        var stack = YourStack(x);
+        var stack = AppToolkits(x);
         return stack == null ? Page(head, tiles, LimitsView.Strip(x), charts) : Page(head, tiles, LimitsView.Strip(x), stack, charts);
     }
 

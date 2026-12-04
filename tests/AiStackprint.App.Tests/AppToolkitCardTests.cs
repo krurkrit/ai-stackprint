@@ -16,7 +16,7 @@ using Xunit;
 
 namespace AiStackprint.App.Tests;
 
-public sealed class StackFlowCardTests
+public sealed class AppToolkitCardTests
 {
     private static readonly string? _out = Environment.GetEnvironmentVariable("STACKPRINT_SHOTS");
 
@@ -46,18 +46,18 @@ public sealed class StackFlowCardTests
     public void The_dashboard_has_a_Your_stack_card_when_there_is_something_to_show_and_none_when_there_is_not()
     {
         var with = Show(DashboardView.Build(new Ctx(State(true), new Window(), _ => { }, () => { })));
-        Assert.Contains("Your stack", Ui.Texts(with));
+        Assert.Contains("App toolkits", Ui.Texts(with));
         Assert.Single(with.GetVisualDescendants().OfType<FlowChart>());
 
         var without = Show(DashboardView.Build(new Ctx(State(false), new Window(), _ => { }, () => { })));
-        Assert.DoesNotContain("Your stack", Ui.Texts(without));
+        Assert.DoesNotContain("App toolkits", Ui.Texts(without));
     }
 
     [AvaloniaFact]
     public void A_ribbon_has_its_tip_and_is_found_under_the_pointer()
     {
         var s = State(true);
-        var flow = StackFlow.From(s.Items, s.Mcp, s.Apps);
+        var flow = AppToolkit.From(s.Items, s.Mcp, s.Apps);
         var skills = flow.Ribbons.Single(r => r.AppIndex == 0 && r.Kind == "Skill");
         Assert.Equal("Claude Code → Skills: 2", FlowChart.Tip(flow, skills));
 
@@ -71,7 +71,7 @@ public sealed class StackFlowCardTests
     public void A_server_node_says_when_it_is_shared()
     {
         var servers = new[] { new McpServer("m", "", "f", null, false) { Apps = ["a", "b"] } };
-        var flow = StackFlow.From([], servers, [new("a", "A", "agent", null, true, null), new("b", "B", "agent", null, true, null)]);
+        var flow = AppToolkit.From([], servers, [new("a", "A", "agent", null, true, null), new("b", "B", "agent", null, true, null)]);
 
         Assert.Equal("1 · shared by up to 2 apps", FlowChart.KindLine(flow, flow.Kinds[0]));
     }
@@ -80,7 +80,7 @@ public sealed class StackFlowCardTests
     public void A_ribbon_opens_the_list_of_its_kind_for_its_app_and_servers_open_their_page()
     {
         var s = State(true);
-        var flow = StackFlow.From(s.Items, s.Mcp, s.Apps);
+        var flow = AppToolkit.From(s.Items, s.Mcp, s.Apps);
         var browsed = new List<(string, string?, string?)>();
         var went = new List<string>();
         var x = new Ctx(s, new Window(), went.Add, () => { }) { Browse = (k, a, q) => browsed.Add((k, a, q)) };
@@ -128,7 +128,7 @@ public sealed class StackFlowCardTests
             var settings = SettingsStore.Defaults();
             settings.Theme = theme;
             Theme.Appearance(Application.Current!, settings);
-            var card = DashboardView.YourStack(new Ctx(s, new Window(), _ => { }, () => { }))!;
+            var card = DashboardView.AppToolkits(new Ctx(s, new Window(), _ => { }, () => { }))!;
             var w = Ui.Show(new Border { Child = card, Padding = new Thickness(Space.XXL), Width = 1000 }.Themed(Border.BackgroundProperty, W.Surface));
             var frame = w.CaptureRenderedFrame();
             Assert.NotNull(frame);
@@ -136,7 +136,7 @@ public sealed class StackFlowCardTests
             {
                 Directory.CreateDirectory(_out);
 #pragma warning disable CS0618 // Save(path) writes a PNG; see ScreenshotTests.Shot
-                frame.Save(Path.Combine(_out, $"feature-your-stack-{theme.ToLowerInvariant()}.png"));
+                frame.Save(Path.Combine(_out, $"feature-app-toolkit-{theme.ToLowerInvariant()}.png"));
 #pragma warning restore CS0618
             }
         }

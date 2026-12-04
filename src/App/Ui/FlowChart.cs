@@ -13,7 +13,7 @@ using Avalonia.Media;
 namespace AiStackprint.Ui;
 
 /// <summary>
-/// The "Your stack" chart (<see cref="StackFlow"/>): an app on the left per node, a kind on the right per node, and between them a ribbon
+/// The "App toolkits" chart (<see cref="AppToolkit"/>): an app on the left per node, a kind on the right per node, and between them a ribbon
 /// per app and kind whose width is the count. A ribbon under the pointer comes to full color, the others dim, and a tip says what it is;
 /// a click opens the list of that kind for that app.
 /// </summary>
@@ -21,8 +21,8 @@ internal sealed class FlowChart : Control
 {
     private const double NodeWidth = Sizes.Bar, Rest = 0.34, Dim = 0.10, Hot = 0.9, MinBand = 1, TwoLines = 30;
 
-    private readonly StackFlow _flow;
-    private readonly Action<StackRibbon> _open;
+    private readonly AppToolkit _flow;
+    private readonly Action<ToolkitRibbon> _open;
     private Layout? _layout;
     private double _layoutWidth;
     private int _hot = -1;
@@ -30,20 +30,20 @@ internal sealed class FlowChart : Control
     /// <summary>Where everything is for one width: the node bars, and a ribbon's outline and its two ends.</summary>
     private sealed record Layout(double Height, List<Rect> Apps, List<Rect> Kinds, List<(Geometry Shape, int Kind)> Bands);
 
-    public FlowChart(StackFlow flow, Action<StackRibbon> open)
+    public FlowChart(AppToolkit flow, Action<ToolkitRibbon> open)
     {
         _flow = flow;
         _open = open;
         ClipToBounds = false;
         ActualThemeVariantChanged += (_, _) => InvalidateVisual();
-        Avalonia.Automation.AutomationProperties.SetName(this, $"Your stack: {flow.Apps.Sum(a => a.Count)} items in {flow.Apps.Count} app nodes");
+        Avalonia.Automation.AutomationProperties.SetName(this, $"App toolkits: {flow.Apps.Sum(a => a.Count)} items in {flow.Apps.Count} app nodes");
     }
 
     /// <summary>The ribbon's text: "Claude Code → Skills: 84".</summary>
-    internal static string Tip(StackFlow flow, StackRibbon r) => $"{flow.Apps[r.AppIndex].Name} → {StackFlow.KindName(r.Kind)}: {r.Count.ToString("N0", CultureInfo.CurrentCulture)}";
+    internal static string Tip(AppToolkit flow, ToolkitRibbon r) => $"{flow.Apps[r.AppIndex].Name} → {AppToolkit.KindName(r.Kind)}: {r.Count.ToString("N0", CultureInfo.CurrentCulture)}";
 
     /// <summary>The kind node's second line: its count, and "shared by up to N apps" when a server serves several.</summary>
-    internal static string KindLine(StackFlow flow, StackNode k) =>
+    internal static string KindLine(AppToolkit flow, ToolkitNode k) =>
         k.Count.ToString("N0", CultureInfo.CurrentCulture) + (flow.Shared(k.Id!) ? $" · shared by up to {flow.Ribbons.Count(r => r.Kind == k.Id)} apps" : "");
 
     protected override Size MeasureOverride(Size availableSize)
@@ -75,10 +75,10 @@ internal sealed class FlowChart : Control
     private int IndexAt(Point p) => Build(Bounds.Width).Bands.FindLastIndex(b => b.Shape.FillContains(p));
 
     /// <summary>The ribbon at a point of the chart, or null.</summary>
-    internal StackRibbon? RibbonAt(Point p) => IndexAt(p) is var i and >= 0 ? _flow.Ribbons[i] : null;
+    internal ToolkitRibbon? RibbonAt(Point p) => IndexAt(p) is var i and >= 0 ? _flow.Ribbons[i] : null;
 
     /// <summary>The middle of a ribbon, where the pointer is surely over it.</summary>
-    internal Point Middle(StackRibbon r) => Build(Bounds.Width).Bands[_flow.Ribbons.ToList().IndexOf(r)].Shape.Bounds.Center;
+    internal Point Middle(ToolkitRibbon r) => Build(Bounds.Width).Bands[_flow.Ribbons.ToList().IndexOf(r)].Shape.Bounds.Center;
 
     protected override void OnPointerExited(PointerEventArgs e)
     {
@@ -98,8 +98,8 @@ internal sealed class FlowChart : Control
         }
     }
 
-    /// <summary>The colour key of a kind: its place in <see cref="StackFlow.KindKeys"/>, so a kind keeps its colour whatever its size.</summary>
-    internal static string KindKey(string kind) => W.ChartKey(Array.IndexOf(StackFlow.KindKeys, kind) + 1);
+    /// <summary>The colour key of a kind: its place in <see cref="AppToolkit.KindKeys"/>, so a kind keeps its colour whatever its size.</summary>
+    internal static string KindKey(string kind) => W.ChartKey(Array.IndexOf(AppToolkit.KindKeys, kind) + 1);
 
     private IBrush Brush(string key) => this.TryFindResource(key, ActualThemeVariant, out var b) && b is IBrush brush ? brush : Brushes.Gray;
 
