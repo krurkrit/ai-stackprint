@@ -119,6 +119,6 @@ internal partial class DetailPanel
                 x.Go("App:" + appId);
             }
         };
-        return b;
+        return b.Keys(() => x.Go("App:" + appId));
     }
 }

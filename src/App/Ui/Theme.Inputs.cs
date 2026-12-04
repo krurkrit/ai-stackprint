@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
@@ -67,6 +68,16 @@ internal static partial class Theme
         styles.Add(new Style(x => x.OfType<RadioButton>().Class(":checked").Template().OfType<Avalonia.Controls.Shapes.Ellipse>().Name("CheckGlyph"))
         {
             Setters = { new Setter(Layoutable.WidthProperty, Sizes.RadioDot), new Setter(Layoutable.HeightProperty, Sizes.RadioDot), new Setter(Visual.OpacityProperty, .9) }
+        });
+        // Fluent UI 2: everything that is clicked shows the hand, like the app's clickable rows and cards (check boxes, radio buttons
+        // and switches are toggle buttons); a disabled one keeps the arrow, and so do the window buttons (MainWindow.TitleBtn), as the system's own do
+        styles.Add(new Style(x => Selectors.Or(x.Is<Button>(), x.OfType<ComboBox>(), x.OfType<ToggleSwitch>(), x.OfType<Slider>()))
+        {
+            Setters = { new Setter(InputElement.CursorProperty, W.Hand) }
+        });
+        styles.Add(new Style(x => Selectors.Or(x.Is<Button>().Class(":disabled"), x.OfType<ComboBox>().Class(":disabled"), x.OfType<ToggleSwitch>().Class(":disabled")))
+        {
+            Setters = { new Setter(InputElement.CursorProperty, Cursor.Default) }
         });
         // A filter menu's pop-up has a drop-down list's inner padding (open drop-downs and their lists keep Fluent's neutral borders)
         styles.Add(new Style(x => x.OfType<FlyoutPresenter>().Class(FilterMenu.PresenterClass))

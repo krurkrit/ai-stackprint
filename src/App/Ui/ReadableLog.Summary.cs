@@ -94,7 +94,7 @@ internal partial class ReadableLog
 
     /// <summary>Conversation text in the body font at the Code &amp; logs size (<paramref name="delta"/> px smaller or larger).</summary>
     private static TextBlock L(string s, bool bold = false, string key = Text, double delta = 0) =>
-        new TextBlock
+        new CopyableText
         {
             Text = s,
             FontSize = Theme.MonoSize + delta,

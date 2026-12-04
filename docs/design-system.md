@@ -204,7 +204,9 @@ Built in `W` (`Widgets*.cs`); use these instead of building the same thing again
 
 ## Page header and text
 - A page title row is `W.Head()` (a DockPanel as tall as a button) with the title and then the buttons, pills or nothing at the right: the title sits at the same height on every page.
-- Text made with `W.Txt`, `W.Title` and `W.Mono` is a `CopyableText` (a `SelectableTextBlock`): drag to select, Ctrl+C to copy. Inside a button or a clickable row a drag would fight the click, so there it does not select; right-click on any text, there too, offers Copy (the selection, or the whole text). Text made with `new TextBlock` directly is only copied by right-click.
+- Text made with `W.Txt`, `W.Title` and `W.Mono` is a `CopyableText` (a `SelectableTextBlock`): drag to select, Ctrl+C to copy. Inside a button or a clickable row a drag would fight the click, so there it does not select; right-click on any text, there too, offers Copy (the selection, or the whole text). Text made with `new TextBlock` directly is only copied by right-click: keep that for labels inside buttons, which take the button's color when hovered or disabled.
+- Pointer (Fluent UI 2): everything that is clicked shows the hand: buttons, check boxes, radio buttons, switches, drop-downs and sliders (a style in `Theme.Inputs`), and clickable rows, cards, chips and links (`Cursor = W.Hand`). Disabled controls and the window buttons keep the arrow; text that can be selected shows the text cursor.
+- Keyboard: a clickable row, card, chip or link is a tab stop like a button (`W.Keys`, beside its pointer click with the same action): Enter or Space clicks it, and keyboard focus draws a 2 px ring in the text color with its corners. Charts keep their own keys (the Apps chart) or none.
 - A cell with long text (a command) shows at most 3 lines with an ellipsis, the whole text in its tooltip.
 - A count of zero is shown in the muted color.
 

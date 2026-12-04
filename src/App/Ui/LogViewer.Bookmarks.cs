@@ -126,7 +126,11 @@ internal partial class LogViewer
             close();
             go();
         };
-        return border;
+        return border.Keys(() =>
+        {
+            close();
+            go();
+        });
     }
 
     private bool IsSession(string path) => string.Equals(path, _file?.Path, StringComparison.OrdinalIgnoreCase);

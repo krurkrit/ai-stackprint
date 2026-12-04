@@ -156,6 +156,6 @@ internal partial class ModelsView
                 x.Go("Models:" + p.Key);
             }
         };
-        return line;
+        return line.Keys(() => x.Go("Models:" + p.Key));
     }
 }

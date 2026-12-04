@@ -223,7 +223,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `UsageView` (Usage page: all apps)
   - `UsageWidget` (+ `.Rows`: blocks, rows and `WidgetBar`; `.Settings`: the gear's pop-up), `WidgetLook` (the widget's own theme, background and text colors, set as resources on its window, and their settings)
   - `W.Inputs` (text boxes, buttons, the destructive button) + `W.Stepper` ([− value +] number box)
-  - `W` (widget helpers; `.Cards`: cards, tiles, dots, icons; `.Choices`: pause box, check boxes, radios; `.Hover`: a row's hover color; `.Filters`: `Segmented` and `FilterMenu`, a filter drop-down of check boxes)
+  - `W` (widget helpers; `.Cards`: cards, tiles, dots, icons; `.Choices`: pause box, check boxes, radios; `.Hover`: a row's hover color; `.Keys`: a clickable row, card, chip or link as a tab stop (Enter or Space clicks, a focus ring); `.Filters`: `Segmented` and `FilterMenu`, a filter drop-down of check boxes)
 - `tools/ModelData`: builds `default/models.json` from LiteLLM (`Generator`, `Checks`, `Writer`: stable layout; `Program`: arguments, report); tests in `tests/ModelData.Tests`.
 
 ## Data folder

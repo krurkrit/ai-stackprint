@@ -118,6 +118,7 @@ internal partial class LogViewer
         };
         b.Hover();
         b.PointerReleased += (_, _) => Go(index);
+        b.Keys(() => Go(index));
         return b;
     }
 

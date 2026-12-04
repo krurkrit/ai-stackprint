@@ -169,6 +169,7 @@ internal static partial class Table
                 row.Hover();
             }
             row.PointerReleased += (_, e) => { if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Left) { click(); } };
+            row.Keys(click);
         }
 
         if (r.Enter)

@@ -78,7 +78,7 @@ internal partial class ReadableLog
             Grid.SetColumn(t, 1);
             t.VerticalAlignment = VerticalAlignment.Center;
         }));
-        var args = new TextBlock
+        var args = new CopyableText
         {
             Text = TextDecode.Strip(e.Text.Split('\n')[0]),
             FontFamily = Theme.Mono,

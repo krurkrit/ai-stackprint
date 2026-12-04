@@ -74,6 +74,7 @@ internal static partial class DashboardView
         ToolTip.SetTip(chip, $"{n} {(n == 1 ? "plugin" : "plugins")}: show {(n == 1 ? "it" : "them")}");
         chip.Hover(SelectionKey, Subtle);
         chip.PointerReleased += (_, _) => open();
+        chip.Keys(open);
         return chip;
     }
 }

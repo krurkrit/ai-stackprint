@@ -86,7 +86,7 @@ internal partial class ReadableLog
                 ShowDetail(row, e, marks);
             }
         };
-        return row;
+        return row.Keys(() => ShowDetail(row, e, marks));
     }
 
     /// <summary>The step's text on one line: the first lines joined, extra white space gone.</summary>

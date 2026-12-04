@@ -136,6 +136,7 @@ internal static partial class DashboardView
         var card = Section("apps", "Apps by category", fit);
         card.Cursor = Hand;
         card.PointerReleased += (_, _) => open();
+        card.Keys(open);
         return card;
     }
 

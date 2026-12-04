@@ -67,6 +67,7 @@ internal static partial class DashboardView
         row.Cursor = Hand;
         row.Hover();
         row.PointerReleased += (_, _) => open();
+        row.Keys(open);
         return row;
     }
 
@@ -143,6 +144,7 @@ internal static partial class DashboardView
         });
         card.Cursor = Hand;
         card.PointerReleased += (_, e) => { if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Left) { x.Go("Health"); } };
+        card.Keys(() => x.Go("Health"));
         return card;
     }
 
@@ -192,6 +194,7 @@ internal static partial class DashboardView
         });
         card.Cursor = Hand;
         card.PointerReleased += (_, _) => open();
+        card.Keys(open);
         return card;
     }
 

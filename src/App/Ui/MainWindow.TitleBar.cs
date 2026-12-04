@@ -98,6 +98,10 @@ internal partial class MainWindow
             right.Children.Add(TitleBtn("subtract", "Minimize", () => WindowState = WindowState.Minimized));
             right.Children.Add(_maxBtn);
             right.Children.Add(DangerHover(TitleBtn("dismiss", "Close", CloseByUser)));
+            foreach (var b in right.Children.OfType<Button>().TakeLast(3))
+            {
+                b.Cursor = Avalonia.Input.Cursor.Default;   // window buttons keep the arrow, like the system's own
+            }
         }
 
         Grid.SetColumn(right, 2);

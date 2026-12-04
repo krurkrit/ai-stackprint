@@ -74,7 +74,8 @@ internal static partial class LimitsView
                     Child = AppName(d.Logo, d.Category, d.Name, Sizes.LogoS),
                     VerticalAlignment = VerticalAlignment.Top
                 }
-                    .With(b => b.PointerReleased += (_, _) => x.Go("Usage:" + d.Id)));
+                    .With(b => b.PointerReleased += (_, _) => x.Go("Usage:" + d.Id))
+                    .Keys(() => x.Go("Usage:" + d.Id)));
                 g.Children.Add(Body(x, d, compact: true).With(c => Grid.SetColumn(c, 1)));
                 host.Children.Add(g);
             }

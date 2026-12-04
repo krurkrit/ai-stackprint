@@ -26,6 +26,7 @@ internal static class HoldsCell
             {
                 t.Cursor = Hand;
                 ToolTip.SetTip(t, page == "Mcp" ? "Open the Servers page" : "Open the Hooks page");
+                t.Keys(() => x.Go(page));
                 t.PointerReleased += (_, e) =>
                 {
                     if (e.InitialPressMouseButton == MouseButton.Left)

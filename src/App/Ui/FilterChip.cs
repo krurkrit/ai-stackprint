@@ -26,6 +26,7 @@ internal sealed class FilterChip : Border
         Cursor = Hand;
         this.Themed(BackgroundProperty, Subtle);
         ToolTip.SetTip(this, tip);
+        this.Keys(() => On = !On);
         PointerReleased += (_, e) =>
         {
             if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Left)

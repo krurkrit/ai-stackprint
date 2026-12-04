@@ -24,6 +24,7 @@ internal static class SourceCell
         {
             link.Cursor = Hand;
             ToolTip.SetTip(link, "Open the plugin");
+            link.Keys(() => x.Open(item));
             link.PointerReleased += (_, e) =>
             {
                 if (e.InitialPressMouseButton == MouseButton.Left)

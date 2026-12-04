@@ -177,6 +177,7 @@ internal static partial class W
         {
             p.Cursor = Hand;
             p.PointerReleased += (_, _) => GoAction?.Invoke(go);
+            p.Keys(() => GoAction?.Invoke(go));
         }
         var sep = Title("›", TextSize.Page).Themed(TextBlock.ForegroundProperty, Muted);
         return new StackPanel
