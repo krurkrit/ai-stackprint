@@ -18,11 +18,11 @@ internal class SettingsView(Ctx x)
     [
         ("App visibility", "eye_off"),
         ("Appearance", "text_font"),
-        ("Benchmarks", "brain_circuit"),
-        ("Export and import", "save"),
-        ("Tray", "window"),
+        ("Benchmarks", "trophy"),
+        ("Export and import", "arrow_swap"),
+        ("Tray", "tray"),
         ("Updates", "arrow_sync"),
-        ("Usage archive", "board"),
+        ("Usage archive", "archive"),
         ("Usage limits", "data_pie")
     ];
 

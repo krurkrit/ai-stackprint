@@ -19,7 +19,7 @@ internal static partial class LimitsView
     public static Control TraySettingsPage(Ctx x) => new StackPanel
     {
         Spacing = Space.XL,
-        Children = { Section("window", "Tray", TraySettings.Tray(x.S.Settings, () => x.Host?.Apply())), AlertsCard(x) }
+        Children = { Section("tray", "Tray", TraySettings.Tray(x.S.Settings, () => x.Host?.Apply())), AlertsCard(x) }
     };
 
     private static Control AlertsCard(Ctx x)

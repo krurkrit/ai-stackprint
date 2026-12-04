@@ -48,7 +48,7 @@ internal static class UsageArchiveSection
 
         Keep();
         Saved();
-        return Section("board", "Usage archive", new StackPanel
+        return Section("archive", "Usage archive", new StackPanel
         {
             Spacing = Space.L,
             Children =

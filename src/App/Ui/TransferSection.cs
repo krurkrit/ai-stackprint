@@ -16,7 +16,7 @@ namespace AiStackprint.Ui;
 internal static class TransferSection
 {
     public static Control Build(Ctx x) =>
-        Section("document", "Export and import", new StackPanel
+        Section("arrow_swap", "Export and import", new StackPanel
         {
             Spacing = Space.L,
             Children =

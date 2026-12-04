@@ -74,7 +74,7 @@ internal static class BenchmarksSection
         var keyRow = saved ? Row(key, save, Btn("Remove key", () => RemoveKey(x), false, "delete")) : Row(key, save);
 
         var last = x.S.State.BenchmarkCheckedUtc is { } at ? $"Last download {at.ToLocalTime():yyyy-MM-dd HH:mm}: {x.S.State.BenchmarkResult}" : "Not downloaded yet.";
-        return Section("data_pie", "Benchmarks", new StackPanel
+        return Section("trophy", "Benchmarks", new StackPanel
         {
             Spacing = Space.L,
             Children =
