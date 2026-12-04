@@ -29,7 +29,7 @@ internal static partial class DashboardView
             key.Children.Add(DotText(k.Name, FlowChart.KindKey(k.Id!)).With(t => t.Margin = new Avalonia.Thickness(0, 0, Space.XL, Space.S)));
         }
 
-        var body = new StackPanel { Spacing = Space.M, Children = { key, new FlowChart(flow, r => Open(x, flow, r)) } };
+        var body = new StackPanel { Spacing = Space.M, Children = { key, Motion.Grow(new FlowChart(flow, r => Open(x, flow, r)), "stack:" + string.Join(",", flow.Ribbons.Select(r => $"{r.AppIndex}{r.Kind}{r.Count}"))) } };
         return Section("flow", "Your stack", body);
     }
 

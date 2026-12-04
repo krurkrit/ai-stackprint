@@ -1,6 +1,6 @@
 # Plan: Stack flow (apps → what they have, in one chart)
 
-Written 2026-12-03; phases 1 and 2 built 2026-12-04 (the card has no motion yet: ribbons do not grow in). Chosen from three ideas (rings, flow, dot print) shown in chat on 2026-12-03. Delete this file when the last phase is merged.
+Written 2026-12-03; phases 1 and 2 built 2026-12-04 (ribbons grow in the first time, like the bars). Chosen from three ideas (rings, flow, dot print) shown in chat on 2026-12-03. Delete this file when the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated (`architecture.md` file map, `feature-map.md` row, `decisions.md` › Dashboard).
 
