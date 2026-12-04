@@ -183,10 +183,16 @@ internal sealed class FlowChart : Control
 
         // A node is as tall as its ribbons; the kinds are centred against the apps
         double Band(int count) => Math.Max(count * scale, MinBand);
-        List<Rect> Stack(IEnumerable<double> heights, double x)
+        static double Extent(IEnumerable<double> heights)
         {
             var list = heights.ToList();
-            var y = Math.Max((height - list.Sum() - Space.XL * (list.Count - 1)) / 2, 0);
+            return list.Sum() + Space.XL * (list.Count - 1);
+        }
+
+        static List<Rect> Stack(IEnumerable<double> heights, double x, double fill)
+        {
+            var list = heights.ToList();
+            var y = Math.Max((fill - Extent(list)) / 2, 0);
             var rects = new List<Rect>();
             foreach (var h in list)
             {
@@ -197,8 +203,11 @@ internal sealed class FlowChart : Control
             return rects;
         }
 
-        var apps = Stack(_flow.Apps.Select((_, i) => Band(_flow.Ribbons.Where(r => r.AppIndex == i).Sum(r => r.Count))), edge);
-        var kinds = Stack(_flow.Kinds.Select(k => Band(_flow.Ribbons.Where(r => r.Kind == k.Id).Sum(r => r.Count))), x2);
+        var appBands = _flow.Apps.Select((_, i) => Band(_flow.Ribbons.Where(r => r.AppIndex == i).Sum(r => r.Count))).ToList();
+        var kindBands = _flow.Kinds.Select(k => Band(_flow.Ribbons.Where(r => r.Kind == k.Id).Sum(r => r.Count))).ToList();
+        height = Math.Max(Extent(appBands), Extent(kindBands));   // as tall as the taller column, so nothing hangs below the last bar
+        var apps = Stack(appBands, edge, height);
+        var kinds = Stack(kindBands, x2, height);
         var left = apps.Select(a => a.Top).ToList();
         var right = kinds.Select(k => k.Top).ToList();
         var bands = new List<(Geometry, int)>();
@@ -256,7 +265,7 @@ internal sealed class FlowChart : Control
         for (var i = 0; i < _flow.Apps.Count; i++)
         {
             context.DrawRectangle(Brush(W.Muted), null, layout.Apps[i], Radius.XS, Radius.XS);
-            Label(context, layout.Apps[i], _flow.Apps[i].Name, Shown(_flow.Apps[i].Count).ToString("N0", CultureInfo.CurrentCulture) + (_flow.Apps[i].Folded > 0 ? $" in {_flow.Apps[i].Folded} apps" : ""), false);
+            Label(context, layout.Apps[i], _flow.Apps[i].Name, Shown(_flow.Apps[i].Count).ToString("N0", CultureInfo.CurrentCulture), false);
         }
 
         for (var i = 0; i < _flow.Kinds.Count; i++)

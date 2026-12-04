@@ -158,7 +158,7 @@ public sealed class AppToolkitCardTests
             settings.Theme = theme;
             Theme.Appearance(Application.Current!, settings);
             var card = DashboardView.AppToolkits(new Ctx(s, new Window(), _ => { }, () => { }))!;
-            var w = Ui.Show(new Border { Child = card, Padding = new Thickness(Space.XXL), Width = 1000 }.Themed(Border.BackgroundProperty, W.Surface));
+            var w = Ui.Show(new Border { Child = card, Padding = new Thickness(Space.XXL), Width = 1000, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top }.Themed(Border.BackgroundProperty, W.Surface));
             var frame = w.CaptureRenderedFrame();
             Assert.NotNull(frame);
             if (_out != null)
