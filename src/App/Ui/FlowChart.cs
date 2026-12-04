@@ -19,7 +19,7 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal sealed class FlowChart : Control
 {
-    private const double NodeWidth = Sizes.Bar, Rest = 0.34, Dim = 0.10, Hot = 0.9, MinBand = 1, TwoLines = 30;
+    private const double NodeWidth = Sizes.Bar, Rest = 0.34, Dim = 0.10, Hot = 0.9, MinBand = 1;
 
     private readonly AppToolkit _flow;
     private readonly Action<ToolkitRibbon> _open;
@@ -164,8 +164,8 @@ internal sealed class FlowChart : Control
 
     private IBrush Brush(string key) => this.TryFindResource(key, ActualThemeVariant, out var b) && b is IBrush brush ? brush : Brushes.Gray;
 
-    private FormattedText Text(string s, string key, bool bold = false, double size = TextSize.Caption) =>
-        new(s, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(Ui.Theme.Font, FontStyle.Normal, bold ? W.Emphasis : W.Body), W.Size(size), Brush(key));
+    private FormattedText Text(string s, string key) =>
+        new(s, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(Ui.Theme.Font, FontStyle.Normal, W.Body), W.Size(TextSize.Caption), Brush(key));
 
     private Layout Build(double width)
     {
@@ -266,23 +266,11 @@ internal sealed class FlowChart : Control
         }
     }
 
-    /// <summary>A node's name and count beside its bar: two lines when the bar is tall enough, else one.</summary>
+    /// <summary>A node's name and count on one line beside its bar, every label the same: "Skills · 84".</summary>
     private void Label(DrawingContext c, Rect bar, string name, string count, bool right)
     {
-        var first = Text(name, W.Text, true);
-        var second = Text(count, W.Muted);
-        var one = bar.Height < TwoLines;
         var line = Text(name + " · " + count, W.Text);
-        double w = one ? line.Width : Math.Max(first.Width, second.Width), h = one ? line.Height : first.Height + second.Height;
-        var x = right ? bar.Right + Space.M : bar.Left - Space.M - w;
-        var y = bar.Center.Y - h / 2;
-        if (one)
-        {
-            c.DrawText(line, new Point(x, y));
-            return;
-        }
-
-        c.DrawText(first, new Point(right ? x : x + w - first.Width, y));
-        c.DrawText(second, new Point(right ? x : x + w - second.Width, y + first.Height));
+        var x = right ? bar.Right + Space.M : bar.Left - Space.M - line.Width;
+        c.DrawText(line, new Point(x, bar.Center.Y - line.Height / 2));
     }
 }

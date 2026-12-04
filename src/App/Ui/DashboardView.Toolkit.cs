@@ -24,7 +24,7 @@ internal static partial class DashboardView
         }
 
         var key = flow.Kinds.Select(k => (Control)DotText(k.Name, FlowChart.KindKey(k.Id!))).ToArray();   // the legend, top right
-        var chart = new FlowChart(flow, r => Open(x, flow, r));
+        var chart = new FlowChart(flow, r => Open(x, flow, r)) { Margin = new Avalonia.Thickness(0, Space.XXL - Space.L, 0, 0) };   // as far below the header as it is above the card's edge
         chart.Enter("toolkit:" + string.Join(",", flow.Ribbons.Select(r => $"{r.AppIndex}{r.Kind}{r.Count}")));   // sweeps in app by app, the numbers count up
         return Section("apps", "Apps", chart, key);
     }
