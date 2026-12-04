@@ -30,9 +30,11 @@ public sealed record AppToolkit(IReadOnlyList<ToolkitNode> Apps, IReadOnlyList<T
     public bool Empty => Ribbons.Count == 0;
 
     /// <summary>Counts per app and kind. A skill, command or agent inside a plugin counts once, under its own kind (the plugin counts as a plugin).
-    /// A server used by several apps adds a ribbon to each, and counts once in its node.</summary>
-    public static AppToolkit From(IEnumerable<Item> items, IEnumerable<McpServer> servers, IEnumerable<AppInfo> apps)
+    /// A server used by several apps adds a ribbon to each, and counts once in its node. With <paramref name="level"/> only what lives at that level is counted.</summary>
+    public static AppToolkit From(IEnumerable<Item> items, IEnumerable<McpServer> servers, IEnumerable<AppInfo> apps, string? level = null)
     {
+        items = items.Where(i => level == null || i.Level == level);
+        servers = servers.Where(s => level == null || s.Level == level);
         var names = apps.GroupBy(a => a.Id).ToDictionary(g => g.Key, g => g.First().Name);
         var counts = new Dictionary<string, Dictionary<string, int>>();   // app id -> kind -> count
 

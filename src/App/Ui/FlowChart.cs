@@ -35,6 +35,7 @@ internal sealed class FlowChart : Control
         _flow = flow;
         _open = open;
         ClipToBounds = false;
+        Focusable = true;
         ActualThemeVariantChanged += (_, _) => InvalidateVisual();
         Avalonia.Automation.AutomationProperties.SetName(this, $"App toolkits: {flow.Apps.Sum(a => a.Count)} items in {flow.Apps.Count} app nodes");
     }
@@ -79,6 +80,44 @@ internal sealed class FlowChart : Control
 
     /// <summary>The middle of a ribbon, where the pointer is surely over it.</summary>
     internal Point Middle(ToolkitRibbon r) => Build(Bounds.Width).Bands[_flow.Ribbons.ToList().IndexOf(r)].Shape.Bounds.Center;
+
+    /// <summary>Keys: the arrows move from ribbon to ribbon, Enter or Space opens the list of the one in front, Escape lets go.</summary>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        var n = _flow.Ribbons.Count;
+        var next = e.Key switch
+        {
+            Key.Down or Key.Right => _hot < 0 ? 0 : (_hot + 1) % n,
+            Key.Up or Key.Left => _hot < 0 ? n - 1 : (_hot + n - 1) % n,
+            Key.Escape => -1,
+            _ => int.MinValue,
+        };
+        if (next != int.MinValue)
+        {
+            Focus(next);
+            e.Handled = true;
+        }
+        else if (e.Key is Key.Enter or Key.Space && _hot >= 0)
+        {
+            _open(_flow.Ribbons[_hot]);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>The ribbon in front (by key or pointer), or -1: it comes to full color and its tip shows.</summary>
+    internal void Focus(int index)
+    {
+        _hot = index;
+        ToolTip.SetTip(this, index < 0 ? null : Tip(_flow, _flow.Ribbons[index]));
+        InvalidateVisual();
+    }
+
+    protected override void OnLostFocus(FocusChangedEventArgs e)
+    {
+        base.OnLostFocus(e);
+        Focus(-1);
+    }
 
     protected override void OnPointerExited(PointerEventArgs e)
     {

@@ -9,6 +9,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
@@ -65,6 +66,35 @@ public sealed class AppToolkitCardTests
         Show(chart);
         Assert.Equal(skills, chart.RibbonAt(chart.Middle(skills)));
         Assert.Null(chart.RibbonAt(new Point(-5, -5)));
+    }
+
+    [AvaloniaFact]
+    public void The_arrows_walk_the_ribbons_and_Enter_opens_the_one_in_front()
+    {
+        var s = State(true);
+        var flow = AppToolkit.From(s.Items, s.Mcp, s.Apps);
+        var opened = new List<ToolkitRibbon>();
+        var chart = new FlowChart(flow, opened.Add);
+        Show(chart);
+
+        chart.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Down });
+        chart.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Down });
+        chart.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
+
+        Assert.Equal([flow.Ribbons[1]], opened);
+        Assert.True(chart.Focusable);
+    }
+
+    [AvaloniaFact]
+    public void The_level_switch_recounts_the_card()
+    {
+        var s = State(true);
+        s.Items = [.. s.Items, I("codex", "Skill", "proj") with { Level = "Project" }];
+        var w = Show(DashboardView.Build(new Ctx(s, new Window(), _ => { }, () => { })));
+        Assert.Contains("Project", Ui.Texts(w));
+        Assert.Contains("User", Ui.Texts(w));
+        Assert.Contains("All", Ui.Texts(w));
+        Assert.Single(w.GetVisualDescendants().OfType<FlowChart>());
     }
 
     [Fact]

@@ -114,4 +114,18 @@ public sealed class AppToolkitTests
         Assert.Empty(flow.Apps);
         Assert.Empty(flow.Kinds);
     }
+
+    [Fact]
+    public void A_level_counts_only_what_lives_there_servers_too()
+    {
+        var project = I("claude", "Skill", "p") with { Level = "Project" };
+        var server = new McpServer("m", "", "f", null, false) { Apps = ["claude"], Level = "Project" };
+
+        var all = AppToolkit.From([project, I("claude", "Skill", "u")], [server, S("n", "claude")], _apps);
+        var only = AppToolkit.From([project, I("claude", "Skill", "u")], [server, S("n", "claude")], _apps, "Project");
+
+        Assert.Equal(4, all.Apps.Single().Count);
+        Assert.Equal(2, only.Apps.Single().Count);
+        Assert.True(AppToolkit.From([project], [], _apps, "User").Empty);
+    }
 }
