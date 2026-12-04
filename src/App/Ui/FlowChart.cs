@@ -65,10 +65,6 @@ internal sealed class FlowChart : Control
     /// <summary>The ribbon's text: "Claude Code → Skills: 84".</summary>
     internal static string Tip(AppToolkit flow, ToolkitRibbon r) => $"{flow.Apps[r.AppIndex].Name} → {AppToolkit.KindName(r.Kind)}: {r.Count.ToString("N0", CultureInfo.CurrentCulture)}";
 
-    /// <summary>The kind node's second line: its count, and "shared by up to N apps" when a server serves several.</summary>
-    internal static string KindLine(AppToolkit flow, ToolkitNode k, int? shown = null) =>
-        (shown ?? k.Count).ToString("N0", CultureInfo.CurrentCulture) + (flow.Shared(k.Id!) ? $" · shared by up to {flow.Ribbons.Count(r => r.Kind == k.Id)} apps" : "");
-
     protected override Size MeasureOverride(Size availableSize)
     {
         var w = double.IsInfinity(availableSize.Width) ? Widths.Legend * 3 : availableSize.Width;
@@ -271,7 +267,7 @@ internal sealed class FlowChart : Control
         for (var i = 0; i < _flow.Kinds.Count; i++)
         {
             context.DrawRectangle(Brush(KindKey(_flow.Kinds[i].Id!)), null, layout.Kinds[i], Radius.XS, Radius.XS);
-            Label(context, layout.Kinds[i], _flow.Kinds[i].Name, KindLine(_flow, _flow.Kinds[i], Shown(_flow.Kinds[i].Count)), true);
+            Label(context, layout.Kinds[i], _flow.Kinds[i].Name, Shown(_flow.Kinds[i].Count).ToString("N0", CultureInfo.CurrentCulture), true);
         }
     }
 

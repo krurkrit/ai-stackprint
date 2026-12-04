@@ -96,15 +96,6 @@ public sealed class AppToolkitCardTests
         Assert.Equal(1, FlowChart.Sweep(0.5, 0, 1));   // one app: it starts at once and is whole at half time
     }
 
-    [Fact]
-    public void A_server_node_says_when_it_is_shared()
-    {
-        var servers = new[] { new McpServer("m", "", "f", null, false) { Apps = ["a", "b"] } };
-        var flow = AppToolkit.From([], servers, [new("a", "A", "agent", null, true, null), new("b", "B", "agent", null, true, null)]);
-
-        Assert.Equal("1 · shared by up to 2 apps", FlowChart.KindLine(flow, flow.Kinds[0]));
-    }
-
     [AvaloniaFact]
     public void A_ribbon_opens_the_list_of_its_kind_for_its_app_and_servers_open_their_page()
     {
