@@ -78,7 +78,8 @@ internal static partial class DashboardView
         Grid.SetColumn(right, 1);
         charts.Children.Add(left);
         charts.Children.Add(right);
-        return Page(head, tiles, LimitsView.Strip(x), charts);
+        var stack = YourStack(x);
+        return stack == null ? Page(head, tiles, LimitsView.Strip(x), charts) : Page(head, tiles, LimitsView.Strip(x), stack, charts);
     }
 
     /// <summary>What kinds of AI apps are installed: the installed apps by category as a donut, with the count of each (apps that are not installed do not count).</summary>
