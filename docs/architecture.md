@@ -17,7 +17,7 @@ default/apps.json ────────────────┐
 ```
 
 ## File map
-One line per class (partial files as `.Topic`), sorted by name: search the class name. `W` lives in `Widgets*.cs`.
+One line per class (partial files as `.Topic`), sorted by name: search the class name. `W` lives in `Widgets*.cs`. A record, enum or interface that goes with a class has its own file named after it (`LimitWindow.cs`), so it is found by name, not listed under the class; the token classes `Radius`, `Sizes` and the like are the exception: they are still searched by name.
 - `src/Core/Services`:
   - `AgentsExport` (builds an AGENTS.md from the loaded instruction files)
   - `AiFolders` (the hidden AI folders in a project: apps, contents, size)

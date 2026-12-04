@@ -7,9 +7,6 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <param name="Hidden">Files in the project that the file's patterns hide from the app.</param>
-public record ProjectIgnore(string File, IReadOnlyList<string> Apps, int Hidden, int Total);
-
 public static partial class ProjectChecks
 {
     private const int MaxPathsPerFile = 5;

@@ -5,13 +5,6 @@ using System.Text.RegularExpressions;
 
 namespace AiStackprint.Services;
 
-public enum MdKind { Paragraph, Heading, Bullet, Number, Quote, Rule, Table }
-
-/// <param name="Level">Heading level, or list nesting depth.</param>
-/// <param name="Rows">Table cells, header row first.</param>
-/// <param name="Num">The number of a numbered item.</param>
-public record MdBlock(MdKind Kind, string Text, int Level = 0, List<List<string>>? Rows = null, string? Num = null);
-
 /// <param name="Url">Set for links.</param>
 public record MdSpan(string Text, bool Bold, bool Italic, bool Code, string? Url);
 

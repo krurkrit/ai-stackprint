@@ -5,18 +5,6 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <param name="Apps">Ids of the apps it concerns; empty when it is about a file any app may read.</param>
-/// <param name="File">The file it is about (full path), or null.</param>
-public record ProjectIssue(IReadOnlyList<string> Apps, string? File, Finding Finding);
-
-/// <summary>An MCP server or hook a project config file starts.</summary>
-/// <param name="Kind">"MCP server", "LSP server" or "Hook".</param>
-/// <param name="What">The command line (secret-looking parts hidden) or the server address.</param>
-public record ProjectProgram(string Kind, string Name, string What, string File, string? Note);
-
-/// <param name="Context">What each app loads in the project, as the context section shows it.</param>
-public record ProjectCheck(List<(AppDefinition App, ContextReport Report)> Context, List<ProjectIssue> Issues, List<ProjectProgram> Programs, List<ProjectIgnore> Ignores);
-
 /// <summary>
 /// Checks of one project's AI files, beyond each app's context limits (<see cref="ContextBudget"/>): rules whose file patterns match nothing,
 /// the same text loaded twice at launch, empty files, links to missing files, and in the project's config files (apps.json configs at

@@ -9,41 +9,6 @@ using static AiStackprint.Ui.W;
 
 namespace AiStackprint.Ui;
 
-/// <summary>
-/// A column: header text, a Grid width ("2*", "120"), right alignment for numbers, and a minimum width for a star column
-/// (short values like an app name or version would otherwise break mid-word in a narrow window). Use star or pixel widths so rows line up.
-/// </summary>
-/// <param name="Help">Builds the content of the ⓘ pop-up after the header text (see <see cref="HeaderHelp"/>); null: no ⓘ.</param>
-/// <param name="HelpOpen">Instead of a pop-up, the ⓘ opens something bigger (a dialog) by itself; wins over <paramref name="Help"/>.</param>
-internal record Col(string Head, string Width, bool Right = false, double Min = 0, Func<Control>? Help = null, Action? HelpOpen = null);
-
-/// <summary>
-/// Columns that appear on several pages. Order on every page: the main value (name), then from the biggest scope to the smallest (App, Level, Type),
-/// then details (Version, Runs, Path ...), then the buttons. A column of the same kind has the same width everywhere.
-/// </summary>
-internal static class Cols
-{
-    private static string Px(double v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
-
-    public static Col Name(string head = "Name", string width = "2*") => new(head, width, Min: 120);
-    public static Col App(string head = "App") => new(head, Px(Widths.ColApp));
-    public static Col Level() => new("Level", Px(Widths.ColLevel), Help: Levels.Help);
-    public static Col Type(string head = "Type", Func<Control>? help = null) => new(head, Px(Widths.ColType), Help: help);
-    public static Col Status() => new("Status", Px(Widths.ColStatus));
-    public static Col Version() => new("Version", Px(Widths.ColVersion));
-    public static Col Count(string head) => new(head, Px(Widths.ColCount), true);
-    public static Col Path() => new("Path", "3*");
-    public static Col Action() => new("", Px(Widths.ColAction), true);
-    public static Col Actions() => new("", Px(Widths.ColActions), true);
-
-    /// <summary>Whether <paramref name="c"/> holds icon buttons: its cell is packed to the right edge with no gap, so the row's right padding equals its left.</summary>
-    public static bool IsButtons(Col c) => c.Head == "" && (c.Width == Action().Width || c.Width == Actions().Width);
-}
-
-/// <summary>A row: one control per column, optional click handler, and whether it is the current selection.</summary>
-/// <param name="Enter">The row was just shown (its group opened): it fades in.</param>
-internal record TableRow(Control[] Cells, Action? Click = null, bool Selected = false, bool Enter = false);
-
 /// <summary>Flat list with column headers, row dividers, hover and selection. Replaces the old expandable tree.</summary>
 internal static partial class Table
 {

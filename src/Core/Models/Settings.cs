@@ -55,13 +55,3 @@ public class Settings
     [System.Text.Json.Serialization.JsonExtensionData]
     public Dictionary<string, System.Text.Json.JsonElement>? Extra { get; set; }
 }
-
-/// <summary>Color overrides for one theme as hex (#RRGGBB or #AARRGGBB); null = the app default.</summary>
-public class ThemeColors
-{
-    public string? Accent { get; set; }
-    public string? Hover { get; set; }
-    public string? Selection { get; set; }
-    /// <summary>Dashboard level colors in the order System, Local, Project, User; null or empty entries use the defaults.</summary>
-    public string?[]? Levels { get; set; }
-}

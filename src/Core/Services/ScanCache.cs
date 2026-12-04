@@ -6,9 +6,6 @@ using System.Text.Json;
 
 namespace AiStackprint.Services;
 
-/// <summary>A file as it was when read: a result stays valid while the path, size and last-write time are the same.</summary>
-public readonly record struct FileStamp(string Path, long Size, long Ticks);
-
 /// <summary>
 /// Keeps, between runs, what the safety scan, the change fingerprints and the skill checks found per file, so a start reads only files that changed since the last run.
 /// Saved to scan-cache.json: path, size, time, the ids of the safety rules that matched, the SHA-256 of the content and, for a skill file, a hash of its folder's

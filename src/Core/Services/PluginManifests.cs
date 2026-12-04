@@ -8,9 +8,6 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <summary>What a plugin or extension says about itself, from whichever manifest it has.</summary>
-public sealed record PluginManifest(string Description, string? Author, IReadOnlyList<string> Keywords, IReadOnlyList<string> Provides, string? Name = null, string? Version = null, string? File = null);
-
 /// <summary>
 /// Reads plugin and extension manifests of every app the same way: plugin.json (Claude, Codex, Cursor, Factory, Copilot),
 /// gemini-extension.json, qwen-extension.json, openclaw.plugin.json, an MCP bundle's manifest.json, a VS Code package.json,

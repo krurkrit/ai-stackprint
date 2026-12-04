@@ -23,7 +23,7 @@ public partial class DesignTokenTests
         foreach (var file in Directory.GetFiles(Path.Combine(Root(), "src", "App", "Ui"), "*.cs"))
         {
             var name = Path.GetFileName(file);
-            if (name is "Tokens.cs" or "Icons.cs")
+            if (name is "Tokens.cs" or "Icons.cs" or "Radius.cs" or "TextSize.cs" or "IconSize.cs" or "Stroke.cs" or "Sizes.cs" or "Widths.cs" or "Heights.cs" or "Duration.cs")
             {
                 continue;
             }

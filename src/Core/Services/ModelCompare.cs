@@ -5,12 +5,6 @@ using System.Globalization;
 
 namespace AiStackprint.Services;
 
-/// <summary>One axis of the Models comparison: the model field it reads and whether a bigger value is better (sizes) or a smaller one (prices).</summary>
-public sealed record CompareAxis(string Label, string Field, bool HigherIsBetter);
-
-/// <summary>One model on the radar: a percent (0 to 100) and the raw value for each axis; a raw value of null means the data has none (shown as 0 %).</summary>
-public sealed record ModelScore(string Key, IReadOnlyList<double> Percent, IReadOnlyList<double?> Raw);
-
 /// <summary>
 /// Compares 2 to 4 models on six axes. Each axis is a percent on a scale from the worst to the best value among <b>all</b> models (not only the chosen ones):
 /// the biggest size or the lowest price is 100 %, the smallest size or the highest price is 0 %. The scale is logarithmic, because sizes and prices

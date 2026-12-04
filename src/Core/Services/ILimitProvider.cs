@@ -1,0 +1,26 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+using AiStackprint.Models;
+
+namespace AiStackprint.Services;
+
+/// <summary>Reads one app's saved sign-in and asks its provider for limits. To support a new app: add a class and list it in <see cref="LimitProviders.All"/>.</summary>
+public interface ILimitProvider
+{
+    string Id { get; }
+    /// <summary>The only host this provider calls.</summary>
+    string Host { get; }
+    Credential? Credential(string home);
+    Task<LimitSnapshot> Fetch(HttpClient http, Credential c, CancellationToken ct);
+    /// <summary>Limits the app wrote in its own logs (no network); null when it writes none.</summary>
+    LimitSnapshot? FromLogs(AppDefinition d, IReadOnlyList<string> projects) => null;
+    /// <summary>Every reading the app wrote in its own logs, for the pace chart (no network); empty when it writes none.</summary>
+    IReadOnlyList<LimitReading> HistoryFromLogs(AppDefinition d, IReadOnlyList<string> projects) => [];
+    /// <summary>
+    /// The limit resets the app has not used (read only; never redeems one), asked from <see cref="Host"/> after each refresh; null when the provider has none.
+    /// A provider that does says so in <see cref="AlsoAsks"/>, which the consent dialog repeats.
+    /// </summary>
+    Task<IReadOnlyList<LimitReset>?> Resets(HttpClient http, Credential c, CancellationToken ct) => Task.FromResult<IReadOnlyList<LimitReset>?>(null);
+    string? AlsoAsks => null;
+}

@@ -5,12 +5,6 @@ using Avalonia.Controls;
 
 namespace AiStackprint.Ui;
 
-/// <summary>The content of an ⓘ pop-up: what it explains, under the title <see cref="Heading"/>.</summary>
-internal sealed class InfoPanel(string heading) : StackPanel
-{
-    public string Heading { get; } = heading;
-}
-
 /// <summary>
 /// The pop-up of an ⓘ button (levels, search help, column headers), drawn like a dialog (<see cref="Dialogs.Card"/>): the card, a title with
 /// a close button, the border and the shadow. It opens beside the button; a click outside, Esc or the close button closes it.

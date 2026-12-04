@@ -3,15 +3,6 @@
 
 namespace AiStackprint.Services;
 
-/// <summary>One sub-agent's branch: the lane it is drawn in (1 and up; 0 is the main session) and its number (1 and up, in the order the agents start; 0 = main).</summary>
-public readonly record struct Branch(int Lane, int Agent);
-
-/// <param name="Owner">Who made the step: main (lane 0, agent 0) or a sub-agent's branch. Its dot is drawn in that lane.</param>
-/// <param name="Open">Branches that are open on this row (a line runs through it): the owner's own and every other running agent's; a lane that is not the step's own shows only the line, no dot.</param>
-/// <param name="Forks">Branches that leave the main line on this row (the agent is started here).</param>
-/// <param name="Joins">Branches that rejoin the main line on this row (the main session picks up the result here).</param>
-public sealed record GraphRow(Branch Owner, Branch[] Open, Branch[] Forks, Branch[] Joins);
-
 /// <param name="Lanes">Lanes drawn, the main one included.</param>
 /// <param name="Agents">A label per agent number (index 0 = main): "Agent 2", with the agent's id when the log has one.</param>
 public sealed record SessionGraph(GraphRow[] Rows, int Lanes, string[] Agents)

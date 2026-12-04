@@ -5,11 +5,6 @@ using System.Text.RegularExpressions;
 
 namespace AiStackprint.Services;
 
-/// <summary>One part of a search: a word or quoted phrase, for every field (<see cref="Field"/> null) or for one field.</summary>
-/// <param name="Text">Lower case.</param>
-/// <param name="Exact">Written in quotes after a field (author:"Jane Doe"): the whole value must match.</param>
-public sealed record SearchTerm(string? Field, string Text, bool Exact);
-
 /// <summary>
 /// A search for skills and plugins as typed: words match separately and all must match; "quoted words" match as one phrase;
 /// field:value matches one field only (name, desc, author, keyword or tag, path; has: what a plugin adds, e.g. has:mcp). See <see cref="ItemSearch"/>.

@@ -12,19 +12,6 @@ namespace AiStackprint.Services;
 /// <param name="Message">For Settings: "3 updates", or why it failed.</param>
 public sealed record SourceResult(DateTime CheckedUtc, bool Ok, string Message, List<UpdateItem> Items);
 
-/// <summary>The saved result of the update checks: when the last run was, and what each source found.</summary>
-public sealed record UpdateReport(DateTime? CheckedUtc, Dictionary<string, SourceResult> Sources)
-{
-    public static UpdateReport Empty => new(null, []);
-
-    public IEnumerable<UpdateItem> Items => Sources.Values.SelectMany(s => s.Items);
-
-    /// <summary>The result for one row, by kind, app and id; null when no check has seen it.</summary>
-    public UpdateItem? Find(string kind, string app, string id) => Items.FirstOrDefault(i => i.Kind == kind && i.App == app && i.Id == id);
-
-    public int Available => Items.Count(i => i.Available);
-}
-
 /// <summary>
 /// The daily check of apps, plugins and skills for newer versions: runs the sources whose host the user allowed (a source with no host reads only this computer),
 /// at most once a day, and keeps the result in cache/updates.json. A source that fails keeps its last good result; a source whose host is no longer allowed is dropped.

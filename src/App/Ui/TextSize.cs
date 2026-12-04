@@ -1,0 +1,22 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+namespace AiStackprint.Ui;
+
+// Design tokens: the only place sizes, spacing, radii and type sizes are written as numbers (docs/design-system.md).
+// Views use these names, never literals; a test fails on a literal in a view. Colors are in Theme.
+// Type sizes are for a 14 px base; W.Txt/W.Title/W.Size scale them with Settings › Appearance.
+// The scales follow Fluent UI 2 (spacing ramp, corner radii, type ramp, icon sizes, control heights); docs/design-system.md lists them side by side.
+
+/// <summary>Type scale (px at the 14 px base).</summary>
+internal static class TextSize
+{
+    internal const double Tiny = 10;      // dense labels: axis ticks, badges (Fluent: caption 2)
+    internal const double Caption = 12;   // captions, chips, hints (Fluent: caption 1)
+    internal const double Small = 12;     // secondary text, table cells, legends (Fluent has no 13: secondary text is caption 1)
+    internal const double Body = 14;      // default (Fluent: body 1)
+    internal const double Subtitle = 16;  // card titles (Fluent: subtitle 2)
+    internal const double Title = 20;     // section titles inside a page (Fluent: subtitle 1)
+    internal const double Page = 24;      // page titles (H1) (Fluent: title 3)
+    internal const double Display = 32;   // big numbers on cards (Fluent: title 1)
+}

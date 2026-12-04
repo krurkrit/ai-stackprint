@@ -3,24 +3,8 @@
 
 namespace AiStackprint.Ui;
 
-/// <summary>A piece of a hook flow diagram.</summary>
-#pragma warning disable S2094 // a closed set of cases (step, tool, box) matched with a switch: the base has nothing to hold
-internal abstract record FlowNode;
-#pragma warning restore S2094
-
-/// <summary>One card: the events it holds and what happens there (the tooltip).</summary>
-internal sealed record FlowStep(string[] Events, string Hint) : FlowNode;
-
 /// <summary>Where the tool itself runs: not an event.</summary>
 internal sealed record FlowTool : FlowNode;
-
-/// <summary>A labelled box around nodes; <paramref name="Strong"/> uses the accent color, else the muted one; <paramref name="Arrows"/> puts an arrow between its nodes.</summary>
-internal sealed record FlowBox(string Label, bool Strong, bool Arrows, params FlowNode[] Nodes) : FlowNode;
-
-/// <summary>The hook events of one app: the main order, and the events outside it (each with when it fires).</summary>
-/// <param name="AppIds">The apps whose hooks this flow describes (hooks of these apps get the "yours" label).</param>
-/// <param name="Note">Said under the diagram: what the app's documentation leaves open.</param>
-internal sealed record HookFlowDef(string Label, string[] AppIds, FlowNode[] Main, (string Event, string When)[] Other, string? Note = null);
 
 /// <summary>The hook event diagrams of the apps that have hooks, from each app's own documentation (checked Nov 2026).</summary>
 internal static class HookFlows

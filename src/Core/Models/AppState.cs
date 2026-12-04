@@ -1,0 +1,36 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+namespace AiStackprint.Models;
+
+public class AppState
+{
+    public List<AppDefinition> Defs { get; set; } = [];
+    public Settings Settings { get; set; } = Services.SettingsStore.Defaults();
+    public UiState State { get; set; } = new();
+    public List<string> Projects { get; } = [];                                    // in the order added; saved in projects.json
+    public Dictionary<string, DateTime> ProjectAdded { get; } = [];              // when each was added (UTC), kept when one is relocated
+    public List<Item> Items { get; set; } = [];
+    public List<AppInfo> Apps { get; set; } = [];
+    public Services.ScanChanges Changes { get; set; } = new([], null);   // since the scan before this one (saved between runs)
+    public bool Checking { get; set; }                                         // the start shows the last run's scan (ScanSnapshot) while a scan checks it: Changes is not known yet
+    public List<Services.HealthIssue> Health { get; set; } = [];                 // checks of the last scan, except the projects' (they follow the scan: see ProjectHealth)
+    public List<Services.HealthIssue>? ProjectHealth { get; set; }               // the projects' checks of the last scan; null until they are done (they run after the dashboard shows)
+    public bool HealthReady => ProjectHealth != null;
+    public IEnumerable<Services.HealthIssue> AllHealth => ProjectHealth == null ? Health : Health.Concat(ProjectHealth);
+    public List<Services.McpServer> Mcp { get; set; } = [];                      // MCP and LSP servers in the config files and plugins of the last scan
+    public Services.UpdateReport Updates { get; set; } = Services.UpdateReport.Empty;   // what the last update check found (cache/updates.json); empty while the check is off
+    public Dictionary<string, string> UpdatingApps { get; } = [];                // app id → the version being installed, while its update runs (the Apps page shows a spinner)
+    public List<Services.Hook> Hooks { get; set; } = [];                         // hooks in the settings and hook files and plugins of the last scan
+    public List<Services.Permission> Permissions { get; set; } = [];             // modes, allow / ask / deny rules, sandbox settings and guarding hooks of the last scan
+
+    public List<AppDefinition> ShadowedApps { get; set; } = [];                  // your apps.json entries for tools that are now built in (not used)
+
+    public AppDefinition? Def(string id) => Defs.FirstOrDefault(d => d.Id == id);
+
+    public void Use(Services.Catalog c)
+    {
+        Defs = c.Defs;
+        ShadowedApps = c.Shadowed;
+    }
+}

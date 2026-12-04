@@ -7,12 +7,6 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <summary>Totals for one app's logs over a period. Session fields stay 0 for apps without a session parser.</summary>
-public record LogStats(int Files, long Bytes, DateTime? Newest, DateTime? Oldest, List<LogFile> Largest,
-    int Errors, int Warnings, bool TextCapped,
-    int Sessions, int Prompts, int ToolCalls, int SubAgentSteps, long InputTokens, long OutputTokens,
-    List<(string Tool, int Count)> TopTools, List<string> Models);
-
 /// <summary>Builds <see cref="LogStats"/>. Per-file session totals (not the parsed text) are cached by path + size + time, so re-opening is instant and the cache stays tiny.</summary>
 public static partial class LogSummary
 {

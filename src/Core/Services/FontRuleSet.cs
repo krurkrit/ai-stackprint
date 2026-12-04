@@ -5,9 +5,6 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <summary>Which part of a font setting.</summary>
-public enum FontProp { Family, Size, Weight }
-
 /// <summary>
 /// The font settings as a graph: each one may have a parent whose value it links to or adjusts. Resolving works out the family, size and weight of a setting
 /// and fits them to that setting's own limits. Works on the dictionary in <see cref="Settings.Fonts"/> directly, so a change is a change of the settings.

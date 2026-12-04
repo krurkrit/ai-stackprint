@@ -5,39 +5,6 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <summary>One billed model response. Input excludes cached tokens; cache read/write are separate. Reasoning is informational (already inside Output). Cost: USD the app itself recorded, null when it did not.</summary>
-/// <param name="CacheWrite1h">The part of <paramref name="CacheWrite"/> written to the 1-hour cache (Anthropic); the rest is the short cache.</param>
-/// <param name="Fast">Fast mode (Claude <c>speed: fast</c>); <paramref name="UsOnly"/>: US-only processing. Both multiply the price.</param>
-/// <param name="WebSearches">Web searches the model ran for this reply (priced per search).</param>
-public record UsageEvent(DateTime Time, string Model, string Project, long Input, long Output, long CacheRead, long CacheWrite, long Reasoning, bool SubAgent, decimal? Cost = null,
-    long CacheWrite1h = 0, bool Fast = false, bool UsOnly = false, int WebSearches = 0)
-{
-    /// <summary>The request's input size, which picks a long-context price tier: input + cache read + cache write.</summary>
-    public long RequestInput => Input + CacheRead + CacheWrite;
-}
-
-/// <summary>Usage of one day, model and project (what is kept per file instead of every event).</summary>
-/// <param name="Tier">The long-context tier its replies were over (the tier's <c>tokens</c>; 0 = base price), from the model data when the log was read.</param>
-/// <remarks>Split by everything that changes the price (tier, fast mode, US-only processing); prices are applied when shown, so a changed price needs no new read.</remarks>
-public record UsageBucket(DateOnly Day, string Model, string Project, long Input, long Output, long CacheRead, long CacheWrite, long Reasoning, int Messages, int SubAgentMessages, decimal? Cost = null,
-    long CacheWrite1h = 0, long Tier = 0, bool Fast = false, bool UsOnly = false, int WebSearches = 0);
-
-/// <summary>One reading of a usage limit written by the app: percent of the window used, and when the window resets.</summary>
-public record LimitSample(DateTime Time, string Name, double UsedPercent, int WindowMinutes, DateTime ResetsAt);
-
-/// <summary>Tokens (input + output + cache write; cache reads apart), messages and estimated cost for a time window.</summary>
-public record WindowUse(long Tokens, long CacheRead, int Messages, decimal? Cost);
-
-/// <param name="Limits">Latest reading per window, from the newest logs (empty for apps that do not log limits).</param>
-/// <param name="Block">The current 5-hour block (starts at the first message after a 5-hour gap, on the hour); null when none is active.</param>
-public record UsageLive(List<LimitSample> Limits, WindowUse Last5h, WindowUse Last7d, DateTime? BlockStart, WindowUse? Block);
-
-/// <param name="Sessions">Files with usage in the period.</param>
-/// <param name="Files">Log files that have a usage parser.</param>
-/// <param name="Capped">Some file was longer than the part that is read.</param>
-/// <param name="Archived">Days whose rows come from the <see cref="UsageArchive"/> (the tool deleted its logs of them), or null.</param>
-public record UsageResult(List<UsageBucket> Buckets, int Sessions, int Files, bool Capped, UsageLive? Live = null, List<HourUse>? Hours = null, List<SessionUse>? Spans = null, IReadOnlySet<DateOnly>? Archived = null);
-
 /// <summary>Usage per app from session logs. Buckets per file are cached by path + size + time, so re-opening is instant and the cache stays small.</summary>
 public static partial class UsageStats
 {

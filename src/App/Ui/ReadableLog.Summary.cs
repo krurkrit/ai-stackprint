@@ -11,9 +11,6 @@ using static AiStackprint.Ui.W;
 
 namespace AiStackprint.Ui;
 
-/// <summary>What the summary can do about sub-agents outside the part shown: load the stretch around the newest earlier one, or go back to the end of the session.</summary>
-internal sealed record AgentsNav(Action? Earlier, Action? Back);
-
 internal partial class ReadableLog
 {
     private static WrapPanel Summary(Session s, AgentsNav? nav)
@@ -161,4 +158,3 @@ internal partial class ReadableLog
             .Themed(Border.BackgroundProperty, bg);
     }
 }
-

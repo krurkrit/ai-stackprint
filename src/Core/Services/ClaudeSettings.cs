@@ -16,11 +16,6 @@ public record ClaudeRule(string Effect, string Rule, string Level, string File, 
 /// <param name="Overrides">The lower-priority levels that set the same key and lose; null when none.</param>
 public record ClaudeSetting(string Key, string Value, string Level, string File, string? Overrides);
 
-public record ClaudeSettingsInfo(List<ClaudeRule> Rules, List<ClaudeSetting> Settings)
-{
-    public bool Any => Rules.Count > 0 || Settings.Count > 0;
-}
-
 /// <summary>
 /// Claude Code's settings files for one project, read in precedence order (managed, local, project, user): permission rules
 /// with the effect a deny elsewhere has, and the single settings with the level that wins. Secret-looking values are hidden; env shows names only.

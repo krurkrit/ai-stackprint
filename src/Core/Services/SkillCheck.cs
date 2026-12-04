@@ -5,9 +5,6 @@ using System.Text.RegularExpressions;
 
 namespace AiStackprint.Services;
 
-/// <param name="Warning">false = a guideline (information), true = likely broken or cut off.</param>
-public record Finding(string Text, bool Warning = true);
-
 /// <summary>
 /// Checks a skill against the Agent Skills format (agentskills.io/specification): name and description rules, size guideline,
 /// links that are broken or leave the skill folder, and references nested more than one level. Read-only.

@@ -7,9 +7,6 @@ using System.Text.Json.Nodes;
 
 namespace AiStackprint.Services;
 
-/// <summary>What a benchmark download did. <see cref="Message"/> never contains the key.</summary>
-public sealed record BenchmarkResult(bool Ok, string Message, int Count);
-
 /// <summary>
 /// Downloads benchmark scores from Artificial Analysis (artificialanalysis.ai, free API: the key is sent in the x-api-key header, credit is required) into cache/benchmarks.json.
 /// Only when the user turned on Settings › Benchmarks and entered a key: at most once a day on its own, or when Refresh is pressed. Nothing about the user is sent.

@@ -5,14 +5,6 @@ using AiStackprint.Services;
 
 namespace AiStackprint.Ui;
 
-/// <summary>Sends limit alerts to the local system's notifications. Nothing is sent anywhere else. Tests replace <see cref="Notifier.Current"/> with a fake.</summary>
-internal interface INotifier
-{
-    /// <summary>Registers (or removes) what the system needs to show and route the app's notifications: on Windows the app id and the <c>aistackprint:</c> link.</summary>
-    void Register(bool on);
-    void Show(Alert a);
-}
-
 /// <summary>
 /// Windows: a toast (Action Center) whose buttons open <c>aistackprint:</c> links, which start the app and reach the running copy through <see cref="SingleInstance"/>.
 /// macOS and Linux, and Windows when a toast cannot be shown: <see cref="AlertPopup"/>, our own small window at the bottom right.

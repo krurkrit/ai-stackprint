@@ -5,14 +5,6 @@ using System.Security;
 
 namespace AiStackprint.Ui;
 
-/// <summary>Starts the app in the tray at login. Tests replace <see cref="LoginItem.Current"/> with a fake, so they never touch the registry or the user's folders.</summary>
-internal interface ILoginItem
-{
-    bool IsOn { get; }
-    /// <summary>Writes the entry (<paramref name="exe"/> <c>--tray</c>) or removes it.</summary>
-    void Set(bool on, string exe);
-}
-
 /// <summary>
 /// The platform's login entry, written only while Settings › Tray › Start at login is on and removed when it is turned off or the app is uninstalled:
 /// Windows <c>HKCU\Software\Microsoft\Windows\CurrentVersion\Run</c>, macOS <c>~/Library/LaunchAgents/</c>, Linux <c>~/.config/autostart/</c>.

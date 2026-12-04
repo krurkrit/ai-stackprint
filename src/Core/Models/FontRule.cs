@@ -5,31 +5,10 @@ using System.Text.Json.Serialization;
 
 namespace AiStackprint.Models;
 
-/// <summary>How one field of a font setting gets its value.</summary>
-[JsonConverter(typeof(FontModeConverter))]
-public enum FontMode
-{
-    /// <summary>The setting's own value.</summary>
-    Set,
-    /// <summary>The parent's resolved value ("Use Body").</summary>
-    Link,
-    /// <summary>The parent's resolved value plus an offset (size and weight only).</summary>
-    Adjust
-}
-
 /// <summary>Writes the mode in camel case ("set", "link", "adjust"), as default/settings.json has it.</summary>
 internal sealed class FontModeConverter : JsonStringEnumConverter<FontMode>
 {
     public FontModeConverter() : base(System.Text.Json.JsonNamingPolicy.CamelCase) { }
-}
-
-/// <summary>Allowed values of a size or weight: <c>min</c>/<c>max</c>/<c>step</c>, or a list of <c>options</c>. Empty parts use the role's limits, then the built-in ones.</summary>
-public sealed class FontLimit
-{
-    public double? Min { get; set; }
-    public double? Max { get; set; }
-    public double? Step { get; set; }
-    public double[]? Options { get; set; }
 }
 
 /// <summary>The family of a font setting: its own name, or the parent's.</summary>
@@ -38,15 +17,6 @@ public sealed class FontFamilyRule
     /// <summary>Empty: by default own value without a parent, linked with one (see <see cref="FontRule.Of(FontFamilyRule)"/>).</summary>
     public FontMode? Mode { get; set; }
     public string? Value { get; set; }
-}
-
-/// <summary>The size (px) or weight of a font setting: its own value, the parent's, or the parent's plus <see cref="Value"/>.</summary>
-public sealed class FontNumberRule
-{
-    /// <summary>Empty: by default own value without a parent, linked with one (see <see cref="FontRule.Of(FontNumberRule)"/>).</summary>
-    public FontMode? Mode { get; set; }
-    public double? Value { get; set; }
-    public FontLimit? Limit { get; set; }
 }
 
 /// <summary>
@@ -68,6 +38,3 @@ public sealed class FontRule
 
     private FontMode DefaultMode() => Parent.Length > 0 ? FontMode.Link : FontMode.Set;
 }
-
-/// <summary>The look of a font setting after its links and offsets are worked out and fitted to its own limits.</summary>
-public readonly record struct ResolvedFont(string Family, double Size, int Weight, double RawSize, double RawWeight);

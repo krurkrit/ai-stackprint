@@ -5,10 +5,6 @@ using System.Text.Json;
 
 namespace AiStackprint.Services;
 
-/// <param name="Kind">model, skill, mcp or file.</param>
-/// <param name="Value">The model name, the skill name, the MCP server name, or the file path.</param>
-public sealed record StepRef(string Kind, string Value);
-
 /// <summary>What a step points at: the model that answered, the skill it ran, the MCP server it called, the files it read or changed. The viewer turns each into a link to its page.</summary>
 public static class StepReferences
 {

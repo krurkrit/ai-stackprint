@@ -3,20 +3,6 @@
 
 namespace AiStackprint.Services;
 
-/// <summary>Tokens (input, output and cache writes, as the Usage page counts them) of one local hour of one day.</summary>
-public record HourUse(DateOnly Day, int Hour, long Tokens);
-
-/// <summary>One log file read as one session: the project it mostly worked in, its first and last reply, tokens (as the Usage page counts them), replies, and the minutes it was in use.</summary>
-/// <param name="Active">The time between replies, each gap counted up to <see cref="UsageHours.IdleAfter"/>: a session left open over a night or resumed days later is not days long.</param>
-public record SessionSpan(string Project, DateTime Start, DateTime End, long Tokens, int Messages, double Active);
-
-/// <summary>A <see cref="SessionSpan"/> with the file it came from, so a chart can open it in the log viewer.</summary>
-public record SessionUse(string Path, string Project, DateTime Start, DateTime End, long Tokens, int Messages, double Active)
-{
-    /// <summary>The minutes the session was in use (<see cref="SessionSpan.Active"/>).</summary>
-    public double Minutes => Active;
-}
-
 /// <summary>When the work happens: tokens by hour of day, for each weekday. Kept per file with the usage buckets, so a log is read once for both.</summary>
 public static class UsageHours
 {

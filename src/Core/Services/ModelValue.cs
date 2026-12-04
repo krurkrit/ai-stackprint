@@ -5,20 +5,6 @@ using System.Globalization;
 
 namespace AiStackprint.Services;
 
-/// <summary>One model on the price-against-score chart.</summary>
-/// <param name="Price">USD per 1M tokens, 3 input tokens to 1 output token (<see cref="ModelValue.Blend"/>).</param>
-/// <param name="Score">The Artificial Analysis intelligence index of its best run.</param>
-/// <param name="Gap">Points above (positive) or below the trend line at its price; 0 when there is no line.</param>
-/// <param name="Used">The model shows in your logs.</param>
-public sealed record ValuePoint(string Key, string Provider, double Price, double Score, double Gap, bool Used);
-
-/// <summary>The chart's points and the trend line through them (score = <see cref="Intercept"/> + <see cref="Slope"/> × log10 price); no line with fewer than 3 points.</summary>
-public sealed record ValueMap(List<ValuePoint> Points, double Slope, double Intercept, bool HasLine)
-{
-    /// <summary>The score the trend line gives at a price.</summary>
-    public double Fit(double price) => Intercept + (Slope * Math.Log10(price));
-}
-
 /// <summary>Price against score: which models give more score than their price predicts. A line through all models (least squares on log price), the gap of each from it.</summary>
 public static class ModelValue
 {

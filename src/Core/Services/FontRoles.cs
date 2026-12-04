@@ -5,9 +5,6 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <summary>One font setting the app has: its label, which of family, size and weight it uses, and the limits the app allows. Limits live here, not in saved settings.</summary>
-public sealed record FontRole(string Key, string Label, FontLimit Size, FontLimit Weight, bool Mono, string DefaultFamily, string Note);
-
 /// <summary>The font settings of the app (Settings › Appearance); the keys are the keys of <see cref="Settings.Fonts"/>.</summary>
 public static class FontRoles
 {
@@ -44,27 +41,4 @@ public static class FontRoles
     public static FontRole? Find(string key) => All.FirstOrDefault(r => r.Key == key);
 
     public static string Label(string key) => Find(key)?.Label ?? key;
-}
-
-/// <summary>Names of the standard weights, as shown in the lists: <c>Normal (400)</c>, <c>Bold (700)</c>.</summary>
-public static class FontWeights
-{
-    public static string Label(double weight)
-    {
-        var w = (int)Math.Round(weight);
-        var name = w switch
-        {
-            100 => "Thin",
-            200 => "ExtraLight",
-            300 => "Light",
-            400 => "Normal",
-            500 => "Medium",
-            600 => "SemiBold",
-            700 => "Bold",
-            800 => "ExtraBold",
-            900 => "Black",
-            _ => "Weight"
-        };
-        return $"{name} ({w})";
-    }
 }

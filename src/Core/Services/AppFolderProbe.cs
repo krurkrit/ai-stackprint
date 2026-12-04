@@ -11,13 +11,6 @@ namespace AiStackprint.Services;
 /// <param name="Folder">A folder (true) or a file.</param>
 public sealed record FoundPart(string Kind, string Rel, bool Folder);
 
-/// <summary>One row of the Add app dialog: an item of one of the app's lists in apps.json.</summary>
-/// <param name="List">skills, configs, commands, agents or logs: the apps.json list it goes in.</param>
-/// <param name="Path">As written in apps.json (~ for the home folder; Project and Local paths relative to a project folder).</param>
-/// <param name="Level">System, Local, Project or User.</param>
-/// <param name="Kind">configs only: instructions, settings, mcp, ignore or hooks.</param>
-public sealed record AppEntry(string List, string Path, string Level, string Kind = "");
-
 /// <summary>
 /// For the Add app dialog: looks inside a config folder for the files and folders apps usually keep there (skills/, commands/, agents/,
 /// AGENTS.md, mcp.json, logs/ …), turns them into rows, and builds the app from the rows. Read-only; looks only at the folder's own entries

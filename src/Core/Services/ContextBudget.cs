@@ -6,38 +6,6 @@ using System.Text.RegularExpressions;
 
 namespace AiStackprint.Services;
 
-/// <summary>When an app puts a file into the model's context.</summary>
-public enum LoadWhen { Always, Imported, OnDemand, Conditional, AgentDecides, Manual, Ignored }
-
-/// <param name="Via">The file that imports this one (@path).</param>
-/// <param name="Kept">Bytes or characters the app keeps when it cuts the file (null = all of it; 0 = not loaded).</param>
-/// <param name="Counted">false when the app's limit does not count this file (Codex: the global AGENTS.md).</param>
-/// <param name="Patterns">For <see cref="LoadWhen.Conditional"/>: the file patterns it applies to, relative to the project.</param>
-public record ContextFile(string Path, LoadWhen Load, long Bytes, int Chars, string? Via = null, string? Note = null, long? Kept = null, bool Counted = true,
-    IReadOnlyList<string>? Patterns = null)
-{
-    public int Tokens => Chars / 4;   // rough: about four characters per token
-}
-
-/// <param name="Unit">"bytes" (Codex counts bytes) or "characters".</param>
-/// <param name="Limit">The app's limit for always-loaded instructions in that unit, or a warning threshold; null when none is documented.</param>
-public record ContextReport(string AppId, string Unit, long? Limit, string? LimitNote, List<ContextFile> Files, List<Finding> Findings)
-{
-    /// <summary>Size of what loads at the start of every session and counts toward the limit, in <see cref="Unit"/>.</summary>
-    public long AlwaysTotal => Files.Where(f => f.Counted && f.Load is LoadWhen.Always or LoadWhen.Imported).Sum(Measure);
-    public long Measure(ContextFile f) => f.Kept ?? (Unit == "bytes" ? f.Bytes : f.Chars);
-}
-
-/// <summary>An app's rule for what it loads in a folder. To support a new app: add a class and list it in <see cref="ContextBudget.Rules"/>.</summary>
-public interface IContextRule
-{
-    string Id { get; }
-    /// <param name="project">The project folder.</param>
-    /// <param name="start">Where the session starts (the project folder or one inside it).</param>
-    /// <param name="home">The user's home folder.</param>
-    ContextReport Read(string project, string start, string home);
-}
-
 /// <summary>Helpers shared by the rules: file sizes, @imports, folder walks. Read-only.</summary>
 public static partial class ContextBudget
 {

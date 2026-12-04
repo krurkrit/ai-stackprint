@@ -8,13 +8,6 @@ using System.Text.Json.Nodes;
 
 namespace AiStackprint.Services;
 
-/// <summary>What a model data check did.</summary>
-/// <param name="Saved">A new copy was saved to cache/models.json.</param>
-/// <param name="Ok">GitHub answered with usable data or "not changed"; false: the last good copy stays and the check is tried again later.</param>
-/// <param name="Message">For Settings, e.g. "New model data from 2026-11-22." or "GitHub answered 403 (rate limit)."</param>
-/// <param name="Etag">GitHub's ETag of the saved copy, sent as If-None-Match next time.</param>
-public sealed record ModelDataResult(bool Saved, bool Ok, string Message, string? Etag);
-
 /// <summary>
 /// Downloads default/models.json of this project from api.github.com into cache/models.json, so prices and sizes follow the weekly data
 /// without a new release. Only when the user turned on "Check GitHub for updates and model data" (at most once a day) or pressed Check now;

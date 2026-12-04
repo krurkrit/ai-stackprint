@@ -10,11 +10,6 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <summary>What <see cref="AppCatalog.Read(string)"/> found.</summary>
-/// <param name="Defs">Built-in apps, then your custom ones.</param>
-/// <param name="Shadowed">Your apps for a tool that is now built in: not used (the built-in wins), offered for removal.</param>
-public sealed record Catalog(List<AppDefinition> Defs, List<AppDefinition> Shadowed);
-
 /// <summary>
 /// The built-in apps (default/apps.json), then your custom apps from apps.json in the data folder. A custom app never replaces a built-in one:
 /// its id starts with <see cref="CustomPrefix"/>, Add app refuses a built-in id or name, and when a later version supports the same tool the built-in wins.

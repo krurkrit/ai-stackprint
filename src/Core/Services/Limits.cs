@@ -7,47 +7,6 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <param name="UsedPercent">0–100.</param>
-public record LimitWindow(string Name, double UsedPercent, DateTime? ResetsAt);
-
-/// <param name="Plan">The plan the provider or the local sign-in names (Pro, Max 20x, Plus…).</param>
-/// <param name="Resets">The limit resets that can still be used, when the provider lists them; null when it does not or the list could not be read.</param>
-public record LimitSnapshot(string? Plan, List<LimitWindow> Windows, DateTime FetchedAt, string? Note = null, bool FromLogs = false, IReadOnlyList<LimitReset>? Resets = null);
-
-public enum LimitState { Off, Ok, NoSignIn, Expired, SignInAgain, RateLimited, Offline, Error }
-
-/// <param name="Previous">The reading before <see cref="Data"/>, for the pace forecast.</param>
-public record LimitStatus(LimitState State, LimitSnapshot? Data, LimitSnapshot? Previous, string? Message, bool Busy);
-
-/// <summary>A saved sign-in found on this computer. <see cref="File"/> is watched: a new sign-in there clears "sign in again".</summary>
-public record Credential(string Token, DateTime? Expires, string File, string? Plan, IReadOnlyDictionary<string, string>? Extra = null);
-
-/// <summary>Reads one app's saved sign-in and asks its provider for limits. To support a new app: add a class and list it in <see cref="LimitProviders.All"/>.</summary>
-public interface ILimitProvider
-{
-    string Id { get; }
-    /// <summary>The only host this provider calls.</summary>
-    string Host { get; }
-    Credential? Credential(string home);
-    Task<LimitSnapshot> Fetch(HttpClient http, Credential c, CancellationToken ct);
-    /// <summary>Limits the app wrote in its own logs (no network); null when it writes none.</summary>
-    LimitSnapshot? FromLogs(AppDefinition d, IReadOnlyList<string> projects) => null;
-    /// <summary>Every reading the app wrote in its own logs, for the pace chart (no network); empty when it writes none.</summary>
-    IReadOnlyList<LimitReading> HistoryFromLogs(AppDefinition d, IReadOnlyList<string> projects) => [];
-    /// <summary>
-    /// The limit resets the app has not used (read only; never redeems one), asked from <see cref="Host"/> after each refresh; null when the provider has none.
-    /// A provider that does says so in <see cref="AlsoAsks"/>, which the consent dialog repeats.
-    /// </summary>
-    Task<IReadOnlyList<LimitReset>?> Resets(HttpClient http, Credential c, CancellationToken ct) => Task.FromResult<IReadOnlyList<LimitReset>?>(null);
-    string? AlsoAsks => null;
-}
-
-/// <summary>An HTTP reply that is not a success; 401/403 mean the saved sign-in is no longer accepted.</summary>
-public class LimitHttpException(HttpStatusCode code, TimeSpan? retryAfter) : HttpRequestException($"The provider answered {(int)code} {code}.", null, code)
-{
-    public TimeSpan? RetryAfter { get; } = retryAfter;
-}
-
 /// <summary>
 /// Live plan and limits for apps that have a provider. At most one call per app per refresh interval (one minute at least), one call at a time per app;
 /// between calls the last reading is shown. Network calls only for apps the user turned on in Settings. Tokens stay in memory and are never logged.

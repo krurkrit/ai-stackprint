@@ -6,9 +6,6 @@ using System.Text.Json;
 
 namespace AiStackprint.Services;
 
-/// <summary>Thrown when a file changed on disk after it was opened for editing.</summary>
-public class FileChangedException(string path) : IOException($"{Path.GetFileName(path)} changed on disk after you opened it.");
-
 /// <summary>Reads and saves app config files edited in the UI. Saving validates JSON, refuses to overwrite newer changes, and backs up the original first.</summary>
 public static class ConfigEditor
 {

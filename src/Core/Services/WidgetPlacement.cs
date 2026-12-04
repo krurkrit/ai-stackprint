@@ -5,15 +5,6 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <summary>A rectangle: a screen's work area or the widget, in pixels or device-independent units.</summary>
-public readonly record struct Box(double X, double Y, double Width, double Height)
-{
-    public double Right => X + Width;
-    public double Bottom => Y + Height;
-    public double CenterX => X + Width / 2;
-    public double CenterY => Y + Height / 2;
-}
-
 /// <summary>
 /// Keeps the usage widget where it was left when the screen changes. On each axis it is anchored to the side it is nearer, or to the middle
 /// when its own middle is within <see cref="CenterBandX"/> (<see cref="CenterBandY"/> up and down) of the work area's; the gap is measured from

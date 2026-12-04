@@ -10,23 +10,6 @@ using static AiStackprint.Services.ConfigJson;
 namespace AiStackprint.Services;
 
 /// <summary>
-/// One thing that decides what an agent may do without asking: a mode, an allow / ask / deny rule, a sandbox setting, or a hook that runs before a tool and can block it.
-/// </summary>
-/// <param name="Kind">Mode, Allow, Ask, Deny, Sandbox or Hook (<see cref="Permissions.Kinds"/>).</param>
-/// <param name="Rule">The rule or setting as written (secret-looking parts hidden).</param>
-public sealed record Permission(string Kind, string Rule, string File)
-{
-    public IReadOnlyList<string> Apps { get; init; } = [];
-    public string Level { get; init; } = "User";
-    public string? LevelLabel { get; init; }
-    public string? Project { get; init; }
-    /// <summary>What it means, in a few words; null when the rule says it.</summary>
-    public string? Note { get; init; }
-    /// <summary>Warning (runs anything without asking), Information (runs some things without asking) or None (<see cref="Permissions.Risks"/>).</summary>
-    public string Risk { get; init; } = Permissions.None;
-}
-
-/// <summary>
 /// What each agent may do without asking, read-only from the settings files of a scan at every level, plus the hooks that guard tool calls.
 /// Formats (by the keys a file has, not by app): <c>permissions</c> (Claude Code, Cursor CLI: allow / ask / deny lists, defaultMode, sandbox),
 /// <c>permission</c> (OpenCode: tool → allow / ask / deny, or patterns), <c>tools</c> and the older top-level keys (Gemini CLI, Qwen Code: allowed,

@@ -7,19 +7,6 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <summary>
-/// Reads an app's installed plugins or extensions. To support a new format: add a class and list it in <see cref="PluginReaders"/>;
-/// an app names it in its "plugins" list (<see cref="PluginSource"/>) or, for Claude Code, "pluginFormat".
-/// </summary>
-public interface IPluginReader
-{
-    string Format { get; }
-    void Read(string path, PluginContext ctx, List<Item> rows);
-}
-
-/// <summary>The app, level and project the plugins found belong to, and the source entry that named the path (null for pluginManifest).</summary>
-public sealed record PluginContext(AppDefinition App, string Level, string? Project, PluginSource? Source);
-
 public static class PluginReaders
 {
     private static readonly IPluginReader[] _all =

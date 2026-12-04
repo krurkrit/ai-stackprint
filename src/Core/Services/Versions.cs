@@ -5,19 +5,6 @@ using System.Globalization;
 
 namespace AiStackprint.Services;
 
-/// <summary>How the latest version stands against the installed one.</summary>
-public enum VersionOrder
-{
-    /// <summary>The latest is newer: an update is available.</summary>
-    Newer,
-    /// <summary>Both name the same version.</summary>
-    Same,
-    /// <summary>The installed one is newer than the latest the source knows (a pre-release, a local build).</summary>
-    Older,
-    /// <summary>They cannot be put in order (commit hashes, free text) and are not equal.</summary>
-    Different
-}
-
 /// <summary>
 /// Compares version texts as packages write them: 1.2.3, v1.2.3, 2026.4.0, 1.2.3-beta.1 (a pre-release is older than its release),
 /// 1.2.3+build (build metadata is ignored). Anything else (a commit hash) is only equal or different; a short hash equals the full hash it abbreviates.

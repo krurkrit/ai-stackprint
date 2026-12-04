@@ -7,12 +7,6 @@ using System.Text.Json.Serialization;
 
 namespace AiStackprint.Services;
 
-/// <summary>What the archive holds for one app: usage buckets, tokens per hour and sessions, each of the days it keeps.</summary>
-public sealed record ArchiveData(List<UsageBucket> Buckets, List<HourUse> Hours, List<SessionUse> Spans)
-{
-    public static ArchiveData Empty => new([], [], []);
-}
-
 /// <summary>
 /// The usage of past days, kept by the app so the Usage page does not lose a day when the tool deletes its logs (Claude Code removes
 /// transcripts older than 30 days). One file per month in <c>usage/YYYY-MM.jsonl</c>, one <c>{t, app, v}</c> per line: <c>b</c> a bucket

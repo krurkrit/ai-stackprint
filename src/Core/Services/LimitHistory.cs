@@ -7,15 +7,6 @@ using System.Text.Json;
 
 namespace AiStackprint.Services;
 
-/// <summary>One reading of an app's limit windows, at the time it was taken (local time).</summary>
-public record LimitReading(DateTime At, List<LimitWindow> Windows);
-
-/// <summary>One day of an app's limit readings: the highest percent of any of its limits, and of each limit (highest first).</summary>
-public sealed record ReadingDay(DateOnly Day, double High, IReadOnlyList<(string Window, double Percent)> Windows);
-
-/// <summary>An app's readings over a period, by day; <paramref name="Readings"/>: how many readings they come from.</summary>
-public sealed record ReadingDays(IReadOnlyList<ReadingDay> Days, int Readings);
-
 /// <summary>
 /// Every limit reading, appended to one file per month in <c>cache/limits/YYYY-MM.jsonl</c> (one <c>{at, app, windows}</c> per line, never rewritten):
 /// providers only say how much is used now, so the pace chart is drawn from the readings taken while AI Stackprint runs (in the tray too) and, for Codex,

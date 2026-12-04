@@ -11,28 +11,6 @@ using static AiStackprint.Ui.W;
 
 namespace AiStackprint.Ui;
 
-/// <summary>Asks for the part of the log before (<see cref="Earlier"/>) or after (<see cref="Later"/>) the one shown; null where there is none.</summary>
-/// <param name="File">The file shown (its steps have no <see cref="LogEntry.Source"/>): named where the parts of a text log meet.</param>
-internal sealed record Paging(Action? Earlier, Action? Later, string? File = null, string? EarlierLabel = null, string? LaterLabel = null);
-
-/// <summary>A step to keep in place when a view replaces another: its file, line and which of the steps on that line, and its height in the view.</summary>
-internal sealed record Anchor(string? Source, long Line, int Nth, double Y)
-{
-    public int IndexIn(List<LogEntry> steps)
-    {
-        var n = 0;
-        for (var i = 0; i < steps.Count; i++)
-        {
-            if (steps[i].Line == Line && string.Equals(steps[i].Source, Source, StringComparison.OrdinalIgnoreCase) && n++ == Nth)
-            {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-}
-
 /// <summary>
 /// Only the steps near the view are built: scrolling builds the next ones above or below and drops those far away (<see cref="MaxBuilt"/>), so a long part of a log
 /// costs no more controls than a short one. Near the first or last quarter of the steps the view asks for the part before or after it (<see cref="Paging"/>).
