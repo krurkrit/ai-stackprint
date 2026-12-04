@@ -9,13 +9,6 @@ using static AiStackprint.Services.ConfigJson;
 
 namespace AiStackprint.Services;
 
-/// <param name="Effect">allow, ask or deny.</param>
-/// <param name="Note">Why it has no effect, or where else it is set; null when nothing to say.</param>
-public record ClaudeRule(string Effect, string Rule, string Level, string File, string? Note);
-
-/// <param name="Overrides">The lower-priority levels that set the same key and lose; null when none.</param>
-public record ClaudeSetting(string Key, string Value, string Level, string File, string? Overrides);
-
 /// <summary>
 /// Claude Code's settings files for one project, read in precedence order (managed, local, project, user): permission rules
 /// with the effect a deny elsewhere has, and the single settings with the level that wins. Secret-looking values are hidden; env shows names only.

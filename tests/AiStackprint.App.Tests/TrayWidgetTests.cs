@@ -353,8 +353,3 @@ public sealed partial class TrayWidgetTests : IDisposable
 
     private static void Dispatcher() => Avalonia.Threading.Dispatcher.UIThread.RunJobs();
 }
-
-internal static class VisualFind
-{
-    public static List<T> GetVisualDescendantsOf<T>(this Visual v) => [.. Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(v).OfType<T>()];
-}

@@ -7,11 +7,6 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <summary>What the last check of one source found.</summary>
-/// <param name="Ok">false: the source could not be read this time; <paramref name="Items"/> are from the last time it worked.</param>
-/// <param name="Message">For Settings: "3 updates", or why it failed.</param>
-public sealed record SourceResult(DateTime CheckedUtc, bool Ok, string Message, List<UpdateItem> Items);
-
 /// <summary>
 /// The daily check of apps, plugins and skills for newer versions: runs the sources whose host the user allowed (a source with no host reads only this computer),
 /// at most once a day, and keeps the result in cache/updates.json. A source that fails keeps its last good result; a source whose host is no longer allowed is dropped.

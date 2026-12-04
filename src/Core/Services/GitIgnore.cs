@@ -150,7 +150,3 @@ public sealed partial class GitIgnore
 
     [GeneratedRegex(@"(?im)^\s*excludesfile\s*=\s*(.+?)\s*$")] private static partial Regex ExcludesFile();
 }
-
-/// <param name="Hidden">Files the patterns hide.</param>
-/// <param name="Dead">Patterns that match no file or folder.</param>
-public record IgnoreResult(int Hidden, List<string> Dead);

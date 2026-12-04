@@ -8,9 +8,6 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <summary>One value an import changes: <paramref name="What"/> is a setting, a model field, an app or a project folder.</summary>
-public sealed record ImportChange(DataParts Part, string What, string? Before, string? After);
-
 /// <summary>
 /// Imports an export (<see cref="DataExport"/>): a preview of every change first, then a backup of each file it writes to <c>backups/import-…</c>, then a merge:
 /// imported values go over yours, and only values that differ from the defaults or the model data are saved. Consents to network calls are never imported.

@@ -5,7 +5,6 @@ using AiStackprint.Services;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Platform.Storage;
 
 using static AiStackprint.Ui.W;
 
@@ -16,7 +15,7 @@ namespace AiStackprint.Ui;
 /// detects it, then one section per list (skills, configs, commands, agents, logs) with a row per path. The config folder is looked into
 /// (<see cref="AppFolderProbe"/>) and what it holds is filled in as rows the user can change, remove or add to.
 /// </summary>
-internal class AddAppDialog : Window
+internal partial class AddAppDialog : Window
 {
     private static readonly TimeSpan TypingPause = TimeSpan.FromMilliseconds(250);
 
@@ -207,90 +206,4 @@ internal class AddAppDialog : Window
         return row;
     }
 
-    private async Task BrowseAsync()
-    {
-        var r = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "App config folder" });
-        if (r.Count > 0 && r[0].TryGetLocalPath() is { } p)
-        {
-            _folder.Text = p;   // the property change looks into it
-        }
-    }
-
-    /// <summary>Looks into the folder once typing pauses, off the UI thread; a later look wins over an earlier one still waiting or running.</summary>
-    private void Look(string folder) => Fire.Forget(LookAsync(folder));
-
-    private async Task LookAsync(string folder)
-    {
-        var look = ++_look;
-        if (folder.Trim() == "")
-        {
-            ShowFound([]);
-            return;
-        }
-
-        _status.Text = "Looking in the folder…";
-        await Task.Delay(TypingPause);
-        if (look != _look)
-        {
-            return;   // still typing
-        }
-
-        var found = await Task.Run(() => AppFolderProbe.Entries(folder, AppFolderProbe.Look(folder)));
-        if (look == _look)
-        {
-            ShowFound(found);
-        }
-    }
-
-    /// <summary>Replaces the rows filled in from the last folder with what this one holds; rows the user added or changed stay.</summary>
-    private void ShowFound(List<AppEntry> found)
-    {
-        foreach (var r in _rows.Where(r => r.Found).ToList())
-        {
-            _rows.Remove(r);
-            _lists[r.List].Children.Remove(r.View);
-        }
-
-        foreach (var e in found)
-        {
-            AddEntry(e, true);
-        }
-
-        ShowStatus(found.Count);
-    }
-
-    private void ShowStatus(int found = 0)
-    {
-        var folder = (_folder.Text ?? "").Trim();
-        _status.Text = folder == "" ? "Detects the app. What it holds is filled in below."
-            : found > 0 ? $"Found {found} item{(found == 1 ? "" : "s")}: filled in below."
-            : Directory.Exists(PathUtil.Expand(folder)) ? "Nothing known found here. Add rows below."
-            : "Folder not found.";
-    }
-
-    private void Save()
-    {
-        var name = (_name.Text ?? "").Trim();
-        var folder = (_folder.Text ?? "").Trim();
-        if (name == "" || folder == "")
-        {
-            Refused("Enter the app's name and its config folder.");
-            return;
-        }
-
-        var def = AppFolderProbe.Build(name, _cat.SelectedItem as string ?? "custom", folder, Entries);
-        if (AppCatalog.Refuse(def) is { } why)
-        {
-            Refused(why);   // a tool AI Stackprint already supports: no second copy of it
-            return;
-        }
-
-        Close(def);
-    }
-
-    private void Refused(string why)
-    {
-        _refused.Text = why;
-        _refused.IsVisible = true;
-    }
 }

@@ -4,7 +4,6 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 using AiStackprint.Models;
 
@@ -118,7 +117,3 @@ public sealed record ScanSnapshot(List<Item> Items, List<AppInfo> Apps, List<Hea
         return true;
     }
 }
-
-/// <summary>Reads and writes scan-result.json with code made at build time: no type inspection on the start's path.</summary>
-[JsonSerializable(typeof(ScanSnapshot.Stored))]
-internal sealed partial class ScanSnapshotJson : JsonSerializerContext;

@@ -5,12 +5,6 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <summary>Something found in an app's config folder.</summary>
-/// <param name="Kind">skills, commands, agents, instructions, settings, mcp, hooks or logs.</param>
-/// <param name="Rel">Path relative to the config folder ("" = the folder itself), with forward slashes.</param>
-/// <param name="Folder">A folder (true) or a file.</param>
-public sealed record FoundPart(string Kind, string Rel, bool Folder);
-
 /// <summary>
 /// For the Add app dialog: looks inside a config folder for the files and folders apps usually keep there (skills/, commands/, agents/,
 /// AGENTS.md, mcp.json, logs/ …), turns them into rows, and builds the app from the rows. Read-only; looks only at the folder's own entries

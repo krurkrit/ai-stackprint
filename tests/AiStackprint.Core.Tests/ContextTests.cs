@@ -187,6 +187,3 @@ public sealed class ContextTests : IDisposable
         Assert.Contains(r.Findings, f => f.Warning && f.Text.Contains("notes.md"));
     }
 }
-
-[CollectionDefinition("Environment", DisableParallelization = true)]
-public class EnvironmentCollection { }

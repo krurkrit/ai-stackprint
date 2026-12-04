@@ -7,10 +7,6 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <summary>One part of what a config file holds: "3 MCP servers", "model claude-opus-5-5".</summary>
-/// <param name="Page">The page that lists these ("Mcp", "Hooks"); null when no page does.</param>
-public sealed record HoldsPart(string Text, string? Page = null);
-
 /// <summary>
 /// What a config file holds, so a settings file explains itself instead of being a bare path: its servers and hooks (from the scan's lists),
 /// the models it names, its permission rules, and an ignore file's pattern count. Values that look secret are hidden.

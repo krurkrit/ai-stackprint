@@ -3,9 +3,6 @@
 
 namespace AiStackprint.Ui;
 
-/// <summary>Where the tool itself runs: not an event.</summary>
-internal sealed record FlowTool : FlowNode;
-
 /// <summary>The hook event diagrams of the apps that have hooks, from each app's own documentation (checked Nov 2026).</summary>
 internal static class HookFlows
 {

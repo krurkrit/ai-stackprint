@@ -3,9 +3,6 @@
 
 namespace AiStackprint.Services;
 
-/// <summary>One cubic Bézier piece of a smooth line: two control points, then the point it ends at.</summary>
-public readonly record struct CurveSegment(double C1X, double C1Y, double C2X, double C2Y, double X, double Y);
-
 /// <summary>
 /// A smooth line through points that never overshoots them (monotone cubic interpolation, as d3's curveMonotoneX): between two readings the line
 /// stays between their values, so a use line never shows a dip or a peak that was not measured. Points go left to right.

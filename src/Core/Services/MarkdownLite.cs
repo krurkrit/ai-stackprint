@@ -5,9 +5,6 @@ using System.Text.RegularExpressions;
 
 namespace AiStackprint.Services;
 
-/// <param name="Url">Set for links.</param>
-public record MdSpan(string Text, bool Bold, bool Italic, bool Code, string? Url);
-
 /// <summary>
 /// Small Markdown reader for chat text: headings, lists, quotes, rules, tables and bold / italic / `code` / [links](url). Code fences are cut out
 /// by the caller. Files that mix in HTML go through <see cref="FromHtml(string)"/> first; descriptions through <see cref="Plain"/>.
