@@ -26,8 +26,8 @@ internal static class DayBars
     internal const string KeptTip = "Kept by AI Stackprint: counts only, no prompts";
 
     /// <summary>Under a chart that shows such days.</summary>
-    internal const string KeptNote = "Faded days are kept by AI Stackprint: the tool no longer has its logs of them, so only the counts remain (no prompts or file names).";
-    private const double KeptOpacity = 0.5;
+    internal const string KeptNote = "A dot under a day means AI Stackprint kept it: the tool no longer has its logs of that day, so only the counts remain (no prompts or file names).";
+    private const double LabelRow = 16;   // the day label's row, the same in every column so the kept-day dots line up
 
     /// <param name="bars">One entry per day, in order: the parts (same order and count as <paramref name="keys"/>) and the tooltip text.</param>
     /// <param name="keys">Theme color key of each part.</param>
@@ -53,14 +53,13 @@ internal static class DayBars
             grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
             var col = new Grid
             {
-                RowDefinitions = new RowDefinitions($"{barHeight},Auto"),
+                RowDefinitions = new RowDefinitions($"{barHeight},{LabelRow},Auto"),
                 Background = Avalonia.Media.Brushes.Transparent
             };   // transparent: the tooltip works over the whole column
             var stack = new StackPanel
             {
                 VerticalAlignment = VerticalAlignment.Bottom,
-                MaxWidth = ColumnWidth,
-                Opacity = archived?.Contains(bars[i].Day) == true ? KeptOpacity : 1
+                MaxWidth = ColumnWidth
             };
             for (var j = bars[i].Parts.Length - 1; j >= 0; j--)
             {
@@ -94,6 +93,13 @@ internal static class DayBars
                 }.Themed(Border.BackgroundProperty, Muted);
                 col.Children.Add(tick);
                 col.Children.Add(label);
+            }
+
+            if (archived?.Contains(bars[i].Day) == true)
+            {
+                var dot = new Border { Width = Space.XS, Height = Space.XS, CornerRadius = new CornerRadius(Space.XS), HorizontalAlignment = HorizontalAlignment.Center }.Themed(Border.BackgroundProperty, Muted);
+                Grid.SetRow(dot, 2);
+                col.Children.Add(dot);
             }
 
             ToolTip.SetTip(col, bars[i].Tip);
