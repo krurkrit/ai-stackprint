@@ -84,10 +84,10 @@ public partial class ClaudeLimits : ILimitProvider
     public string Id => "claude";
     public string Host => "api.anthropic.com";
 
-    public Credential? Credential(string home) => Credential(home, Environment.GetEnvironmentVariable);
+    public Credential? Credential(string home) => Find(home, Environment.GetEnvironmentVariable);
 
     /// <summary>The sign-in file first; without one, the token in CLAUDE_CODE_OAUTH_TOKEN (read from <paramref name="env"/>), kept in memory like the file's.</summary>
-    public Credential? Credential(string home, Func<string, string?> env)
+    public static Credential? Find(string home, Func<string, string?> env)
     {
         var dir = env("CLAUDE_CONFIG_DIR") is { Length: > 0 } c ? c : Path.Combine(home, ".claude");
         var file = Path.Combine(dir, ".credentials.json");
