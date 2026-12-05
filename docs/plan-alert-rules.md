@@ -160,6 +160,7 @@ Four rules, all on, all apps. The sign-in rule is not a default (it can still be
 - `--perf` gets a line for the alert check (time per reading with the default rules and with 20 rules), measured before and after phase 2.
 
 ### UI (mockup: `alert-rules.png`)
+- Built (phase 3): as below, except the marks are a filled dot and a ring (no check-circle icon yet) and the page uses the existing `alert_on` bell, so no new icon was needed.
 - **Settings › Alerts**, a page of its own (the Tray page keeps only the tray switches). Two cards:
   - **Alerts**: the text about this computer only, the Send alerts switch, Pause for 1 hour (Resume while paused). With Send alerts off, the Rules card is greyed out (`TraySettings.Dim`).
   - **Rules**: one row per rule: a switch, its name in Emphasis, the conditions as a sentence under it, the note in muted, a scope tag (All apps / the app), a "default" tag for the built-in ids, Edit and Delete icon buttons (tips). Footer: "N rules · M on · 20 at most", Restore the default rules…; Add rule in the header (accent).
@@ -170,7 +171,7 @@ Four rules, all on, all apps. The sign-in rule is not a default (it can still be
 ## Phases
 1. **Done 2026-12-05. Rules in Core.** `AlertRule`, `AlertNode` (groups and conditions), `IAlertMeasure` (`used`, `overPace`, `fullBeforeReset`, `forecastAtReset`, `elapsed`, `untilReset`, `fullAtShortPace`), the reset event, active hours (global and per rule), `AlertRules.Check`, `alertRules` in `default/settings.json`, migration, `AppHost.Alerts` switched over. The Alerts card shows the default rules with their switches and the active hours. The defaults change as in Default rules (1: the long-window guard; 2: 6 h; 3: the two branches; no sign-in rule).
 2. **Done 2026-12-05. `for` minutes, `fullIn`** (the rate over the last 30 min of readings, in `AlertMeasures`, no `LimitRate` class), `once: again`. Note and sound already reach the Windows toast.
-3. **Settings › Alerts page and the rule dialog**, with the preview and Send a test; Add, Edit, Delete, Restore; name, note and sound in the toast XML (`Notifier.Windows.Xml`) and `AlertPopup`.
+3. **Done 2026-12-05. Settings › Alerts page and the rule dialog**, with the preview and Send a test; Add, Edit, Delete, Restore; name, note and sound in the toast XML (`Notifier.Windows.Xml`) and `AlertPopup`.
 4. **Alert me…** on the Plan & limits card; `signIn` event.
 5. **Per account**, once `plan-accounts.md` phase 6 lands; Copilot's monthly window as a known length.
 

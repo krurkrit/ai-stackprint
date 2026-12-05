@@ -1,0 +1,124 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+using AiStackprint.Services;
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+
+using static AiStackprint.Ui.W;
+
+namespace AiStackprint.Ui;
+
+/// <summary>
+/// The rule checked with an app's last reading (<see cref="AlertRules.Preview"/>): a mark beside each line and group, the alert it would send now, and
+/// Send a test, which shows it (or the rule in words) with "(test)" in the title and marks nothing sent.
+/// </summary>
+internal sealed partial class RuleDialog
+{
+    private readonly ComboBox _previewPick = new();
+    private readonly TextBlock _previewHead = Txt("", TextSize.Small, true).With(t => t.TextWrapping = TextWrapping.Wrap);
+    private readonly StackPanel _toast = new() { Spacing = Space.XXS };
+    private readonly TextBlock _verdict = Txt("", TextSize.Caption, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
+    private readonly TextBlock _sent = Txt("", TextSize.Caption, false, Muted);
+    private List<string> _previewApps = [];
+    private AlertPreview? _check;
+
+    /// <summary>The app whose reading the preview uses: the rule's app, or for "all apps" the one picked beside it.</summary>
+    private string? PreviewApp => _r.App != AlertRules.AllApps ? _r.App : _previewPick.SelectedIndex >= 0 && _previewPick.SelectedIndex < _previewApps.Count ? _previewApps[_previewPick.SelectedIndex] : null;
+
+    /// <summary>The last check (tests).</summary>
+    internal AlertPreview? Check => _check;
+
+    private Control PreviewPanel()
+    {
+        _previewApps = [.. _x.S.Settings.LimitsEnabled.Where(a => _x.Limits?.Status(a).Data != null)];
+        _previewPick.ItemsSource = _previewApps.Select(a => "preview: " + _x.AppName(a)).ToList();
+        _previewPick.SelectedIndex = _previewApps.Count > 0 ? 0 : -1;
+        _previewPick.SelectionChanged += (_, _) => Refresh();
+        var box = new Border
+        {
+            CornerRadius = new CornerRadius(Radius.L),
+            Padding = new Thickness(Space.L),
+            BorderThickness = new Thickness(Stroke.Thin),
+            Child = _toast
+        }.Themed(Border.BackgroundProperty, Surface).Themed(Border.BorderBrushProperty, BorderKey);
+        var test = Btn("Send a test", SendTest, false, "alert_on");
+        return new StackPanel { Spacing = Space.S, Children = { _previewHead, box, _verdict, Row(test, _sent) } };
+    }
+
+    private void UpdatePreview()
+    {
+        _previewPick.IsVisible = _r.App == AlertRules.AllApps && _previewApps.Count > 0;
+        var app = PreviewApp;
+        var data = app == null ? null : _x.Limits?.Status(app).Data;
+        _check = app != null && data != null
+            ? AlertRules.Preview(_r, app, _x.AppName(app), data, _x.Limits!.History.Readings(app), DateTime.Now)
+            : null;
+        foreach (var (node, host) in _marks)
+        {
+            host.Content = _check?.Checks.GetValueOrDefault(node) is { } c ? MarkOf(c) : null;
+        }
+
+        _toast.Children.Clear();
+        if (_r.Event != null)
+        {
+            _previewHead.Text = "With the next reading";
+            _toast.Children.Add(Txt($"Sends when the {AlertRuleText.Window(_r.Window).ToLowerInvariant()} resets: the use it reached, and the next reset.", TextSize.Small, false, Muted));
+            _verdict.Text = "";
+            return;
+        }
+
+        if (_check == null)
+        {
+            _previewHead.Text = app == null ? "No app has live limits on" : $"No reading from {_x.AppName(app)} yet";
+            _toast.Children.Add(Txt("Turn on live limits for an app (Settings › Usage limits) to see what this rule would send with its reading.", TextSize.Small, false, Muted)
+                .With(t => t.TextWrapping = TextWrapping.Wrap));
+            _verdict.Text = "";
+            return;
+        }
+
+        _previewHead.Text = $"With {_x.AppName(app!)}'s reading at {(_check.At.Kind == DateTimeKind.Utc ? _check.At.ToLocalTime() : _check.At):HH:mm} (a filled dot is true, a ring false, beside each line and group above)";
+        if (_check.Alert is { } a)
+        {
+            _toast.Children.Add(Txt(a.Title, TextSize.Small, true));
+            _toast.Children.Add(Txt(a.Text, TextSize.Small).With(t => t.TextWrapping = TextWrapping.Wrap));
+            if (a.Note != null)
+            {
+                _toast.Children.Add(Txt(a.Note, TextSize.Small, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
+            }
+
+            _verdict.Text = "It would send now, once per its window (unless it sent already, or outside its hours).";
+        }
+        else
+        {
+            _toast.Children.Add(Txt("Nothing: its conditions are not true now.", TextSize.Small, false, Muted));
+            _verdict.Text = "It would not send now.";
+        }
+    }
+
+    /// <summary>✓ as a filled dot, ✗ as a ring, a dash when left out; the value now as a tip.</summary>
+    private static Control MarkOf(AlertNodeCheck c)
+    {
+        Control mark = c.Met switch
+        {
+            true => Dot(SuccessMark),
+            false => Ring(Muted),
+            null => Txt("–", TextSize.Small, false, Muted)
+        };
+        ToolTip.SetTip(mark, (c.Met switch { true => "True: ", false => "False: ", null => "Left out: " }) + c.Now);
+        return mark;
+    }
+
+    /// <summary>Shows the alert the preview made, or the rule in words, as a notification with "(test)" in its title; no key is kept.</summary>
+    private void SendTest()
+    {
+        var app = PreviewApp;
+        var name = app == null ? "AI Stackprint" : _x.AppName(app);
+        var a = _check?.Alert ?? new Alert(AlertKind.Rule, "", app ?? "", $"{name}: {(_r.Name.Length > 0 ? _r.Name : "alert")}",
+            AlertRuleText.Sentence(_r) + ".", false, _r.Note, !_r.Sound);
+        Notifier.Current.Show(a with { Title = a.Title + " (test)", Key = "test|" + Guid.NewGuid().ToString("N") });
+        _sent.Text = $"Sent at {DateTime.Now:HH:mm:ss}.";
+    }
+}

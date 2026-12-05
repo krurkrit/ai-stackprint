@@ -46,7 +46,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `HookScript` (the script a hook runs)
   - `ItemAuthor` (who made a skill or plugin)
   - `ItemSearch` + `SearchQuery` (skill and plugin search: words, fields, ranking, highlights)
-  - `AlertRules` (which alerts to send after a reading: the rules that apply to the app, muted hours and pause, once per key; `.Tree`: AND / OR groups and "for M minutes"; `.Texts`: the four default rules' texts and the generic one) + `AlertContext` (the readings and the windows a rule looks at) + `IAlertMeasure`, `AlertMeasures` (+ `.Pace`: used, overPace, fullIn, elapsed, untilReset, fullBeforeReset, forecastAtReset, fullAtShortPace) + `AlertRuleCheck` (limits on load: 20 rules, 3 levels, 8 conditions) + `AlertRuleMigration` (the old alert thresholds become the default rules) + `AlertRuleText` (a rule and the active hours in words)
+  - `AlertRules` (which alerts to send after a reading: the rules that apply to the app, muted hours and pause, once per key; `.Tree`: AND / OR groups and "for M minutes"; `.Texts`: the four default rules' texts and the generic one) + `AlertContext` (the readings and the windows a rule looks at) + `IAlertMeasure`, `AlertMeasures` (+ `.Pace`: used, overPace, fullIn, elapsed, untilReset, fullBeforeReset, forecastAtReset, fullAtShortPace) + `AlertRuleCheck` (limits on load: 20 rules, 3 levels, 8 conditions; `.Editor`: a copy to edit, why a rule cannot be saved, the tree tidied on save, `Put`: an all-apps rule given one app becomes a copy that replaces it there) + `AlertRules.Preview` (+ `AlertPreview`, `AlertNodeCheck`: the rule with a reading, every line and group, for the editor) + `AlertRuleMigration` (the old alert thresholds become the default rules) + `AlertRuleText` (a rule and the active hours in words)
   - `LimitHistory` (every reading appended to `cache/limits/YYYY-MM.jsonl`; the last 8 days are read, files kept as many days as the usage archive, the older `limit-history.json` moved in once; `.Daily`: the highest percent seen each day per app, for apps that keep no token counts) + `LimitPacing` (`LimitPace.cs`: weekly pace, 5-hour share, forecast)
   - `UsageArchive.cs`, `UsageArchive.Files.cs` (the counts of past days, kept in `~/.ai-stackprint/usage/YYYY-MM.jsonl`, one `{t, app, v}` per line: buckets, hours, sessions without the log path; `Save` replaces a day only with at least as many replies, days past `usageArchiveDays` are deleted, `Merge` adds the archive's days to a usage read (`UsageResult.Archived` lists them); `Apply` saves a read and merges, called by `UsageReport.Compute` (the Usage page, Models › Value) and the Usage card; `Ctx.Archive`; faded days in `DayBars`, faded session dots in `SessionDots` (`Kept`: no path); `Clear` moves the files to the bin, `ToJson`/`FromJson`/`WouldChange` in `UsageArchive.Transfer.cs` for export and import; `LimitHistory` keeps its files as many days as `usageArchiveDays`; the card is `UsageArchiveSection`, Settings › Usage archive)
   - `LimitResets.cs` (`LimitReset`: an unused limit reset and its expiry; `ResetPlan.Compute`: per reset, the weekly window it expires in and the percent a day that reaches the cap before it) + `LimitProviders.CodexResets.cs` (`CodexLimits.Resets`/`ParseResets`: Codex's list, read only) + `Limits.Resets.cs` (`LimitsService.ReadResets`: asked once per refresh, failures keep the last list)
@@ -107,7 +107,9 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `WidgetPlacement` (where the widget goes back after a screen change: anchored to the nearer side or the middle, the gap kept; which screen)
 - `src/App/Ui`:
   - `AddAppDialog` (`.Find`: folder pick, look-up and save; laid out like an apps.json entry: name, category, config folder, then a section per list with a row per path, level and type; rows filled in from the folder)
+  - `AlertHoursPick` (active hours: any time / only / not between two times, on chosen days; Settings › Alerts and the rule dialog)
   - `AlertPopup` (our own alert window where there is no system notifier)
+  - `AlertsSection` (Settings › Alerts: Send alerts, Pause, active hours; the Rules card with a row per rule, Add rule, Edit, Delete, Restore the default rules)
   - `AppActions`
   - `AppCategories` (the kinds of app in one order, for the Category help and the Add an app dialog)
   - `AppDetailView` (`.Usage`: Usage › app, only limits and usage; `.Configs`: the app page's Instructions & settings with search, Level and Project filters; + `UsageCard`, `LimitsView` (`.Consent`: reset times, consent dialog, settings; `.Pace`: the weekly pace on Usage › app; `.Resets`: the Limit resets card under Plan & limits), `PaceChart` (the pace chart: use, even pace, 5-hour pace, forecast; `.Short`: the weekly view's 5-hour band and line; `.Weekly`: the 5-hour view's weekly pace and "Weekly reset" line; `.Hover`: the box under the pointer), `ResetChart` (the limit resets chart: the weekly scale, longer to the right, scrolled sideways; use, weekly pace per week, a line with date and time at each expiry, a pace to each expiry with 2+ resets), `UseLine` (the smooth use line both charts draw))
@@ -149,7 +151,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `Levels` (order + explanations)
   - `LibraryView` (plugins, skills, commands and agents pages) + `ItemBrowser` (list, filters, bottom panel; `.Panel`: showing and closing the panel, rows, actions) + `DetailPanel` (`.Sections`: contents, findings, app link) + `FileView`
   - `LimitsTimer` (asks for limits every 20 s, with or without the window)
-  - `LimitsView.Tray` (Settings › Tray: the tray switches, then Alerts)
+  - `LimitsView.Tray` (Settings › Tray: the tray switches)
   - `LoginItem` (start in the tray at login: Run key, LaunchAgent, autostart file)
   - `LogSummaryCard`
   - `LogsView` (+ `.Files`: the Files list, opening a file, deleting; `.Watch`: folder watching; `.Refresh`: loading, reloading and releasing the file list)
@@ -201,8 +203,9 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
     - `.Lines`: text-log rows
     - `.Follow`: a followed session's new steps added at the end
   - `Reveal` (fade-in)
+  - `RuleDialog` (Add rule / Edit rule on a copy: name, For, kind, hours, once per, note, sound; `.Conditions`: the AND / OR filter builder; `.Preview`: the rule with an app's last reading, a mark per line and group, Send a test)
   - `SearchHelp` (the ⓘ button explaining the skill and plugin search)
-  - `SettingsView` (one subpage each: App visibility, Appearance, Usage limits, Tray, Updates, Benchmarks, Export and import, About)
+  - `SettingsView` (one subpage each: Alerts, App visibility, Appearance, Usage limits, Tray, Updates, Benchmarks, Export and import, About)
   - `SingleInstance` (one copy per user: a mutex or lock file, and a pipe for `show`, `show <page>`, `pause`)
   - `SkillFilter` (the skill, plugin and command fields of a `FilterBar` and the grouped rows)
   - `ProjectField` (the Project filter menu of the Skills, Plugins, Commands, Agents, Servers and Hooks pages: each project folder and "No project")

@@ -9,7 +9,7 @@ namespace AiStackprint.Services;
 /// Keeps the alert rules within their limits when settings load: at most <see cref="MaxRules"/> rules, <see cref="MaxDepth"/> levels of groups and
 /// <see cref="MaxConditions"/> conditions each; conditions with an unknown measure are left out, and a rule left with nothing to check is dropped.
 /// </summary>
-public static class AlertRuleCheck
+public static partial class AlertRuleCheck
 {
     public const int MaxRules = 20, MaxDepth = 3, MaxConditions = 8;
     public const string ResetsEvent = "resets";

@@ -41,25 +41,20 @@ public sealed partial class TrayWidgetTests
     }
 
     [AvaloniaFact]
-    public void Settings_tray_has_the_tray_switches_and_the_alerts()
+    public void Settings_tray_has_only_the_tray_switches()
     {
         var h = Host(tray: false);
         var page = new Window { Width = 900, Height = 1200 };
         page.Content = new ScrollViewer { Content = LimitsView.TraySettingsPage(new Ctx(h.S, page, _ => { }, () => { }) { Limits = h.Limits, Host = h }) };
         page.Show();
         Dispatcher();
-        var texts = Ui.Texts(page);
-        Assert.Contains("Alerts", texts);
+        Assert.DoesNotContain("Alerts", Ui.Texts(page));   // a page of their own
         Assert.False(Sw(page, "Start at login").IsEffectivelyEnabled);   // greyed out while the tray is off
         Sw(page, "Keep running in the tray").IsChecked = true;
         Dispatcher();
         Assert.True(h.S.Settings.TrayEnabled);
         Assert.NotNull(h.Tray);   // applied at once
         Assert.True(Sw(page, "Start at login").IsEffectivelyEnabled);
-        Assert.True(Sw(page, "Limit resets").IsEffectivelyEnabled);
-        Sw(page, "Send alerts").IsChecked = false;   // the alert rules grey out, and the tray menu has nothing to pause
-        Assert.False(Sw(page, "Limit resets").IsEffectivelyEnabled);
-        Assert.False(h.Tray.CurrentMenu!.Items.OfType<NativeMenuItem>().Single(i => i.Header?.StartsWith("Pause alerts", StringComparison.Ordinal) == true).IsVisible);
         if (_out != null)
         {
             Directory.CreateDirectory(_out);

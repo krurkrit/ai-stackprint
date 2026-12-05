@@ -122,7 +122,7 @@ internal static partial class W
         }.Themed(Border.BackgroundProperty, key);
 
     /// <summary>Hollow dot: Local level (personal, same color family as Project).</summary>
-    private static Border Ring(string key) =>
+    public static Border Ring(string key) =>
         new Border
         {
             Width = Sizes.Dot,

@@ -13,7 +13,7 @@ public sealed partial class AlertRules
 {
     private static Alert Make(AlertRule rule, string appId, string app, AlertContext ctx, Hit hit, string key)
     {
-        var (kind, title, text, pause) = rule.Id switch
+        var (kind, title, text, pause) = (rule.Overrides ?? rule.Id) switch
         {
             "short" when Find(hit, "used") is { } u => Short(app, ctx, u, Find(hit, "fullBeforeReset")),
             "early" when Find(hit, "fullBeforeReset") is { } f && ctx.Pace(f.Window.Name) is { FullAt: { } full } p => (AlertKind.RunsOutEarly,
