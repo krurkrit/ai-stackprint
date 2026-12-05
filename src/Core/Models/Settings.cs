@@ -39,11 +39,10 @@ public class Settings
     public string WidgetText { get; set; } = "";
     public Dictionary<string, List<string>> WidgetShow { get; set; } = [];
     public bool AlertsEnabled { get; set; }
-    public List<int> AlertShortAt { get; set; } = [];
-    public int AlertEarlyHours { get; set; }
-    public bool AlertReset { get; set; }
-    public int AlertLeftHours { get; set; }
-    public int AlertLeftPercent { get; set; }
+    /// <summary>When alerts may be sent (a rule's own <see cref="AlertRule.Hours"/> replace these for that rule).</summary>
+    public AlertHours AlertHours { get; set; } = new();
+    /// <summary>What sends an alert; the defaults are in default/settings.json. Checked by <see cref="Services.AlertRules"/>.</summary>
+    public List<AlertRule> AlertRules { get; set; } = [];
     public bool CheckUpdates { get; set; }
     public bool CheckItemUpdates { get; set; }
     public List<string> UpdateHosts { get; set; } = [];

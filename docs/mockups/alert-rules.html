@@ -1,0 +1,144 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Alert rules the user can change</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. Plan: docs/plan-alert-rules.md. Not agreed; nothing is built.
+// Settings › Alerts becomes a page of its own: the global switch and pause, then a list of rules (today's four alerts are the default rules).
+// A rule: when all (or any) of its conditions hold, for an app or all apps, alert once per window. A condition: a measure of a window, above or below a value, for M minutes.
+
+P.bell = '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>';
+P.trash = '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>';
+P.ring = '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>';
+P.plus = '<path d="M12 5v14M5 12h14"/>';
+
+const muted = (t, s, size = 12) => `<span style="font-size:${size}px;color:${t.muted}">${s}</span>`;
+const b = s => `<b style="font-weight:600">${s}</b>`;
+
+// one rule: switch, its name, the conditions as a sentence, its scope as a tag, edit and delete
+function rule(t, on, name, sentence, scope, note, builtIn, hours) {
+  return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid ${t.line};opacity:${on ? 1 : .55}">
+    ${sw(t, on)}
+    <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">${name}</div>
+      <div style="font-size:13px;margin-top:1px">${sentence}</div>
+      ${note ? `<div style="font-size:12px;color:${t.muted};margin-top:2px">Note: “${note}”</div>` : ""}</div>
+    ${hours ? tag(t, hours) : ""}${tag(t, scope)}${builtIn ? tag(t, "default") : ""}
+    <span style="color:${t.muted};display:flex;gap:10px">${ic("pen", 15)}${ic("trash", 15)}</span></div>`;
+}
+
+function rulesPage(t) {
+  const top = card(t, "bell", "Alerts", "",
+    `<div style="font-size:13px;color:${t.muted};margin-bottom:12px">Notifications on this computer only, nothing is sent anywhere. They come while the tray is on or the window is open; Do Not Disturb applies.</div>
+     <div style="display:flex;align-items:center;gap:12px">${sw(t, true)}<span>Send alerts</span>
+       <span style="margin-left:auto">${btn(t, "Pause for 1 hour", false)}</span></div>
+     <div style="display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid ${t.line};flex-wrap:wrap">
+       <span style="font-size:13px;width:96px">Active hours</span>${drop(t, "", "Not between")}${num(t, "22:00", "")}${muted(t, "and", 13)}${num(t, "08:00", "")}${drop(t, "", "Every day")}
+       ${muted(t, "No alerts from 22:00 to 08:00. An alert that comes due then is skipped, as with Pause: it is not sent at 08:00. A rule can have its own hours.")}</div>`);
+  const rules = card(t, "layers", "Rules", btn(t, "Add rule", true, "plus"),
+    `${muted(t, "A rule alerts once per window when its conditions hold: AND / OR groups, nested up to 3 levels. Pace rules work for apps whose limits have a known length and reset: Claude Code and Codex CLI.", 13)}
+     <div style="margin-top:10px">
+     ${rule(t, true, "Slow down", `${b("Weekly")} over ${b("90%")}, or (${b("5-hour")} over its pace by ${b("20 points")} for ${b("5 min")} and ${b("weekly")} full within ${b("15 min")}), or ${b("weekly")} full ${b("12 h")} early`, "All apps", "switch to Sonnet or stop for now", false)}
+     ${rule(t, true, "Burning fast", `${b("5-hour")} over its pace by ${b("20 points")} for ${b("5 min")}, and ${b("weekly")} full within ${b("15 min")} at this rate`, "Claude Code", "", false)}
+     ${rule(t, true, "Weekly under-used", `${b("20%")} of the ${b("week")} passed, and the forecast at the reset is under ${b("50%")}`, "All apps", "", false)}
+     ${rule(t, true, "Short window nearly full", `${b("Short")} reaches ${b("80%")}, ${b("95%")}, and the ${b("long")} window full ${b("1 h")} or more before its reset`, "All apps", "", true)}
+     ${rule(t, true, "Runs out early", `${b("Long")} full ${b("6 h")} or more before its reset, while over its pace, a day in`, "All apps", "", true)}
+     ${rule(t, true, "Usage left", `(${b("20%")}, ${b("50%")} of the ${b("long")} window passed and its forecast under ${b("50%")}) or (at the ${b("5-hour pace")} the long window full under ${b("2 h")} before its reset, not in its last ${b("5 h")})`, "All apps", "", true)}
+     ${rule(t, true, "Limit resets", `When the ${b("long")} window resets`, "All apps", "", true)}
+     </div>
+     <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;border-top:1px solid ${t.line};padding-top:12px">
+       ${muted(t, "7 rules · 7 on · 20 at most")}<span style="font-size:13px;color:${t.link}">Restore the default rules…</span></div>`);
+  return cap(t, `${t.name} · Settings › Alerts (a page of its own) · sample data`) + top + rules;
+}
+
+const field = (t, label, body) => `<div class="field" style="grid-template-columns:96px 1fr">${muted(t, label, 13)}<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${body}</div></div>`;
+const num = (t, v, unit) => `<span class="input" style="border-color:${t.line};padding:5px 8px;font-size:13px;gap:6px">${v}${unit ? muted(t, unit) : ""}</span>`;
+const seg = (t, items, on) => `<span style="display:inline-flex;border:1px solid ${t.line};border-radius:6px;overflow:hidden;font-size:13px">${items.map((s, i) =>
+  `<span style="padding:4px 12px;${i === on ? `background:${t.acc};color:${t.onAcc}` : ""}">${s}</span>`).join("")}</span>`;
+// one condition line: window, measure, above/below, value, for M min, remove
+const cond = (t, win, measure, cmp, value, forMin) => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px solid ${t.line};border-radius:8px;background:${t.soft}">
+  ${drop(t, "", win)}${drop(t, "", measure)}${drop(t, "", cmp)}${value}${forMin ? muted(t, "for", 13) + num(t, forMin, "min") : ""}
+  <span style="margin-left:auto;color:${t.muted}">${ic("x", 14)}</span></div>`;
+const check = (t, ok, s) => `<div style="display:flex;gap:8px;align-items:center;font-size:12px">${ok ? ic("okc", 13, t.okI) : ic("x", 13, t.muted)}<span style="color:${ok ? t.text : t.muted}">${s}</span></div>`;
+
+// the rule dialog: conditions as a tree, 1 OR (2 AND 3) OR 4; one joiner per group, the first line says "When"
+const join = (t, s) => s === "When" ? `<span style="width:62px;flex:none;font-size:13px;color:${t.muted}">When</span>`
+  : `<span style="width:62px;flex:none"><span class="input" style="border-color:${t.line};padding:3px 6px;font-size:12px;font-weight:600;gap:4px;width:max-content">${s}${ic("down", 11, t.muted)}</span></span>`;
+const nw = h => h.replaceAll('class="input" style="', 'class="input" style="white-space:nowrap;');
+const line = (t, j, win, measure, cmp, value, forMin, ok) => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:nowrap">${join(t, j)}
+  ${nw(drop(t, "", win) + drop(t, "", measure) + drop(t, "", cmp) + value)}${forMin ? muted(t, "for", 13) + nw(num(t, forMin, "min")) : ""}
+  <span style="margin-left:auto;display:flex;gap:8px;align-items:center">${ok === undefined ? "" : ok ? ic("okc", 14, t.okI) : ic("ring", 14, t.muted)}<span style="color:${t.muted}">${ic("x", 13)}</span></span></div>`;
+const add = (t, s) => `<span style="font-size:13px;color:${t.link};display:inline-flex;gap:5px;align-items:center">${ic("plus", 13)}${s}</span>`;
+
+function editor(t) {
+  const toast = `<div style="border:1px solid ${t.line};border-radius:8px;padding:12px 14px;background:${t.bg};font-size:13px">
+      <div style="display:flex;align-items:center;gap:6px;color:${t.muted};font-size:12px;margin-bottom:6px">${ic("bell", 12)}AI Stackprint · now</div>
+      <div style="font-weight:600">Claude Code: slow down</div>
+      <div style="color:${t.muted}">5-hour 74% (pace 49%) for 6 min, and Weekly 87%, full about 14:12 at this rate.</div>
+      <div style="margin-top:4px">switch to Sonnet or stop for now</div>
+      <div style="display:flex;gap:8px;margin-top:10px">${btn(t, "Pause alerts for 1 hour", false)}</div></div>`;
+  const group = `<div style="display:flex;gap:6px;align-items:flex-start">${join(t, "OR")}
+    <div style="flex:1;border:1px solid ${t.line};border-radius:8px;background:${t.soft};padding:10px;display:grid;gap:8px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:${t.muted}"><span>Group · all of these</span><span style="display:flex;gap:8px;align-items:center">${ic("okc", 14, t.okI)}${ic("x", 13)}</span></div>
+      ${line(t, "When", "5-hour", "over its pace by", "above", num(t, "20", "points ▾"), "5", true)}
+      ${line(t, "AND", "Weekly", "full in", "below", num(t, "15", "min"), "", true)}
+      <div style="display:flex;gap:14px;margin-left:68px">${add(t, "Add condition")}${add(t, "Add group")}</div>
+    </div></div>`;
+  const body = `
+    ${field(t, "Name", `<span class="input" style="border-color:${t.line};flex:1;font-size:13px">Slow down</span>`)}
+    ${field(t, "For", drop(t, "", "All apps") + muted(t, "preview: Claude Code"))}
+    <div style="font-size:13px;color:${t.muted};margin:10px 0 8px">Conditions · any of these</div>
+    <div style="display:grid;gap:8px">
+      ${line(t, "When", "Weekly", "used", "above", num(t, "90", "%"), "", false)}
+      ${group}
+      ${line(t, "OR", "Weekly", "full before the reset by", "above", num(t, "12", "h"), "", false)}
+      <div style="display:flex;gap:14px;margin-left:68px">${add(t, "Add condition")}${add(t, "Add group")}</div>
+    </div>
+    <div style="margin:10px 0 0;font-size:12px;color:${t.muted}">Reads: Weekly used over 90%, <b style="color:${t.text}">or (</b>5-hour over its pace by 20 points for 5 min <b style="color:${t.text}">and</b> Weekly full in under 15 min<b style="color:${t.text}">)</b>, <b style="color:${t.text}">or</b> Weekly full 12 h or more before its reset.
+      One joiner per group: changing AND/OR on a line changes its whole group. 3 levels, 8 conditions at most.</div>
+    ${field(t, "Hours", drop(t, "", "As all alerts") + muted(t, "not between 22:00 and 08:00, every day", 13))}
+    ${field(t, "Once per", drop(t, "", "weekly window") + muted(t, "or: 5-hour window, day, each time it starts again"))}
+    ${field(t, "Note", `<span class="input" style="border-color:${t.line};flex:1;font-size:13px">switch to Sonnet or stop for now</span>`)}
+    ${field(t, "Sound", sw(t, true))}
+    <div style="margin:14px 0 6px;font-size:13px;font-weight:600">With Claude Code's reading at 14:07 (✓ true, ⊖ false, beside each line and group above)</div>
+    ${toast}
+    ${muted(t, "It would send now: the group is true (the 2nd item), so the text names its two conditions only.")}`;
+  return dialog(t, "Edit rule", body, `<span style="margin-right:auto">${btn(t, "Send a test", false, "bell")}</span>` + btn(t, "Cancel", false) + btn(t, "Save", true), 800);
+}
+
+// the "weekly under-used" rule's conditions and what it would send
+function underUse(t) {
+  return card(t, "bell", "Weekly under-used · its conditions and alert", tag(t, "All apps"),
+    `<div style="display:grid;gap:8px">
+      ${cond(t, "Weekly", "time passed", "above", num(t, "20", "% ▾"), "")}
+      ${cond(t, "Weekly", "forecast at the reset", "below", num(t, "50", "%"), "")}
+    </div>
+    <div style="display:grid;gap:4px;margin:10px 0">
+      ${check(t, true, "Codex CLI · Weekly: 2 d 3 h of 7 d passed (30%)")}
+      ${check(t, true, "Forecast at the reset (Mon 09:00), at the pace of the last 24 h: 38%")}
+    </div>
+    <div style="border:1px solid ${t.line};border-radius:8px;padding:12px 14px;background:${t.bg};font-size:13px">
+      <div style="font-weight:600">Codex CLI: weekly under-used</div>
+      <div style="color:${t.muted}">Weekly 18% after 30% of the week. At this pace about 38% is used by Mon 09:00; you can use about 14% a day.</div></div>`);
+}
+
+// what a condition can measure
+function measures(t) {
+  const rows = [
+    ["used", "% used now", "any window; several values (80, 95)", "✓"],
+    ["over its pace by", "points or % over the even-pace line", "5-hour line = the 5-hour window's even pace", "✓"],
+    ["full in", "minutes to 100% at the current rate", "rise over the last 30 min", "✓"],
+    ["full before the reset by", "hours, at the recent pace", "today's “runs out early”", ""],
+    ["forecast at the reset", "% used at the reset, recent pace", "pace of the last 24 h", ""],
+    ["time passed", "% of the window, or hours", "a guard: after 20% of the week", ""],
+    ["until the reset", "hours", "“not in the last 5 h of the week”", ""],
+    ["full at the 5-hour pace", "hours before the reset, if every 5-hour window is used in full", "default rule 3 (b); 0 = never full", ""]
+  ];
+  return `<div class="card" style="background:${t.card};border-color:${t.line}">
+    <div style="font-size:13px;font-weight:600;margin-bottom:8px">A condition measures</div>
+    <table><tr>${["Measure", "Value", "Note", "for M min"].map(h => `<th style="color:${t.muted}">${h}</th>`).join("")}</tr>
+    ${rows.map(r => `<tr>${r.map((c, i) => `<td class="sm" style="border-color:${t.line};${i ? `color:${t.muted}` : ""}">${c}</td>`).join("")}</tr>`).join("")}</table>
+    ${muted(t, "Events with no conditions: the limit resets, sign-in needed. Up to 8 conditions per rule, in AND / OR groups.")}</div>`;
+}
+
+page(t => rulesPage(t) +
+  `<div style="background:${t.scrim};border-radius:12px;padding:28px;display:flex;justify-content:center">${editor(t)}</div>` +
+  underUse(t) + measures(t) +
+  cap(t, "The default rules: 4, changed 2026-12-05 (rule 1 needs the long window to run short too, rule 2 at 6 h, rule 3 in two branches, no sign-in rule). The rules list replaces the Alerts card in Settings › Tray."), 900);
+</script></body></html>

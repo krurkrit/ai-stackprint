@@ -5,11 +5,11 @@ using AiStackprint.Services;
 
 namespace AiStackprint.Ui;
 
-/// <summary>Limit alerts: decided by <see cref="LimitAlerts"/> after each reading and sent through <see cref="Notifier"/>, while the tray is on or the window is open.</summary>
+/// <summary>Limit alerts: decided by <see cref="AlertRules"/> after each reading and sent through <see cref="Notifier"/>, while the tray is on or the window is open.</summary>
 internal sealed partial class AppHost
 {
     public static readonly TimeSpan PauseFor = TimeSpan.FromHours(1);
-    private readonly LimitAlerts _alerts = new();
+    private readonly AlertRules _alerts = new();
     private bool? _registered;
 
     /// <summary>When paused alerts start again (UTC); null when they are not paused.</summary>

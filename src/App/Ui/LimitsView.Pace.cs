@@ -106,7 +106,7 @@ internal static partial class LimitsView
 
     /// <summary>
     /// The 5-hour view: the same chart zoomed to the current short window, on its own scale (100 % = that window's quota), with its even pace (the
-    /// 5-hour pace), the weekly even pace on that scale and the forecast; alerts come only while the use is over the 5-hour pace (<see cref="LimitAlerts"/>).
+    /// 5-hour pace), the weekly even pace on that scale and the forecast. Alerts: <see cref="AlertRules"/>.
     /// </summary>
     private static Control ShortChart(Ctx x, AppDefinition d, LimitSnapshot s, LimitPace week, ShortPace sh, Control? sw)
     {

@@ -22,6 +22,7 @@ Find the doc for the task here, then read only the section you need: search its 
 | `plan-languages.md` | plan, not started: a UI in more than one language |
 | `plan-permissions-providers.md` | plan, phase 1 done (Permissions page): Providers, API-key presence, Tags, and a history of the app's own changes |
 | `plan-updates.md` | plan, not started: daily update checks for apps, plugins and skills (like model data), and updating them after a confirm |
+| `plan-alert-rules.md` | plan, phases 1–2 done (rules with AND / OR groups in Core, active hours, a switch per rule): the Settings › Alerts page and rule editor next |
 | `plan-app-toolkit.md` | plan, not started: one Dashboard chart with ribbons from each app to its plugins, skills, commands, agents and servers |
 | `plan-team-limits.md` | plan, not started: a team shares limit readings (not quota or tokens) and hands tasks over |
 | `plan-usage-archive.md` | plan, not started: the app keeps daily usage counts after tools delete their logs, and a history for tools with none |

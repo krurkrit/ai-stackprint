@@ -56,9 +56,9 @@ public sealed partial class TrayWidgetTests
         Assert.True(h.S.Settings.TrayEnabled);
         Assert.NotNull(h.Tray);   // applied at once
         Assert.True(Sw(page, "Start at login").IsEffectivelyEnabled);
-        Assert.True(Sw(page, "When the weekly window resets").IsEffectivelyEnabled);
+        Assert.True(Sw(page, "Limit resets").IsEffectivelyEnabled);
         Sw(page, "Send alerts").IsChecked = false;   // the alert rules grey out, and the tray menu has nothing to pause
-        Assert.False(Sw(page, "When the weekly window resets").IsEffectivelyEnabled);
+        Assert.False(Sw(page, "Limit resets").IsEffectivelyEnabled);
         Assert.False(h.Tray.CurrentMenu!.Items.OfType<NativeMenuItem>().Single(i => i.Header?.StartsWith("Pause alerts", StringComparison.Ordinal) == true).IsVisible);
         if (_out != null)
         {

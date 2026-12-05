@@ -44,12 +44,31 @@
   "widgetBackground": "",            // the widget card's background as #RRGGBB; empty: its theme's card color
   "widgetText": "",                  // the widget's text as #RRGGBB (muted text and the border are made from it); empty: its theme's text color
   "widgetShow": {},                  // app id → limit windows the widget shows; an app missing shows all its windows, an empty list none
-  "alertsEnabled": true,             // system notifications about limits (while the tray is on or the window is open)
-  "alertShortAt": [80, 95],          // short-window (5-hour) percents that alert while ahead of its even pace (it would fill before it resets), once each per window; [] = off
-  "alertEarlyHours": 12,             // "runs out early" when the long window fills this many hours or more before its reset, while ahead of the even pace; 0 = off
-  "alertReset": true,                // alert when a long (weekly) window resets
-  "alertLeftHours": 24,              // "usage left": this many hours before the long window's reset; 0 = off
-  "alertLeftPercent": 25,            // ...when more than this percent would be left at the reset
+  "alertsEnabled": true,             // system notifications about limits (while the tray is on or the window is open), by the rules below
+  "alertHours": { "mode": "always", "from": "22:00", "to": "08:00", "days": [] },   // when alerts may be sent: always | only (between from and to) | not (between them); local HH:mm, may run past midnight; days the period starts (0 = Sunday … 6 = Saturday), [] = every day. While muted no rule is checked; the first reading after it is checked silently, so nothing from the muted time is sent late
+  // What sends an alert (Settings › Tray › Alerts). A rule: "if" (a group "all": AND or "any": OR of conditions and groups; one operator per group, 3 levels and 8 conditions at most)
+  // or "event": "resets"; "app": an app id or "*" ("overrides": the id of the "*" rule a one-app rule replaces); "once": what re-arms it: a window ("short", "long" or a name; its reset), "day" or "again"
+  // (false for 30 min); "note", "sound", "hours" (its own, as alertHours). A condition: "measure" of a "window" ("short": the shortest window under a day; "long": the longest; or a name)
+  // "above" (at or over) or "below" (under) a value or a list (each alerts once, the highest or lowest reached); "for": minutes every reading met it (used, overPace, fullIn);
+  // "missing": "skip" leaves it out for an app without the window (otherwise it is false). Measures: used (%), overPace (points over the even pace, or "unit": "%"),
+  // fullIn (minutes to 100 % at the rise of the last 30 min), fullBeforeReset (hours between full at the recent pace and the reset; 0 = lasts), forecastAtReset (% used at the reset, recent pace),
+  // elapsed (% of the window passed, or "unit": "h"), untilReset (hours), fullAtShortPace (hours between full if every short window is used in full and the reset; 0 = not full before it).
+  // The four default rules (their ids pick their texts): short window nearly full, runs out early, usage left, limit resets
+  "alertRules": [
+    { "id": "short", "on": true, "name": "Short window nearly full", "app": "*", "once": "short",
+      "if": { "all": [ { "measure": "used", "window": "short", "above": [80, 95] },
+                       { "measure": "fullBeforeReset", "window": "long", "above": 1 } ] }, "sound": true },
+    { "id": "early", "on": true, "name": "Runs out early", "app": "*", "once": "day",
+      "if": { "all": [ { "measure": "fullBeforeReset", "window": "long", "above": 6 },
+                       { "measure": "overPace", "window": "long", "above": 0, "unit": "points" },
+                       { "measure": "elapsed", "window": "long", "above": 24, "unit": "h" } ] }, "sound": true },
+    { "id": "left", "on": true, "name": "Usage left", "app": "*", "once": "long",
+      "if": { "any": [ { "all": [ { "measure": "elapsed", "window": "long", "above": [20, 50], "unit": "%" },
+                                  { "measure": "forecastAtReset", "window": "long", "below": 50 } ] },
+                       { "all": [ { "measure": "fullAtShortPace", "window": "long", "below": 2 },
+                                  { "measure": "untilReset", "window": "long", "above": 5 } ] } ] }, "sound": true },
+    { "id": "reset", "on": true, "name": "Limit resets", "app": "*", "once": "long", "event": "resets", "window": "long", "sound": true }
+  ],
   "checkUpdates": false,             // ask GitHub for the latest release and the model data at most once a day
   "checkItemUpdates": false,         // look for newer versions of your apps, plugins and skills at most once a day, from the hosts below
   "updateHosts": [],                 // the hosts you allowed for those checks (registry.npmjs.org, open-vsx.org, api.github.com); a source whose host is not listed is not asked

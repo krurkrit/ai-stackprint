@@ -54,6 +54,7 @@ public static class SettingsStore
             return Defaults();
         }
 
+        AlertRuleMigration.Apply(mine, _defaults.Value);
         foreach (var k in _obsoleteKeys)
         {
             mine.Remove(k);
@@ -87,6 +88,7 @@ public static class SettingsStore
             s.Fonts = Defaults().Fonts;
         }
 
+        s.AlertRules = AlertRuleCheck.Clean(s.AlertRules);
         return s;
     }
 
@@ -104,6 +106,17 @@ public static class SettingsStore
         if (all["fonts"] is JsonObject fonts)
         {
             FontRuleSet.Compact(fonts, _defaults.Value["fonts"] as JsonObject);
+        }
+
+        // The rules are one value: compared as the defaults serialize, so fields left out of default/settings.json do not make them look changed
+        if (all["alertRules"] is { } rules && JsonNode.DeepEquals(rules, JsonSerializer.SerializeToNode(Defaults().AlertRules, AppCatalog._opt)))
+        {
+            all.Remove("alertRules");
+        }
+
+        if (all["alertHours"] is { } hours && JsonNode.DeepEquals(hours, JsonSerializer.SerializeToNode(Defaults().AlertHours, AppCatalog._opt)))
+        {
+            all.Remove("alertHours");
         }
 
         return JsonLayers.Diff(all, _defaults.Value);
