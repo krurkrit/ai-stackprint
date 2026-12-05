@@ -38,6 +38,7 @@ internal partial class ReadableLog
         {
             t.FontFamily = Theme.Mono;
             t.FontSize = Theme.MonoSize;
+            t.LineHeight = double.NaN;   // logs keep the font's own, denser spacing
         });
         var time = Mono(e.Time?.ToString("yyyy-MM-dd HH:mm:ss") ?? "", Muted);
         var level = Mono(e.Role.ToUpperInvariant(), color, e.Role is "error" or "warn");

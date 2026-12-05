@@ -54,6 +54,8 @@ The reference for how AI Stackprint looks. Colors and fonts are defined in `Them
 | `Page` | 24 | Heading | page titles (`W.H1`) (title 3) |
 | `Display` | 32 | Heading | big numbers on cards (title 1) |
 
+Line height (Fluent UI 2): `TextSize.Line(size)` gives 10/14, 12/16, 14/20, 16/22, 20/28, 24/32, 32/40 (a size between two steps takes the same share of the gap), scaled with the font size setting. `W.Txt`, `W.Sel`, `W.Title` and Markdown text set it; log and code text in the mono font keeps the font's own, denser spacing.
+
 Weights come from Appearance (`W.Body`, `W.Emphasis`, `W.Heading`); never set a fixed weight.
 
 ### Icons (`IconSize`)

@@ -19,4 +19,29 @@ internal static class TextSize
     internal const double Title = 20;     // section titles inside a page (Fluent: subtitle 1)
     internal const double Page = 24;      // page titles (H1) (Fluent: title 3)
     internal const double Display = 32;   // big numbers on cards (Fluent: title 1)
+
+    /// <summary>
+    /// Fluent UI 2's line height for a type size (px at the 14 px base): 10/14, 12/16, 14/20, 16/22, 20/28, 24/32, 28/36, 32/40, 40/52.
+    /// A size between two steps takes the lower step's height plus the same share of the gap (13 px: 18).
+    /// </summary>
+    internal static double Line(double size)
+    {
+        (double Size, double Line)[] ramp = [(10, 14), (12, 16), (14, 20), (16, 22), (20, 28), (24, 32), (28, 36), (32, 40), (40, 52), (68, 92)];
+        if (size <= ramp[0].Size)
+        {
+            return Math.Round(size * 1.4);
+        }
+
+        for (var i = 1; i < ramp.Length; i++)
+        {
+            if (size <= ramp[i].Size)
+            {
+                var (s0, l0) = ramp[i - 1];
+                var (s1, l1) = ramp[i];
+                return Math.Round(l0 + (l1 - l0) * (size - s0) / (s1 - s0));
+            }
+        }
+
+        return Math.Round(size * 1.35);
+    }
 }

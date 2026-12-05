@@ -118,6 +118,7 @@ internal static partial class W
         {
             Text = s,
             FontSize = Size(bold ? size * EmphasisScale : size),
+            LineHeight = Size(TextSize.Line(bold ? size * EmphasisScale : size)),
             FontWeight = bold ? Emphasis : Body,
             TextWrapping = TextWrapping.Wrap
         }.With(t =>
@@ -133,6 +134,7 @@ internal static partial class W
         {
             Text = s,
             FontSize = Size(bold ? size * HeadingScale : size),
+            LineHeight = Size(TextSize.Line(bold ? size * HeadingScale : size)),
             FontWeight = bold ? Heading : Body,
             TextWrapping = TextWrapping.Wrap
         }
@@ -145,6 +147,7 @@ internal static partial class W
         {
             Text = s,
             FontSize = Size(size * HeadingScale),
+            LineHeight = Size(TextSize.Line(size * HeadingScale)),
             FontWeight = Heading,
             TextWrapping = TextWrapping.Wrap,
             VerticalAlignment = VerticalAlignment.Center

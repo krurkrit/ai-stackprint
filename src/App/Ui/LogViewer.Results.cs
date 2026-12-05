@@ -106,11 +106,13 @@ internal partial class LogViewer
                 {
                     t.FontFamily = Theme.Mono;
                     t.FontSize = Theme.MonoSize;
+                    t.LineHeight = double.NaN;   // log text keeps the font's own spacing
                 }),
                 Table.Marked(Txt(text, TextSize.Caption), text, q.Spans(text)).With(t =>
                 {
                     t.FontFamily = Theme.Mono;
                     t.FontSize = Theme.MonoSize;
+                    t.LineHeight = double.NaN;   // log text keeps the font's own spacing
                     t.TextWrapping = Avalonia.Media.TextWrapping.Wrap;
                     t.MaxLines = 3;
                 }) }

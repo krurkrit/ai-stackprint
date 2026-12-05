@@ -93,6 +93,7 @@ internal static class MarkdownView
         {
             TextWrapping = TextWrapping.Wrap,
             FontSize = Size(size),
+            LineHeight = Size(TextSize.Line(size)),
             FontWeight = weight
         }.Themed(TextBlock.ForegroundProperty, Text);
         var built = false;
