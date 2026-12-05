@@ -19,7 +19,7 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal sealed partial class FlowChart : Control
 {
-    private const double NodeWidth = Sizes.Bar, Rest = 0.34, Dim = 0.10, Hot = 0.9, MinBand = 1;
+    private const double NodeWidth = Sizes.Bar, Rest = 0.40, Dim = 0.10, Hot = 0.9, MinBand = 1;
 
     private readonly AppToolkit _flow;
     private readonly Action<ToolkitRibbon> _open;
