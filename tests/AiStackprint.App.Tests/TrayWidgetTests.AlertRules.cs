@@ -1,6 +1,7 @@
 // Copyright (c) AI Stackprint contributors.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+using AiStackprint.Services;
 using AiStackprint.Ui;
 
 using Avalonia.Controls;
@@ -40,7 +41,7 @@ public sealed partial class TrayWidgetTests
         var texts = Ui.Texts(page);
         Assert.Contains("Short window nearly full", texts);
         Assert.Contains("When the long window resets", texts);
-        Assert.Contains("4 rules · 4 on · 20 at most", texts);
+        Assert.Contains("5 rules · 5 on · 20 at most", texts);
         if (_out != null)
         {
             Directory.CreateDirectory(_out);
@@ -50,7 +51,7 @@ public sealed partial class TrayWidgetTests
         RuleSwitch(page, "Limit resets").IsChecked = false;
         Dispatcher();
         Assert.False(h.S.Settings.AlertRules.Single(r => r.Id == "reset").On);
-        Assert.Contains("4 rules · 3 on · 20 at most", Ui.Texts(page));
+        Assert.Contains("5 rules · 4 on · 20 at most", Ui.Texts(page));
 
         Assert.True(RuleSwitch(page, "Runs out early").IsEffectivelyEnabled);
         Sw(page, "Send alerts").IsChecked = false;   // the rules grey out, and the tray menu has nothing to pause
@@ -109,6 +110,41 @@ public sealed partial class TrayWidgetTests
         d.Window.Close();
         page.Close();
     }
+
+    [AvaloniaFact]
+    public void The_instruction_files_kind_asks_for_a_share_and_previews_with_the_projects()
+    {
+        var (_, page, ctx) = AlertsPage();
+        var project = Path.Combine(Path.GetTempPath(), "proj");
+        ctx.S.ContextUses = [new(project, "codex-cli", project, 27_900, 32_768, "bytes")];
+        var d = new RuleDialog(ctx, null);
+        d.Window.Show();
+        Dispatcher();
+        var kind = d.Window.GetVisualDescendants().OfType<ComboBox>().First(c => c.ItemsSource is string[] items && items.Contains("Instruction files near the limit"));
+        kind.SelectedIndex = 2;
+        Dispatcher();
+        Assert.Equal(AlertRuleCheck.InstructionsEvent, d.Rule.Event);
+        Assert.Equal(80, d.Rule.Percent);
+        Assert.Null(d.Rule.If);
+        Assert.DoesNotContain("Once per", VisibleTexts(d.Window));
+        Assert.Contains(VisibleTexts(d.Window), t => t.EndsWith(": 27,900 of 32,768 bytes (85%)", StringComparison.Ordinal));
+        Assert.True(Labeled(d.Window, "Save").IsEnabled);
+        if (_out != null)
+        {
+            Directory.CreateDirectory(_out);
+            d.Window.CaptureRenderedFrame()?.Save(Path.Combine(_out, "feature-rule-dialog-instructions.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+        }
+
+        d.Window.GetVisualDescendants().OfType<NumericUpDown>().Single().Value = 90;
+        Dispatcher();
+        Assert.Equal(90, d.Rule.Percent);
+        Assert.Contains("Nothing: no project's instruction files reach this share of an app's limit.", VisibleTexts(d.Window));
+        d.Window.Close();
+        page.Close();
+    }
+
+    private static List<string> VisibleTexts(Window w) =>
+        [.. w.GetVisualDescendants().OfType<TextBlock>().Where(t => t.IsEffectivelyVisible).Select(t => t.Text ?? "")];
 
     [AvaloniaFact]
     public void Send_a_test_shows_the_alert_with_test_in_its_title_and_keeps_no_key()

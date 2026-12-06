@@ -19,6 +19,11 @@ public static class AlertRuleText
             return $"When the {Window(r.Window).ToLowerInvariant()} resets";
         }
 
+        if (r.Event == AlertRuleCheck.InstructionsEvent)
+        {
+            return $"When a project's instruction files reach {r.Percent ?? AlertRuleCheck.DefaultPercent}% of an app's limit";
+        }
+
         return r.If is { } n ? "When " + Node(n, true) : "";
     }
 

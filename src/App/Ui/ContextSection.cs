@@ -17,7 +17,7 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal partial class ContextSection(Ctx x)
 {
-    private string? _project, _start, _preview;
+    private string? _project, _start, _preview, _apps;   // _apps: the project's AI apps the cached reports are for
     private object? _scan;   // the scan the cached reports belong to: a rescan reads the files again
     private ContentControl _host = new();
 
@@ -28,21 +28,30 @@ internal partial class ContextSection(Ctx x)
     /// <param name="Model">The model the app used last (its newest log with usage), for the share of its context window.</param>
     private sealed record AppDefinitionRef(string Id, string Name, string? Logo, string Category, string? Model = null);
 
-    public Control Build(string project)
+    /// <param name="chosen">The AI apps used in the project (<see cref="ProjectApps"/>): only theirs are listed.</param>
+    public Control Build(string project, IReadOnlySet<string> chosen)
     {
+        var key = string.Join(",", chosen.Order(StringComparer.Ordinal));
+        if (_apps != key)
+        {
+            _apps = key;
+            _last = null;
+        }
+
         if (_project != project)
         {
             _project = project;
             _start = project;
             _preview = null;
             _last = null;
+            _offApps.Clear();   // another project: every app again
         }
         if (!ReferenceEquals(_scan, x.S.Items))
         {
             _scan = x.S.Items;
             _last = null;
         }
-        var apps = x.S.Defs.Where(d => ContextBudget.Find(d.Context) != null && x.ShownApps.Any(a => a.Id == d.Id))
+        var apps = x.S.Defs.Where(d => ContextBudget.Find(d.Context) != null && chosen.Contains(d.Id) && x.ShownApps.Any(a => a.Id == d.Id))
             .Select(d => new AppDefinitionRef(d.Id, d.Name, d.Logo, d.Category)).ToList();
         if (apps.Count == 0)
         {
@@ -80,43 +89,11 @@ internal partial class ContextSection(Ctx x)
         return Section("brain_circuit", "Loaded into context", _host.Free(), reset == null ? [export, pick] : [export, pick, reset]);
     }
 
-    private StackPanel Show(List<(AppDefinitionRef App, ContextReport Report)> reports)
-    {
-        var sp = new StackPanel { Spacing = Space.XXXL };
-        var shown = reports.Where(r => r.Report.Files.Count > 0 || x.Info(r.App.Id)?.Installed == true).ToList();
-        if (shown.Count(r => r.Report.Files.Count > 0) > 1)
-        {
-            sp.Children.Add(Pills([("By app", "app"), ("By file", "file")], _byFile ? "file" : "app", v =>
-            {
-                _byFile = v == "file";
-                _host.Content = Show(reports);
-            }));
-        }
-
-        if (_byFile && shown.Count(r => r.Report.Files.Count > 0) > 1)
-        {
-            sp.Children.Add(Matrix(shown));
-            return sp;
-        }
-
-        foreach (var (app, r) in shown)
-        {
-            sp.Children.Add(App(app, r));
-        }
-
-        if (sp.Children.Count == 0)
-        {
-            sp.Children.Add(Txt("No instruction files found for the installed apps.", TextSize.Small, false, Muted));
-        }
-
-        return sp;
-    }
-
     private StackPanel App(AppDefinitionRef app, ContextReport r)
     {
         var sp = new StackPanel { Spacing = Space.L };
         var launch = r.Files.Count(f => f.Load is LoadWhen.Always or LoadWhen.Imported);
-        var total = r.AlwaysTotal;
+        var total = r.Wanted;   // a chain Codex cuts shows as over the limit, not as exactly full
         sp.Children.Add(Row(AppName(app.Logo, app.Category, app.Name, Sizes.LogoS),
             Txt(r.Files.Count == 0 ? "No instruction files here" : $"{ReadableLog.Plural(launch, "file")} at launch · {total:N0} {r.Unit} · ≈{total / 4:N0} tokens{Share(total / 4, app.Model)}", TextSize.Small, false, Muted)));
         if (r.Limit is { } limit && r.Files.Count > 0)
@@ -140,7 +117,7 @@ internal partial class ContextSection(Ctx x)
             var counted = f.Counted && f.Load is LoadWhen.Always or LoadWhen.Imported;
             if (counted)
             {
-                running += r.Measure(f);
+                running += r.Wants(f);
             }
 
             var name = Txt(ShortPath(f.Path), TextSize.Small, true).With(t =>
@@ -156,7 +133,7 @@ internal partial class ContextSection(Ctx x)
             return new TableRow(
             [
                 name, Txt(Label(f.Load), TextSize.Small), Txt($"{(r.Unit == "bytes" ? f.Bytes : f.Chars):N0}", TextSize.Small), Txt($"{f.Tokens:N0}", TextSize.Small, false, Muted),
-                Txt(counted ? $"{running:N0}" : "", TextSize.Small, false, r.Limit is { } l && running > l && counted ? ErrorKey : Muted), Txt(f.Note ?? "", TextSize.Caption, false, Muted)
+                Txt(counted ? $"{running:N0}" : "", TextSize.Small, false, counted && r.Limit is { } l ? LevelText(ContextUse.Of(running, l)) : Muted), Txt(f.Note ?? "", TextSize.Caption, false, Muted)
             ], () =>
             {
                 _preview = _preview == f.Path ? null : f.Path;
@@ -167,7 +144,7 @@ internal partial class ContextSection(Ctx x)
             new Col("≈Tokens", ".7*", true), new Col("Running total", ".9*", true), new Col("Note", "1.8*") ], rows));
         if (_preview != null && r.Files.Any(f => f.Path == _preview))
         {
-            sp.Children.Add(Preview(_preview));
+            sp.Children.Add(Preview(_preview, app, r));
         }
 
         return sp;
@@ -190,70 +167,32 @@ internal partial class ContextSection(Ctx x)
         _ => "Ignored"
     };
 
-    /// <summary>Use of the limit: accent up to 75 %, warning to 100 %, error over it.</summary>
+    /// <summary>Status text for a share of a limit: muted below 80 %, warning from it, error over the limit (<see cref="ContextUse.Of"/>).</summary>
+    internal static string LevelText(ContextLevel level) => level switch { ContextLevel.Over => ErrorKey, ContextLevel.Near => WarningKey, _ => Muted };
+
+    /// <summary>The bar's color for a share of a limit: accent below 80 %, warning from it, error over the limit.</summary>
+    internal static string LevelMark(ContextLevel level) => level switch { ContextLevel.Over => ErrorMark, ContextLevel.Near => WarningMark, _ => Accent };
+
+    /// <summary>Use of the limit: accent below 80 %, warning from it, error over it; the caption in the same status color from 80 %.</summary>
     private static StackPanel Bar(long used, long limit, ContextReport r)
     {
         var pct = limit == 0 ? 0 : 100.0 * used / limit;
+        var level = ContextUse.Of(used, limit);
         var g = new Grid
         {
             Height = Sizes.BarThin,
             ColumnDefinitions = new ColumnDefinitions($"{Math.Max(Math.Min(pct, 100), 0.01)}*,{Math.Max(100 - pct, 0.01)}*")
         };
-        g.Children.Add(new Border { CornerRadius = new CornerRadius(Radius.S) }.Themed(Border.BackgroundProperty, pct > 100 ? ErrorMark : pct >= 75 ? WarningMark : Accent));
+        g.Children.Add(new Border { CornerRadius = new CornerRadius(Radius.S) }.Themed(Border.BackgroundProperty, LevelMark(level)));
         g.Children.Add(new Border { CornerRadius = new CornerRadius(Radius.S) }.Themed(Border.BackgroundProperty, Subtle).With(b => Grid.SetColumn(b, 1)));
         return new StackPanel
         {
             Spacing = Space.XS,
-            Children = { g, Txt($"{pct:0}% of {limit:N0} {r.Unit}. {r.LimitNote}", TextSize.Caption, false, Muted) }
+            Children = { g, Txt((level == ContextLevel.Over ? $"{pct:0}% of {limit:N0} {r.Unit}: over the limit. " : $"{pct:0}% of {limit:N0} {r.Unit}. ") + r.LimitNote, TextSize.Caption, false, level == ContextLevel.Fine ? Muted : LevelText(level)) }
         };
     }
 
     private string ShortPath(string path) =>
         _project != null && ContextBudget.Inside(path, _project) ? Path.GetRelativePath(_project, path)
         : ContextBudget.Inside(path, PathUtil.Home) ? "~" + Path.DirectorySeparatorChar + Path.GetRelativePath(PathUtil.Home, path) : path;
-
-    /// <summary>The clicked file, rendered; its links open in the same preview.</summary>
-    private Border Preview(string path)
-    {
-        var view = FileView.Show(path, false, link =>
-        {
-            if (SkillDoc.IsExternal(link))
-            {
-                PathUtil.OpenFile(link);
-                return;
-            }
-            try
-            {
-                var target = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path) ?? "", Uri.UnescapeDataString(link.Split('#')[0])));
-                if (File.Exists(target))
-                {
-                    _preview = target;
-                    if (_last != null)
-                    {
-                        _host.Content = Show(_last);
-                    }
-                }
-            }
-            catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException) { }
-        }, out var scrolls);
-        var body = scrolls ? new ScrollViewer
-        {
-            Content = view,
-            MaxHeight = Heights.Viewer
-        } : view.With(v => v.Height = Heights.Viewer);
-        return new Border
-        {
-            CornerRadius = new CornerRadius(Radius.L),
-            Padding = new Thickness(Space.XL),
-            Child = new StackPanel
-            {
-                Spacing = Space.M,
-                Children =
-        {
-            Row(Txt(ShortPath(path), TextSize.Small, true).With(t => t.FontFamily = Theme.Mono), IconBtn("open", "Open file", () => PathUtil.OpenFile(path)), IconBtn("copy", "Copy path", () => Toast.Copy(x.Owner, path))),
-            body
-        }
-            }
-        }.Themed(Border.BackgroundProperty, Surface);
-    }
 }

@@ -16,7 +16,7 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal class ProjectChecksSection(Ctx x)
 {
-    private string? _project;
+    private string? _project, _apps;
     private object? _scan;
     private ProjectCheck? _last;
     private ContentControl _host = new();
@@ -24,29 +24,33 @@ internal class ProjectChecksSection(Ctx x)
     /// <summary>The page was left: new controls for the next visit, so nothing here keeps the old page in memory (see <see cref="ItemBrowser.Leave"/>).</summary>
     public void Leave() => _host = new();
 
-    public Control Build(string project)
+    /// <param name="chosen">The AI apps used in the project: only their files are checked.</param>
+    /// <param name="programs">The MCP servers and hooks its config files start (the Servers and hooks tab), instead of the findings.</param>
+    public Control Build(string project, IReadOnlySet<string> chosen, bool programs)
     {
-        if (_project != project || !ReferenceEquals(_scan, x.S.Items))
+        var key = string.Join(",", chosen.Order(StringComparer.Ordinal));
+        if (_project != project || _apps != key || !ReferenceEquals(_scan, x.S.Items))
         {
             _project = project;
+            _apps = key;
             _scan = x.S.Items;
             _last = null;
         }
         if (_last != null)
         {
-            _host.Content = Show(_last);
+            _host.Content = programs ? Programs(_last) : Show(_last);
         }
         else
         {
-            var defs = x.S.Defs.Where(d => x.ShownApps.Any(a => a.Id == d.Id)).ToList();
+            var defs = x.S.Defs.Where(d => ProjectApps.Uses(chosen, d.Id, x.S) && x.ShownApps.Any(a => a.Id == d.Id)).ToList();
             Busy.Into(_host, "Checking AI files…", _ => ProjectChecks.Run(project, project, defs, PathUtil.Home), r =>
             {
                 _last = r;
-                return Show(r);
+                return programs ? Programs(r) : Show(r);
             });
         }
 
-        return Section("warning", "Checks", _host.Free());
+        return programs ? Section("server", "MCP servers and hooks", _host.Free()) : Section("warning", "Checks", _host.Free());
     }
 
     private StackPanel Show(ProjectCheck r)
@@ -79,7 +83,13 @@ internal class ProjectChecksSection(Ctx x)
             sp.Children.Add(Table.Build([Cols.Name("File"), Cols.App(), new Col("Hides", "1.4*"), Cols.Action()], ignored));
         }
 
-        sp.Children.Add(Title($"MCP servers and hooks · {r.Programs.Count}", TextSize.Subtitle));
+        return sp;
+    }
+
+    /// <summary>The MCP servers and hooks the project's config files start.</summary>
+    private StackPanel Programs(ProjectCheck r)
+    {
+        var sp = new StackPanel { Spacing = Space.L };
         sp.Children.Add(Txt("Programs this project's config files start when an app uses them. They run with your rights; secret-looking values are hidden.", TextSize.Small, false, Muted));
         var programs = r.Programs.Select(p => new TableRow(
         [

@@ -90,6 +90,15 @@ internal sealed partial class CodeView
         _editor.ScrollTo(last, 0);
     }
 
+    /// <summary>Scrolls so a 1-based line shows, about the middle of the view, without selecting it.</summary>
+    public void ScrollToLine(int line)
+    {
+        if (_editor.Document is { LineCount: > 0 } doc)
+        {
+            _editor.ScrollTo(Math.Clamp(line, 1, doc.LineCount), 0);
+        }
+    }
+
     /// <summary>Scrolls to a 1-based line (and sideways to <paramref name="column"/>, 0-based) and selects the whole line, as if picked to copy.</summary>
     public void Reveal(int line, int column)
     {

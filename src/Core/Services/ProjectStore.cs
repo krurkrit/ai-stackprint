@@ -48,7 +48,7 @@ public static class ProjectStore
             var added = o["added"] is JsonValue av && av.TryGetValue(out DateTime d) ? d.ToUniversalTime() : DateTime.UnixEpoch;
             if (!list.Exists(x => Same(x.Path, path)))
             {
-                list.Add(new(path, added));
+                list.Add(new(path, added, ReadApps(o["apps"])));
             }
         }
         return list;
@@ -69,11 +69,17 @@ public static class ProjectStore
             if (!seen.Exists(s => Same(s, p.Path)))
             {
                 seen.Add(p.Path);
-                a.Add(new JsonObject
+                var o = new JsonObject
                 {
                     ["path"] = ToFile(p.Path, home),
                     ["added"] = p.Added.ToUniversalTime()
-                });
+                };
+                if (p.Apps != null)
+                {
+                    o["apps"] = AppsNode(p.Apps);
+                }
+
+                a.Add(o);
             }
         }
 
@@ -84,6 +90,13 @@ public static class ProjectStore
     public static void Save(IEnumerable<SavedProject> projects, string? file) => Save(projects, file, null);
 
     public static void Save(IEnumerable<SavedProject> projects) => Save(projects, null, null);
+
+    /// <summary>A project's <c>apps</c> as written in the file (and in an export).</summary>
+    internal static JsonArray AppsNode(IEnumerable<string> apps) => new([.. apps.Distinct(StringComparer.Ordinal).Select(a => (JsonNode)JsonValue.Create(a))]);
+
+    /// <summary>A project's <c>apps</c> from the file: the app ids, or null when there is none (the <c>projectApps</c> setting applies).</summary>
+    internal static List<string>? ReadApps(JsonNode? n) =>
+        n is JsonArray a ? [.. a.OfType<JsonValue>().Select(v => v.TryGetValue(out string? s) ? s : null).OfType<string>().Where(s => s.Length > 0).Distinct(StringComparer.Ordinal)] : null;
 
     /// <summary>Two paths name the same folder (case is ignored on Windows and macOS; a trailing separator is ignored).</summary>
     public static bool Same(string a, string b) => string.Equals(Trim(a), Trim(b), Comparison);

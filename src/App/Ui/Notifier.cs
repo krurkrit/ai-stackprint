@@ -16,6 +16,12 @@ internal static partial class Notifier
     /// <summary>The link a click opens: the app's usage page (Usage › app) (the window as it was left when <paramref name="appId"/> is empty), or pausing alerts.</summary>
     public static string OpenLink(string appId) => appId == "" ? $"{SingleInstance.Protocol}:open" : $"{SingleInstance.Protocol}:open/Usage:{Uri.EscapeDataString(appId)}";
 
+    /// <summary>The link a click on the alert opens: its page (a project), else the app's usage page.</summary>
+    public static string OpenLink(Alert a) => a.Page is { } page ? $"{SingleInstance.Protocol}:open/{Uri.EscapeDataString(page)}" : OpenLink(a.AppId);
+
+    /// <summary>The message a click on our own pop-up hands to the app (<see cref="SingleInstance.Message"/>).</summary>
+    public static string OpenMessage(Alert a) => a.Page is { } page ? "show " + page : a.AppId == "" ? "show" : "show Usage:" + a.AppId;
+
     public const string PauseLink = SingleInstance.Protocol + ":pause";
 
     /// <summary>Our own pop-up: used where there is no system notifier we can reach.</summary>

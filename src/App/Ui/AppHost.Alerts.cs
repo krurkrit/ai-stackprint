@@ -61,6 +61,29 @@ internal sealed partial class AppHost
         }
     }
 
+    /// <summary>
+    /// After the projects' checks: the "instructions" rules (<see cref="ContextAlerts"/>) for the chains that reach their share of an app's limit.
+    /// <paramref name="uses"/> are only those of the apps each project uses.
+    /// </summary>
+    public void CheckContextAlerts(IReadOnlyList<ContextUse> uses)
+    {
+        if (!AlertsOn)
+        {
+            return;   // nothing is marked as sent: they alert after a scan while alerts can show
+        }
+
+        var due = ContextAlerts.Check(S.Settings, uses, id => S.Def(id)?.Name ?? id, S.State.AlertsSent, S.State.AlertsPausedUntil, DateTime.Now, DateTime.UtcNow, out var changed);
+        if (changed)
+        {
+            StateStore.Save(S.State);
+        }
+
+        foreach (var a in due)
+        {
+            Notifier.Current.Show(a);
+        }
+    }
+
     /// <summary>The main window was hidden with ×: the first time in a run, a notification says the app is still running.</summary>
     public bool WentToTray()
     {

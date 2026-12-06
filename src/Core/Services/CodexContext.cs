@@ -51,6 +51,7 @@ internal partial class CodexContext : IContextRule
                 cf = cf with
                 {
                     Kept = left,
+                    Cut = true,
                     Note = left == 0 ? "Not loaded: over project_doc_max_bytes" : $"Cut after {left:N0} bytes"
                 };
                 findings.Add(new(left == 0 ? $"{Rel(pick, root)} is not loaded: the files before it already use the {max:N0}-byte limit (project_doc_max_bytes)."

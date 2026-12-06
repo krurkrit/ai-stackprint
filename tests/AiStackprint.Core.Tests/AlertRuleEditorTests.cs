@@ -94,7 +94,7 @@ public sealed class AlertRuleEditorTests
         edited.App = "claude-code";
         edited.If!.All![0].Above = [60];
         AlertRuleCheck.Put(rules, original, edited);
-        Assert.Equal(5, rules.Count);
+        Assert.Equal(6, rules.Count);   // the five defaults and the copy
         Assert.Same(original, rules[0]);
         Assert.Equal([80.0, 95.0], original.If!.All![0].Above!);   // the original is untouched
         Assert.Equal("short", rules[1].Overrides);
@@ -104,7 +104,7 @@ public sealed class AlertRuleEditorTests
         var again = AlertRuleCheck.Copy(original);   // the same app again: the copy is updated, not added twice
         again.App = "claude-code";
         AlertRuleCheck.Put(rules, original, again);
-        Assert.Equal(5, rules.Count);
+        Assert.Equal(6, rules.Count);   // the five defaults and the copy
         Assert.Equal([80.0, 95.0], rules[1].If!.All![0].Above!);
 
         var added = new AlertRule { Id = "short", If = new AlertNode { Any = [Cond("used", "long", 50)] } };

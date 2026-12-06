@@ -24,6 +24,7 @@ internal partial class MainWindow
         Table.VirtualFrom = _s.Settings.VirtualListRows;
         _s.Projects.Clear();
         _s.ProjectAdded.Clear();
+        _s.ProjectApps.Clear();
         LoadProjects();
         _s.Use(AppCatalog.Read());
         Ui.Theme.Appearance(Application.Current!, _s.Settings);
@@ -169,6 +170,9 @@ internal partial class MainWindow
             case "Usage":
                 _usage.Leave();
                 break;
+            case "Health":
+                _health.Leave();
+                break;
             case var v when v.StartsWith("Models"):
                 _models.Leave();
                 break;
@@ -213,9 +217,10 @@ internal partial class MainWindow
     private async Task LoadProjectHealthAsync(List<AppDefinition> defs, List<string> projects)
     {
         var run = ++_healthRun;
+        var uses = new List<ContextUse>();
         var found = await Task.Run(() =>
         {
-            var f = ProjectChecks.ForHealth(defs, projects, PathUtil.Home);
+            var f = ProjectChecks.ForHealth(defs, projects, PathUtil.Home, uses);
             ProjectHealthCache.Save(projects, f);
             return f;
         });
@@ -227,6 +232,8 @@ internal partial class MainWindow
 
         var same = _s.ProjectHealth is { } shown && System.Text.Json.JsonSerializer.Serialize(shown) == System.Text.Json.JsonSerializer.Serialize(found);   // the last run's, shown at start: usually the same
         _s.ProjectHealth = found;
+        _s.ContextUses = [.. uses.Where(u => ProjectApps.For(_s, u.Project).Contains(u.AppId))];   // only the apps each project uses
+        _x.Host?.CheckContextAlerts(_s.ContextUses);
         RefreshNav();
         if (!same && _view is "Dashboard" or "Health")
         {

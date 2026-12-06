@@ -180,7 +180,7 @@ public sealed partial class PagesTests : IDisposable
             Height = 800
         };
         ContextSection? section = null;
-        var x = new Ctx(s, w, _ => { }, () => { }) { Refresh = () => w.Content = section!.Build(s.Projects[0]) };
+        var x = new Ctx(s, w, _ => { }, () => { }) { Refresh = () => w.Content = section!.Build(s.Projects[0], s.Apps.Select(a => a.Id).ToHashSet()) };
         section = new ContextSection(x);
         w.Show();
         x.Refresh();
@@ -191,6 +191,29 @@ public sealed partial class PagesTests : IDisposable
         var items = TopLevel.GetTopLevel(w)!.GetVisualDescendants().Concat(Avalonia.Controls.Primitives.OverlayLayer.GetOverlayLayer(w)?.GetVisualDescendants() ?? [])
             .OfType<MenuItem>().Select(m => m.Header as string).ToList();
         Assert.Equal(["svc/api", "Other folder…"], items);
+        w.Close();
+        Settle();
+    }
+
+    [AvaloniaFact]
+    public void Health_shows_warnings_and_guidelines_and_the_Severity_menu_narrows_them()
+    {
+        var s = State();
+        s.Health = [new HealthIssue("Skills", "review", "claude-code", new Finding("No description.", true), s.Items[1]),
+            new HealthIssue("Plugins", "git-helper", "claude-code", new Finding("Runs programs.", false))];
+        var (w, x) = Host(s);
+        var view = new HealthView(x);
+        w.Content = view.Build();
+        Settle();
+        var texts = Ui.Texts(w);
+        Assert.Contains("No description.", texts);
+        Assert.Contains("Runs programs.", texts);   // guidelines show too: the Severity menu narrows them, as on the other pages
+        Assert.DoesNotContain(Ui.ButtonTexts(w), t => t.StartsWith("Warnings", StringComparison.Ordinal));   // no pills
+
+        Ui.FilterOnly(w, "Severity", "Warning");
+        Assert.Contains("No description.", Ui.Texts(w));
+        Assert.DoesNotContain("Runs programs.", Ui.Texts(w));
+        Assert.Contains("Severity: Warning", Ui.Summary(w));
         w.Close();
         Settle();
     }

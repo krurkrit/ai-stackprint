@@ -175,7 +175,15 @@ public sealed partial class ScreenshotTests : IDisposable
             ("models", () => new ModelsView(x).Build(), 1000),
             ("logs", () => new LogsView(x).Build(null), 900),
             ("health", () => new HealthView(x).Build(), 900),
-            ("project", () => new ProjectView(x, _ => { }, _ => { }).Build(s.Projects[0]), 1400),
+            ("project", () => new ProjectView(x, _ => { }, _ => { }).Build(s.Projects[0]), 900),
+            ("project-skills", () =>
+            {
+                s.State.ProjectTab = "Skills";
+                var page = new ProjectView(x, _ => { }, _ => { }).Build(s.Projects[0]);
+                s.State.ProjectTab = "Overview";
+                return page;
+            }, 900),
+            ("project-apps", () => ((Control)Dialogs.ProjectAppsChoice(s.Projects[0], true, ProjectApps.Offered(s.Apps, s.Settings.ProjectApps.ToHashSet()), s.Settings.ProjectApps.ToHashSet(), _ => { }).Content!).Free(), 500),
             ("settings", () => new SettingsView(x).Build(), 2600),
         };
         foreach (var theme in _themes)

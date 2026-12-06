@@ -31,7 +31,12 @@ public static partial class AlertRuleCheck
 
         if (r.Event != null)
         {
-            return r.Event == ResetsEvent ? null : "This event is not known.";
+            return r.Event switch
+            {
+                ResetsEvent => null,
+                InstructionsEvent => r.Percent is null or (>= 1 and <= 100) ? null : "The share of the limit is 1% to 100%.",
+                _ => "This event is not known."
+            };
         }
 
         if (r.If is not { } tree || Count(tree) == 0)

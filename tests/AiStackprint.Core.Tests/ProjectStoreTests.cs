@@ -27,6 +27,15 @@ public sealed class ProjectStoreTests : IDisposable
     }
 
     [Fact]
+    public void A_project_keeps_its_apps_and_one_without_them_uses_the_setting()
+    {
+        ProjectStore.Save([new(Path.Combine(_dir, "a"), DateTime.UtcNow, ["claude-code", "codex-cli"]), new(Path.Combine(_dir, "b"), DateTime.UtcNow)], File, Home);
+        var back = ProjectStore.Load(File, Home);
+        Assert.Equal(["claude-code", "codex-cli"], back[0].Apps!);
+        Assert.Null(back[1].Apps);   // saved before projects chose: the projectApps setting applies
+    }
+
+    [Fact]
     public void A_path_under_home_is_written_with_a_tilde_and_forward_slashes()
     {
         ProjectStore.Save([new(Path.Combine(Home, "code", "a"), DateTime.UtcNow)], File, Home);

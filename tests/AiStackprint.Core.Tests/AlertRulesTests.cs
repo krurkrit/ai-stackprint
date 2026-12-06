@@ -29,9 +29,9 @@ public partial class AlertRulesTests
     private void Only(params string[] ids) => _s.AlertRules = [.. _s.AlertRules.Where(r => ids.Contains(r.Id))];
 
     [Fact]
-    public void The_defaults_are_four_rules()
+    public void The_defaults_are_five_rules()
     {
-        Assert.Equal(["short", "early", "left", "reset"], SettingsStore.Defaults().AlertRules.Select(r => r.Id));
+        Assert.Equal(["short", "early", "left", "reset", "instructions"], SettingsStore.Defaults().AlertRules.Select(r => r.Id));
         Assert.Equal("always", SettingsStore.Defaults().AlertHours.Mode);
     }
 

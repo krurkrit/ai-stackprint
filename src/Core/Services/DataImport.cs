@@ -188,7 +188,7 @@ public static partial class DataImport
             if (p["path"] is JsonValue v && v.TryGetValue(out string? path) && path.Length > 0)
             {
                 var added = p["added"] is JsonValue a && a.TryGetValue(out string? s) && DateTime.TryParse(s, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out var t) ? t.ToUniversalTime() : DateTime.UtcNow;
-                yield return new(ProjectStore.FromFile(path, home), added);
+                yield return new(ProjectStore.FromFile(path, home), added, ProjectStore.ReadApps(p["apps"]));
             }
         }
     }

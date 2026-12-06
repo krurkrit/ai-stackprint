@@ -42,10 +42,19 @@ public static class DataExport
 
         if (parts.HasFlag(DataParts.Projects))
         {
-            o["projects"] = new JsonArray([.. ProjectStore.Load(f.Projects, f.Home).Select(p => (JsonNode)new JsonObject
+            o["projects"] = new JsonArray([.. ProjectStore.Load(f.Projects, f.Home).Select(p =>
             {
-                ["path"] = ProjectStore.ToFile(p.Path, f.Home),
-                ["added"] = p.Added.ToUniversalTime().ToString("O"),
+                var n = new JsonObject
+                {
+                    ["path"] = ProjectStore.ToFile(p.Path, f.Home),
+                    ["added"] = p.Added.ToUniversalTime().ToString("O"),
+                };
+                if (p.Apps != null)
+                {
+                    n["apps"] = ProjectStore.AppsNode(p.Apps);
+                }
+
+                return (JsonNode)n;
             })]);
         }
 

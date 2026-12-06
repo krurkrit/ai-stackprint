@@ -10,6 +10,7 @@ public class AppState
     public UiState State { get; set; } = new();
     public List<string> Projects { get; } = [];                                    // in the order added; saved in projects.json
     public Dictionary<string, DateTime> ProjectAdded { get; } = [];              // when each was added (UTC), kept when one is relocated
+    public Dictionary<string, List<string>> ProjectApps { get; } = [];           // the AI apps each project uses (app ids); none: Settings.ProjectApps (see Services.ProjectApps)
     public List<Item> Items { get; set; } = [];
     public List<AppInfo> Apps { get; set; } = [];
     public Services.ScanChanges Changes { get; set; } = new([], null);   // since the scan before this one (saved between runs)
@@ -17,6 +18,7 @@ public class AppState
     public List<Services.HealthIssue> Health { get; set; } = [];                 // checks of the last scan, except the projects' (they follow the scan: see ProjectHealth)
     public List<Services.HealthIssue>? ProjectHealth { get; set; }               // the projects' checks of the last scan; null until they are done (they run after the dashboard shows)
     public bool HealthReady => ProjectHealth != null;
+    public List<Services.ContextUse> ContextUses { get; set; } = [];          // how full each project's instruction files make each limit, for the apps it uses (with ProjectHealth)
     public IEnumerable<Services.HealthIssue> AllHealth => ProjectHealth == null ? Health : Health.Concat(ProjectHealth);
     public List<Services.McpServer> Mcp { get; set; } = [];                      // MCP and LSP servers in the config files and plugins of the last scan
     public Services.UpdateReport Updates { get; set; } = Services.UpdateReport.Empty;   // what the last update check found (cache/updates.json); empty while the check is off

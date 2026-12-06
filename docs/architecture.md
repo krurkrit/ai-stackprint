@@ -46,7 +46,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `HookScript` (the script a hook runs)
   - `ItemAuthor` (who made a skill or plugin)
   - `ItemSearch` + `SearchQuery` (skill and plugin search: words, fields, ranking, highlights)
-  - `AlertRules` (which alerts to send after a reading: the rules that apply to the app, muted hours and pause, once per key; `.Tree`: AND / OR groups and "for M minutes"; `.Texts`: the four default rules' texts and the generic one) + `AlertContext` (the readings and the windows a rule looks at) + `IAlertMeasure`, `AlertMeasures` (+ `.Pace`: used, overPace, fullIn, elapsed, untilReset, fullBeforeReset, forecastAtReset, fullAtShortPace) + `AlertRuleCheck` (limits on load: 20 rules, 3 levels, 8 conditions; `.Editor`: a copy to edit, why a rule cannot be saved, the tree tidied on save, `Put`: an all-apps rule given one app becomes a copy that replaces it there) + `AlertRules.Preview` (+ `AlertPreview`, `AlertNodeCheck`: the rule with a reading, every line and group, for the editor) + `AlertRuleMigration` (the old alert thresholds become the default rules) + `AlertRuleText` (a rule and the active hours in words)
+  - `AlertRules` (which alerts to send after a reading: the rules that apply to the app, muted hours and pause, once per key; `.Tree`: AND / OR groups and "for M minutes"; `.Texts`: the four default rules' texts and the generic one) + `AlertContext` (the readings and the windows a rule looks at) + `IAlertMeasure`, `AlertMeasures` (+ `.Pace`: used, overPace, fullIn, elapsed, untilReset, fullBeforeReset, forecastAtReset, fullAtShortPace) + `AlertRuleCheck` (limits on load: 20 rules, 3 levels, 8 conditions; `.Editor`: a copy to edit, why a rule cannot be saved, the tree tidied on save, `Put`: an all-apps rule given one app becomes a copy that replaces it there) + `AlertRules.Preview` (+ `AlertPreview`, `AlertNodeCheck`: the rule with a reading, every line and group, for the editor) + `AlertRuleMigration` (the old alert thresholds become the default rules) + `AlertRuleText` (a rule and the active hours in words) + `ContextAlerts` (the "instructions" rules: a project's instruction files at a share of an app's limit, after the projects' checks; one alert per project, once per chain and level)
   - `LimitHistory` (every reading appended to `cache/limits/YYYY-MM.jsonl`; the last 8 days are read, files kept as many days as the usage archive, the older `limit-history.json` moved in once; `.Daily`: the highest percent seen each day per app, for apps that keep no token counts) + `LimitPacing` (`LimitPace.cs`: weekly pace, 5-hour share, forecast)
   - `UsageArchive.cs`, `UsageArchive.Files.cs` (the counts of past days, kept in `~/.ai-stackprint/usage/YYYY-MM.jsonl`, one `{t, app, v}` per line: buckets, hours, sessions without the log path; `Save` replaces a day only with at least as many replies, days past `usageArchiveDays` are deleted, `Merge` adds the archive's days to a usage read (`UsageResult.Archived` lists them); `Apply` saves a read and merges, called by `UsageReport.Compute` (the Usage page, Models › Value) and the Usage card; `Ctx.Archive`; faded days in `DayBars`, faded session dots in `SessionDots` (`Kept`: no path); `Clear` moves the files to the bin, `ToJson`/`FromJson`/`WouldChange` in `UsageArchive.Transfer.cs` for export and import; `LimitHistory` keeps its files as many days as `usageArchiveDays`; the card is `UsageArchiveSection`, Settings › Usage archive)
   - `LimitResets.cs` (`LimitReset`: an unused limit reset and its expiry; `ResetPlan.Compute`: per reset, the weekly window it expires in and the percent a day that reaches the cap before it) + `LimitProviders.CodexResets.cs` (`CodexLimits.Resets`/`ParseResets`: Codex's list, read only) + `Limits.Resets.cs` (`LimitsService.ReadResets`: asked once per refresh, failures keep the last list)
@@ -79,7 +79,8 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `PluginParts` (what a plugin adds: skills, commands, agents, hooks, MCP and LSP servers)
   - `PluginReaders` (per-format; `.More`: Codex, folders of manifests, VS Code-style extensions; `.Config`: OpenCode files and npm list, Goose extensions, enabled-plugins lists)
   - `ProjectChecks` (checks of a project's AI files; `.Config`: secrets, MCP servers, hooks and permissions in its config files, personal files git does not ignore; `.Shared`: AGENTS.md hints; `.Files`: ignore files, stale paths)
-  - `ProjectStore` (`projects.json`: project folders, `~/` for home)
+  - `ProjectStore` (`projects.json`: project folders, `~/` for home, each with its AI apps)
+  - `ProjectApps` (a project's AI apps: its own or the `projectApps` setting; what belongs on its page; the apps offered when choosing)
   - `SafetyScan` (findings to review in skills and plugins)
   - `ScanCache` (scan-cache.json: per file the safety rules that matched and its hash, and per skill file its check's findings with a hash of its folder's listing, so a start reads only changed files)
   - `ProjectHealthCache` (`cache/project-health.json`: the projects' Health findings of the last run, shown at start until they are checked again)
@@ -118,10 +119,12 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `AppsView` (`.Filters`: its fields on the filter tool bar: Status and Category, Group by Category and Status)
   - `BenchmarksSection` (Settings › Benchmarks: switch, API key, Refresh now)
   - `Busy` (the loading icon; `Busy.Into` fades the result in)
-  - `CodeView` (the only AvaloniaEdit user; `.Flash`: the fading tint; `.Scroll`: lines and scrolling)
+  - `CodeView` (the only AvaloniaEdit user; `.Flash`: the fading tint; `.Mark`: a tint that stays, from an offset to the end; `.Scroll`: lines and scrolling)
   - `ColorSettings`
   - `CommandPalette` (Ctrl+K)
   - `ConfigPanel`
+  - `ContextSection.View` (By app / By file tabs and the App filter menu)
+  - `ContextSection.Preview` (the clicked file: rendered, or as text with the part past the limit tinted `ErrorTint`)
   - `ContextSection.Start` (where the session starts: the project folder or a folder below it)
   - `CopyableText` (selectable, copyable text; not inside buttons or rows)
   - `CrashNotice` (after a crash: report, open crash.log)
@@ -148,6 +151,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `PermissionsView` (Permissions page)
   - `Icons`
   - `InfoFlyout` (an ⓘ pop-up's content)
+  - `PageIntro` (a page's explanation: one line plus an ⓘ with a short paragraph per topic; Health, Servers, Hooks, Permissions, Models)
   - `Levels` (order + explanations)
   - `LibraryView` (plugins, skills, commands and agents pages) + `ItemBrowser` (list, filters, bottom panel; `.Panel`: showing and closing the panel, rows, actions) + `DetailPanel` (`.Sections`: contents, findings, app link) + `FileView`
   - `LimitsTimer` (asks for limits every 20 s, with or without the window)
@@ -186,7 +190,10 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `ModelsView` (Models page: model data with your changes)
   - `Motion` (enter and leave motions: pop-ups, dialogs, the command palette, toasts, the detail panel; `.Parts`: hover colors, the selection fill gliding, stepped numbers, group chevrons; `.Charts`: bars growing, tiles counting up; `.Scroll`: a removed row closing up, smooth scrolling to a near step; off with Settings › Appearance › Animations and in tests)
   - `Notifier` (`INotifier`; `.Windows`: toast XML, the app id and `aistackprint:` link in HKCU; `.WinRt`: the toast through WinRT COM calls)
-  - `ProjectView` (+ `ContextSection`, `ProjectChecksSection`, `AiFoldersSection`, `ClaudeSettingsSection`; `ContextSection.Matrix`: by-file view)
+  - `ProjectView` (tabs: Overview, Skills, Commands and agents, Files, Servers and hooks; + `ContextSection`, `ProjectChecksSection` (findings, or the servers and hooks), `AiFoldersSection` (`Folders`, `Parts`), `ClaudeSettingsSection`; `ContextSection.Matrix`: by-file view)
+  - `AppChecklist` (check boxes of AI apps with their logos, the last one stays on: a project's apps)
+  - `Dialogs.ProjectApps` (which AI apps work in a project: when adding it, and Change on its page)
+  - `ProjectAppsSection` (Settings › Projects: the AI apps a new project starts with)
   - `ReadableLog.Content` (text the app injected around a message, collapsed)
   - `ReadableLog`:
     - `.Window`: only the steps near the view are built, far ones dropped, the edges of a part
@@ -276,6 +283,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
 - Codex: global AGENTS.override.md / AGENTS.md (not counted), then one file per folder from the git root to the start folder (override, AGENTS.md, `project_doc_fallback_filenames`), cut at `project_doc_max_bytes` (32 KiB default, from config.toml) — reported, since Codex cuts silently.
 - Gemini CLI (context.fileName, @imports, sub-folders on demand), Copilot (copilot-instructions.md, nearest AGENTS.md, `.instructions.md` by `applyTo`), Cursor (.mdc by alwaysApply/globs/description; plain .md in .cursor/rules is ignored; 500-line guideline). No limit is shown where none is documented.
 - Windsurf / Devin Desktop (global_rules.md; .devin/rules and .windsurf/rules by `trigger`; AGENTS.md, AGENTS.local.md, AGENT.md down to the start folder), Kiro (~/.kiro/steering and .kiro/steering by `inclusion`; AGENTS.md), Qwen Code (QWEN.md or `context.fileName` from ~/.qwen to the start folder, .qwen/QWEN.local.md, AGENTS.md), OpenCode (~/.config/opencode/AGENTS.md else ~/.claude/CLAUDE.md; the first AGENTS.md, else CLAUDE.md, going up; `instructions` paths and globs in opencode.json; web addresses noted, not read).
+- How full a limit is: `ContextReport.Wanted` (cut files at full size, so a chain Codex cuts reads as over), `ContextUse` (+ `ContextLevel`: Fine, Near from 80 %, Over past the limit) per project, app and start folder, from `ProjectChecks.Run` (`ProjectCheck.Uses`), kept in `AppState.ContextUses` for the apps each project uses; `ContextReport.OverFrom` and `CharOffset` find where in a file the limit is passed (UTF-8 bytes for Codex).
 - Rule files that load only for matching files keep their patterns (`ContextFile.Patterns`, read with `Glob.Split`) so checks can test them.
 
 - Window share: each app's header adds " · 0.4% of claude-opus-5-5's 1M window" for its launch tokens, with the model it used last (`UsageStats.LastModel`) and the model data's window; nothing when either is unknown.

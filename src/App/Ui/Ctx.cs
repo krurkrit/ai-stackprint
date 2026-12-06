@@ -18,6 +18,8 @@ internal class Ctx(AppState s, Window owner, Action<string> go, Action rescan)
     public bool SettingsChanged { get; set; }
     public Action AddApp { get; init; } = () => { };
     public Action AddProject { get; init; } = () => { };
+    /// <summary>Asks which AI apps work in a project (its folder) and shows its page again with them.</summary>
+    public Action<string> ChooseProjectApps { get; init; } = _ => { };
     /// <summary>Re-applies Appearance settings and rebuilds the UI.</summary>
     public Action Restyle { get; init; } = () => { };
     /// <summary>Reads settings, projects and apps from their files again and rescans (after an import).</summary>

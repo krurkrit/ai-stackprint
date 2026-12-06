@@ -6,6 +6,7 @@
   // Apps
   "hiddenApps": [],                  // app ids not scanned or shown
   "hideNotInstalled": false,         // hide apps that are not found on this machine
+  "projectApps": ["claude-code", "codex-cli"],   // AI apps a new project starts with: Add project folder asks, each project keeps its own and its page lists only them
 
   // Appearance
   "theme": "System",                 // System | Light | Dark
@@ -67,7 +68,8 @@
                                   { "measure": "forecastAtReset", "window": "long", "below": 50 } ] },
                        { "all": [ { "measure": "fullAtShortPace", "window": "long", "below": 2 },
                                   { "measure": "untilReset", "window": "long", "above": 5 } ] } ] }, "sound": true },
-    { "id": "reset", "on": true, "name": "Limit resets", "app": "*", "once": "long", "event": "resets", "window": "long", "sound": true }
+    { "id": "reset", "on": true, "name": "Limit resets", "app": "*", "once": "long", "event": "resets", "window": "long", "sound": true },
+    { "id": "instructions", "on": true, "name": "Instruction files near the limit", "app": "*", "event": "instructions", "percent": 80, "sound": true }
   ],
   "checkUpdates": false,             // ask GitHub for the latest release and the model data at most once a day
   "checkItemUpdates": false,         // look for newer versions of your apps, plugins and skills at most once a day, from the hosts below

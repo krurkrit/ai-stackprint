@@ -33,7 +33,7 @@ public sealed class AlertRuleSettingsTests : IDisposable
         s.AlertRules[1].On = false;
         s.AlertHours.Mode = "not";
         SettingsStore.Save(s, File);
-        Assert.Equal(4, Saved()["alertRules"]!.AsArray().Count);
+        Assert.Equal(5, Saved()["alertRules"]!.AsArray().Count);
         Assert.Equal("not", Saved()["alertHours"]!["mode"]!.GetValue<string>());
         var back = SettingsStore.Load(File);
         Assert.False(back.AlertRules[1].On);

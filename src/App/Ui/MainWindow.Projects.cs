@@ -22,11 +22,15 @@ internal partial class MainWindow
         {
             s.Projects.Add(p.Path);
             s.ProjectAdded[p.Path] = p.Added;
+            if (p.Apps != null)
+            {
+                s.ProjectApps[p.Path] = [.. p.Apps];
+            }
         }
     }
 
     private void SaveProjects() =>
-        ProjectStore.Save(_s.Projects.Select(p => new SavedProject(p, _s.ProjectAdded.GetValueOrDefault(p, DateTime.UtcNow))));
+        ProjectStore.Save(_s.Projects.Select(p => new SavedProject(p, _s.ProjectAdded.GetValueOrDefault(p, DateTime.UtcNow), _s.ProjectApps.GetValueOrDefault(p))));
 
     private async Task<string?> PickFolder(string title)
     {
@@ -50,8 +54,15 @@ internal partial class MainWindow
             return;
         }
 
+        // Which AI apps work there: its page lists only what they read (the projectApps setting is ticked at first)
+        if (await Dialogs.ProjectApps(this, p, true, ProjectApps.Offered(_s.Apps, _s.Settings.ProjectApps.ToHashSet()), _s.Settings.ProjectApps.ToHashSet()) is not { } apps)
+        {
+            return;
+        }
+
         _s.Projects.Add(p);
         _s.ProjectAdded[p] = DateTime.UtcNow;
+        _s.ProjectApps[p] = apps;
         SaveProjects();
         _view = "Project:" + p;
         Scan();
@@ -76,6 +87,7 @@ internal partial class MainWindow
 
         _s.Projects.Remove(p);
         _s.ProjectAdded.Remove(p);
+        _s.ProjectApps.Remove(p);
         SaveProjects();
         _view = "Dashboard";
         Scan();
@@ -105,6 +117,11 @@ internal partial class MainWindow
 
         _s.Projects[i] = p;
         _s.ProjectAdded[p] = _s.ProjectAdded.GetValueOrDefault(old, DateTime.UtcNow);
+        if (_s.ProjectApps.Remove(old, out var apps))
+        {
+            _s.ProjectApps[p] = apps;   // the moved folder keeps its apps
+        }
+
         if (p != old)
         {
             _s.ProjectAdded.Remove(old);
@@ -113,6 +130,22 @@ internal partial class MainWindow
         SaveProjects();
         _view = "Project:" + p;
         Scan();
+    }
+
+    /// <summary>Change on a project page: which AI apps work there; the page shows the new choice at once (nothing is scanned again).</summary>
+    private void ChooseProjectApps(string p) => Fire.Forget(ChooseProjectAppsAsync(p));
+
+    private async Task ChooseProjectAppsAsync(string p)
+    {
+        var now = ProjectApps.For(_s, p);
+        if (await Dialogs.ProjectApps(this, p, false, ProjectApps.Offered(_s.Apps, now), now) is not { } apps)
+        {
+            return;
+        }
+
+        _s.ProjectApps[p] = apps;
+        SaveProjects();
+        Refresh();
     }
 
     private readonly Dictionary<string, Control> _projectRows = [];

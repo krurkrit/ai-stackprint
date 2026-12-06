@@ -19,6 +19,7 @@ internal static partial class W
     internal const string ErrorMark = "Ap.ErrorMark", WarningMark = "Ap.WarningMark", SuccessMark = "Ap.SuccessMark";   // status icons, bars and dots (3:1); the keys above are status text (7.1:1)
     internal const string ChartIn = "Ap.ChartIn", ChartOut = "Ap.ChartOut", ChartWrite = "Ap.ChartWrite", ChartRead = "Ap.ChartRead";
     internal const string SuccessText = "Ap.SuccessText", SelectionKey = "Ap.Selection", HighlightKey = "Ap.Highlight", HighlightRingKey = "Ap.HighlightRing", ScrimKey = "Ap.Scrim";
+    internal const string ErrorTint = "Ap.ErrorTint";   // behind text past a limit (the part of an instruction file an app does not load)
 
     private static uint Argb(Color c) => c.ToUInt32();
     /// <summary>WCAG contrast of <paramref name="fg"/> (blended if translucent) on an opaque <paramref name="bg"/>.</summary>

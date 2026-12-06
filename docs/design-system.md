@@ -127,6 +127,7 @@ Fixed in both themes: the accent (light `#1450A0`, dark `#FD7E14`) and the card 
 | Main / side / top | `#EFF1F3` / `#E8EAEC` / `#EFF1F3` | `#1A1C1D` / `#1E1F20` / `#202123` | small OKLCH lightness steps from the card |
 | Hover / selected / text selection | text 5% / accent 8% / `#1450A0` 16% | text 6% / accent 10% / `#74A8F4` 10% | the strongest tints that keep muted text at 7.1:1 |
 | Danger fill (white text) | `#96000D` | `#96000D` | 7.1:1 at rest; hover and pressed only darker |
+| Error tint (`ErrorTint`) | danger fill at a fifth of the highlight's alpha | danger fill at the highlight's alpha | behind text past a limit in a code view (`CodeView.Mark`); muted text keeps 7.1:1 on it |
 
 **Status: text and mark are two keys.** Text (`ErrorKey`, `WarningKey`, `SuccessKey`, `SuccessText`) reads at 7.1:1; marks (`ErrorMark`, `WarningMark`, `SuccessMark`: icons, bars, dots, chips' dots, borders) need only 3:1 (WCAG 1.4.11), so they can be more vivid. Hues are fixed in OKLCH (danger 27°, warning 80°, success 145°) and no chart uses them. Dark warning is 95°, a clear yellow: at 80° it read like the dark theme's orange accent and links (2026-12-06).
 

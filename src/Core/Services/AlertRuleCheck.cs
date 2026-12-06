@@ -13,6 +13,9 @@ public static partial class AlertRuleCheck
 {
     public const int MaxRules = 20, MaxDepth = 3, MaxConditions = 8;
     public const string ResetsEvent = "resets";
+    /// <summary>A project's instruction files (one start folder's chain) reach <see cref="AlertRule.Percent"/> of an app's limit (<see cref="ContextAlerts"/>).</summary>
+    public const string InstructionsEvent = "instructions";
+    public const int DefaultPercent = 80;
 
     public static List<AlertRule> Clean(List<AlertRule>? rules)
     {
@@ -27,12 +30,17 @@ public static partial class AlertRuleCheck
 
             if (r.Event != null)
             {
-                if (r.Event != ResetsEvent)
+                if (r.Event is not (ResetsEvent or InstructionsEvent))
                 {
                     continue;
                 }
 
                 r.If = null;
+                if (r.Event == InstructionsEvent)
+                {
+                    r.Window = null;
+                    r.Percent = Math.Clamp(r.Percent ?? DefaultPercent, 1, 100);
+                }
             }
             else if (r.If is not { } root || Clean(root, 1) is not { } tree || Count(tree) > MaxConditions)
             {

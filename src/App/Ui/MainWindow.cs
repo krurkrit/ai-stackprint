@@ -72,6 +72,7 @@ internal partial class MainWindow : Window
         {
             AddApp = AddApp,
             AddProject = AddProject,
+            ChooseProjectApps = ChooseProjectApps,
             Restyle = Restyle,
             Reload = Reload,
             Refresh = Refresh,

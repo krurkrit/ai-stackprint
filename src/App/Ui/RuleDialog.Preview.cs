@@ -18,6 +18,7 @@ namespace AiStackprint.Ui;
 internal sealed partial class RuleDialog
 {
     private readonly ComboBox _previewPick = new();
+    private Alert? _instructions;
     private readonly TextBlock _previewHead = Txt("", TextSize.Small, true).With(t => t.TextWrapping = TextWrapping.Wrap);
     private readonly StackPanel _toast = new() { Spacing = Space.XXS };
     private readonly TextBlock _verdict = Txt("", TextSize.Caption, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
@@ -50,7 +51,7 @@ internal sealed partial class RuleDialog
 
     private void UpdatePreview()
     {
-        _previewPick.IsVisible = _r.App == AlertRules.AllApps && _previewApps.Count > 0;
+        _previewPick.IsVisible = _r.App == AlertRules.AllApps && _previewApps.Count > 0 && _r.Event != AlertRuleCheck.InstructionsEvent;
         var app = PreviewApp;
         var data = app == null ? null : _x.Limits?.Status(app).Data;
         _check = app != null && data != null
@@ -62,6 +63,12 @@ internal sealed partial class RuleDialog
         }
 
         _toast.Children.Clear();
+        if (_r.Event == AlertRuleCheck.InstructionsEvent)
+        {
+            PreviewInstructions();
+            return;
+        }
+
         if (_r.Event != null)
         {
             _previewHead.Text = "With the next reading";
@@ -98,6 +105,32 @@ internal sealed partial class RuleDialog
         }
     }
 
+    /// <summary>The alert for the fullest project with the last projects' checks, or that none reaches the share.</summary>
+    private void PreviewInstructions()
+    {
+        _instructions = ContextAlerts.Preview(_r, _x.S.ContextUses, _x.AppName)?.Alert;
+        var count = ContextAlerts.Due(_r, _x.S.ContextUses).Select(u => u.Project).Distinct().Count();
+        _previewHead.Text = _x.S.HealthReady ? "With the last projects' checks" : "Checking projects…";
+        if (_instructions is { } a)
+        {
+            _toast.Children.Add(Txt(a.Title, TextSize.Small, true));
+            _toast.Children.Add(Txt(a.Text, TextSize.Small).With(t => t.TextWrapping = TextWrapping.Wrap));
+            if (a.Note != null)
+            {
+                _toast.Children.Add(Txt(a.Note, TextSize.Small, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
+            }
+
+            _verdict.Text = count == 1 ? "It would send this now, once (and again if the files go over the limit)."
+                : $"It would send one alert per project now: {count:N0} projects.";
+        }
+        else
+        {
+            _toast.Children.Add(Txt("Nothing: no project's instruction files reach this share of an app's limit.", TextSize.Small, false, Muted)
+                .With(t => t.TextWrapping = TextWrapping.Wrap));
+            _verdict.Text = "It would not send now.";
+        }
+    }
+
     /// <summary>✓ as a filled dot, ✗ as a ring, a dash when left out; the value now as a tip.</summary>
     private static Control MarkOf(AlertNodeCheck c)
     {
@@ -116,7 +149,7 @@ internal sealed partial class RuleDialog
     {
         var app = PreviewApp;
         var name = app == null ? "AI Stackprint" : _x.AppName(app);
-        var a = _check?.Alert ?? new Alert(AlertKind.Rule, "", app ?? "", $"{name}: {(_r.Name.Length > 0 ? _r.Name : "alert")}",
+        var a = (_r.Event == AlertRuleCheck.InstructionsEvent ? _instructions : _check?.Alert) ?? new Alert(AlertKind.Rule, "", app ?? "", $"{name}: {(_r.Name.Length > 0 ? _r.Name : "alert")}",
             AlertRuleText.Sentence(_r) + ".", false, _r.Note, !_r.Sound);
         Notifier.Current.Show(a with { Title = a.Title + " (test)", Key = "test|" + Guid.NewGuid().ToString("N") });
         _sent.Text = $"Sent at {DateTime.Now:HH:mm:ss}.";

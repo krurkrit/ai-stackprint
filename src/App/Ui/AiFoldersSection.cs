@@ -32,9 +32,10 @@ internal static class AiFoldersSection
         return parts.Count == 0 ? "Empty" : string.Join(" · ", parts);
     }
 
-    public static Control Build(Ctx x, string project, List<Item> applying)
+    /// <summary>The project's AI folders (.claude, .codex, …) of the apps it uses: what is inside, how many files and how big.</summary>
+    public static Border Folders(Ctx x, string project, IReadOnlySet<string> chosen)
     {
-        var defs = x.S.Defs.Where(d => x.ShownApps.Any(a => a.Id == d.Id)).ToList();
+        var defs = x.S.Defs.Where(d => ProjectApps.Uses(chosen, d.Id, x.S) && x.ShownApps.Any(a => a.Id == d.Id)).ToList();
         var folders = AiFolders.List(project, defs, x.S.Items);
         var rows = folders.Select(f => new TableRow(
         [
@@ -43,7 +44,12 @@ internal static class AiFoldersSection
             IconBtn("folder_open", "Open folder", () => PathUtil.OpenFolder(f.Path))
         ]));
         var table = Table.Build([Cols.Name("Folder", "1*"), new Col("Apps", "2*"), new Col("Inside", "3*"), Cols.Count("Files"), Cols.Count("Size"), Cols.Action()], rows, "No AI folders in this project.");
+        return Section("folder", "AI folders", table);
+    }
 
+    /// <summary>The commands and agents that apply in the project (its own and user- and system-level ones).</summary>
+    public static Border Parts(List<Item> applying)
+    {
         var parts = applying.Where(i => i.Kind is "Command" or "Agent").OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase).ThenBy(i => i.Source, StringComparer.OrdinalIgnoreCase).ThenBy(i => Array.IndexOf(Levels.Order, i.Level)).ThenBy(i => i.Kind)
             .Select(i => new TableRow(
             [
@@ -51,11 +57,6 @@ internal static class AiFoldersSection
                 IconBtn("open", "Open file", () => PathUtil.OpenFile(i.Path))
             ])).ToList();
         var list = Table.Build([Cols.Name("Name", "1.4*"), Cols.App(), Cols.Level(), Cols.Type(), new Col("Description", "3*"), Cols.Action()], parts, "No commands or agents apply here.");
-
-        return new StackPanel
-        {
-            Spacing = Space.XL,
-            Children = { Section("folder", "AI folders", table), Section("prompt", $"Commands and agents · {parts.Count}", list) }
-        };
+        return Section("prompt", $"Commands and agents · {parts.Count}", list);
     }
 }

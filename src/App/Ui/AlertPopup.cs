@@ -94,7 +94,7 @@ internal sealed class AlertPopup : Window
         {
             if (!e.Handled)
             {
-                message(a.AppId == "" ? "show" : "show Usage:" + a.AppId);
+                message(Notifier.OpenMessage(a));
             }
         };
 

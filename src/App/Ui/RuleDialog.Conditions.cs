@@ -41,6 +41,9 @@ internal sealed partial class RuleDialog
             _body.Content = null;
         }
 
+        _body.IsVisible = _body.Content != null;
+        _bodyLabel?.IsVisible = _body.IsVisible;   // its empty label is a line tall
+
         Refresh();
     }
 

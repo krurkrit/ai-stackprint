@@ -161,6 +161,12 @@ public sealed class ContextTests : IDisposable
         Assert.Equal(32 * 1024 - 20_000, r.Files[2].Kept);
         Assert.Equal(0, r.Files[3].Kept);
         Assert.Equal(32 * 1024, r.AlwaysTotal);
+        Assert.Equal(20_000 + 20_000 + 4, r.Wanted);   // the cut files at full size: over the limit, not exactly full
+        Assert.Null(r.OverFrom(r.Files[1]));
+        Assert.Equal(32 * 1024 - 20_000, r.OverFrom(r.Files[2]));
+        Assert.Equal(0, r.OverFrom(r.Files[3]));
+        Assert.True(r.Files[2].Cut);
+        Assert.Equal(ContextLevel.Over, ContextUse.Of(r.Wanted, r.Limit!.Value));
         Assert.Equal(2, r.Findings.Count(f => f.Warning));
 
         Write(codex, "config.toml", "project_doc_max_bytes = 65536\n");

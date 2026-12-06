@@ -14,6 +14,8 @@ public class Settings
 
     public List<string> HiddenApps { get; set; } = [];
     public bool HideNotInstalled { get; set; }
+    /// <summary>The AI apps a new project starts with (app ids); Add project folder asks, and each project keeps its own (<see cref="AppState.ProjectApps"/>).</summary>
+    public List<string> ProjectApps { get; set; } = [];
     public string Theme { get; set; } = "";
     /// <summary>Font settings by key (<see cref="Services.FontRoles"/>): family, size and weight of each, and how they link to each other. Work with them through <see cref="Services.FontRuleSet"/>.</summary>
     public Dictionary<string, FontRule> Fonts { get; set; } = [];

@@ -187,7 +187,14 @@ public sealed class MainWindowTests : IDisposable
         Press(w, "Source", "Content");
 
         Palette(w, "demo");
-        Press(w, "By file", "By app");
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("Loaded into context"));
+        if (w.GetVisualDescendants().OfType<TabControl>().FirstOrDefault(t => t.Items.OfType<TabItem>().Any(i => i.Header as string == "By file")) is { } views)
+        {
+            views.SelectedIndex = 1;   // By app | By file are tabs, not pills
+            Settle(w);
+            views.SelectedIndex = 0;
+            Settle(w);
+        }
         w.Close();
     }
 

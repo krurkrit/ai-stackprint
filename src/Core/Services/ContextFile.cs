@@ -10,5 +10,8 @@ namespace AiStackprint.Services;
 public record ContextFile(string Path, LoadWhen Load, long Bytes, int Chars, string? Via = null, string? Note = null, long? Kept = null, bool Counted = true,
     IReadOnlyList<string>? Patterns = null)
 {
+    /// <summary>Kept short (<see cref="Kept"/>) because the app's limit was reached, not by a cap of its own (Claude Code's auto memory).</summary>
+    public bool Cut { get; init; }
+
     public int Tokens => Chars / 4;   // rough: about four characters per token
 }

@@ -53,6 +53,7 @@ internal static partial class Theme
             // New log lines/steps, fading out: amber fill behind the text and a solid ring (light: orange, dark: yellow)
             [W.HighlightKey] = B(A(C(Warning), p.HighlightAlpha)),
             [W.HighlightRingKey] = B(C(p == _dark ? Warning : OrangeAccent)),
+            [W.ErrorTint] = B(A(C(DangerFill), ErrorTintAlpha(p))),   // text past a limit, in a code view
             [W.ScrimKey] = B(A(Colors.Black, p == _dark ? .5 : .35)),   // behind the search overlay
         };
         // FluentAvalonia builds its accent fills from these seven colors (it would otherwise use its own purple)
@@ -208,7 +209,7 @@ internal static partial class Theme
 
     /// <summary>
     /// Every surface and tint text sits on in a theme: card, main, side, top, a hovered and a selected row on the card and the side,
-    /// the selected theme button on the top bar, selected text and a new log line.
+    /// the selected theme button on the top bar, selected text, a new log line and text past a limit.
     /// </summary>
     public static Color[] TextBackgrounds(bool dark)
     {
@@ -216,8 +217,11 @@ internal static partial class Theme
         static Color On(Color top, Color under) => Color.FromUInt32(Services.Contrast.Blend(top.ToUInt32(), under.ToUInt32()));
         Color hover = A(C(p.Fg), p.HoverAlpha), selected = A(C(p.Primary), p.SelectedAlpha);
         return [C(p.Bg), C(p.Main), C(p.Side), C(p.Top), On(hover, C(p.Bg)), On(hover, C(p.Side)), On(selected, C(p.Bg)), On(selected, C(p.Side)), On(selected, C(p.Top)),
-            On(A(C(p.Selection), p.SelectionAlpha), C(p.Bg)), On(A(C(Warning), p.HighlightAlpha), C(p.Bg))];
+            On(A(C(p.Selection), p.SelectionAlpha), C(p.Bg)), On(A(C(Warning), p.HighlightAlpha), C(p.Bg)), On(A(C(DangerFill), ErrorTintAlpha(p)), C(p.Bg))];
     }
+
+    /// <summary>The danger tint behind text: lighter than the amber highlight in the light theme, where dark red darkens the text's ground (7:1 kept).</summary>
+    private static double ErrorTintAlpha(Palette p) => p == _dark ? p.HighlightAlpha : p.HighlightAlpha * .2;
 
     /// <summary>Text, muted text and link of a theme (the defaults).</summary>
     public static (Color Text, Color Muted, Color Link) Inks(bool dark)

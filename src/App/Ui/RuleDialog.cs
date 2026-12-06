@@ -18,7 +18,8 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal sealed partial class RuleDialog
 {
-    private static readonly string[] _kinds = ["Conditions", "The limit resets"];
+    private static readonly string[] _kinds = ["Conditions", "The limit resets", "Instruction files near the limit"];
+    private static readonly string?[] _events = [null, AlertRuleCheck.ResetsEvent, AlertRuleCheck.InstructionsEvent];
     private static readonly string[] _hourChoices = ["As all alerts", "Its own hours"];
 
     private readonly Ctx _x;
@@ -27,6 +28,9 @@ internal sealed partial class RuleDialog
     private readonly TextBlock _reads = Txt("", TextSize.Caption, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
     private readonly TextBlock _problem = Txt("", TextSize.Small, false, ErrorKey).With(t => t.TextWrapping = TextWrapping.Wrap);
     private readonly Button _save;
+    private readonly List<Control> _onceRow = [];
+    private readonly TextBlock? _bodyLabel;
+    private Action _showKind = () => { };
 
     public RuleDialog(Ctx x, AlertRule? rule)
     {
@@ -38,7 +42,7 @@ internal sealed partial class RuleDialog
         }
 
         _save = Btn("Save", () => _w.Close(_r), true).With(b => b.IsDefault = true);
-        var form = new Grid { ColumnDefinitions = new($"{Widths.LabelS},*"), ColumnSpacing = Space.L, RowSpacing = Space.M };
+        var form = new Grid { ColumnDefinitions = new($"{Widths.LabelS},*"), ColumnSpacing = Space.L };   // no RowSpacing: a hidden row would keep its gap
         Add(form, "Name", new TextBox { Text = _r.Name, PlaceholderText = "the alert's title after the app's name", MaxLength = 60 }.With(t => t.TextChanged += (_, _) =>
         {
             _r.Name = t.Text?.Trim() ?? "";
@@ -46,9 +50,11 @@ internal sealed partial class RuleDialog
         }));
         Add(form, "For", Row(AppPick(), _previewPick));
         Add(form, "Kind", KindPick());
-        Add(form, "", _body);
+        _bodyLabel = Add(form, "", _body);
         Add(form, "Hours", HoursPick());
-        Add(form, "Once per", OncePick());
+        var once = OncePick();
+        _onceRow.AddRange([Add(form, "Once per", once), once]);
+        _showKind();   // the Once per row comes after the kind
         Add(form, "Note", new TextBox { Text = _r.Note ?? "", PlaceholderText = "shown under the alert's text", MaxLength = AlertRuleCheck.MaxNote }.With(t => t.TextChanged += (_, _) =>
         {
             _r.Note = string.IsNullOrWhiteSpace(t.Text) ? null : t.Text.Trim();
@@ -77,22 +83,31 @@ internal sealed partial class RuleDialog
 
     private static AlertNode NewCondition() => new() { Measure = "used", Window = "long", Above = [80] };
 
-    private static void Add(Grid form, string label, Control c)
+    private static TextBlock Add(Grid form, string label, Control c)
     {
         form.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
         var row = form.RowDefinitions.Count - 1;
         var l = Txt(label, TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+        if (row > 0)
+        {
+            l.Margin = c.Margin = new Avalonia.Thickness(0, Space.M, 0, 0);   // the gap above a row goes with it when the row is hidden
+        }
+
         Grid.SetRow(l, row);
         Grid.SetRow(c, row);
         Grid.SetColumn(c, 1);
         form.Children.Add(l);
         form.Children.Add(c);
+        return l;
     }
 
-    /// <summary>"All apps" or one app with live limits on: an "all apps" rule given one app is saved as a copy that replaces it there.</summary>
+    /// <summary>
+    /// "All apps" or one app with live limits on or used by a project (for instruction files): an "all apps" rule given one app is saved as a copy that
+    /// replaces it there.
+    /// </summary>
     private Control AppPick()
     {
-        var ids = _x.S.Settings.LimitsEnabled.Append(_r.App).Where(a => a != AlertRules.AllApps).Distinct().ToList();
+        var ids = _x.S.Settings.LimitsEnabled.Concat(_x.S.ContextUses.Select(u => u.AppId)).Append(_r.App).Where(a => a != AlertRules.AllApps).Distinct().ToList();
         var names = ids.Select(_x.AppName).Prepend("All apps").ToArray();
         return AlertHoursPick.Pick(names, _r.App == AlertRules.AllApps ? 0 : ids.IndexOf(_r.App) + 1, i =>
         {
@@ -101,6 +116,7 @@ internal sealed partial class RuleDialog
         });
     }
 
+    /// <summary>Conditions (the editor below), the limit resets (and which window), or instruction files near the limit (and at what share).</summary>
     private Control KindPick()
     {
         var windows = WindowPick(_r.Window, w =>
@@ -108,16 +124,52 @@ internal sealed partial class RuleDialog
             _r.Window = w;
             Refresh();
         });
-        windows.IsVisible = _r.Event != null;
-        var pick = AlertHoursPick.Pick(_kinds, _r.Event == null ? 0 : 1, i =>
+        var percent = PercentPick();
+        void Show()
         {
-            _r.Event = i == 1 ? AlertRuleCheck.ResetsEvent : null;
-            _r.Window = i == 1 ? _r.Window ?? "long" : null;
-            _r.If = i == 1 ? null : _r.If ?? new AlertNode { All = [NewCondition()] };
-            windows.IsVisible = i == 1;
+            windows.IsVisible = _r.Event == AlertRuleCheck.ResetsEvent;
+            percent.IsVisible = _r.Event == AlertRuleCheck.InstructionsEvent;
+            foreach (var c in _onceRow)
+            {
+                c.IsVisible = _r.Event != AlertRuleCheck.InstructionsEvent;   // it alerts once per level and re-arms when the files shrink
+            }
+        }
+
+        var pick = AlertHoursPick.Pick(_kinds, Math.Max(0, Array.IndexOf(_events, _r.Event)), i =>
+        {
+            _r.Event = _events[i];
+            _r.Window = _r.Event == AlertRuleCheck.ResetsEvent ? _r.Window ?? "long" : null;
+            _r.Percent = _r.Event == AlertRuleCheck.InstructionsEvent ? _r.Percent ?? AlertRuleCheck.DefaultPercent : null;
+            _r.If = _r.Event == null ? _r.If ?? new AlertNode { All = [NewCondition()] } : null;
+            Show();
             ShowBody();
         });
-        return Row(pick, windows);
+        _showKind = Show;
+        Show();
+        return Row(pick, windows, percent);
+    }
+
+    /// <summary>"at [− 80 +] % of the limit": the share of an app's limit the instruction files reach.</summary>
+    private Control PercentPick()
+    {
+        var box = Stepper(new NumericUpDown
+        {
+            Minimum = 1,
+            Maximum = 100,
+            Increment = 5,
+            FormatString = "0",
+            Value = _r.Percent ?? AlertRuleCheck.DefaultPercent
+        }, "100");
+        box.ValueChanged += (_, e) =>
+        {
+            if (e.NewValue is { } v)
+            {
+                _r.Percent = (int)Math.Clamp(Math.Round(v), 1, 100);
+                Refresh();
+            }
+        };
+        return Row(Txt("at", TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center), box,
+            Txt("% of the limit", TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center));
     }
 
     private Control HoursPick()

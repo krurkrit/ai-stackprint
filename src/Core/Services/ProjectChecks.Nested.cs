@@ -29,7 +29,7 @@ public static partial class ProjectChecks
     /// The findings each app has when a session starts in a sub-folder and not in the project folder: a file cut or not loaded, or a total over
     /// the limit. The same finding is reported once, for the first folder that has it.
     /// </summary>
-    private static void Nested(string project, List<(AppDefinition App, ContextReport Report)> context, IReadOnlyList<AppDefinition> defs, string home, List<ProjectIssue> issues)
+    private static void Nested(string project, List<(AppDefinition App, ContextReport Report)> context, IReadOnlyList<AppDefinition> defs, string home, List<ProjectIssue> issues, List<ContextUse> uses)
     {
         var seen = context.SelectMany(c => c.Report.Findings.Select(f => (c.App.Id, f.Text))).ToHashSet();
         var folders = StartFolders(project, defs);
@@ -39,6 +39,7 @@ public static partial class ProjectChecks
         {
             var folder = folders[i];
             var rel = Path.GetRelativePath(project, folder).Replace('\\', '/');
+            uses.AddRange(Uses(project, folder, context.Select((c, a) => (c.App.Id, reads[i][a]))));
             for (var a = 0; a < context.Count; a++)
             {
                 var app = context[a].App;

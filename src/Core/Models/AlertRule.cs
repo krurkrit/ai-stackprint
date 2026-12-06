@@ -25,6 +25,8 @@ public sealed class AlertRule
     /// <summary>"resets": the window (<see cref="Window"/>) reset since the last reading. Null for a rule with conditions.</summary>
     public string? Event { get; set; }
     public string? Window { get; set; }
+    /// <summary>For the "instructions" event: the share of an app's limit (1 to 100) at which a project's instruction files alert; null: 80.</summary>
+    public int? Percent { get; set; }
     /// <summary>Plain text shown under the alert's text.</summary>
     public string? Note { get; set; }
     public bool Sound { get; set; } = true;

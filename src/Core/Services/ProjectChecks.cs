@@ -33,9 +33,10 @@ public static partial class ProjectChecks
         Links(project, context, issues);
         Personal(project, context, defs, home, issues);
         Shared(project, context, defs, issues);
+        var uses = Uses(project, start, context.Select(c => (c.App.Id, c.Item2)));
         if (ContextBudget.Same(start, project))
         {
-            Nested(project, context, defs, home, issues);   // every other folder a session may start in
+            Nested(project, context, defs, home, issues, uses);   // every other folder a session may start in
         }
 
         var ignores = new List<ProjectIgnore>();
@@ -47,17 +48,25 @@ public static partial class ProjectChecks
         }
         var programs = new List<ProjectProgram>();
         Configs(project, defs, issues, programs);
-        return new(context, issues, programs, ignores);
+        return new(context, issues, programs, ignores) { Uses = uses };
     }
 
+    /// <summary>Each app's use of its limit for a session started in <paramref name="start"/> (apps with a documented limit only).</summary>
+    private static List<ContextUse> Uses(string project, string start, IEnumerable<(string App, ContextReport Report)> reports) =>
+        [.. reports.Where(r => r.Report.Limit is > 0 && r.Report.Files.Count > 0).Select(r => new ContextUse(project, r.App, start, r.Report.Wanted, r.Report.Limit!.Value, r.Report.Unit))];
+
     /// <summary>Health page: every project's checks and the apps' own context findings, as issues of the Projects area.</summary>
-    public static List<HealthIssue> ForHealth(IReadOnlyList<AppDefinition> defs, IEnumerable<string> projects, string home)
+    public static List<HealthIssue> ForHealth(IReadOnlyList<AppDefinition> defs, IEnumerable<string> projects, string home) => ForHealth(defs, projects, home, null);
+
+    /// <summary>As <see cref="ForHealth(IReadOnlyList{AppDefinition}, IEnumerable{string}, string)"/>; <paramref name="uses"/> also gets how full each limit is (the instructions alert).</summary>
+    public static List<HealthIssue> ForHealth(IReadOnlyList<AppDefinition> defs, IEnumerable<string> projects, string home, List<ContextUse>? uses)
     {
         var res = new List<HealthIssue>();
         foreach (var p in projects.Where(Directory.Exists))
         {
             var name = Path.GetFileName(p.TrimEnd(Path.DirectorySeparatorChar));
             var check = Run(p, p, defs, home);
+            uses?.AddRange(check.Uses);
             foreach (var (app, r) in check.Context)
             {
                 res.AddRange(r.Findings.Select(f => new HealthIssue("Projects", name, app.Id, f) { Project = p }));
