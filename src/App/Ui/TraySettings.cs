@@ -33,15 +33,19 @@ internal static class TraySettings
                 st.StartAtLogin = on;
                 SettingsStore.Save(st);
                 changed();
-            }).With(c => c.Margin = new Thickness(Widths.SubOption, 0, 0, 0)).With(Compact);
+            }).With(Compact);
             Dim(login, st.TrayEnabled);
-            sp.Children.Add(Switch("Keep running in the tray", st.TrayEnabled, on =>
+            var tray = Switch("Keep running in the tray", st.TrayEnabled, on =>
             {
                 st.TrayEnabled = on;
                 SettingsStore.Save(st);
                 changed();
                 Dim(login, on);
-            }).With(Compact));
+            }).With(Compact);
+            // Start at login's switch sits under the tray switch's label: it depends on it (a fixed indent missed the label by a few pixels)
+            var parent = ((Panel)tray).Children.OfType<ToggleSwitch>().First();
+            parent.SizeChanged += (_, e) => login.Margin = new Thickness(e.NewSize.Width + parent.Margin.Right, 0, 0, 0);
+            sp.Children.Add(tray);
             sp.Children.Add(login);
 
             if (OperatingSystem.IsLinux())
@@ -238,7 +242,7 @@ internal static class TraySettings
     {
         foreach (var sw in ((Panel)row).Children.OfType<ToggleSwitch>())
         {
-            sw.Margin = new Thickness(0, -Space.L, 0, -Space.M);   // a 24 px row (44 - 12 - 8), the track in its middle
+            sw.Margin = new Thickness(0, -Space.L, sw.Margin.Right, -Space.M);   // a 24 px row (44 - 12 - 8), the track in its middle; the gap to its label stays
         }
     }
 

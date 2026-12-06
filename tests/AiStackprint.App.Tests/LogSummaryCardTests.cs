@@ -28,10 +28,10 @@ public sealed class LogSummaryCardTests : IDisposable
     {
         var recent = Log("today.log", "start\nERROR disk full\nWARN slow\nok\n", DateTime.Now);
         var old = Log("old.log", "ERROR one\nERROR two\n", DateTime.Now.AddDays(-20));
-        var card = new LogSummaryCard();
+        var card = new LogSummaryCard { Days = 7 };   // the default is 30 days
         var w = Ui.Show(card.Build([recent, old]));
 
-        // 7 days (the default): only today's file
+        // 7 days: only today's file
         Ui.WaitUntil(() => Ui.Texts(w).Any(t => t.StartsWith("1 file", StringComparison.Ordinal)));
         Assert.Contains("1 error line", Ui.Texts(w));
         Assert.Contains("1 warning line", Ui.Texts(w));

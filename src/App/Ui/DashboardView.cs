@@ -34,6 +34,7 @@ internal static partial class DashboardView
             ColumnSpacing = Space.XL
         };
         var usage = LimitsView.Strip(x);
+        usage.VerticalAlignment = VerticalAlignment.Top;   // its own height: stretched to the category card, an empty Usage card was mostly blank
         Grid.SetColumn(usage, 1);
         tiles.Children.Add(Categories(apps, () => x.Go("Apps")));
         tiles.Children.Add(usage);

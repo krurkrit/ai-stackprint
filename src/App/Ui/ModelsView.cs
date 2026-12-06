@@ -93,9 +93,9 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
         head.Children.Add(add);
         head.Children.Add(H1("Models"));
         var table = ModelCatalog.Load();
-        var intro = Txt($"{ReadableLog.Plural(_rows.Count, "model")} from model data of {table.Updated} ({(table.Downloaded ? "downloaded" : "built in")}), with your changes. " +
-            "Prices are USD per 1M tokens; costs on the Usage page use them. Values you changed are in the accent color; they are saved in models.json in the data folder.",
-            TextSize.Small, false, Muted);
+        var intro = PageIntro.Build($"{ReadableLog.Plural(_rows.Count, "model")} from model data of {table.Updated} ({(table.Downloaded ? "downloaded" : "built in")}), with your changes.", "About models",
+            ("Prices", "USD per 1M tokens; costs on the Usage page use them."),
+            ("Your changes", "Values you changed are in the accent color; they are saved in models.json in the data folder."));
         _box ??= SearchBox("Search model or provider").With(b => b.Text = _query).OnPause(t =>
         {
             _query = t.Trim();

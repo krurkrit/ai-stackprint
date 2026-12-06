@@ -16,7 +16,7 @@ internal class LogSummaryCard
 {
     private readonly ContentControl _body = new();
     /// <summary>Range shown: 7, 30 or 0 (all). Kept when the Logs page replaces the card.</summary>
-    public int Days { get; set; } = 7;
+    public int Days { get; set; } = 30;   // like Usage and "Every session"
     private CancellationTokenSource? _cts;
     private IReadOnlyList<LogFile> _files = [];
 

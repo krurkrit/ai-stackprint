@@ -55,9 +55,11 @@ internal class HooksView(Ctx x)
         var head = Head();
         head.Children.Add(H1("Hooks"));
         var apps = all.SelectMany(h => h.Apps).Distinct().Count();
-        var intro = Txt($"{ReadableLog.Plural(all.Count, "hook")} in {ReadableLog.Plural(apps, "app")}. A hook runs a command (with your rights) or asks the model a prompt " +
-            "when something happens: a tool is used, a prompt is sent, a session starts or ends. The matcher says which tools or files it applies to. " +
-            "Secret-looking values are hidden. Kiro's hook files are read best effort.", TextSize.Small, false, Muted);
+        var intro = PageIntro.Build($"{ReadableLog.Plural(all.Count, "hook")} in {ReadableLog.Plural(apps, "app")}. A hook runs a command with your rights, or asks the model a prompt.", "About hooks",
+            ("When", "A hook runs when something happens: a tool is used, a prompt is sent, a session starts or ends."),
+            ("Matcher", "Says which tools or files the hook applies to."),
+            ("Secrets", "Secret-looking values are hidden."),
+            ("Best effort", "Kiro's hook files are read best effort."));
         _box ??= SearchBox("Search event, matcher, app, command, plugin or file").With(b => b.Text = _query).OnPause(t =>
         {
             _query = t.Trim();

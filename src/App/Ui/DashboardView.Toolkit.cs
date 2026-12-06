@@ -37,7 +37,7 @@ internal static partial class DashboardView
                 Txt("Level", TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center),
                 Levels.InfoButton().With(i =>
                 {
-                    i.Padding = new Avalonia.Thickness(Space.XXS, 0);   // as snug as the text around it: "Level ⓘ: User"
+                    i.Padding = new Avalonia.Thickness(Space.XXS, 0, 0, 0);   // as snug as the text around it, nothing before the colon: "Level ⓘ: User"
                     i.MinWidth = 0;
                     i.MinHeight = 0;
                     i.VerticalAlignment = VerticalAlignment.Center;

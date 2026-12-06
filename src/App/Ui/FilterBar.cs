@@ -200,8 +200,11 @@ internal sealed partial class FilterBar<T>
         _summary.Inlines = inlines;
     }
 
-    /// <summary>The bar for this visit: the search box (taken from its old page) with an optional help button after it, the menus, Group by, Reset, and the summary line under them.</summary>
-    public Control Build(TextBox search, Control? help = null)
+    /// <summary>
+    /// The bar for this visit: the search box (taken from its old page) with an optional help button after it, the menus, Group by, the page's own
+    /// <paramref name="tools"/> (such as Expand all / Collapse all), Reset last, and the summary line under them.
+    /// </summary>
+    public Control Build(TextBox search, Control? help = null, Control? tools = null)
     {
         var right = new WrapPanel { ItemSpacing = Space.M, LineSpacing = Space.M, HorizontalAlignment = HorizontalAlignment.Right };
         foreach (var f in _fields)
@@ -214,6 +217,11 @@ internal sealed partial class FilterBar<T>
         {
             _groupHost = new ContentControl();
             right.Children.Add(_groupHost);
+        }
+
+        if (tools != null)
+        {
+            right.Children.Add(tools);   // before Reset: Reset always ends the bar, so it is never between two other controls
         }
 
         _reset = IconBtn("arrow_reset", "Reset the search, filters and grouping", () =>

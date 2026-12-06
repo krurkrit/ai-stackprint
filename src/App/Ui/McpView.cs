@@ -55,9 +55,11 @@ internal class McpView(Ctx x)
         var head = Head();
         head.Children.Add(H1("Servers"));
         var apps = all.SelectMany(s => s.Apps).Distinct().Count();
-        var intro = Txt($"{ReadableLog.Plural(all.Count, "server")} in {ReadableLog.Plural(apps, "app")}. MCP servers give the model tools: programs the apps start, " +
-            "or web services they connect to. LSP servers give the agent code intelligence (errors, definitions). Programs run with your rights. Secret-looking values are hidden. " +
-            "Goose and Continue keep servers in YAML and are not read here (Goose extensions are on the Plugins page).", TextSize.Small, false, Muted);
+        var intro = PageIntro.Build($"{ReadableLog.Plural(all.Count, "server")} in {ReadableLog.Plural(apps, "app")}. Programs run with your rights.", "About servers",
+            ("MCP", "MCP servers give the model tools: programs the apps start, or web services they connect to."),
+            ("LSP", "LSP servers give the agent code intelligence (errors, definitions)."),
+            ("Secrets", "Secret-looking values are hidden."),
+            ("Not read", "Goose and Continue keep servers in YAML and are not read here (Goose extensions are on the Plugins page)."));
         _box ??= SearchBox("Search name, app, command, plugin or file").With(b => b.Text = _query).OnPause(t =>
         {
             _query = t.Trim();

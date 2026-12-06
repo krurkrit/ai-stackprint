@@ -60,9 +60,10 @@ internal class PermissionsView(Ctx x)
         DockPanel.SetDock(health, Dock.Right);
         head.Children.Add(health);
         head.Children.Add(H1("Permissions"));
-        var intro = Txt("What each agent may do without asking you, from its settings at every level: modes, allow, ask and deny rules, sandbox settings, " +
-            "and hooks that run before a tool and can block it. Read-only: a row opens its file. Gemini CLI, Qwen Code, OpenCode and Zed are read best effort.",
-            TextSize.Small, false, Muted);
+        var intro = PageIntro.Build("What each agent may do without asking you. Read-only: a row opens its file.", "About permissions",
+            ("Sources", "Each agent's settings at every level: modes, allow, ask and deny rules, sandbox settings."),
+            ("Hooks", "Hooks that run before a tool and can block it."),
+            ("Best effort", "Gemini CLI, Qwen Code, OpenCode and Zed are read best effort."));
         _box ??= SearchBox("Search rule, app, note or file").With(b => b.Text = _query).OnPause(t =>
         {
             _query = t.Trim();
@@ -103,7 +104,13 @@ internal class PermissionsView(Ctx x)
                 .Select(p => new TableRow(
                 [
                     RiskMark(p.Risk),
-                    Txt(p.Kind, TextSize.Small, true, p.Kind switch { "Allow" => SuccessKey, "Deny" => ErrorKey, _ => Muted }),
+                    Txt(p.Kind, TextSize.Small, true, p.Kind switch
+                    {
+                        "Allow" when p.Risk == Permissions.Warning => WarningKey,   // a risky allow is not good news: green next to the warning mark read as "fine"
+                        "Allow" => SuccessKey,
+                        "Deny" => ErrorKey,
+                        _ => Muted
+                    }),
                     RuleCell(p),
                     Level(p.Level, p.Project != null ? $"{p.Level} · {Ctx.ProjectName(p.Project)}" : p.Level, p.LevelLabel),
                     SourceCell.For(x, null, g.Key, p.File),

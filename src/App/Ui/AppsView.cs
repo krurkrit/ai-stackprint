@@ -2,7 +2,6 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 using AiStackprint.Services;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 
@@ -34,14 +33,8 @@ internal partial class AppsView(Ctx x)
     {
         _search.TextChanged -= OnSearch;
         _search.TextChanged += OnSearch;
-        // Expand all / Collapse all at the end of the tool bar, while the table is grouped (over the table they left an empty band above it)
-        _all = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = Space.XS,
-            VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(Space.S, 0, 0, 0)
-        };
+        // Expand all / Collapse all in the tool bar before Reset, while the table is grouped (over the table they left an empty band above it)
+        _all = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Space.XS, VerticalAlignment = VerticalAlignment.Center };
         _all.Children.Add(IconBtn("chevron_down", "Expand all", () =>
         {
             _collapsed.Clear();
@@ -52,8 +45,7 @@ internal partial class AppsView(Ctx x)
             _collapsed.UnionWith(Keys(x.ShownApps));
             Fill();
         }));
-        DockPanel.SetDock(_all, Dock.Right);
-        var bar = new DockPanel { Children = { _all, Bar().Build(_search) } };
+        var bar = Bar().Build(_search, tools: _all);
         Fill();
         var head = Head();
         var btns = Row(Btn("Open apps.json", () => PathUtil.OpenFolder(Path.GetDirectoryName(AppCatalog.UserFile)!), false, "document_edit"),
