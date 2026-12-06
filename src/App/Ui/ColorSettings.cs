@@ -33,7 +33,7 @@ internal static class ColorSettings
             ("Hover", "Rows and buttons under the pointer", c => c.Hover, (c, v) => c.Hover = v, 1),
             ("Selection", "Selected text in logs, editors and text", c => c.Selection, (c, v) => c.Selection = v, 2),
         }.Concat(Enumerable.Range(0, Theme.LevelNames.Length).Select(i => ((string Label, string Hint, Func<ThemeColors, string?> Get, Action<ThemeColors, string?> Set, int Which))
-            ($"{Theme.LevelNames[i]} level", i == 0 ? "Dashboard chart only" : "", c => c.Levels?.ElementAtOrDefault(i), (c, v) =>
+            ($"{Theme.LevelNames[i]} level", i == 0 ? "Level chips and dots" : "", c => c.Levels?.ElementAtOrDefault(i), (c, v) =>
             {
                 c.Levels ??= new string?[Theme.LevelNames.Length];
                 c.Levels[i] = v;

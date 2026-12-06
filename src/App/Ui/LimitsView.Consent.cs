@@ -106,7 +106,7 @@ internal static partial class LimitsView
         {
             Txt("Plan and limits from each app's own sign-in, asked from the provider the app uses. Off until you turn it on per app. Codex limits also come from its session log without any call.", TextSize.Small, false, Muted),
             Row(Txt("Refresh every", TextSize.Body, false, Muted), every, Txt("minutes (at least 1); pages show the last reading in between", TextSize.Caption, false, Muted)),
-            Table.Build([new Col("App", "2*"), new Col("Asks", "1.4*"), new Col("Live limits", "1*")], rows)
+            Table.Build([new Col("App", "2*"), new Col("Asks", "1.4*"), new Col("Live limits", "1*")], rows, "No installed app shows its plan and limits.")
         }
         });
     }

@@ -81,7 +81,7 @@ internal class ProjectView(Ctx x, Action<string> removeProject, Action<string> r
             }));
         }
 
-        var top = new List<Control> { head, summary, _context.Build(project), _checks.Build(project), _claude.Build(project), AiFoldersSection.Build(x, project, all), Configs(all), Title($"Skills · {skills.Count}", TextSize.Title).With(t => t.Margin = new Avalonia.Thickness(0, 8, 0, 0)) };
+        var top = new List<Control> { head, summary, _context.Build(project), _checks.Build(project), _claude.Build(project), AiFoldersSection.Build(x, project, all), Configs(all), CardHeader("sparkle", $"Skills · {skills.Count}").With(t => t.Margin = new Avalonia.Thickness(0, Space.S, 0, 0)) };   // the Skills header is the cards' header, over its tool bar and list
         return _browser.Build(top, skills);
     }
 
@@ -115,7 +115,7 @@ internal class ProjectView(Ctx x, Action<string> removeProject, Action<string> r
                 return new TableRow(
                 [
                     Txt(i.Name, TextSize.Body, true), Txt(string.Join(", ", g.Select(c => c.Source).Distinct()), TextSize.Small), AppDetailView.LevelCell(i),
-                    Txt(i.Description, TextSize.Small), HoldsCell.For(x, i), Mono(i.Path, TextSize.Caption),
+                    Txt(i.Description, TextSize.Small), HoldsCell.For(x, i), ItemBrowser.PathCell(i.Path),
                     IconBtn("open", "Open file", () => PathUtil.OpenFile(i.Path))
                 ]);
             });

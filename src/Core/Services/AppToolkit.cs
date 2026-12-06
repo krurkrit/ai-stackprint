@@ -5,9 +5,16 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <summary>What the "Apps" chart draws: apps on the left, kinds (plugins, skills, commands, agents, servers) on the right, a ribbon per app and kind.</summary>
-public sealed record AppToolkit(IReadOnlyList<ToolkitNode> Apps, IReadOnlyList<ToolkitNode> Kinds, IReadOnlyList<ToolkitRibbon> Ribbons)
+/// <summary>
+/// What the "Apps" chart draws: apps on the left, kinds (plugins, skills, commands, agents, servers) in the middle, levels on the right;
+/// a ribbon per app and kind (<see cref="Ribbons"/>) and one per kind and level (<see cref="Places"/>).
+/// </summary>
+public sealed record AppToolkit(IReadOnlyList<ToolkitNode> Apps, IReadOnlyList<ToolkitNode> Kinds, IReadOnlyList<ToolkitRibbon> Ribbons,
+    IReadOnlyList<ToolkitNode> Levels, IReadOnlyList<ToolkitPlace> Places)
 {
+    /// <summary>Levels in the order they are drawn (as <c>Levels.Order</c> in the app).</summary>
+    public static readonly string[] LevelKeys = ["System", "Local", "Project", "User"];
+
     /// <summary>Kind keys in the order they are drawn; the first four are <see cref="Item.Kind"/> values, the last one is MCP and LSP servers.</summary>
     public static readonly string[] KindKeys = ["Plugin", "Skill", "Command", "Agent", "Server"];
 
@@ -35,6 +42,15 @@ public sealed record AppToolkit(IReadOnlyList<ToolkitNode> Apps, IReadOnlyList<T
     {
         var names = apps.GroupBy(a => a.Id).ToDictionary(g => g.Key, g => g.First().Name);
         var counts = new Dictionary<string, Dictionary<string, int>>();   // app id -> kind -> count
+        var places = new Dictionary<(string Kind, string Level), int>();   // kind and level -> count, each item or server once
+
+        void Place(string kind, string level)
+        {
+            if (LevelKeys.Contains(level))
+            {
+                places[(kind, level)] = places.GetValueOrDefault((kind, level)) + 1;
+            }
+        }
 
         void Add(string app, string kind)
         {
@@ -49,13 +65,19 @@ public sealed record AppToolkit(IReadOnlyList<ToolkitNode> Apps, IReadOnlyList<T
         foreach (var item in items.Where(i => i.App != "" && KindKeys.Contains(i.Kind)))
         {
             Add(item.App, item.Kind);
+            Place(item.Kind, item.Level);
         }
 
         var serverCount = 0;
         foreach (var server in servers)
         {
             var named = server.Apps.Where(a => a != "").Distinct().ToList();
-            serverCount += named.Count > 0 ? 1 : 0;
+            if (named.Count > 0)
+            {
+                serverCount++;
+                Place("Server", server.Level);
+            }
+
             foreach (var app in named)
             {
                 Add(app, "Server");
@@ -88,7 +110,9 @@ public sealed record AppToolkit(IReadOnlyList<ToolkitNode> Apps, IReadOnlyList<T
             .Where(k => k.Count > 0)
             .Select(k => new ToolkitNode(k.Key, KindName(k.Key), k.Count))
             .ToList();
-        return new AppToolkit(left, right, ribbons);
+        var flows = KindKeys.SelectMany(k => LevelKeys.Where(l => places.ContainsKey((k, l))).Select(l => new ToolkitPlace(k, l, places[(k, l)]))).ToList();
+        var levels = LevelKeys.Select(l => new ToolkitNode(l, l, flows.Where(f => f.Level == l).Sum(f => f.Count))).Where(l => l.Count > 0).ToList();
+        return new AppToolkit(left, right, ribbons, levels, flows);
     }
 
     /// <summary>Whether a node's ribbons add up to more than its count: a server is used by several apps (the tip says "shared by N apps").</summary>

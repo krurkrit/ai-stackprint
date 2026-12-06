@@ -120,7 +120,7 @@ internal static class AlertsSection
         }
 
         var scope = Chip(r.App == AlertRules.AllApps ? "All apps" : x.AppName(r.App));
-        var tags = AlertRuleCheck.DefaultIds.Contains(r.Id) ? Row(scope, Chip("default")) : Row(scope);
+        var tags = AlertRuleCheck.DefaultIds.Contains(r.Id) ? Row(scope, Chip("Default")) : Row(scope);
 
         var edit = IconBtn("edit", "Edit rule", () => _ = Edit(x, r, fill));
         var delete = IconBtn("delete", "Delete rule", () => _ = Delete(x, r, fill));

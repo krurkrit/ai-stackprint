@@ -157,6 +157,11 @@ internal partial class ItemBrowser
         var parts = path.TrimEnd(sep).Split(sep);
         var keep = parts.Length >= 2 && parts[^1].Equals("SKILL.md", StringComparison.OrdinalIgnoreCase) ? 2 : 1;
         var head = string.Join(sep, parts[..^keep]) + (parts.Length > keep ? sep.ToString() : "");
+        if (head.Length > 2 && head[1] == ':')
+        {
+            head = head.Insert(2, ((char)0x2060).ToString());   // a word joiner: the line may break after "C:", which left the drive alone on the first line
+        }
+
         var tb = new TextBlock
         {
             FontFamily = Theme.Mono,

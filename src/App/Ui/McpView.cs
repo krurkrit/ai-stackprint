@@ -74,6 +74,7 @@ internal class McpView(Ctx x)
         var searched = x.S.Mcp.Where(s => words.All(w => Text(s).Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
         var shown = Bar().Apply(searched, x.S.Mcp)
             .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ThenBy(AppName, StringComparer.OrdinalIgnoreCase).ThenBy(s => Levels.Rank(s.Level)).ToList();
+        var notes = x.S.Mcp.Any(i => !string.IsNullOrEmpty(i.Note));   // no Note column when no row has one (decided over all rows, so it stays put while filtering)
         var rows = shown.Select(s => new TableRow(
         [
             Txt(s.Name, TextSize.Body, true),
@@ -86,12 +87,12 @@ internal class McpView(Ctx x)
                 t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
                 ToolTip.SetTip(t, t.Text);
             }),   // a long command shows 3 lines; the whole command is in the tooltip and copies with a right-click
-            Txt(s.Note ?? "", TextSize.Caption, false, s.Warn ? WarningKey : Muted),
+            .. (notes ? [Txt(s.Note ?? "", TextSize.Caption, false, s.Warn ? WarningKey : Muted)] : Array.Empty<Control>()),
             SourceCell.For(x, s.Plugin, s.Apps.FirstOrDefault() ?? "", s.File),
             IconBtn("open", "Open file", () => PathUtil.OpenFile(s.File))
         ]));
         _table.Content = TableSurface(Table.Build([Cols.Name(), Cols.App(), Cols.Level(), Cols.Type(),
-            new Col("Runs", "2.4*"), new Col("Note", "1.5*"), new Col("Source", "2*"), Cols.Action()], rows,
+            new Col("Runs", "2.4*"), .. (notes ? [new Col("Note", "1.5*")] : Array.Empty<Col>()), new Col("Source", "2*"), Cols.Action()], rows,
             x.S.Mcp.Count == 0 ? "No MCP or LSP servers in the apps' config files or plugins." : "Nothing matches. Clear the search or filters."));
     }
 

@@ -10,8 +10,8 @@ namespace AiStackprint.Core.Tests;
 
 public sealed class AppToolkitTests
 {
-    private static Item I(string app, string kind, string name = "x", string? plugin = null) =>
-        new(kind, name, "", "", "User", "/p/" + name) { App = app, Plugin = plugin };
+    private static Item I(string app, string kind, string name = "x", string? plugin = null, string level = "User") =>
+        new(kind, name, "", "", level, "/p/" + name) { App = app, Plugin = plugin };
 
     private static McpServer S(string name, params string[] apps) => new(name, "", "f", null, false) { Apps = apps };
 
@@ -113,5 +113,18 @@ public sealed class AppToolkitTests
         Assert.True(flow.Empty);
         Assert.Empty(flow.Apps);
         Assert.Empty(flow.Kinds);
+    }
+
+    [Fact]
+    public void Each_kind_flows_on_to_the_levels_its_items_live_at_and_a_shared_server_counts_once()
+    {
+        var flow = AppToolkit.From(
+            [I("claude", "Skill", "a", level: "Project"), I("codex", "Skill", "b", level: "Project"), I("claude", "Skill", "c"), I("claude", "Plugin", "p", level: "System")],
+            [S("shared", "claude", "codex") with { Level = "Local" }, S("none") with { Level = "System" }], _apps);
+
+        Assert.Equal(["System", "Local", "Project", "User"], flow.Levels.Select(l => l.Name));
+        Assert.Equal([1, 1, 2, 1], flow.Levels.Select(l => l.Count));
+        Assert.Equal([new ToolkitPlace("Plugin", "System", 1), new ToolkitPlace("Skill", "Project", 2), new ToolkitPlace("Skill", "User", 1), new ToolkitPlace("Server", "Local", 1)], flow.Places);
+        Assert.All(flow.Kinds, k => Assert.Equal(k.Count, flow.Places.Where(p => p.Kind == k.Id).Sum(p => p.Count)));   // a kind's total leaves it again
     }
 }

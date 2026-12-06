@@ -40,7 +40,7 @@ Rules that shape every change: the scanner is read-only; only `SkillManager`, `P
 
 | Feature | Route (nav label) | Core | UI | Data / setting | Tests |
 |---|---|---|---|---|---|
-| Overview tiles, charts, "Changed since" | `Dashboard` | `ScanDiff`, `Fingerprint`, `ItemAuthor`, `PluginParts`, `AppToolkit` | `DashboardView` (+`.Loading`, `.Plugins`, `.Stack`), `FlowChart`, `PieChart`, `LimitsView.Strip` | `cache/last-scan.json` | `PagesTests`, `RevealTests`, `AppToolkitTests`, `AppToolkitCardTests` |
+| Overview tiles, charts, "Changed since" | `Dashboard` | `ScanDiff`, `Fingerprint`, `ItemAuthor`, `PluginParts`, `AppToolkit` | `DashboardView` (+`.Loading`, `.Plugins`, `.Stack`), `FlowChart` (+`.Layout`, `.Paint`, `.Fade`), `PieChart`, `LimitsView.Strip` | `cache/last-scan.json` | `PagesTests`, `RevealTests`, `AppToolkitTests`, `AppToolkitCardTests` |
 | App list, group, filters | `Apps` | `AppCatalog`, `Scanner`, `AppFolderProbe` (Add app: what a config folder holds) | `AppsView`, `AddAppDialog` | `apps.json` (custom `custom.` ids) | `PagesTests`, `AppFolderProbeTests`, `DialogChromeTests` |
 | One app: plugins, skills, config files (filter by Level, Project) | `App:<id>` | `Scanner`, `UsageReport` | `AppDetailView`, `UsageCard`, `LimitsView`, `AppActions`, `DayBars` | `default/apps.json` | `PagesTests` |
 | Plugins list + detail | `Plugin` | `PluginReaders*`, `PluginManifests`, `PluginManager` | `LibraryView`, `ItemBrowser`, `DetailPanel`, `SkillFilter` | app's `plugins` field | `PluginReadersTests`, `PluginManagerTests` |

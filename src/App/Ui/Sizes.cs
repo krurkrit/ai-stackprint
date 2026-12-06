@@ -17,6 +17,7 @@ internal static class Sizes
     internal const double RadioDot = 8;      // the dot inside a selected radio button (the control default, 12, is large and bright in a 20 px ring)
     internal const double Bar = 10;          // bar charts and progress bars
     internal const double BarThin = 8;       // progress bars inside dense rows
+    internal const double RibbonNode = 4;    // the node bars of the Apps ribbon chart
     internal const double BarWidget = 6;     // the usage widget's bars (round ends: radius half of this)
     internal const double WidgetButton = 24; // the widget's gear and close buttons
     internal const double PaceMark = 2;      // the even-pace mark across a widget bar

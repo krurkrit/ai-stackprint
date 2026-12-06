@@ -62,7 +62,7 @@ internal partial class ItemBrowser
     public void Leave()
     {
         _wait.Stop();
-        var search = _search = SearchBox("Search, or author: keyword:");
+        var search = _search = SearchBox("Search name, description or author");
         search.Text = _q;
         // search after a short pause in typing; the text set from _q is no change, and an old box says nothing
         search.TextChanged += (_, _) =>
@@ -93,12 +93,17 @@ internal partial class ItemBrowser
     }
 
     /// <summary>Shows only one app's rows and/or rows matching a text (dashboard bars); other filters are cleared.</summary>
-    public void Filter(string? app, string? query)
+    public void Filter(string? app, string? query, string? level = null)
     {
         Reset();
         if (app != null)
         {
             _filter.Bar.Only("App", app);
+        }
+
+        if (level != null)
+        {
+            _filter.Bar.Only("Level", level);
         }
 
         _q = query ?? "";

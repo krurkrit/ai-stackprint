@@ -23,42 +23,20 @@ internal static partial class DashboardView
 
     public static Control Build(Ctx x)
     {
-        var s = x.S;
         var apps = x.ShownApps.ToList();
         var head = Head();
         head.Children.Add(H1("Dashboard"));
 
-        var all = s.AllHealth.ToList();
-        var warn = all.Count(h => h.Finding.Warning);
+        // Apps by category beside Usage (the live limits); the kinds' tiles are in the "Apps" chart, Health has its page
         var tiles = new Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("*,*,*,*"),
-            RowDefinitions = new RowDefinitions("Auto,Auto"),
-            ColumnSpacing = Space.XL,
-            RowSpacing = Space.XL
+            ColumnDefinitions = new ColumnDefinitions("*,*"),
+            ColumnSpacing = Space.XL
         };
-        Grid.SetIsSharedSizeScope(tiles, true);
-        foreach (var row in tiles.RowDefinitions)
-        {
-            row.SharedSizeGroup = "tiles";   // both rows as tall as the taller one: Plugins, Skills, Servers and Health match
-        }
-        var cards = new[]
-        {
-            Tile("puzzle_piece", "Plugins", Count(x, "Plugin").ToString("N0"), () => x.Go("Plugin"), ByLevel(x, "Plugin")),
-            Tile("sparkle", "Skills", Count(x, "Skill").ToString("N0"), () => x.Go("Skill"), ByInvoked(x)),
-            Tile("server", "Servers", s.Mcp.Count.ToString("N0"), () => x.Go("Mcp"), Ranked([.. Levels.Order.Select(l => (l, s.Mcp.Count(m => m.Level == l)))])),
-            s.HealthReady ? Tile("stethoscope", "Health", warn.ToString("N0"), () => x.Go("Health"), ("Warnings", warn, WarningMark), ("Guidelines", all.Count - warn, ChartKey(1))) : HealthPending(x)
-        };
-        var radar = Categories(apps, () => x.Go("Apps"));
-        Grid.SetRowSpan(radar, 2);
-        Grid.SetColumnSpan(radar, 2);   // 2 x 2 tiles on the left; the four tiles fill the right
-        tiles.Children.Add(radar);
-        for (var i = 0; i < cards.Length; i++)
-        {
-            Grid.SetColumn(cards[i], 2 + i % 2);
-            Grid.SetRow(cards[i], i / 2);
-            tiles.Children.Add(cards[i]);
-        }
+        var usage = LimitsView.Strip(x);
+        Grid.SetColumn(usage, 1);
+        tiles.Children.Add(Categories(apps, () => x.Go("Apps")));
+        tiles.Children.Add(usage);
 
         var charts = new Grid
         {
@@ -68,7 +46,7 @@ internal static partial class DashboardView
         var left = new StackPanel
         {
             Spacing = Space.XL,
-            Children = { Section("puzzle_piece", "Plugins by app", ByApp(x, "Plugin")), Section("wrench_screwdriver", "What plugins add", PluginContents(x)), Section("sparkle", "Skills by app", ByApp(x, "Skill")) }
+            Children = { Section("wrench_screwdriver", "What plugins add", PluginContents(x)), Section("sparkle", "Skills by app", ByApp(x, "Skill")) }
         };
         var right = new StackPanel
         {
@@ -79,7 +57,7 @@ internal static partial class DashboardView
         charts.Children.Add(left);
         charts.Children.Add(right);
         var stack = AppToolkits(x);
-        return stack == null ? Page(head, tiles, LimitsView.Strip(x), charts) : Page(head, stack, tiles, LimitsView.Strip(x), charts);
+        return stack == null ? Page(head, tiles, charts) : Page(head, stack, tiles, charts);
     }
 
     /// <summary>What kinds of AI apps are installed: the installed apps by category as a donut, with the count of each (apps that are not installed do not count).</summary>
@@ -140,31 +118,12 @@ internal static partial class DashboardView
         return card;
     }
 
-    private static int Count(Ctx x, string kind) => x.S.Items.Count(i => i.Kind == kind);
-
-    private static (string, int, string)[] ByLevel(Ctx x, string kind) =>
-        Ranked([.. Levels.Order.Select(l => (l, x.S.Items.Count(i => i.Kind == kind && i.Level == l)))]);
-
-    /// <summary>Each part in its chart color by rank (the largest in color 1), in the order given.</summary>
-    private static (string, int, string)[] Ranked((string Label, int N)[] parts)
-    {
-        var keys = RankKeys([.. parts.Select(p => (double)p.N)]);
-        return [.. parts.Select((p, i) => (p.Label, p.N, keys[i]))];
-    }
-
     /// <summary>Chart color of each level in a breakdown, by rank: the level with the most items in color 1.</summary>
     private static Dictionary<string, string> LevelRank(IEnumerable<string> levels)
     {
         var list = levels.ToList();
         var keys = RankKeys([.. Levels.Order.Select(l => (double)list.Count(v => v == l))]);
         return Levels.Order.Zip(keys).ToDictionary(t => t.First, t => t.Second);
-    }
-
-    /// <summary>Skills by who can start them, as on the Skills page (without the "All" choice).</summary>
-    private static (string, int, string)[] ByInvoked(Ctx x)
-    {
-        var skills = x.S.Items.Where(i => i.Kind == "Skill").ToList();
-        return Ranked([.. new[] { "Agent only", "User only", "Agent and User" }.Select(l => (l, skills.Count(i => SkillMatch.Label(i) == l)))]);
     }
 
     /// <summary>One bar per app, stacked by level (highest first, colored by rank); click opens the list for that app.</summary>

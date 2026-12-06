@@ -60,7 +60,7 @@ public sealed class ModelsViewTests : IDisposable
         Assert.Contains("$4.00", texts);
 
         Assert.False(Ui.FilterMenu(w, "Changes").IsVisible);   // no model changed: nothing to choose
-        Ui.FilterOnly(w, "Provider", "openai");
+        Ui.FilterOnly(w, "Provider", "OpenAI");   // named as the company writes it
         Assert.DoesNotContain("claude-opus-5-5", Ui.Texts(w));
         Assert.EndsWith("Shown: 1 of 2", Ui.Summary(w));
 

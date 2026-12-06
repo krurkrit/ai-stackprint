@@ -19,7 +19,7 @@ public sealed class TransferDialogTests
         [], all,
         [new(DataParts.Settings, "theme", "System", "Dark"), new(DataParts.Models, "claude-opus-5-5 · price.input", "4", "5")],
         ["/gone/demo"],
-        ["Settings: checkUpdates is not imported (network calls stay as they are here; turn them on in Settings)."]);
+        ["Settings: Check for updates is not imported (network calls stay as they are here; turn them on in Settings)."]);
 
     [AvaloniaFact]
     public void The_preview_lists_changes_missing_projects_and_notes_and_returns_on_import()
@@ -29,12 +29,12 @@ public sealed class TransferDialogTests
         w.Show();
         Dispatcher.UIThread.RunJobs();
         var texts = Ui.Texts(w);
-        Assert.Contains("theme", texts);
         Assert.Contains("Dark", texts);
-        Assert.Contains("claude-opus-5-5 · price.input", texts);
+        Assert.Contains("claude-opus-5-5 · Input price", texts);   // the words the app uses, not the file's keys
+        Assert.Contains("Theme", texts);
         Assert.Contains("Project not found here: /gone/demo", texts);
         Assert.Contains("Skipped", texts);
-        Assert.Contains(texts, t => t.Contains("checkUpdates", StringComparison.Ordinal));
+        Assert.Contains(texts, t => t.Contains("Check for updates", StringComparison.Ordinal));
 
         Ui.Click(Ui.Button(w, "Import (backup first)"));
         Assert.NotNull(moved);

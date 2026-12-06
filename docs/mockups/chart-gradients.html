@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Dashboard charts with the Apps gradient</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. The other Dashboard charts in the style of the "Apps" ribbons: a mark starts at 40 % and rises, eased, to the full chart
+// color over 80 % of its length; the first and last tenths are flat (40 % and full). Bars ramp along their length (a stacked bar ramps along the whole bar, each part in its own
+// color), donut slices along their arc. Left: as built today (flat). Not agreed; nothing is built.
+const CHART = t => t.name === "Light" ? ["#1958BB", "#994403", "#056A3E", "#7C4096", "#BC8302"] : ["#F7791A", "#42ACFF", "#42DC9A", "#C888E3", "#F8C739"];
+const ease = f => f * f * (3 - 2 * f);
+// opacity at a place 0..1 along a mark: 40 % for the first tenth, rising over 80 % of its length to full at 90 %, full after
+const op = p => p <= .1 ? .4 : p >= .9 ? 1 : .4 + .6 * ease((p - .1) / .8);
+const hexA = (hex, a) => hex + Math.round(a * 255).toString(16).padStart(2, "0");
+// a CSS gradient for a stretch [a, b] of a bar that is `len` long (0..1 of the whole bar), in color c
+function ramp(c, a, b) {
+  const stops = [];
+  for (let i = 0; i <= 10; i++) { const p = a + (b - a) * i / 10; stops.push(`${hexA(c, op(p))} ${i * 10}%`); }
+  return `linear-gradient(90deg, ${stops.join(",")})`;
+}
+
+// a bar of parts [[n, colorIndex]], as long as total/max of the row width; grad: whether it ramps
+function bar(t, parts, max, grad) {
+  const tot = parts.reduce((s, p) => s + p[0], 0); let at = 0;
+  const segs = parts.map(([n, k]) => {
+    const a = at / tot, b = (at + n) / tot; at += n; const c = CHART(t)[k];
+    return `<i style="flex:${n};background:${grad ? ramp(c, a, b) : c}"></i>`;
+  }).join("");
+  return `<span style="display:flex;gap:1px;height:10px;width:${tot / max * 100}%;border-radius:2px;overflow:hidden">${segs}</span>`;
+}
+
+function rows(t, data, grad) {
+  const max = Math.max(...data.map(d => d[1].reduce((s, p) => s + p[0], 0)));
+  return `<div style="display:grid;grid-template-columns:110px 1fr 28px;gap:10px 12px;align-items:center;font-size:13px">${data.map(([name, parts]) =>
+    `<span>${name}</span>${bar(t, parts, max, grad)}<span style="text-align:right;color:${t.muted}">${parts.reduce((s, p) => s + p[0], 0)}</span>`).join("")}</div>`;
+}
+
+// donut slices [[n, colorIndex]]; grad: each slice ramps along its arc
+function donut(t, parts, grad) {
+  const R = 70, r = 46, cx = 80, cy = 80, tot = parts.reduce((s, p) => s + p[0], 0); let a0 = -Math.PI / 2, out = "";
+  const pt = (rad, a) => [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+  parts.forEach(([n, k]) => {
+    const span = n / tot * Math.PI * 2 - .03, steps = grad ? 48 : 1;
+    for (let i = 0; i < steps; i++) {
+      const s = a0 + span * i / steps, e = a0 + span * (i + 1) / steps + (grad && i < steps - 1 ? .004 : 0);
+      const [x1, y1] = pt(R, s), [x2, y2] = pt(R, e), [x3, y3] = pt(r, e), [x4, y4] = pt(r, s), big = e - s > Math.PI ? 1 : 0;
+      out += `<path d="M${x1},${y1} A${R},${R} 0 ${big} 1 ${x2},${y2} L${x3},${y3} A${r},${r} 0 ${big} 0 ${x4},${y4}Z" fill="${CHART(t)[k]}" opacity="${grad ? op((i + .5) / steps) : 1}"/>`;
+    }
+    a0 += n / tot * Math.PI * 2;
+  });
+  return `<svg width="160" height="160">${out}<text x="80" y="84" text-anchor="middle" font-size="26" font-weight="600" fill="${t.text}">12</text></svg>`;
+}
+
+const SKILLS = [["Claude Code", [[60, 0], [20, 1], [4, 2]]], ["Codex CLI", [[30, 0], [11, 1]]], ["Cursor", [[8, 0], [4, 1]]], ["Gemini CLI", [[9, 0]]]];
+const AUTHORS = [["anthropic", [[40, 0], [6, 1]]], ["jane", [[18, 0], [2, 1]]], ["acme", [[7, 0], [5, 1]]], ["Local", [[12, 0]]]];
+const CATS = [[6, 0], [3, 1], [2, 2], [1, 3]];
+const USAGE = [["5-hour", [[10, 0]]], ["Weekly", [[30, 0]]]];
+
+function column(t, grad) {
+  const usage = `<div style="display:grid;grid-template-columns:70px 1fr;gap:10px 12px;align-items:center;font-size:13px">${USAGE.map(([n, p]) =>
+    `<span>${n}</span><span style="display:block;height:6px;border-radius:3px;background:${t.soft}">${bar(t, p, 100, grad)}</span>`).join("")}</div>`;
+  return `<div style="display:flex;flex-direction:column;gap:12px">
+    ${card(t, "layers", "Apps by category", "", `<div style="display:flex;align-items:center;gap:24px">${donut(t, CATS, grad)}<div class="sm" style="line-height:1.9">${["Agents 6", "Editors 3", "Chat 2", "Other 1"].map((s, i) => `<div><i style="display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:8px;background:${CHART(t)[i]}"></i>${s}</div>`).join("")}</div></div>`)}
+    ${card(t, "sparkle", "Skills by app", "", rows(t, SKILLS, grad))}
+    ${card(t, "heart", "Plugins and skills by author", "", rows(t, AUTHORS, grad))}
+    ${card(t, "cpu", "Usage", "", usage)}</div>`;
+}
+
+function screen(t) {
+  return cap(t, `${t.name} · Dashboard charts · left: today (flat), right: the Apps gradient`) +
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">${column(t, false)}${column(t, true)}</div>` +
+    cap(t, "Each mark starts at 40 % and rises to the full chart color over 80 % of its length (the first tenth at 40 %, the last tenth full); the Apps ribbons fade over half of theirs. A stacked bar ramps along the whole bar, so its first parts are lighter. Usage bars ramp toward how much is used.");
+}
+page(screen, 1000);
+</script></body></html>

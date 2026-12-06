@@ -47,13 +47,17 @@ internal static partial class LimitsView
         return new StackPanel { Spacing = Space.XXL, Children = { card, resets } };
     }
 
-    /// <summary>Dashboard: one row per installed app with a provider.</summary>
+    /// <summary>Dashboard, beside Apps by category: per installed app with a provider, its name above its limits.</summary>
     public static Control Strip(Ctx x)
     {
         var apps = x.S.Defs.Where(d => Has(d) && x.Info(d.Id)?.Installed == true && x.ShownApps.Any(a => a.Id == d.Id)).ToList();
         if (apps.Count == 0)
         {
-            return new Panel();
+            // Not a blank half page: say why nothing shows, and which apps would
+            var known = x.S.Defs.Where(Has).Select(d => d.Name).Order(StringComparer.OrdinalIgnoreCase).ToList();
+            var why = known.Count == 0 ? "No app found here shows its plan and limits."
+                : $"None of the apps found here shows its plan and limits. Apps that do: {string.Join(", ", known)}.";
+            return Section("data_pie", "Usage", Txt(why, TextSize.Small, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
         }
 
         var host = new StackPanel { Spacing = Space.XL };
@@ -62,21 +66,17 @@ internal static partial class LimitsView
             host.Children.Clear();
             foreach (var d in apps)
             {
-                var g = new Grid
-                {
-                    ColumnDefinitions = new ColumnDefinitions($"{Widths.LabelL},*"),
-                    ColumnSpacing = Space.XL
-                };
+                var g = new StackPanel { Spacing = Space.M };   // the app's name above its limits: the card is half the page wide
                 g.Children.Add(new Border
                 {
                     Background = Avalonia.Media.Brushes.Transparent,
                     Cursor = Hand,
                     Child = AppName(d.Logo, d.Category, d.Name, Sizes.LogoS),
-                    VerticalAlignment = VerticalAlignment.Top
+                    HorizontalAlignment = HorizontalAlignment.Left
                 }
                     .With(b => b.PointerReleased += (_, _) => x.Go("Usage:" + d.Id))
                     .Keys(() => x.Go("Usage:" + d.Id)));
-                g.Children.Add(Body(x, d, compact: true).With(c => Grid.SetColumn(c, 1)));
+                g.Children.Add(Body(x, d, compact: true));
                 host.Children.Add(g);
             }
         }

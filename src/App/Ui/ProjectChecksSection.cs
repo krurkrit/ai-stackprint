@@ -54,8 +54,8 @@ internal class ProjectChecksSection(Ctx x)
         var sp = new StackPanel { Spacing = Space.L };
         var issues = r.Issues.OrderByDescending(i => i.Finding.Warning).ThenBy(i => i.File, StringComparer.OrdinalIgnoreCase).ToList();
         var warn = issues.Count(i => i.Finding.Warning);
-        sp.Children.Add(Txt(issues.Count == 0 ? "No problems found in this project's AI files. Context limits are checked above."
-            : $"{ReadableLog.Plural(warn, "warning")}, {ReadableLog.Plural(issues.Count - warn, "suggestion")}. Context limits are checked above.", TextSize.Small, false, Muted));
+        sp.Children.Add(Txt(issues.Count == 0 ? "No problems found in this project's AI files."
+            : $"{ReadableLog.Plural(warn, "warning")}, {ReadableLog.Plural(issues.Count - warn, "suggestion")}.", TextSize.Small, false, Muted));
         if (issues.Count > 0)
         {
             var rows = issues.Select(i => new TableRow(

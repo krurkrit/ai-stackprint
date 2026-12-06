@@ -95,7 +95,7 @@ public sealed class DataTransferTests : IDisposable
         var plan = Plan(Export(there), here);
         Assert.Contains(plan.Changes, c => c.Part == DataParts.Settings && c.What == "theme" && c.After == "Dark");
         Assert.DoesNotContain(plan.Changes, c => DataImport.Consents.Contains(c.What));
-        Assert.Contains(plan.Notes, n => n.Contains("checkUpdates", StringComparison.Ordinal));
+        Assert.Contains(plan.Notes, n => n.Contains("Check for updates", StringComparison.Ordinal));
         Assert.Equal([Path.Combine(_root, "gone")], plan.MissingProjects);
 
         var backup = DataImport.Apply(plan, here, new Dictionary<string, string>(), _now, _models);

@@ -255,15 +255,19 @@ internal static class TraySettings
     private static TextBlock Label(string text, bool top) =>
         Txt(text, TextSize.Caption, false, Muted).With(t => t.Margin = new Thickness(0, top ? Space.S : 0, 0, 0));
 
-    /// <summary>A switch with its label on the left, and under the label what it does (<paramref name="note"/>), so the two read as one.</summary>
+    /// <summary>
+    /// A switch and then its label, and under the label what it does (<paramref name="note"/>), so the two read as one. The switch is on the left like every
+    /// other switch in Settings (it was at the far right, away from its label on a wide page).
+    /// </summary>
     public static Control Switch(string label, bool on, Action<bool> set, string? note = null)
     {
         var sw = new ToggleSwitch { IsChecked = on, OnContent = null, OffContent = null, MinWidth = 0, VerticalAlignment = VerticalAlignment.Center };
         sw.IsCheckedChanged += (_, _) => set(sw.IsChecked == true);
         var d = new DockPanel();
-        DockPanel.SetDock(sw, Dock.Right);
+        DockPanel.SetDock(sw, Dock.Left);
+        sw.Margin = new Thickness(0, 0, Space.M, 0);
         d.Children.Add(sw);
-        var text = new StackPanel { Spacing = Space.XXS, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, Space.L, 0) };
+        var text = new StackPanel { Spacing = Space.XXS, VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(Txt(label, TextSize.Small));
         if (note != null)
         {

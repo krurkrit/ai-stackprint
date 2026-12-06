@@ -55,7 +55,7 @@ internal static class AiFoldersSection
         return new StackPanel
         {
             Spacing = Space.XL,
-            Children = { Section("folder", "AI folders", table), Section("sparkle", $"Commands and agents · {parts.Count}", list) }
+            Children = { Section("folder", "AI folders", table), Section("prompt", $"Commands and agents · {parts.Count}", list) }
         };
     }
 }

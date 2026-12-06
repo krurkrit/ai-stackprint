@@ -64,7 +64,7 @@ internal static partial class Dialogs
             : "These values go over yours; everything else stays as it is. Each file is copied to backups/ first.", TextSize.Small, false, Muted));
         if (plan.Changes.Count > 0)
         {
-            var rows = plan.Changes.Select(c => new TableRow([Txt(c.Part.ToString(), TextSize.Small, false, Muted), Txt(c.What, TextSize.Small, true), Txt(c.Before ?? "–", TextSize.Small, false, Muted), Txt(c.After ?? "–", TextSize.Small)]));
+            var rows = plan.Changes.Select(c => new TableRow([Txt(c.Part.ToString(), TextSize.Small, false, Muted), Txt(Label(c), TextSize.Small, true), Txt(c.Before ?? "–", TextSize.Small, false, Muted), Txt(c.After ?? "–", TextSize.Small)]));
             body.Children.Add(new ScrollViewer
             {
                 MaxHeight = Heights.ViewerS,
@@ -107,6 +107,14 @@ internal static partial class Dialogs
     }
 
     /// <summary>An icon, text that wraps in the space left, then any controls at the end.</summary>
+    /// <summary>A change named as the app words it: "Check for updates", "claude-opus-5-5 · Input price"; apps, projects and usage keep their names.</summary>
+    private static string Label(ImportChange c) => c.Part switch
+    {
+        DataParts.Settings => ImportLabels.Setting(c.What),
+        DataParts.Models => ImportLabels.ModelChange(c.What),
+        _ => c.What
+    };
+
     private static Grid Line(string icon, string key, TextBlock text, params Control[] end)
     {
         var g = new Grid

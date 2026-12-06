@@ -1,0 +1,66 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Apps chart with three axes</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. The Dashboard "Apps" ribbon chart with a third column: apps → kinds → levels, so the Plugins, Skills and Servers
+// tiles (and the new Commands and Agents) live in the one chart. Ribbons keep their kind's color on both sides (colors by count, as built);
+// into a kind they rise from 40 % to full color over the second half; out of a kind they start full and fade to 40 % over the first half, so the color gathers at the kinds. Hover a kind: its ribbons on both sides light up. Not agreed; nothing is built.
+const KINDS = ["Plugins", "Skills", "Commands", "Agents", "Servers"];
+const LEVELS = ["System", "Local", "Project", "User"];
+const CHART = t => t.name === "Light" ? ["#1958BB", "#994403", "#056A3E", "#7C4096", "#BC8302"] : ["#F7791A", "#42ACFF", "#42DC9A", "#C888E3", "#F8C739"];
+// [app, plugins, skills, commands, agents, servers]
+const APPS = [["Claude Code", 14, 84, 31, 12, 9], ["Codex", 3, 41, 0, 0, 6], ["Cursor", 5, 12, 8, 0, 7], ["Gemini CLI", 2, 9, 4, 0, 3], ["Copilot", 1, 6, 0, 3, 2], ["OpenCode", 0, 5, 2, 1, 2], ["Others", 0, 4, 1, 0, 2]];
+// kind → [System, Local, Project, User]
+const SPLIT = [[0, 4, 6, 15], [2, 21, 38, 100], [0, 5, 12, 29], [0, 2, 5, 9], [1, 6, 8, 16]];
+const sum = a => a.reduce((s, n) => s + n, 0);
+const KT = KINDS.map((_, k) => sum(APPS.map(a => a[k + 1])));
+const rankOf = v => v.map((n, i) => v.filter((m, j) => m > n || (m === n && j < i)).length);
+const KR = rankOf(KT);   // the largest kind takes chart color 1
+const LT = LEVELS.map((_, l) => sum(SPLIT.map(s => s[l])));
+const W = 940, XA = 130, XK = 450, XL = 770, NW = 4, GAP = 14, S = 1.25;
+
+function stack(heights, x, total) {
+  let y = (total - sum(heights) - GAP * (heights.length - 1)) / 2;
+  return heights.map(h => { const r = { x, y, h }; y += h + GAP; return r; });
+}
+
+function chart(t, hot) {
+  const col = CHART(t), id = t.name + (hot ?? "n");
+  const ah = APPS.map(a => Math.max(sum(a.slice(1)) * S, 1)), kh = KT.map(n => n * S), lh = LT.map(n => Math.max(n * S, 1));
+  const H = Math.max(...[ah, kh, lh].map(hs => sum(hs) + GAP * (hs.length - 1))) + 16;
+  const A = stack(ah, XA, H), K = stack(kh, XK, H), L = stack(lh, XL, H);
+  const ao = A.map(r => r.y), ki = K.map(r => r.y), ko = K.map(r => r.y), lo = L.map(r => r.y);
+  let defs = "", paths = "", g = 0;
+  const band = (x1, y1, x2, y2, h, c, k, out) => {   // out: leaving a kind, full at the kind and fading toward the level
+    const on = hot == null || hot === k, mx = (x1 + x2) / 2, gid = `${id}g${g++}`;
+    const a = hot == null ? .4 : on ? .9 : .1, b = on ? 1 : .25;
+    defs += `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${out ? x1 : mx}" y1="0" x2="${out ? mx : x2}" y2="0"><stop offset="0" stop-color="${c}" stop-opacity="${out ? b : a}"/><stop offset="1" stop-color="${c}" stop-opacity="${out ? a : b}"/></linearGradient>`;
+    paths += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2} L${x2},${y2 + h} C${mx},${y2 + h} ${mx},${y1 + h} ${x1},${y1 + h}Z" fill="url(#${gid})"/>`;
+  };
+  KINDS.forEach((_, k) => APPS.forEach((a, i) => {   // apps → kinds
+    const n = a[k + 1]; if (!n) return;
+    const h = Math.max(n * S, 1); band(XA + NW, ao[i], XK, ki[k], h, col[KR[k]], k); ao[i] += h; ki[k] += h;
+  }));
+  LEVELS.forEach((_, l) => KINDS.forEach((_, k) => {   // kinds → levels
+    const n = SPLIT[k][l]; if (!n) return;
+    const h = Math.max(n * S, 1); band(XK + NW, ko[k], XL, lo[l], h, col[KR[k]], k, true); ko[k] += h; lo[l] += h;
+  }));
+  const bar = (r, c) => `<rect x="${r.x}" y="${r.y}" width="${NW}" height="${r.h}" rx="1" fill="${c}"/>`;
+  const text = (x, y, s, anchor, bold) => `<text x="${x}" y="${y}" dy=".35em" text-anchor="${anchor}" font-size="12" fill="${t.text}"${bold ? ' font-weight="600"' : ""}>${s}</text>`;
+  const nodes = A.map((r, i) => bar(r, t.line) + text(XA - 8, r.y + r.h / 2, `${APPS[i][0]} · ${sum(APPS[i].slice(1))}`, "end")).join("") +
+    K.map((r, k) => bar(r, col[KR[k]]) +
+      `<rect x="${XK + NW + 6}" y="${r.y + r.h / 2 - 9}" width="${KINDS[k].length * 6.6 + 34}" height="18" rx="4" fill="${t.card}" opacity=".88"/>` +
+      text(XK + NW + 12, r.y + r.h / 2, `${KINDS[k]} · ${KT[k]}`, "start", hot === k)).join("") +
+    L.map((r, l) => bar(r, t.line) + text(XL + NW + 8, r.y + r.h / 2, `${LEVELS[l]} · ${LT[l]}`, "start")).join("");
+  return `<svg width="${W}" height="${H}" style="display:block"><defs>${defs}</defs>${paths}${nodes}</svg>`;
+}
+
+const key = t => KINDS.map((k, i) => `<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:${t.muted}"><i style="width:8px;height:8px;border-radius:4px;background:${CHART(t)[KR[i]]}"></i>${k}</span>`).join("");
+
+function screen(t) {
+  return cap(t, `${t.name} · Dashboard "Apps" with a third axis · sample data`) +
+    card(t, "layers", "Apps", key(t), chart(t, null)) +
+    cap(t, "Apps on the left, kinds in the middle (each kind's total, so the Plugins, Skills and Servers tiles go, and Commands and Agents come in), levels on the right.") +
+    card(t, "layers", "Apps", key(t), chart(t, 1)) +
+    cap(t, "Hover a kind (here Skills): its ribbons on both sides light up, the others dim; a ribbon's tip says “Claude Code → Skills: 84” or “Skills → User: 100”.");
+}
+page(screen, 1040);
+</script></body></html>

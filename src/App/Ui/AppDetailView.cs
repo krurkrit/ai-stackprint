@@ -44,7 +44,23 @@ internal partial class AppDetailView(Ctx x)
     }
 
     public static string LevelLabel(Item i) => i.Level is "Project" or "Local" && i.Project != null ? $"{i.Level} · {Ctx.ProjectName(i.Project)}" : i.Level;
-    public static Control LevelCell(Item i) => Level(i.Level, LevelLabel(i), i.LevelLabel);
+    /// <summary>The level, and under it the project it belongs to (a narrow column would cut "Project · name" to "Project · …").</summary>
+    public static Control LevelCell(Item i)
+    {
+        var level = Level(i.Level, i.Level, i.LevelLabel);
+        if (LevelLabel(i) == i.Level)
+        {
+            return level;
+        }
+
+        var project = Txt(Ctx.ProjectName(i.Project!), TextSize.Caption, false, Muted).With(t =>
+        {
+            t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
+            t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
+            ToolTip.SetTip(t, LevelLabel(i));
+        });
+        return new StackPanel { VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center, Children = { level, project } };
+    }
 
     /// <summary>Where a skill came from: its plugin, the app itself (bundled) or a skills folder.</summary>
     public static string From(Item i) => SkillMatch.From(i);
@@ -65,7 +81,7 @@ internal partial class AppDetailView(Ctx x)
     private StackPanel Header(AppDefinition d, AppInfo? info, string parent)
     {
         var installed = info?.Installed == true;
-        var chips = Row(Chip(d.Category),
+        var chips = Row(Chip(AppsView.Cap(d.Category)),
             installed ? Status("Installed") : Chip("Not found", BorderKey),
             Chip(d.Origin == AppOrigin.Custom ? "Custom app" : "Built-in"));
         var title = new StackPanel
@@ -186,7 +202,7 @@ internal partial class AppDetailView(Ctx x)
             body.Content = Table.Virtual(cols, filter.RowMakers(filter.Apply([.. index.Find(query)], skills), Row, cols.Length, Fill), "No skills match the search or these filters.");
         }
         _skillFill = Fill;
-        var search = _skillSearch = SearchBox("Search skills, or author: keyword: name:").With(b => b.Text = _skillQuery)
+        var search = _skillSearch = SearchBox("Search skills by name, description or author").With(b => b.Text = _skillQuery)
             .OnPause(q =>
             {
                 _skillQuery = q;

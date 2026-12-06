@@ -28,7 +28,7 @@ internal static partial class Theme
     private const string DangerFill = "#96000D";
 
     /// <summary>
-    /// Status colors by formula: fixed hues (danger 27°, warning 80°, success 145° in OKLCH). Text: the most vivid step that reads at 7.1:1 on the card,
+    /// Status colors by formula: fixed hues (danger 27°, warning 80°, success 145° in OKLCH; dark warning 95°, a clear yellow, as dark links and the accent are orange). Text: the most vivid step that reads at 7.1:1 on the card,
     /// the main area, a hovered and a selected row. Marks (icons, bars, dots): 3:1 is enough, so they may be brighter: dark danger is pure red.
     /// Dark danger text is that pure red too, by choice: a strong red cannot reach 7:1 on the dark card, so it reads at 3.7:1 (below AA) and
     /// always comes with an icon or words that say what is wrong.
@@ -36,7 +36,7 @@ internal static partial class Theme
     private sealed record States(string DangerText, string WarningText, string SuccessText, string DangerMark, string WarningMark, string SuccessMark);
 
     private static readonly States _lightStates = new("#9D010E", "#654702", "#025915", "#9D010E", "#B17E00", "#019D2A");
-    private static readonly States _darkStates = new("#FD0105", "#FAB72A", "#58DD64", "#FD0105", "#FAB72A", "#58DD64");
+    private static readonly States _darkStates = new("#FD0105", "#FBD530", "#58DD64", "#FD0105", "#FBD530", "#58DD64");
 
     /// <summary>Swatches offered in Appearance › Colors.</summary>
     public static readonly (string Name, string Hex)[] Swatches =

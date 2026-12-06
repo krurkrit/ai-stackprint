@@ -19,7 +19,7 @@ internal class LibraryView(Ctx x, string kind)
 
     public void Leave() => _browser.Leave();
     public void Select(Item i) => _browser.Select(i);
-    public void Filter(string? app, string? query) => _browser.Filter(app, query);
+    public void Filter(string? app, string? query, string? level = null) => _browser.Filter(app, query, level);
 
     public static bool Holds(string kind, Item i) => i.Kind == kind;
 

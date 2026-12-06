@@ -49,7 +49,7 @@ public sealed class AppsViewTests
     {
         var (w, _) = Open(1400);
         var texts = Ui.Texts(w);
-        Assert.Contains("2", texts);   // the agents installed here
+        Assert.Contains("2 installed", texts);   // the agents installed here, said in words
         Assert.DoesNotContain(texts, t => t.Contains(" of ", StringComparison.Ordinal) && t.Contains("installed", StringComparison.Ordinal));
     }
 

@@ -36,7 +36,7 @@ internal partial class LogsView
         Busy.Into(body, "Reading sessions…", ct => Merged(def, UsageStats.Compute(files, since, ct), since), r =>
         {
             var sessions = (r.Spans ?? []).Where(s => s.End >= since).ToList();
-            var period = Segmented([("7 days", "7"), ("30 days", "30"), ("90 days", "90")], _dotDays.ToString(), v =>
+            var period = Segmented([("90 days", "90"), ("30 days", "30"), ("7 days", "7")], _dotDays.ToString(), v =>
             {
                 _dotDays = int.Parse(v);
                 Fill(body, def);

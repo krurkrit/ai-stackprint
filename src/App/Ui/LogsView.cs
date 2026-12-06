@@ -194,11 +194,17 @@ internal partial class LogsView(Ctx x)
         }
         _viewerHost = new ContentControl
         {
-            Content = loading ? Card(Busy.Loading("Reading log folders…")).With(c => c.MinHeight = Heights.ViewerL) : _viewer.Build(_file, () => x.Go("Logs:" + _app))   // as tall as the viewer: nothing moves when it arrives
+            Content = loading ? Card(Busy.Loading("Reading log folders…")).With(c => c.MinHeight = Heights.ViewerL)   // as tall as the viewer: nothing moves when it arrives
+                : def == null ? Empty("No app found here keeps log files that AI Stackprint can read. Their logs show here once one is installed.")
+                : _files.Count == 0 ? Empty("No log files in the folders above yet. They show here as soon as the app writes one.")
+                : _viewer.Build(_file, () => x.Go("Logs:" + _app))
         };
         right.Children.Add(_viewerHost);
         return right;
     }
+
+    /// <summary>Why there is no log to show (instead of "Select a log file." with nothing to select).</summary>
+    private static Border Empty(string why) => Card(Txt(why, TextSize.Body, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
 
     /// <summary>The title with the App drop-down at the top right (installed apps first); choosing an app opens its logs.</summary>
     private Grid Header(Control head)

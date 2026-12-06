@@ -34,6 +34,6 @@ One chart that shows, at a glance, how many plugins, skills, commands, agents an
 3. **Polish (optional)**: a Level switch on the card (All, System, Local, Project, User) that recounts the ribbons; keyboard focus on ribbons (Tab, Enter opens the list).
 
 ## Open questions
-- ~~Replace "Plugins by app" and "Skills by app", or keep them?~~ Decided 2026-12-04: keep both; "Apps" is added above them.
+- ~~Replace "Plugins by app" and "Skills by app", or keep them?~~ Decided 2026-12-04: keep both; "Apps" is added above them. 2026-12-05: "Plugins by app" removed.
 - ~~Count hooks too (a sixth kind)?~~ Decided: no; the chart keeps to what the list pages call items (`decisions.md` › Dashboard).
 - ~~App logos on the nodes?~~ Decided: names only.

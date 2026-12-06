@@ -80,7 +80,7 @@ public sealed partial class ScreenshotTests
 
             var plan = new ImportPlan([], false,
                 [new(DataParts.Settings, "theme", "System", "Dark"), new(DataParts.Models, "claude-opus-5-5 · price.input", "4", "5")],
-                ["/gone/demo"], ["Settings: checkUpdates is not imported (network calls stay as they are here)."]);
+                ["/gone/demo"], ["Settings: Check for updates is not imported (network calls stay as they are here)."]);
             var import = Dialogs.ImportPreview(plan, _ => { });
             import.Show();
             Settle();

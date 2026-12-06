@@ -2,6 +2,7 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 using AiStackprint.Services;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 
@@ -19,6 +20,7 @@ internal partial class AppsView(Ctx x)
     private string _q = "";
     private TextBox _search = SearchBox("Search apps");
     private ContentControl _table = new();
+    private StackPanel _all = new();
     /// <summary>The page was left: new controls for the next visit, so nothing here keeps the old page in memory (see <see cref="ItemBrowser.Leave"/>).</summary>
     public void Leave()
     {
@@ -32,7 +34,26 @@ internal partial class AppsView(Ctx x)
     {
         _search.TextChanged -= OnSearch;
         _search.TextChanged += OnSearch;
-        var bar = Bar().Build(_search);
+        // Expand all / Collapse all at the end of the tool bar, while the table is grouped (over the table they left an empty band above it)
+        _all = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = Space.XS,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(Space.S, 0, 0, 0)
+        };
+        _all.Children.Add(IconBtn("chevron_down", "Expand all", () =>
+        {
+            _collapsed.Clear();
+            Fill();
+        }));
+        _all.Children.Add(IconBtn("chevron_up", "Collapse all", () =>
+        {
+            _collapsed.UnionWith(Keys(x.ShownApps));
+            Fill();
+        }));
+        DockPanel.SetDock(_all, Dock.Right);
+        var bar = new DockPanel { Children = { _all, Bar().Build(_search) } };
         Fill();
         var head = Head();
         var btns = Row(Btn("Open apps.json", () => PathUtil.OpenFolder(Path.GetDirectoryName(AppCatalog.UserFile)!), false, "document_edit"),
@@ -84,29 +105,8 @@ internal partial class AppsView(Ctx x)
         var upd = ShowUpdates;   // the Update column, while the check has seen an app
         var cols = new[] { Cols.Name("App"), Cols.Type("Category", HeaderHelp.Categories), Cols.Status() }.Concat(upd ? [new Col("Version", "0.8*", Min: 110)] : []).Concat(counts.Select(c => Cols.Count(c.Head))).ToArray();
         var table = Table.Scrollable(Table.Build(cols, Rows(apps, counts, cols.Length, upd), "No apps match. Clear the search or filters."), Table.MinWidth(cols));
-        // Expand all / Collapse all: icon buttons over the top right of the table, while it is grouped
-        var all = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            Spacing = Space.XS,
-            IsVisible = _group.Count > 0
-        };
-        all.Children.Add(IconBtn("chevron_down", "Expand all", () =>
-        {
-            _collapsed.Clear();
-            Fill();
-        }));
-        all.Children.Add(IconBtn("chevron_up", "Collapse all", () =>
-        {
-            _collapsed.UnionWith(Keys(x.ShownApps));
-            Fill();
-        }));
-        _table.Content = new StackPanel
-        {
-            Spacing = Space.XS,
-            Children = { all, table }
-        };
+        _all.IsVisible = _group.Count > 0;
+        _table.Content = table;
     }
 
     /// <summary>The count columns: their heading and how many of that kind an app has.</summary>
@@ -139,7 +139,7 @@ internal partial class AppsView(Ctx x)
             var cells = new Control[cols];
             cells[0] = W.Row(Motion.Chevron(Icon("chevron_down", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, Muted), "apps:" + key, open),
                 ByCat ? Icon(Icons.ForCategory(first.Category), IconSize.S) : new Panel(), Title(name, TextSize.Body),
-                Txt(ByStat ? $"{g.Count()}" : $"{g.Count(a => a.Installed)}", TextSize.Small, false, Muted));   // how many are here, not how many the app could know
+                Txt(ByStat ? $"{g.Count()}" : $"{g.Count(a => a.Installed)} installed", TextSize.Small, false, Muted));   // how many are here, not how many the app could know; said, so "0" above a Not found row reads right
             Grid.SetColumnSpan(cells[0], cols);   // the group title runs across the table
             for (var c = 1; c < cols; c++)
             {
@@ -169,7 +169,10 @@ internal partial class AppsView(Ctx x)
 
     private static TextBlock Shown(int n, bool installed) => Txt(n == 0 && !installed ? "-" : n.ToString(), TextSize.Body, false, n == 0 ? Muted : Text);   // a zero is quiet, so the numbers that are there stand out
 
-    public static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
+    /// <summary>A category as a name: "agent" → "Agent"; short words that are abbreviations in capitals ("cli" → "CLI", "ide" → "IDE").</summary>
+    public static string Cap(string s) => s.Length == 0 ? s : _upper.Contains(s) ? s.ToUpperInvariant() : char.ToUpperInvariant(s[0]) + s[1..];
+
+    private static readonly HashSet<string> _upper = new(["cli", "ide", "api", "sdk", "mcp", "lsp"], StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Category as a filter label: "Agents", "Editors"; names without a plural stay as they are.</summary>
     internal static string Plural(string c) => c switch { "shared" or "custom" => Cap(c), "chat" => "Chat apps", _ => Cap(c) + "s" };

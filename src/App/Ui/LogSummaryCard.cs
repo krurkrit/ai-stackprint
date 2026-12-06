@@ -24,13 +24,13 @@ internal class LogSummaryCard
     {
         _files = files;
         var range = new ContentControl();
-        void Pills() => range.Content = W.Pills([("7 days", "7"), ("30 days", "30"), ("All", "0")], Days.ToString(), v =>
+        void Switch() => range.Content = W.Segmented([("All", "0"), ("30 days", "30"), ("7 days", "7")], Days.ToString(), v =>   // biggest first, like every period switch
         {
             Days = int.Parse(v);
-            Pills();
+            Switch();
             Refresh();
         });
-        Pills();
+        Switch();
         Refresh();
         return Section("data_pie", "Summary", _body.Free(), range);
     }

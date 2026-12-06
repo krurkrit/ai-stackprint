@@ -4,6 +4,7 @@
 using AiStackprint.Services;
 
 using Avalonia.Controls;
+using Avalonia.Layout;
 
 using static AiStackprint.Ui.W;
 
@@ -13,7 +14,7 @@ internal static partial class DashboardView
 {
     /// <summary>
     /// "Apps": which app has how many plugins, skills, commands, agents and servers (<see cref="AppToolkit"/> drawn by <see cref="FlowChart"/>).
-    /// Null when there is nothing to show, so the page has no empty card.
+    /// Drawn on the page without a card or title, the legend above it on the right. Null when there is nothing to show.
     /// </summary>
     internal static Control? AppToolkits(Ctx x)
     {
@@ -23,10 +24,48 @@ internal static partial class DashboardView
             return null;
         }
 
-        var key = flow.Kinds.Select(k => (Control)DotText(k.Name, FlowChart.KindKey(k.Id!))).ToArray();   // the legend, top right
-        var chart = new FlowChart(flow, r => Open(x, flow, r)) { Margin = new Avalonia.Thickness(0, Space.XXL - Space.L, 0, 0) };   // as far below the header as it is above the card's edge
+        var colors = FlowChart.KindKeys(flow);
+        var kinds = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, ItemSpacing = Space.M, LineSpacing = Space.XS };
+        kinds.Children.AddRange(flow.Kinds.Select((k, i) => (Control)DotText(k.Name, colors[i])));
+        // The right column is the levels; a second line says so, with the ⓘ that explains them, so "User" is not read as a person
+        var levels = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Children =
+            {
+                Txt("Level", TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center),
+                Levels.InfoButton().With(i =>
+                {
+                    i.Padding = new Avalonia.Thickness(Space.XXS, 0);   // as snug as the text around it: "Level ⓘ: User"
+                    i.MinWidth = 0;
+                    i.MinHeight = 0;
+                    i.VerticalAlignment = VerticalAlignment.Center;
+                }),
+                Txt(": " + string.Join(", ", flow.Levels.Select(l => l.Name)), TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center),
+            }
+        };
+        var key = new StackPanel { Spacing = Space.XXS, HorizontalAlignment = HorizontalAlignment.Right, Children = { kinds, levels } };   // the legend, top right
+        var chart = new FlowChart(flow, r => Open(x, flow, r), p => Open(x, p.Kind, p.Level), k => Open(x, k, null));
         chart.Enter("toolkit:" + string.Join(",", flow.Ribbons.Select(r => $"{r.AppIndex}{r.Kind}{r.Count}")));   // sweeps in app by app, the numbers count up
-        return Section("apps", "Apps", chart, key);
+        return new StackPanel { Spacing = Space.L, Children = { key, chart } };   // on the page itself, no card: the chart takes the page's whole width
+    }
+
+    /// <summary>A kind opens its list, a kind-to-level ribbon the list at that <paramref name="level"/>; servers open the Servers page.</summary>
+    internal static void Open(Ctx x, string kind, string? level)
+    {
+        if (kind == "Server")
+        {
+            x.Go("Mcp");
+        }
+        else if (level != null)
+        {
+            x.BrowseLevel(kind, level);
+        }
+        else
+        {
+            x.Browse(kind, null, null);
+        }
     }
 
     /// <summary>A ribbon opens the list of its kind for its app; the "Others" ribbons and the servers open the whole list.</summary>

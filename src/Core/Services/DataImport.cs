@@ -55,7 +55,7 @@ public static partial class DataImport
             {
                 if (Consents.Contains(k))
                 {
-                    notes.Add($"Settings: {k} is not imported (network calls stay as they are here; turn them on in Settings).");
+                    notes.Add($"Settings: {ImportLabels.Setting(k)} is not imported (network calls stay as they are here; turn them on in Settings).");
                 }
                 else if (!Same(current[k], value))
                 {

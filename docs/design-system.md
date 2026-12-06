@@ -77,6 +77,7 @@ Weights come from Appearance (`W.Body`, `W.Emphasis`, `W.Heading`); never set a 
 |---|---|---|
 | `Sizes.Dot` | 8 | legend and status dots |
 | `Sizes.Bar` / `BarThin` | 10 / 8 | bar charts / progress bars in dense rows |
+| `Sizes.RibbonNode` | 4 | the node bars of the Apps ribbon chart |
 | `Sizes.IconTile` | 32 | tinted square behind a card icon (glyph is `TileGlyph` of it) |
 | `Sizes.LogoS` / `LogoM` / `LogoL` / `LogoXL` | 24 / 28 / 32 / 56 | app logos: charts, tables, headers, page titles |
 | `Sizes.CompactControl` | 24 | pills, toolbar buttons (Fluent small control) |
@@ -127,12 +128,12 @@ Fixed in both themes: the accent (light `#1450A0`, dark `#FD7E14`) and the card 
 | Hover / selected / text selection | text 5% / accent 8% / `#1450A0` 16% | text 6% / accent 10% / `#74A8F4` 10% | the strongest tints that keep muted text at 7.1:1 |
 | Danger fill (white text) | `#96000D` | `#96000D` | 7.1:1 at rest; hover and pressed only darker |
 
-**Status: text and mark are two keys.** Text (`ErrorKey`, `WarningKey`, `SuccessKey`, `SuccessText`) reads at 7.1:1; marks (`ErrorMark`, `WarningMark`, `SuccessMark`: icons, bars, dots, chips' dots, borders) need only 3:1 (WCAG 1.4.11), so they can be more vivid. Hues are fixed in OKLCH (danger 27°, warning 80°, success 145°) and no chart uses them.
+**Status: text and mark are two keys.** Text (`ErrorKey`, `WarningKey`, `SuccessKey`, `SuccessText`) reads at 7.1:1; marks (`ErrorMark`, `WarningMark`, `SuccessMark`: icons, bars, dots, chips' dots, borders) need only 3:1 (WCAG 1.4.11), so they can be more vivid. Hues are fixed in OKLCH (danger 27°, warning 80°, success 145°) and no chart uses them. Dark warning is 95°, a clear yellow: at 80° it read like the dark theme's orange accent and links (2026-12-06).
 
 | | Light text | Light mark | Dark text | Dark mark |
 |---|---|---|---|---|
 | Danger | `#9D010E` | `#9D010E` | `#FD0105` | `#FD0105` |
-| Warning | `#654702` | `#B17E00` | `#FAB72A` | `#FAB72A` |
+| Warning | `#654702` | `#B17E00` | `#FBD530` | `#FBD530` |
 | Success | `#025915` | `#019D2A` | `#58DD64` | `#58DD64` |
 
 Danger text and mark are one color in each theme. A strong red cannot reach 7:1 on the dark card, so dark danger text is the one exception to AAA: pure red at 3.7:1, chosen to look like danger; it always comes with an icon or words that say what is wrong.
@@ -147,7 +148,7 @@ Danger text and mark are one color in each theme. A strong red cannot reach 7:1 
 Rules:
 - Slot N is series N, in order; never reordered or cycled.
 - A breakdown is colored by rank (`W.RankKeys`): the largest gets slot 1, the next slot 2, and so on, so the palette is always used in order; a new period or filter can repaint it:
-  - every Dashboard chart: apps by category, the Plugins, Skills and Servers tiles (levels too), plugins and skills by app (by level), and skills or plugins per author (only the Health tile's warnings keep the warning mark);
+  - every Dashboard chart: apps by category, the "Apps" chart's kinds, skills by app (by level), and skills or plugins per author;
   - the Usage page's apps (most tokens first) and an app's token types (In/Out/Write/Read, most in the period first).
 - Some series keep a fixed slot, because the color names the thing everywhere:
   - levels System, Local, Project, User: slots 1–4, as on the level chips (the user may override them), except on the Dashboard, which ranks them;

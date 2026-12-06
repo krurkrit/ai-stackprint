@@ -192,7 +192,7 @@ internal partial class ModelsView
                 Height = Sizes.Dot,
                 CornerRadius = new CornerRadius(Radius.Pill)
             }.Themed(Border.BackgroundProperty, ChartKey(i + 1));
-            legend.Children.Add(Row(dot, Txt(models[i].Key, TextSize.Body, true), Txt(models[i].Provider, TextSize.Small, false, Muted)));
+            legend.Children.Add(Row(dot, Txt(models[i].Key, TextSize.Body, true), Txt(ProviderName(models[i].Provider), TextSize.Small, false, Muted)));
         }
 
         legend.Children.Add(Txt("Each axis runs from the worst (0%) to the best (100%) of all models: the biggest size or the lowest price is best (100% on a price is only for free). The scale is logarithmic. Hover a corner for the real value.", TextSize.Caption, false, Muted)

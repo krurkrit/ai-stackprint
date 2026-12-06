@@ -140,6 +140,13 @@ internal partial class MainWindow
         Go(kind);
     }
 
+    /// <summary>A kind's page showing only the items at one level.</summary>
+    private void BrowseLevel(string kind, string level)
+    {
+        Library(kind).Filter(null, null, level);
+        Go(kind);
+    }
+
     private void OpenSession(string appId, string path)
     {
         _logs.Select(appId, path);
@@ -201,8 +208,7 @@ internal partial class MainWindow
         nav.Children.Add(Go("data_pie", "Usage", "Usage"));
         nav.Children.Add(Go("brain_circuit", "Models", "Models"));
         nav.Children.Add(Go("document_text", "Logs", "Logs"));
-        var warnings = _s.HealthReady ? _s.AllHealth.Count(h => h.Finding.Warning) : 0;   // no count until the projects are checked: it would be too low
-        nav.Children.Add(Go("stethoscope", warnings > 0 && _navOpen ? $"Health · {warnings}" : "Health", "Health"));
+        nav.Children.Add(Go("stethoscope", "Health", "Health"));
         nav.Children.Add(Section("PROJECTS"));
         foreach (var p in _s.Projects)
         {

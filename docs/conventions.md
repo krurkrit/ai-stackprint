@@ -10,7 +10,7 @@ Short, checkable rules the user has asked for. Follow them in any new list, card
 | Routes (`MainWindow.Go`) | `Dashboard`, `Apps`, `Plugin`, `Skill`, `Part`, `Mcp`, `Hooks`, `Permissions`, `Usage`, `Models`, `Logs`, `Health`, `Settings`, `App:<id>`, `Project:<path>` |
 | Pair order | "Plugins and skills" (cards, charts, text). Never "Skills and plugins" |
 | Servers | MCP and LSP together; the Type filter says MCP / LSP |
-| Dashboard Health tile and menu icon | `stethoscope`; Usage = `data_pie`; Usage limits = `top_speed`; Tray = `tray`; Commands = `prompt`; Agents = `bot` |
+| Health menu icon | `stethoscope`; Usage = `data_pie`; Usage limits = `top_speed`; Tray = `tray`; Commands = `prompt`; Agents = `bot` |
 | Capital letters | "Plugins and skills by author" |
 
 ## Lists (tables)
@@ -27,7 +27,12 @@ Build every list with `Table.Build(cols, rows)`; make columns with `Cols` (`Tabl
 ## Cards and pages
 
 - A card with a title uses `W.Section(icon, title, body)`; a page is `Page(...)` with `H1` first.
-- Page order on the Dashboard: tiles, usage strip, then the left column Plugins by app → What plugins add → Skills by app, right column by author and recent changes.
+- A period switch is a `W.Segmented`, biggest first ("All" or 90 days, then 30, then 7 days), on every page (2026-12-06: the Logs summary had pills 7 / 30 / All and "Every session" 7 / 30 / 90).
+- An empty card says why it is empty and what would fill it (the Dashboard's Usage when no app found shows limits, Logs with no app or no log file), never a blank space or "Select …" with nothing to select.
+- Names as people write them: categories capitalized, abbreviations in capitals ("CLI", "IDE"; `AppsView.Cap`), providers as their company writes them ("OpenAI", "xAI", "DeepSeek"; `ModelsView.ProviderName`), chips and tags capitalized ("Default"). A search box says what it searches in words ("Search name, description or author"); the field syntax is behind its ⓘ.
+- A column that is empty for every row is left out (the Note column of Servers and Hooks; decided over all rows, so it stays put while filtering). An Apps group heading says what its number counts ("Agents 3 installed").
+- Settings switches sit before their label, on the left, everywhere (`TraySettings.Switch` too). A page's long explanation is one line plus an ⓘ with the details (Health).
+- Page order on the Dashboard: the "Apps" chart (on the page itself, no card or title, the legend above it on the right; 2026-12-06), then Apps by category beside Usage, then the left column What plugins add → Skills by app ("Plugins by app" was dropped 2026-12-05: the "Apps" chart shows it), right column by author and recent changes.
 - Every API call or long operation shows `Busy`; a refresh keeps old data with a small spinner.
 
 ## Code style that reviews check

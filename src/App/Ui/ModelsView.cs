@@ -63,7 +63,7 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
             _query = "";
             _box?.Text = "";
         });
-        _bar.Add("Provider", _offProviders, r => [r.Provider], order: vs => vs.OrderByDescending(v => _rows.Count(r => r.Provider == v)).ThenBy(v => v, StringComparer.Ordinal));
+        _bar.Add("Provider", _offProviders, r => [r.Provider], ProviderName, order: vs => vs.OrderByDescending(v => _rows.Count(r => r.Provider == v)).ThenBy(v => v, StringComparer.Ordinal));
         _bar.Add("Changes", _offChanges, r => [r.Added ? "Added by you" : r.Changed.Count > 0 ? "Changed by you" : "Model data"],
             order: vs => vs.OrderBy(v => v switch { "Model data" => 0, "Changed by you" => 1, _ => 2 }));
         return _bar;
@@ -163,7 +163,7 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
         var rows = shown.Select(r => (Func<TableRow>)(() => new TableRow(
         [
             r.Added ? Row(Txt(r.Key, TextSize.Body, true), Chip("Yours")) : Txt(r.Key, TextSize.Body, true),
-            Txt(r.Provider, TextSize.Small, false, Muted),
+            Txt(ProviderName(r.Provider), TextSize.Small, false, Muted),
             .. ModelCatalog.Fields.Where(f => f != "price.cacheWrite1h").Select(f => Value(r, f)),
             Row(IconBtn("data_pie", "Compare with other models", () => Compare(r)), IconBtn("edit", "Edit", () => Edit(r, null)), r.Added || r.Changed.Count > 0
                 ? IconBtn(r.Added ? "delete" : "arrow_reset", r.Added ? "Remove this model" : "Reset to the model data", () => Reset(r))
@@ -230,4 +230,14 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
             x.Refresh();
         }
     }
+
+    /// <summary>A provider as its company writes it ("openai" → "OpenAI"); the model data keeps lower-case ids.</summary>
+    internal static string ProviderName(string id) => id.ToLowerInvariant() switch
+    {
+        "openai" => "OpenAI",
+        "xai" => "xAI",
+        "deepseek" => "DeepSeek",
+        "" => id,
+        _ => char.ToUpperInvariant(id[0]) + id[1..]
+    };
 }

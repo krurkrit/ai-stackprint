@@ -13,28 +13,30 @@ using Avalonia.Media;
 namespace AiStackprint.Ui;
 
 /// <summary>
-/// The "Apps" chart (<see cref="AppToolkit"/>): an app on the left per node, a kind on the right per node, and between them a ribbon
-/// per app and kind whose width is the count. A ribbon under the pointer comes to full color, the others dim, and a tip says what it is;
-/// a click opens the list of that kind for that app.
+/// The "Apps" chart (<see cref="AppToolkit"/>): apps on the left, kinds in the middle, levels on the right; a ribbon per app and kind and per kind
+/// and level, as wide as its count. A ribbon under the pointer comes to full color, the others dim, and a tip says what it is; over a kind, all its
+/// ribbons light up. A click opens the list of that kind, for that app or at that level.
 /// </summary>
 internal sealed partial class FlowChart : Control
 {
-    private const double NodeWidth = Sizes.Bar, Rest = 0.40, Dim = 0.10, Hot = 0.9, MinBand = 1;
+    private const double NodeWidth = Sizes.RibbonNode, Rest = 0.40, Dim = 0.10, Hot = 0.9, MinBand = 1;
 
     private readonly AppToolkit _flow;
     private readonly Action<ToolkitRibbon> _open;
+    private readonly Action<ToolkitPlace>? _openPlace;
+    private readonly Action<string>? _openKind;
     private Layout? _layout;
     private double _layoutWidth;
-    private int _hot = -1;
+    private int _hot = -1;       // the ribbon in front (apps to kinds first, then kinds to levels), or -1
+    private int _hotKind = -1;   // the kind under the pointer, or -1
     private double _time = 1;   // the entrance, 0 to 1: ribbons sweep in app by app while the numbers count up; 1 = drawn complete
 
-    /// <summary>Where everything is for one width: the node bars, and a ribbon's outline and its two ends.</summary>
-    private sealed record Layout(double Height, List<Rect> Apps, List<Rect> Kinds, List<(Geometry Shape, int Kind)> Bands);
-
-    public FlowChart(AppToolkit flow, Action<ToolkitRibbon> open)
+    public FlowChart(AppToolkit flow, Action<ToolkitRibbon> open, Action<ToolkitPlace>? openPlace = null, Action<string>? openKind = null)
     {
         _flow = flow;
         _open = open;
+        _openPlace = openPlace;
+        _openKind = openKind;
         ClipToBounds = false;
         Focusable = true;
         ActualThemeVariantChanged += (_, _) => InvalidateVisual();
@@ -65,6 +67,22 @@ internal sealed partial class FlowChart : Control
     /// <summary>The ribbon's text: "Claude Code → Skills: 84".</summary>
     internal static string Tip(AppToolkit flow, ToolkitRibbon r) => $"{flow.Apps[r.AppIndex].Name} → {AppToolkit.KindName(r.Kind)}: {r.Count.ToString("N0", CultureInfo.CurrentCulture)}";
 
+    /// <summary>A kind-to-level ribbon's text: "Skills → User: 100".</summary>
+    internal static string Tip(ToolkitPlace p) => $"{AppToolkit.KindName(p.Kind)} → {p.Level}: {p.Count.ToString("N0", CultureInfo.CurrentCulture)}";
+
+    /// <summary>The text of ribbon <paramref name="n"/> of both sets, or of kind <paramref name="kind"/>: "Skills: 161 · User 100, Project 38".</summary>
+    private string TipOf(int n, int kind)
+    {
+        if (n >= 0)
+        {
+            return n < _flow.Ribbons.Count ? Tip(_flow, _flow.Ribbons[n]) : Tip(_flow.Places[n - _flow.Ribbons.Count]);
+        }
+
+        var k = _flow.Kinds[kind];
+        var places = _flow.Places.Where(p => p.Kind == k.Id).OrderByDescending(p => p.Count).Select(p => $"{p.Level} {p.Count.ToString("N0", CultureInfo.CurrentCulture)}");
+        return $"{k.Name}: {k.Count.ToString("N0", CultureInfo.CurrentCulture)} · {string.Join(", ", places)}";
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
         var w = double.IsInfinity(availableSize.Width) ? Widths.Legend * 3 : availableSize.Width;
@@ -81,17 +99,37 @@ internal sealed partial class FlowChart : Control
     {
         base.OnPointerMoved(e);
         var p = e.GetPosition(this);
-        var hot = IndexAt(p);
-        if (hot != _hot)
+        var layout = Build(Bounds.Width);
+        var kind = layout.Kinds.Select((r, i) => r.Union(layout.KindLabels[i])).ToList().FindIndex(r => r.Contains(p));
+        var hot = kind >= 0 ? -1 : IndexAt(p);
+        if (hot != _hot || kind != _hotKind)
         {
             _hot = hot;
-            ToolTip.SetTip(this, hot < 0 ? null : Tip(_flow, _flow.Ribbons[hot]));
-            Cursor = hot < 0 ? null : W.Hand;
+            _hotKind = kind;
+            ToolTip.SetTip(this, hot < 0 && kind < 0 ? null : TipOf(hot, kind));
+            Cursor = hot < 0 && kind < 0 ? null : W.Hand;
             InvalidateVisual();
         }
     }
 
     private int IndexAt(Point p) => Build(Bounds.Width).Bands.FindLastIndex(b => b.Shape.FillContains(p));
+
+    /// <summary>Opens what ribbon <paramref name="n"/> of both sets, or kind <paramref name="kind"/>, stands for.</summary>
+    private void Open(int n, int kind)
+    {
+        if (n >= 0 && n < _flow.Ribbons.Count)
+        {
+            _open(_flow.Ribbons[n]);
+        }
+        else if (n >= 0)
+        {
+            _openPlace?.Invoke(_flow.Places[n - _flow.Ribbons.Count]);
+        }
+        else if (kind >= 0)
+        {
+            _openKind?.Invoke(_flow.Kinds[kind].Id!);
+        }
+    }
 
     /// <summary>The ribbon at a point of the chart, or null.</summary>
     internal ToolkitRibbon? RibbonAt(Point p) => IndexAt(p) is var i and >= 0 ? _flow.Ribbons[i] : null;
@@ -103,7 +141,7 @@ internal sealed partial class FlowChart : Control
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        var n = _flow.Ribbons.Count;
+        var n = _flow.Ribbons.Count + _flow.Places.Count;
         var next = e.Key switch
         {
             Key.Down or Key.Right => _hot < 0 ? 0 : (_hot + 1) % n,
@@ -118,16 +156,17 @@ internal sealed partial class FlowChart : Control
         }
         else if (e.Key is Key.Enter or Key.Space && _hot >= 0)
         {
-            _open(_flow.Ribbons[_hot]);
+            Open(_hot, -1);
             e.Handled = true;
         }
     }
 
-    /// <summary>The ribbon in front (by key or pointer), or -1: it comes to full color and its tip shows.</summary>
+    /// <summary>The ribbon in front (by key or pointer; apps to kinds first, then kinds to levels), or -1: it comes to full color and its tip shows.</summary>
     internal void Focus(int index)
     {
         _hot = index;
-        ToolTip.SetTip(this, index < 0 ? null : Tip(_flow, _flow.Ribbons[index]));
+        _hotKind = -1;
+        ToolTip.SetTip(this, index < 0 ? null : TipOf(index, -1));
         InvalidateVisual();
     }
 
@@ -141,6 +180,7 @@ internal sealed partial class FlowChart : Control
     {
         base.OnPointerExited(e);
         _hot = -1;
+        _hotKind = -1;
         ToolTip.SetTip(this, null);
         Cursor = null;
         InvalidateVisual();
@@ -149,18 +189,15 @@ internal sealed partial class FlowChart : Control
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        if (_hot >= 0)
-        {
-            _open(_flow.Ribbons[_hot]);
-        }
+        Open(_hot, _hotKind);
     }
 
-    /// <summary>The colour key of a kind: its place in <see cref="AppToolkit.KindKeys"/>, so a kind keeps its colour whatever its size.</summary>
-    internal static string KindKey(string kind) => W.ChartKey(Array.IndexOf(AppToolkit.KindKeys, kind) + 1);
+    /// <summary>The colour keys of the kinds, in the order of <see cref="AppToolkit.Kinds"/>, by count: the largest kind takes chart colour 1, the next 2, and so on.</summary>
+    internal static string[] KindKeys(AppToolkit flow) => W.RankKeys([.. flow.Kinds.Select(k => (double)k.Count)]);
 
     private IBrush Brush(string key) => this.TryFindResource(key, ActualThemeVariant, out var b) && b is IBrush brush ? brush : Brushes.Gray;
 
-    private FormattedText Text(string s, string key) =>
-        new(s, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(Ui.Theme.Font, FontStyle.Normal, W.Body), W.Size(TextSize.Caption), Brush(key));
+    private FormattedText Text(string s, string key, bool strong = false) =>
+        new(s, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(Ui.Theme.Font, FontStyle.Normal, strong ? W.Emphasis : W.Body), W.Size(TextSize.Caption), Brush(key));
 
 }

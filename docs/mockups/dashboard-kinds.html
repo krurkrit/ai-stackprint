@@ -1,0 +1,48 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Dashboard kinds card</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. The Dashboard's Plugins, Skills and Servers tiles merged into one "Kinds" card, with Commands and Agents added:
+// a row per kind (icon, name, count, a bar stacked by level, as long as its count). Levels take chart colors by rank, as on the other
+// dashboard charts; the legend is in the header once. A row opens that kind's list (Servers: the Servers page). Not agreed; nothing is built.
+const CHART = t => t.name === "Light" ? ["#1958BB", "#994403", "#056A3E", "#7C4096"] : ["#F7791A", "#42ACFF", "#42DC9A", "#C888E3"];
+const LEVELS = ["System", "Local", "Project", "User"];
+// [kind, icon, System, Local, Project, User]
+const KINDS = [["Plugins", "puzzle", 0, 4, 6, 15], ["Skills", "sparkle", 2, 21, 38, 100], ["Commands", "term", 0, 5, 12, 29], ["Agents", "bot", 0, 2, 5, 9], ["Servers", "cpu", 1, 6, 8, 16]];
+const sum = a => a.reduce((s, n) => s + n, 0);
+const byLevel = LEVELS.map((_, l) => sum(KINDS.map(k => k[l + 2])));
+const rank = byLevel.map((n, i) => byLevel.filter((m, j) => m > n || (m === n && j < i)).length);   // 0 = the most items
+const max = Math.max(...KINDS.map(k => sum(k.slice(2))));
+
+const legend = t => LEVELS.map((l, i) =>
+  `<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:${t.muted}"><i style="width:8px;height:8px;border-radius:4px;background:${CHART(t)[rank[i]]}"></i>${l}</span>`).join("");
+
+function row(t, k, hot) {
+  const n = sum(k.slice(2)), w = n / max * 100;
+  const segs = LEVELS.map((_, l) => k[l + 2] ? `<i style="flex:${k[l + 2]};background:${CHART(t)[rank[l]]}"></i>` : "").join("");
+  return `<div style="display:grid;grid-template-columns:24px 92px 44px 1fr;align-items:center;gap:10px;padding:7px 8px;margin:0 -8px;border-radius:6px;${hot ? `background:${t.soft}` : ""}">
+    <span style="color:${t.muted};display:flex">${ic(k[1], 16)}</span><span>${k[0]}</span>
+    <span style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600">${n}</span>
+    <span style="display:flex;gap:2px;height:10px;width:${w}%;border-radius:2px;overflow:hidden">${segs}</span></div>`;
+}
+
+const kinds = (t, hot) => card(t, "layers", "Kinds", legend(t),
+  `<div style="display:flex;flex-direction:column;gap:2px">${KINDS.map((k, i) => row(t, k, i === hot)).join("")}</div>`);
+
+// The top row as it is today on the left ("Apps by category", 2 x 2), the new card on the right in the place of the four tiles
+const category = t => card(t, "layers", "Apps by category", "",
+  `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${[["Agents", 6], ["Editors", 3], ["Chat", 2], ["Other", 1]].map(([c, n]) =>
+    `<div style="border:1px solid ${t.line};border-radius:8px;padding:10px 12px"><div class="sm" style="color:${t.muted}">${c}</div><div style="font-size:24px;font-weight:600">${n}</div></div>`).join("")}</div>`);
+
+const health = t => card(t, "heart", "Health", "",
+  `<div style="font-size:28px;font-weight:600;text-align:right">7</div>
+   <div style="display:flex;gap:2px;height:10px;margin:8px 0"><i style="flex:7;background:${t.warnI}"></i><i style="flex:41;background:${CHART(t)[0]}"></i></div>
+   <div class="sm" style="color:${t.muted}">Warnings 7 · Guidelines 41</div>`);
+
+function screen(t) {
+  return cap(t, `${t.name} · Dashboard top row · sample data`) +
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">${category(t)}${kinds(t, -1)}</div>` +
+    cap(t, "Hover a row: it gets the hover fill and a tip with its numbers by level (“Skills: User 100, Project 38, Local 21, System 2”); click opens that kind's list.") +
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">${kinds(t, 1)}${health(t)}</div>` +
+    cap(t, "Health moves down beside “Recent” (here beside the hovered card). Skills' “who can start it” split stays on the Skills page; the big numbers become the counts in the rows.");
+}
+page(screen, 1000);
+</script></body></html>

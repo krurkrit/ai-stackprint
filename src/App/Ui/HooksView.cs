@@ -74,6 +74,7 @@ internal class HooksView(Ctx x)
         var searched = x.S.Hooks.Where(h => words.All(w => Text(h).Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
         var shown = Bar().Apply(searched, x.S.Hooks)
             .OrderBy(h => h.EventLabel, StringComparer.OrdinalIgnoreCase).ThenBy(AppName, StringComparer.OrdinalIgnoreCase).ThenBy(h => Levels.Rank(h.Level)).ToList();
+        var notes = x.S.Hooks.Any(i => !string.IsNullOrEmpty(i.Note));   // no Note column when no row has one (decided over all rows, so it stays put while filtering)
         var rows = shown.Select(h => new TableRow(
         [
             Txt(h.EventLabel, TextSize.Body, true),
@@ -86,12 +87,12 @@ internal class HooksView(Ctx x)
                 t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
                 ToolTip.SetTip(t, t.Text);
             }),
-            Txt(h.Note ?? "", TextSize.Caption, false, h.Warn ? WarningKey : Muted),
+            .. (notes ? [Txt(h.Note ?? "", TextSize.Caption, false, h.Warn ? WarningKey : Muted)] : Array.Empty<Control>()),
             SourceCell.For(x, h.Plugin, h.Apps.FirstOrDefault() ?? "", h.File),
             IconBtn("open", "Open file", () => PathUtil.OpenFile(h.File))
         ]));
         _table.Content = TableSurface(Table.Build([Cols.Name("Event") with { HelpOpen = () => _ = Dialogs.HookEvents(x.Owner, x.S.Hooks) },Cols.App(), Cols.Level(), Cols.Type("Matcher"),
-            new Col("Runs", "2.4*"), new Col("Note", "1.5*"), new Col("Source", "2*"), Cols.Action()], rows,
+            new Col("Runs", "2.4*"), .. (notes ? [new Col("Note", "1.5*")] : Array.Empty<Col>()), new Col("Source", "2*"), Cols.Action()], rows,
             x.S.Hooks.Count == 0 ? "No hooks in the apps' settings or hook files or plugins." : "Nothing matches. Clear the search or filters."));
     }
 

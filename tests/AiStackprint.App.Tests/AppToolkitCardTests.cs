@@ -84,6 +84,22 @@ public sealed class AppToolkitCardTests
         Assert.True(chart.Focusable);
     }
 
+    [AvaloniaFact]
+    public void Kinds_flow_on_to_their_levels_and_a_click_there_opens_the_kind_at_that_level()
+    {
+        var s = State(true);
+        var flow = AppToolkit.From(s.Items, s.Mcp, s.Apps);
+        var opened = new List<ToolkitPlace>();
+        var chart = new FlowChart(flow, _ => { }, opened.Add);
+        Show(chart);
+
+        var skills = flow.Places.Single(p => p.Kind == "Skill");
+        Assert.Equal("Skills → User: 3", FlowChart.Tip(skills));
+        chart.Focus(flow.Ribbons.Count + flow.Places.ToList().IndexOf(skills));   // the kind-to-level ribbons come after the app-to-kind ones
+        chart.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
+        Assert.Equal([skills], opened);
+    }
+
     [Fact]
     public void Apps_sweep_in_one_after_the_other_and_end_complete()
     {
@@ -97,18 +113,32 @@ public sealed class AppToolkitCardTests
     }
 
     [AvaloniaFact]
+    public void Fades_run_straight_across_over_the_half_next_to_the_kind_so_ribbons_meeting_there_join_smoothly()
+    {
+        // into a kind at x 400: from the middle to the kind, whatever the slope; out of a kind at x 400: from the kind to the middle
+        var (from, to) = FlowChart.FadeSpan(0, 400, 50, false);
+        Assert.Equal((new Point(200, 50), new Point(400, 50)), (from, to));
+        (from, to) = FlowChart.FadeSpan(400, 800, 90, true);
+        Assert.Equal((new Point(600, 90), new Point(400, 90)), (from, to));
+    }
+
+    [AvaloniaFact]
     public void A_ribbon_opens_the_list_of_its_kind_for_its_app_and_servers_open_their_page()
     {
         var s = State(true);
         var flow = AppToolkit.From(s.Items, s.Mcp, s.Apps);
         var browsed = new List<(string, string?, string?)>();
         var went = new List<string>();
-        var x = new Ctx(s, new Window(), went.Add, () => { }) { Browse = (k, a, q) => browsed.Add((k, a, q)) };
+        var atLevel = new List<(string, string)>();
+        var x = new Ctx(s, new Window(), went.Add, () => { }) { Browse = (k, a, q) => browsed.Add((k, a, q)), BrowseLevel = (k, l) => atLevel.Add((k, l)) };
 
         DashboardView.Open(x, flow, flow.Ribbons.Single(r => r.AppIndex == 0 && r.Kind == "Skill"));
         DashboardView.Open(x, flow, flow.Ribbons.Single(r => r.Kind == "Server"));
+        DashboardView.Open(x, "Plugin", "User");   // a kind-to-level ribbon
+        DashboardView.Open(x, "Agent", null);      // a kind
 
-        Assert.Equal([("Skill", "claude-code", null)], browsed);
+        Assert.Equal([("Skill", "claude-code", null), ("Agent", null, null)], browsed);
+        Assert.Equal([("Plugin", "User")], atLevel);
         Assert.Equal(["Mcp"], went);
     }
 
