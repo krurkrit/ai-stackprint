@@ -94,13 +94,14 @@ internal class HealthView(Ctx x)
 
         foreach (var g in shown.GroupBy(i => i.Area))
         {
-            var rows = g.OrderByDescending(i => i.Finding.Warning).ThenBy(i => i.Subject, StringComparer.OrdinalIgnoreCase).Select(i => new TableRow(
+            // Rows are made only near the screen (Table.Virtual): every finding shows at first, guidelines too, and an area can have hundreds
+            var rows = g.OrderByDescending(i => i.Finding.Warning).ThenBy(i => i.Subject, StringComparer.OrdinalIgnoreCase).Select(i => (Func<TableRow>)(() => new TableRow(
             [
                 Icon(i.Finding.Warning ? "warning" : "info", IconSize.S).Themed(TextElement.ForegroundProperty, i.Finding.Warning ? WarningMark : Muted),
                 Txt(i.Subject, TextSize.Body, true), i.App == NoApp ? new Panel() : DetailPanel.AppLink(x, i.App, i.App), Txt(i.Finding.Text, TextSize.Small)
-            ], i.Item is { } it ? () => x.Open(it) : i.Project is { } p ? () => x.Go("Project:" + p) : null));
+            ], i.Item is { } it ? () => x.Open(it) : i.Project is { } p ? () => x.Go("Project:" + p) : null))).ToList();
             cards.Children.Add(Section(g.Key switch { "Skills" => "sparkle", "Projects" => "folder", "Safety" => "eye_off", "Config files" => "settings", "Models" => "brain_circuit", _ => "puzzle_piece" }, $"{g.Key} · {g.Count():N0}",
-                Table.Build([new Col("", "24"), Cols.Name("Name", "1.4*"), Cols.App(), new Col("Finding", "4*")], rows)));
+                Table.Virtual([new Col("", "24"), Cols.Name("Name", "1.4*"), Cols.App(), new Col("Finding", "4*")], rows)));
         }
 
         _list.Content = cards;
