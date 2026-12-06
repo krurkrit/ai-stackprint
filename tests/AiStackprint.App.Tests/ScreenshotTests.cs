@@ -183,6 +183,13 @@ public sealed partial class ScreenshotTests : IDisposable
                 s.State.ProjectTab = "Overview";
                 return page;
             }, 900),
+            ("project-instructions", () =>
+            {
+                s.State.ProjectTab = "Instructions";
+                var page = new ProjectView(x, _ => { }, _ => { }).Build(s.Projects[0]);
+                s.State.ProjectTab = "Overview";
+                return page;
+            }, 900),
             ("project-apps", () => ((Control)Dialogs.ProjectAppsChoice(s.Projects[0], true, ProjectApps.Offered(s.Apps, s.Settings.ProjectApps.ToHashSet()), s.Settings.ProjectApps.ToHashSet(), _ => { }).Content!).Free(), 500),
             ("settings", () => new SettingsView(x).Build(), 2600),
         };

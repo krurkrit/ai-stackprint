@@ -34,8 +34,10 @@ public sealed partial class PagesTests
             x.Refresh();
             Settle();
             Ui.WaitUntil(() => !Ui.Texts(w).Contains("Reading instruction files…"));
-            Assert.Contains(Ui.Texts(w), t => t.Contains("122% of 32,768 bytes", StringComparison.Ordinal) && t.Contains("over the limit.", StringComparison.Ordinal));
+            Assert.Contains(Ui.Texts(w), t => t.Contains("40,000 of 32,768 bytes (122%)", StringComparison.Ordinal) && t.Contains("over the limit.", StringComparison.Ordinal));
             Assert.Contains("1 file at launch · 40,000 bytes · ≈10,000 tokens", Ui.Texts(w));   // the cut file at full size
+            Assert.Contains("How Codex reads", Ui.Texts(w));   // the app's rules beside its files
+            Assert.Contains("Priority", Ui.Texts(w));
 
             Ui.ClickText(w, "AGENTS.md");
             Settle();

@@ -187,6 +187,8 @@ public sealed class MainWindowTests : IDisposable
         Press(w, "Source", "Content");
 
         Palette(w, "demo");
+        Ui.WaitUntil(() => ProjectTabs(w) != null);
+        ProjectTabs(w)!.SelectedIndex = 1;   // Instructions
         Ui.WaitUntil(() => Ui.Texts(w).Contains("Loaded into context"));
         if (w.GetVisualDescendants().OfType<TabControl>().FirstOrDefault(t => t.Items.OfType<TabItem>().Any(i => i.Header as string == "By file")) is { } views)
         {
@@ -255,4 +257,7 @@ public sealed class MainWindowTests : IDisposable
         Press(w, "7 days", "30 days", "All");
         w.Close();
     }
+
+    private static TabControl? ProjectTabs(Window w) =>
+        w.GetVisualDescendants().OfType<TabControl>().FirstOrDefault(t => t.Items.OfType<TabItem>().Any(i => i.Header as string == "Instructions"));
 }

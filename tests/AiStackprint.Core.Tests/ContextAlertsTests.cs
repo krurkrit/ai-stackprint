@@ -114,4 +114,12 @@ public sealed class ContextAlertsTests
         Assert.Equal(3, r.CharOffset("abcé€", 4));   // half of é: before it
         Assert.Equal(2, new ContextReport("claude-code", "characters", 10, null, [], []).CharOffset("abcd", 2));
     }
+
+    [Fact]
+    public void Every_context_rule_says_how_it_reads()
+    {
+        Assert.All(ContextBudget.Rules, r => Assert.NotEmpty(ContextHow.For(r.Id)));
+        Assert.Contains(ContextHow.For("codex"), l => l.Topic == "Priority");
+        Assert.Empty(ContextHow.For("none"));
+    }
 }

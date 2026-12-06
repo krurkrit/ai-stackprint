@@ -35,8 +35,8 @@ public sealed partial class PagesTests
         w.Content = view.Build(s.Projects[0]);
         Settle();
         var tabs = w.GetVisualDescendants().OfType<TabControl>().First();
-        Assert.Equal(["Overview", "Skills · 2", "Commands and agents · 1", "Files · 0", "Servers and hooks"], tabs.Items.OfType<TabItem>().Select(t => t.Header as string));
-        Assert.Equal(1, tabs.SelectedIndex);
+        Assert.Equal(["Overview", "Instructions", "Skills · 2", "Commands and agents · 1", "Files · 0", "Servers and hooks"], tabs.Items.OfType<TabItem>().Select(t => t.Header as string));
+        Assert.Equal(2, tabs.SelectedIndex);
         Assert.Contains("review", Ui.Texts(w));
         Assert.DoesNotContain("cursor-only", Ui.Texts(w));   // Cursor is not used in this project
         Assert.Contains(Ui.ButtonTexts(w), t => t.EndsWith("Change", StringComparison.Ordinal));
@@ -62,7 +62,7 @@ public sealed partial class PagesTests
         x.Refresh();
         Settle();
         Assert.Contains("Checks", Ui.Texts(w));
-        w.GetVisualDescendants().OfType<TabControl>().First().SelectedIndex = 2;
+        w.GetVisualDescendants().OfType<TabControl>().First().SelectedIndex = 3;
         Ui.WaitUntil(() => Ui.Texts(w).Contains("ship"));
         Assert.Equal("Commands", s.State.ProjectTab);
         Assert.DoesNotContain("Checks", Ui.Texts(w));
@@ -86,5 +86,27 @@ public sealed partial class PagesTests
         boxes[2].IsChecked = true;
         Ui.Click(Ui.Button(w, "Add project"));
         Assert.Equal(["codex-cli", "cursor"], got);
+    }
+
+    [AvaloniaFact]
+    public void Overview_shows_how_full_each_limit_is_and_opens_the_Instructions_tab()
+    {
+        var s = TwoApps();
+        s.State.ProjectTab = "Overview";
+        s.ProjectHealth = [];
+        s.ProjectApps[s.Projects[0]] = ["claude-code"];
+        s.ContextUses = [new(s.Projects[0], "claude-code", s.Projects[0], 36_000, 40_000, "characters")];
+        var (w, _) = Host(s);
+        ProjectView? view = null;
+        var x = new Ctx(s, w, _ => { }, () => { }) { Refresh = () => w.Content = view!.Build(s.Projects[0]), Limits = new LimitsService(() => s.Settings) };
+        view = new ProjectView(x, _ => { }, _ => { });
+        x.Refresh();
+        Settle();
+        Assert.Contains(Ui.Texts(w), t => t.EndsWith(": 36,000 of 40,000 characters (90%)", StringComparison.Ordinal));
+        Ui.Click(w.GetVisualDescendants().OfType<Button>().First(b => Ui.Texts(b).Contains("Open Instructions")));
+        Settle();
+        Assert.Equal("Instructions", s.State.ProjectTab);
+        w.Close();
+        Settle();
     }
 }

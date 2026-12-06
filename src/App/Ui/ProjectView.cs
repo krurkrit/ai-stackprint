@@ -13,13 +13,14 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// Everything that applies inside one project folder, for the AI apps used there (<see cref="ProjectApps"/>, shown under the title with Change), in tabs
-/// so no tab is a long page: Overview (what each app loads into context, checks of its AI files), Skills (the same list as the Skills page: filters,
+/// so no tab is a long page: Overview (how full each app's instruction limit is, checks of its AI files), Instructions (what each app loads into context, in
+/// order, and how it reads it), Skills (the same list as the Skills page: filters,
 /// bottom panel), Commands and agents, Files (instruction and settings files, Claude Code's settings, AI folders), Servers and hooks.
 /// </summary>
-internal class ProjectView(Ctx x, Action<string> removeProject, Action<string> relocateProject)
+internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<string> relocateProject)
 {
     private static readonly string[] _order = Levels.Order;
-    internal static readonly string[] Tabs = ["Overview", "Skills", "Commands", "Files", "Servers"];   // UiState.ProjectTab: the tab every project opens on
+    internal static readonly string[] Tabs = ["Overview", "Instructions", "Skills", "Commands", "Files", "Servers"];   // UiState.ProjectTab: the tab every project opens on
     private readonly ItemBrowser _browser = new(x, "Skill");
     private readonly ContextSection _context = new(x);
     private readonly ProjectChecksSection _checks = new(x);
@@ -55,7 +56,7 @@ internal class ProjectView(Ctx x, Action<string> removeProject, Action<string> r
         var parts = all.Count(i => i.Kind is "Command" or "Agent");
         var files = all.Where(i => i.Kind == "Config").Select(i => i.Path).Distinct().Count();
         var tab = Array.IndexOf(Tabs, x.S.State.ProjectTab) is var at and >= 0 ? at : 0;
-        var top = new List<Control> { Head(project), Apps(project, chosen), TabStrip(tab, [$"Overview", $"Skills · {skills.Count}", $"Commands and agents · {parts}", $"Files · {files}", "Servers and hooks"]) };
+        var top = new List<Control> { Head(project), Apps(project, chosen), TabStrip(tab, ["Overview", "Instructions", $"Skills · {skills.Count}", $"Commands and agents · {parts}", $"Files · {files}", "Servers and hooks"]) };
         switch (Tabs[tab])
         {
             case "Skills":
@@ -76,8 +77,11 @@ internal class ProjectView(Ctx x, Action<string> removeProject, Action<string> r
             case "Servers":
                 top.Add(_checks.Build(project, chosen, programs: true));
                 break;
-            default:
+            case "Instructions":
                 top.Add(_context.Build(project, chosen));
+                break;
+            default:
+                top.Add(Limits(project, chosen));
                 top.Add(_checks.Build(project, chosen, programs: false));
                 break;
         }

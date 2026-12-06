@@ -55,7 +55,7 @@ internal partial class ContextSection(Ctx x)
             .Select(d => new AppDefinitionRef(d.Id, d.Name, d.Logo, d.Category)).ToList();
         if (apps.Count == 0)
         {
-            return new Panel();
+            return Section("brain_circuit", "Loaded into context", Txt("None of this project's AI apps has instruction files AI Stackprint knows how to read.", TextSize.Small, false, Muted));
         }
 
         string start = _start!, home = PathUtil.Home;
@@ -89,16 +89,18 @@ internal partial class ContextSection(Ctx x)
         return Section("brain_circuit", "Loaded into context", _host.Free(), reset == null ? [export, pick] : [export, pick, reset]);
     }
 
+    /// <summary>An app's files in load order (header, bar, findings, table) with how the app reads them at the right, then the clicked file.</summary>
     private StackPanel App(AppDefinitionRef app, ContextReport r)
     {
         var sp = new StackPanel { Spacing = Space.L };
+        var page = new StackPanel { Spacing = Space.L, Children = { WithHow(sp, app, r) } };
         var launch = r.Files.Count(f => f.Load is LoadWhen.Always or LoadWhen.Imported);
         var total = r.Wanted;   // a chain Codex cuts shows as over the limit, not as exactly full
         sp.Children.Add(Row(AppName(app.Logo, app.Category, app.Name, Sizes.LogoS),
             Txt(r.Files.Count == 0 ? "No instruction files here" : $"{ReadableLog.Plural(launch, "file")} at launch · {total:N0} {r.Unit} · ≈{total / 4:N0} tokens{Share(total / 4, app.Model)}", TextSize.Small, false, Muted)));
         if (r.Limit is { } limit && r.Files.Count > 0)
         {
-            sp.Children.Add(Bar(total, limit, r));
+            sp.Children.Add(Bar(r, limit));
         }
 
         foreach (var f in r.Findings)
@@ -108,7 +110,7 @@ internal partial class ContextSection(Ctx x)
 
         if (r.Files.Count == 0)
         {
-            return sp;
+            return page;
         }
 
         long running = 0;
@@ -132,7 +134,7 @@ internal partial class ContextSection(Ctx x)
 
             return new TableRow(
             [
-                name, Txt(Label(f.Load), TextSize.Small), Txt($"{(r.Unit == "bytes" ? f.Bytes : f.Chars):N0}", TextSize.Small), Txt($"{f.Tokens:N0}", TextSize.Small, false, Muted),
+                Order(r, f), name, Txt(Label(f.Load), TextSize.Small), Txt($"{(r.Unit == "bytes" ? f.Bytes : f.Chars):N0}", TextSize.Small), Txt($"{f.Tokens:N0}", TextSize.Small, false, Muted),
                 Txt(counted ? $"{running:N0}" : "", TextSize.Small, false, counted && r.Limit is { } l ? LevelText(ContextUse.Of(running, l)) : Muted), Txt(f.Note ?? "", TextSize.Caption, false, Muted)
             ], () =>
             {
@@ -140,14 +142,14 @@ internal partial class ContextSection(Ctx x)
                 if (_last != null) { _host.Content = Show(_last); }
             }, _preview == f.Path);
         }).ToList();
-        sp.Children.Add(Table.Build([ new Col("File", "2.4*"), new Col("Loads", "1.1*"), new Col(r.Unit == "bytes" ? "Bytes" : "Characters", ".8*", true),
+        sp.Children.Add(Table.Build([ new Col("#", "40"), new Col("File", "2.4*"), new Col("Loads", "1.1*"), new Col(r.Unit == "bytes" ? "Bytes" : "Characters", ".8*", true),
             new Col("≈Tokens", ".7*", true), new Col("Running total", ".9*", true), new Col("Note", "1.8*") ], rows));
         if (_preview != null && r.Files.Any(f => f.Path == _preview))
         {
-            sp.Children.Add(Preview(_preview, app, r));
+            page.Children.Add(Preview(_preview, app, r));   // under the How panel too: the whole width
         }
 
-        return sp;
+        return page;
     }
 
     /// <summary>" · 0.4% of claude-opus-5-5's 1M window", or nothing when the model or its window is unknown.</summary>
@@ -166,31 +168,6 @@ internal partial class ContextSection(Ctx x)
         LoadWhen.Manual => "When mentioned",
         _ => "Ignored"
     };
-
-    /// <summary>Status text for a share of a limit: muted below 80 %, warning from it, error over the limit (<see cref="ContextUse.Of"/>).</summary>
-    internal static string LevelText(ContextLevel level) => level switch { ContextLevel.Over => ErrorKey, ContextLevel.Near => WarningKey, _ => Muted };
-
-    /// <summary>The bar's color for a share of a limit: accent below 80 %, warning from it, error over the limit.</summary>
-    internal static string LevelMark(ContextLevel level) => level switch { ContextLevel.Over => ErrorMark, ContextLevel.Near => WarningMark, _ => Accent };
-
-    /// <summary>Use of the limit: accent below 80 %, warning from it, error over it; the caption in the same status color from 80 %.</summary>
-    private static StackPanel Bar(long used, long limit, ContextReport r)
-    {
-        var pct = limit == 0 ? 0 : 100.0 * used / limit;
-        var level = ContextUse.Of(used, limit);
-        var g = new Grid
-        {
-            Height = Sizes.BarThin,
-            ColumnDefinitions = new ColumnDefinitions($"{Math.Max(Math.Min(pct, 100), 0.01)}*,{Math.Max(100 - pct, 0.01)}*")
-        };
-        g.Children.Add(new Border { CornerRadius = new CornerRadius(Radius.S) }.Themed(Border.BackgroundProperty, LevelMark(level)));
-        g.Children.Add(new Border { CornerRadius = new CornerRadius(Radius.S) }.Themed(Border.BackgroundProperty, Subtle).With(b => Grid.SetColumn(b, 1)));
-        return new StackPanel
-        {
-            Spacing = Space.XS,
-            Children = { g, Txt((level == ContextLevel.Over ? $"{pct:0}% of {limit:N0} {r.Unit}: over the limit. " : $"{pct:0}% of {limit:N0} {r.Unit}. ") + r.LimitNote, TextSize.Caption, false, level == ContextLevel.Fine ? Muted : LevelText(level)) }
-        };
-    }
 
     private string ShortPath(string path) =>
         _project != null && ContextBudget.Inside(path, _project) ? Path.GetRelativePath(_project, path)
