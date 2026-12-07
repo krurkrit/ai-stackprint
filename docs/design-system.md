@@ -106,6 +106,7 @@ Weights come from Appearance (`W.Body`, `W.Emphasis`, `W.Heading`); never set a 
 | `Normal` | 200 | dialogs, toasts and the detail panel opening |
 | `Gentle` | 250 | larger moves |
 | `Slow` | 400 | charts growing |
+| `Reveal` | 1890 | the Apps chart drawing in: 630 into the kinds, then 1,260 to the levels |
 
 Motions go through `Motion.Enter` (fade in, cubic ease-out) and `Motion.Leave` (fade out, cubic ease-in, stays hidden), with a small slide (`dy`) or zoom (`scale`): pop-ups slide `Space.XS` from the side they open on, toasts rise `Space.M`, the detail panel rises `Space.XXXL`, dialogs and the command palette zoom from 96 %.
 - A fade alone sets no transform (a transform change makes lists inside recompute which rows are on screen).

@@ -11,7 +11,7 @@ namespace AiStackprint.Ui;
 /// <summary>Drawing the chart: the ribbons, then the bars and their labels.</summary>
 internal sealed partial class FlowChart
 {
-    private const double First = 0.7, Second = 0.6;   // the entrance: apps to kinds sweep in over the first 70 %, kinds to levels from 60 % on
+    private const double Into = 1.0 / 3;   // the entrance: apps to kinds over the first third, then kinds to levels at half that speed over the rest
 
     public override void Render(DrawingContext context)
     {
@@ -27,13 +27,15 @@ internal sealed partial class FlowChart
         {
             var ribbon = layout.Bands[n];
             var b = ribbon.Drawn.Bounds;
-            var swept = _time >= 1 ? 1 : ribbon.Leaving ? Ease((_time - Second) / (1 - Second)) : Sweep(Math.Min(_time / First, 1), _flow.Ribbons[n].AppIndex, _flow.Apps.Count);
+            var swept = _time >= 1 ? 1
+                : ribbon.Leaving ? Sweep(Math.Clamp((_time - Into) / (1 - Into), 0, 1), ribbon.Kind, _flow.Kinds.Count)
+                : Sweep(Math.Min(_time / Into, 1), _flow.Ribbons[n].AppIndex, _flow.Apps.Count);
             if (swept <= 0)
             {
                 continue;
             }
 
-            var shown = swept >= 1 || ribbon.Leaving ? 1 : FadeShown(ribbon, b.X + b.Width * swept, b.Right);
+            var shown = swept >= 1 ? 1 : FadeShown(ribbon, b.X + b.Width * swept, b.Right);
             var lit = calm || n == _hot || ribbon.Kind == _hotKind;
             using (context.PushClip(new Rect(b.X, 0, b.Width * swept, layout.Height)))
             {

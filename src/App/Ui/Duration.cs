@@ -16,5 +16,5 @@ internal static class Duration
     internal const int Normal = 200;   // dialogs, toasts and the detail panel opening
     internal const int Gentle = 250;   // larger moves
     internal const int Slow = 400;     // charts growing
-    internal const int Reveal = 900;   // a chart whose parts draw in one after another
+    internal const int Reveal = 1890;  // a chart whose parts draw in one after another (the Apps chart: 630 into the kinds, then 1,260 to the levels)
 }

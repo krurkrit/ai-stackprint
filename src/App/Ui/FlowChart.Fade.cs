@@ -60,10 +60,14 @@ internal sealed partial class FlowChart
         context.DrawGeometry(new LinearGradientBrush { StartPoint = In(r.FadeFrom), EndPoint = In(r.FadeTo), GradientStops = stops }, null, r.Drawn);
     }
 
-    /// <summary>How much of a ribbon's fade shows while it sweeps in: none until its front reaches the fade, all once it reaches <paramref name="bar"/>.</summary>
-    private static double FadeShown(Ribbon r, double front, double bar)
+    /// <summary>
+    /// How much of a ribbon's fade shows while it sweeps in: it grows as the front crosses the fade, from none to all. Into a kind that is up to
+    /// <paramref name="end"/>, the ribbon's right edge; out of a kind, from the kind to where the fade ends.
+    /// </summary>
+    private static double FadeShown(Ribbon r, double front, double end)
     {
-        var t = Math.Clamp((front - r.FadeFrom.X) / Math.Max(bar - r.FadeFrom.X, 1), 0, 1);
+        var (from, to) = r.Leaving ? (r.FadeTo.X, r.FadeFrom.X) : (r.FadeFrom.X, end);
+        var t = Math.Clamp((front - from) / Math.Max(to - from, 1), 0, 1);
         return t * t * (3 - 2 * t);
     }
 

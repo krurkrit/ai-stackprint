@@ -43,7 +43,7 @@ internal sealed partial class FlowChart : Control
         Avalonia.Automation.AutomationProperties.SetName(this, $"Apps: {flow.Apps.Sum(a => a.Count)} items in {flow.Apps.Count} app nodes");
     }
 
-    /// <summary>Plays the entrance the first time <paramref name="data"/> (what the chart shows) is new: each app's ribbons sweep in from the left one app after the other, and the counts count up.</summary>
+    /// <summary>Plays the entrance the first time <paramref name="data"/> (what the chart shows) is new: each app's ribbons sweep in from the left one app after the other, then each kind's the same way to the levels, and the counts count up.</summary>
     internal void Enter(string data) => Motion.Play(this, data, t =>
     {
         _time = t;
