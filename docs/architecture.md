@@ -213,7 +213,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
     - `.Lines`: text-log rows
     - `.Follow`: a followed session's new steps added at the end
   - `Reveal` (fade-in)
-  - `RuleDialog` (Add rule / Edit rule on a copy: name, For, kind, hours, once per, note, sound; `.Conditions`: the AND / OR filter builder; `.Preview`: the rule with an app's last reading, a mark per line and group, Send a test)
+  - `RuleDialog` (Add rule / Edit rule on a copy: name, For, hours, once per, note, sound; `.Conditions`: the AND / OR filter builder; `.Events`: "resets" and "instruction files reach" as the only line; `.Preview`: the rule with an app's last reading, a mark per line and group, Send a test)
   - `SearchHelp` (the ⓘ button explaining the skill and plugin search)
   - `SettingsView` (one subpage each: Alerts, App visibility, Appearance, Usage limits, Tray, Updates, Benchmarks, Export and import, About)
   - `SingleInstance` (one copy per user: a mutex or lock file, and a pipe for `show`, `show <page>`, `pause`)

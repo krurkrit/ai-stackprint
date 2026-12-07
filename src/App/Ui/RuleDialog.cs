@@ -13,13 +13,11 @@ using static AiStackprint.Ui.W;
 namespace AiStackprint.Ui;
 
 /// <summary>
-/// Add rule / Edit rule: name, the app it is for, its conditions (<c>RuleDialog.Conditions.cs</c>) or the reset event, hours, once per, note and sound,
+/// Add rule / Edit rule: name, the app it is for, its conditions (<c>RuleDialog.Conditions.cs</c>) or an event (<c>RuleDialog.Events.cs</c>), hours, once per, note and sound,
 /// then the alert it would send with an app's last reading (<c>RuleDialog.Preview.cs</c>). Works on a copy; Save returns it, Cancel returns null.
 /// </summary>
 internal sealed partial class RuleDialog
 {
-    private static readonly string[] _kinds = ["Conditions", "The limit resets", "Instruction files near the limit"];
-    private static readonly string?[] _events = [null, AlertRuleCheck.ResetsEvent, AlertRuleCheck.InstructionsEvent];
     private static readonly string[] _hourChoices = ["As all alerts", "Its own hours"];
 
     private readonly Ctx _x;
@@ -29,8 +27,6 @@ internal sealed partial class RuleDialog
     private readonly TextBlock _problem = Txt("", TextSize.Small, false, ErrorKey).With(t => t.TextWrapping = TextWrapping.Wrap);
     private readonly Button _save;
     private readonly List<Control> _onceRow = [];
-    private readonly TextBlock? _bodyLabel;
-    private Action _showKind = () => { };
 
     public RuleDialog(Ctx x, AlertRule? rule)
     {
@@ -42,19 +38,19 @@ internal sealed partial class RuleDialog
         }
 
         _save = Btn("Save", () => _w.Close(_r), true).With(b => b.IsDefault = true);
-        var form = new Grid { ColumnDefinitions = new($"{Widths.LabelS},*"), ColumnSpacing = Space.L };   // no RowSpacing: a hidden row would keep its gap
+        var form = new Grid { ColumnDefinitions = new($"{Widths.LabelXS},*"), ColumnSpacing = Space.L };   // no RowSpacing: a hidden row would keep its gap
         Add(form, "Name", new TextBox { Text = _r.Name, PlaceholderText = "the alert's title after the app's name", MaxLength = 60 }.With(t => t.TextChanged += (_, _) =>
         {
             _r.Name = t.Text?.Trim() ?? "";
             Refresh();
         }));
         Add(form, "For", Row(AppPick(), _previewPick));
-        Add(form, "Kind", KindPick());
-        _bodyLabel = Add(form, "", _body);
+        Add(form, "", _body);
+        Grid.SetColumn(_body, 0);
+        Grid.SetColumnSpan(_body, 2);   // each line's "When", AND or OR stands in the label column
         Add(form, "Hours", HoursPick());
         var once = OncePick();
         _onceRow.AddRange([Add(form, "Once per", once), once]);
-        _showKind();   // the Once per row comes after the kind
         Add(form, "Note", new TextBox { Text = _r.Note ?? "", PlaceholderText = "shown under the alert's text", MaxLength = AlertRuleCheck.MaxNote }.With(t => t.TextChanged += (_, _) =>
         {
             _r.Note = string.IsNullOrWhiteSpace(t.Text) ? null : t.Text.Trim();
@@ -66,7 +62,7 @@ internal sealed partial class RuleDialog
 
         var content = new StackPanel { Spacing = Space.L, Children = { form, PreviewPanel(), _problem } };
         var scroll = new ScrollViewer { Content = content, MaxHeight = Math.Max(Heights.ViewerL, x.Owner.ClientSize.Height - Heights.Chart) };
-        Dialogs.Chrome(_w, null, rule == null ? "Add rule" : "Edit rule", scroll, Widths.DialogXL, Btn("Cancel", () => _w.Close(null)).With(b => b.IsCancel = true), _save);
+        Dialogs.Chrome(_w, null, rule == null ? "Add rule" : "Edit rule", scroll, Widths.DialogXXL, Btn("Cancel", () => _w.Close(null)).With(b => b.IsCancel = true), _save);
         ShowBody();
     }
 
@@ -114,62 +110,6 @@ internal sealed partial class RuleDialog
             _r.App = i == 0 ? AlertRules.AllApps : ids[i - 1];
             Refresh();
         });
-    }
-
-    /// <summary>Conditions (the editor below), the limit resets (and which window), or instruction files near the limit (and at what share).</summary>
-    private Control KindPick()
-    {
-        var windows = WindowPick(_r.Window, w =>
-        {
-            _r.Window = w;
-            Refresh();
-        });
-        var percent = PercentPick();
-        void Show()
-        {
-            windows.IsVisible = _r.Event == AlertRuleCheck.ResetsEvent;
-            percent.IsVisible = _r.Event == AlertRuleCheck.InstructionsEvent;
-            foreach (var c in _onceRow)
-            {
-                c.IsVisible = _r.Event != AlertRuleCheck.InstructionsEvent;   // it alerts once per level and re-arms when the files shrink
-            }
-        }
-
-        var pick = AlertHoursPick.Pick(_kinds, Math.Max(0, Array.IndexOf(_events, _r.Event)), i =>
-        {
-            _r.Event = _events[i];
-            _r.Window = _r.Event == AlertRuleCheck.ResetsEvent ? _r.Window ?? "long" : null;
-            _r.Percent = _r.Event == AlertRuleCheck.InstructionsEvent ? _r.Percent ?? AlertRuleCheck.DefaultPercent : null;
-            _r.If = _r.Event == null ? _r.If ?? new AlertNode { All = [NewCondition()] } : null;
-            Show();
-            ShowBody();
-        });
-        _showKind = Show;
-        Show();
-        return Row(pick, windows, percent);
-    }
-
-    /// <summary>"at [− 80 +] % of the limit": the share of an app's limit the instruction files reach.</summary>
-    private Control PercentPick()
-    {
-        var box = Stepper(new NumericUpDown
-        {
-            Minimum = 1,
-            Maximum = 100,
-            Increment = 5,
-            FormatString = "0",
-            Value = _r.Percent ?? AlertRuleCheck.DefaultPercent
-        }, "100");
-        box.ValueChanged += (_, e) =>
-        {
-            if (e.NewValue is { } v)
-            {
-                _r.Percent = (int)Math.Clamp(Math.Round(v), 1, 100);
-                Refresh();
-            }
-        };
-        return Row(Txt("at", TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center), box,
-            Txt("% of the limit", TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center));
     }
 
     private Control HoursPick()
@@ -233,7 +173,7 @@ internal sealed partial class RuleDialog
     /// <summary>The sentence under the conditions, the preview, and Save only while the rule can be saved.</summary>
     private void Refresh()
     {
-        _reads.Text = "Reads: " + AlertRuleText.Sentence(_r) + ". One joiner per group: changing AND / OR on a line changes its whole group.";
+        _reads.Text = "Reads: " + AlertRuleText.Sentence(_r) + (_r.If != null ? ". One joiner per group: changing AND / OR on a line changes its whole group." : ".");
         var problem = AlertRuleCheck.Problem(_r);
         _problem.Text = problem ?? "";
         _problem.IsVisible = problem != null;

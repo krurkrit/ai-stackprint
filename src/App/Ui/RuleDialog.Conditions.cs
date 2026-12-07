@@ -31,19 +31,10 @@ internal sealed partial class RuleDialog
     private void ShowBody()
     {
         _marks.Clear();
-        if (_r.If is { } root)
-        {
-            var tree = Group(root, 1);
-            _body.Content = new StackPanel { Spacing = Space.M, Children = { tree, _reads.Free() } };
-        }
-        else
-        {
-            _body.Content = null;
-        }
-
-        _body.IsVisible = _body.Content != null;
-        _bodyLabel?.IsVisible = _body.IsVisible;   // its empty label is a line tall
-
+        var tree = _r.If is { } root ? Group(root, 1) : EventBody();
+        _reads.Margin = new Thickness(Widths.LabelXS + Space.L, 0, 0, 0);
+        _body.Content = new StackPanel { Spacing = Space.M, Children = { tree, _reads.Free() } };
+        ShowOnce();
         Refresh();
     }
 
@@ -57,12 +48,7 @@ internal sealed partial class RuleDialog
                 ? Txt("When", TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center)
                 : AlertHoursPick.Pick(_joiners, g.All != null ? 0 : 1, k => Join(g, k == 0));
             var body = item.IsGroup ? GroupBox(item, g, depth + 1) : Line(item, g, depth);
-            var grid = new Grid { ColumnDefinitions = new($"{Widths.LabelXS},*"), ColumnSpacing = Space.M };
-            joiner.VerticalAlignment = VerticalAlignment.Top;
-            Grid.SetColumn(body, 1);
-            grid.Children.Add(joiner);
-            grid.Children.Add(body);
-            lines.Children.Add(grid);
+            lines.Children.Add(Joined(joiner, body));
         }
 
         var full = AlertRuleCheck.Count(_r.If!) >= AlertRuleCheck.MaxConditions;
@@ -72,7 +58,7 @@ internal sealed partial class RuleDialog
             ((Panel)adds).Children.Add(Ghost("Add group", () => Change(() => g.Items.Add(Opposite(g, [NewCondition()])))).With(b => b.IsEnabled = !full));
         }
 
-        adds.Margin = new Thickness(Widths.LabelXS + Space.M, 0, 0, 0);
+        adds.Margin = new Thickness(Widths.LabelXS + Space.L, 0, 0, 0);
         lines.Children.Add(adds);
         return lines;
     }
@@ -98,8 +84,7 @@ internal sealed partial class RuleDialog
         var m = AlertMeasures.Find(n.Measure);
         var fields = new WrapPanel { ItemSpacing = Space.S, LineSpacing = Space.S };
         fields.Children.Add(WindowPick(n.Window, w => Value(() => n.Window = w)));
-        var measures = AlertMeasures.All;
-        fields.Children.Add(AlertHoursPick.Pick([.. measures.Select(x => x.Label)], Array.IndexOf(measures, m), i => Change(() => Measure(n, measures[i]))));
+        fields.Children.Add(MeasurePick(n, depth == 1 && g == _r.If && g.Items.Count == 1));   // an event replaces the rule's only line
         fields.Children.Add(AlertHoursPick.Pick(_directions, n.Below != null && n.Above == null ? 1 : 0, i => Value(() =>
         {
             var values = n.Above is { Count: > 0 } a ? a : n.Below ?? [];
@@ -162,7 +147,7 @@ internal sealed partial class RuleDialog
         return b;
     }
 
-    /// <summary>The preview's ✓ (a filled dot) or ✗ (a ring) beside a line or group, with its value now as a tip.</summary>
+    /// <summary>The preview's "true" or "false" beside a line or group, with its value now as a tip.</summary>
     private ContentControl Mark(AlertNode n)
     {
         var host = new ContentControl { VerticalAlignment = VerticalAlignment.Center };

@@ -112,7 +112,7 @@ public sealed partial class TrayWidgetTests
     }
 
     [AvaloniaFact]
-    public void The_instruction_files_kind_asks_for_a_share_and_previews_with_the_projects()
+    public void The_instruction_files_condition_asks_for_a_share_and_previews_with_the_projects()
     {
         var (_, page, ctx) = AlertsPage();
         var project = Path.Combine(Path.GetTempPath(), "proj");
@@ -120,9 +120,11 @@ public sealed partial class TrayWidgetTests
         var d = new RuleDialog(ctx, null);
         d.Window.Show();
         Dispatcher();
-        var kind = d.Window.GetVisualDescendants().OfType<ComboBox>().First(c => c.ItemsSource is string[] items && items.Contains("Instruction files near the limit"));
-        kind.SelectedIndex = 2;
+        var measure = d.Window.GetVisualDescendants().OfType<ComboBox>().First(c => c.ItemsSource is string[] items && items.Contains("instruction files reach"));
+        measure.SelectedIndex = Array.IndexOf((string[])measure.ItemsSource!, "instruction files reach");
         Dispatcher();
+        Assert.Contains("Reads: When a project's instruction files reach 80% of an app's limit.", VisibleTexts(d.Window));
+        Assert.DoesNotContain(Ui.ButtonTexts(d.Window), t => t.EndsWith("Add condition", StringComparison.Ordinal));   // an event stands alone
         Assert.Equal(AlertRuleCheck.InstructionsEvent, d.Rule.Event);
         Assert.Equal(80, d.Rule.Percent);
         Assert.Null(d.Rule.If);
@@ -139,6 +141,13 @@ public sealed partial class TrayWidgetTests
         Dispatcher();
         Assert.Equal(90, d.Rule.Percent);
         Assert.Contains("Nothing: no project's instruction files reach this share of an app's limit.", VisibleTexts(d.Window));
+
+        measure = d.Window.GetVisualDescendants().OfType<ComboBox>().First(c => c.ItemsSource is string[] items && items.Contains("instruction files reach"));
+        measure.SelectedIndex = 0;   // a measure again: the condition it replaced comes back
+        Dispatcher();
+        Assert.Null(d.Rule.Event);
+        Assert.Equal("used", Assert.Single(d.Rule.If!.Items).Measure);
+        Assert.Contains("Once per", VisibleTexts(d.Window));
         d.Window.Close();
         page.Close();
     }

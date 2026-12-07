@@ -86,7 +86,7 @@ internal sealed partial class RuleDialog
             return;
         }
 
-        _previewHead.Text = $"With {_x.AppName(app!)}'s reading at {(_check.At.Kind == DateTimeKind.Utc ? _check.At.ToLocalTime() : _check.At):HH:mm} (a filled dot is true, a ring false, beside each line and group above)";
+        _previewHead.Text = $"With {_x.AppName(app!)}'s reading at {(_check.At.Kind == DateTimeKind.Utc ? _check.At.ToLocalTime() : _check.At):HH:mm}: each line and group above says whether it is true now (point at it for the value)";
         if (_check.Alert is { } a)
         {
             _toast.Children.Add(Txt(a.Title, TextSize.Small, true));
@@ -131,14 +131,14 @@ internal sealed partial class RuleDialog
         }
     }
 
-    /// <summary>✓ as a filled dot, ✗ as a ring, a dash when left out; the value now as a tip.</summary>
+    /// <summary>"true" with a green dot, "false" with a ring, or "left out"; the value now as a tip.</summary>
     private static Control MarkOf(AlertNodeCheck c)
     {
         Control mark = c.Met switch
         {
-            true => Dot(SuccessMark),
-            false => Ring(Muted),
-            null => Txt("–", TextSize.Small, false, Muted)
+            true => WithDot(Dot(SuccessMark), "true", TextSize.Caption),
+            false => WithDot(Ring(Muted), "false", TextSize.Caption).Themed(TextBlock.ForegroundProperty, Muted),
+            null => Txt("left out", TextSize.Caption, false, Muted)
         };
         ToolTip.SetTip(mark, (c.Met switch { true => "True: ", false => "False: ", null => "Left out: " }) + c.Now);
         return mark;
