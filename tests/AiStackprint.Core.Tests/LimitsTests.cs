@@ -23,9 +23,9 @@ public sealed class LimitsTests : IDisposable
     public void Expired_sign_in_message_says_how_long_ago_and_how_to_renew()
     {
         var m = LimitsService.ExpiredMessage("Claude Code", "claude", DateTime.UtcNow.AddHours(-27));
-        Assert.Contains("expired 27 hours ago", m);
-        Assert.Contains("Run `claude` once to renew.", m);
-        Assert.Contains("Open Cursor once to renew.", LimitsService.ExpiredMessage("Cursor", null, DateTime.UtcNow.AddHours(-2)));
+        Assert.Contains("Expired 27 hours ago", m);
+        Assert.Contains("Run `claude`.", m);
+        Assert.Contains("Open Cursor.", LimitsService.ExpiredMessage("Cursor", null, DateTime.UtcNow.AddHours(-2)));
         Assert.Contains("3 days ago", LimitsService.ExpiredMessage("Claude Code", "claude", DateTime.UtcNow.AddDays(-3).AddMinutes(-5)));
     }
 

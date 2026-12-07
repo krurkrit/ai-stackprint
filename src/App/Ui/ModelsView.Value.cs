@@ -29,7 +29,7 @@ internal partial class ModelsView
         const string title = "Price against score";
         if (!BenchmarksSection.Ready(x))
         {
-            return Section("data_pie", title, Hint("This chart needs benchmark scores. They come from Artificial Analysis with your own free key, at most once a day; nothing about you is sent.",
+            return Section("data_pie", title, Hint("Needs benchmark scores (free key). Nothing about you is sent.",
                 Btn("Turn on in Settings › Benchmarks", () => x.Go("Settings:Benchmarks"), true, "settings")));
         }
 
@@ -64,7 +64,7 @@ internal partial class ModelsView
     {
         if (map.Points.Count == 0)
         {
-            return Hint("No model has both a price and a score yet. Prices come from the model data (or your own), scores from Artificial Analysis.", null);
+            return Hint("No model has both a price and a score yet.", null);
         }
 
         var order = map.Points.GroupBy(p => p.Provider).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key).ToList();
@@ -91,7 +91,7 @@ internal partial class ModelsView
             Width = Widths.LabelL * 1.5,
             Children = { Txt("Best value", TextSize.Body, true) }
         };
-        side.Children.Add(Txt(map.HasLine ? "Points furthest above the dashed line: more score than their price predicts." : "Needs at least three models to draw the line.", TextSize.Caption, false, Muted));
+        side.Children.Add(Txt(map.HasLine ? "Above the line: more score for the price." : "Needs at least three models to draw the line.", TextSize.Caption, false, Muted));
         foreach (var p in ModelValue.Best(map, BestCount))
         {
             side.Children.Add(Line(p, ChartKey(Slot(p.Provider)), Text));
@@ -107,7 +107,7 @@ internal partial class ModelsView
             }
         }
 
-        side.Children.Add(Txt("Price from the model data (3 input tokens to 1 output token; your own prices count), score from Artificial Analysis: an effort's best run. Pale points sit below the line. Click a point or a name to open the model in the Catalog.",
+        side.Children.Add(Txt("Price assumes 3 input tokens per output token. Score is the best run. Pale points are below the line. Click to open.",
             TextSize.Caption, false, Muted).With(t => (t.MaxWidth, t.HorizontalAlignment) = (Widths.LabelL * 1.5, Avalonia.Layout.HorizontalAlignment.Left)));
         return new StackPanel
         {

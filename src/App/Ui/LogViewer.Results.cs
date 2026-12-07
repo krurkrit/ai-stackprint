@@ -34,7 +34,7 @@ internal partial class LogViewer
 
     private Border Panel(Control head, IReadOnlyList<Func<Control>>? rows = null)
     {
-        var close = IconBtn("dismiss", "Close the results (the search words stay; change them or an option to search again)", CloseResults);
+        var close = IconBtn("dismiss", "Close results (keeps search words)", CloseResults);
         DockPanel.SetDock(close, Dock.Right);
         var top = new DockPanel { Margin = new Thickness(Space.XS, 0, 0, Space.S), Children = { close, head } };
         DockPanel.SetDock(top, Dock.Top);   // the count and the x stay where they are while the results scroll

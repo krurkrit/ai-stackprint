@@ -22,8 +22,7 @@ internal static class ProjectAppsSection
             Spacing = Space.L,
             Children =
             {
-                Txt("Ticked when you add a project folder; you choose there, and on each project's page later (Change). A project page lists only what its apps read. " +
-                    "Projects you added keep their own choice.", TextSize.Small, false, Muted),
+                Txt("Default apps for new projects. A project page shows only what its apps read. Existing projects keep their choice.", TextSize.Small, false, Muted),
                 AppChecklist.Build(offered, on, () =>
                 {
                     st.ProjectApps = [.. offered.Where(a => on.Contains(a.Id)).Select(a => a.Id)];

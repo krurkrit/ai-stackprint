@@ -53,7 +53,7 @@ public sealed class LogSearchGoToTests : IDisposable
         w.GetVisualDescendants().OfType<TextBox>().First(t => t.IsEffectivelyVisible && t.PlaceholderText?.StartsWith("Search this file", StringComparison.Ordinal) == true).Text = text;
         if (everyFile)
         {
-            w.GetVisualDescendants().OfType<ToggleButton>().First(t => t.IsEffectivelyVisible && ToolTipText(t).StartsWith("On: search every log file", StringComparison.Ordinal)).IsChecked = true;
+            w.GetVisualDescendants().OfType<ToggleButton>().First(t => t.IsEffectivelyVisible && ToolTipText(t).StartsWith("On: search all this app's logs", StringComparison.Ordinal)).IsChecked = true;
         }
 
         w.GetVisualDescendants().OfType<ToggleButton>().First(t => t.Content as string == "Aa").IsChecked = true;   // searches at once

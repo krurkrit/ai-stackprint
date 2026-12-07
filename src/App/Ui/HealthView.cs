@@ -54,7 +54,7 @@ internal class HealthView(Ctx x)
         var head = Head();
         head.Children.Add(H1("Health"));
         // One line, and what each area checks behind the ⓘ (four lines of text above the findings drew the eye first)
-        var intro = PageIntro.Build("Checks of your plugins, skills, config files, models and projects. Nothing is run, and no finding does not mean safe.", "What Health checks",
+        var intro = PageIntro.Build("Read-only checks. A clean result does not guarantee safety.", "What Health checks",
             ("Safety", "Findings to review in installed plugins and skills: hidden text, download-and-run commands, missing hook scripts."),
             ("Config files", "Your user-level settings and MCP files."),
             ("Models", "Config files that pin a model which retires within a year (a warning within 90 days), from the model data."),

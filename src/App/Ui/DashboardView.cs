@@ -1,12 +1,10 @@
 // Copyright (c) AI Stackprint contributors.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
-using AiStackprint.Models;
 using AiStackprint.Services;
 
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
 using Avalonia.Media;
 
 using static AiStackprint.Ui.W;
@@ -27,16 +25,16 @@ internal static partial class DashboardView
         var head = Head();
         head.Children.Add(H1("Dashboard"));
 
-        // Apps by category beside Usage (the live limits); the kinds' tiles are in the "Apps" chart, Health has its page
+        // Apps by category (one part) beside Usage (the live limits, three parts); the kinds' tiles are in the "Apps" chart, Health has its page
         var tiles = new Grid
         {
-            ColumnDefinitions = new ColumnDefinitions("*,*"),
+            ColumnDefinitions = new ColumnDefinitions("*,3*"),
             ColumnSpacing = Space.XL
         };
         var usage = LimitsView.Strip(x);
-        usage.VerticalAlignment = VerticalAlignment.Top;   // its own height: stretched to the category card, an empty Usage card was mostly blank
+        var categories = Categories(apps, () => x.Go("Apps"));   // as tall as Usage: the row stretches both
         Grid.SetColumn(usage, 1);
-        tiles.Children.Add(Categories(apps, () => x.Go("Apps")));
+        tiles.Children.Add(categories);
         tiles.Children.Add(usage);
 
         var charts = new Grid
@@ -60,64 +58,6 @@ internal static partial class DashboardView
         var stack = AppToolkits(x);
         var cards = new StackPanel { Spacing = Space.XL, Children = { tiles, charts } };   // one gap between cards, down as across
         return stack == null ? Page(head, cards) : Page(head, stack, cards);
-    }
-
-    /// <summary>What kinds of AI apps are installed: the installed apps by category as a donut, with the count of each (apps that are not installed do not count).</summary>
-    private static Border Categories(List<AppInfo> apps, Action open)
-    {
-        var cats = apps.Where(a => a.Installed).GroupBy(a => a.Category).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).ToList();
-        if (cats.Count == 0)
-        {
-            return Section("apps", "Apps by category", Txt("No AI apps found on this computer.", TextSize.Small, false, Muted));
-        }
-
-        var inst = cats.Sum(g => g.Count());
-        // Largest first, in chart color 1, 2…, like the legend reads
-        var catKeys = RankKeys([.. cats.Select(g => (double)g.Count())]);
-        var pie = new PieChart("categories", [.. cats.Select((g, i) => ((double)g.Count(), catKeys[i], $"{AppsView.Cap(g.Key)}: {g.Count()}"))], inst, inst == 1 ? "app" : "apps");
-        var legend = new StackPanel
-        {
-            Spacing = Space.M,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        foreach (var (g, key) in cats.Zip(catKeys))
-        {
-            var n = g.Count();
-            var row = new Grid
-            {
-                ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"),
-                ColumnSpacing = Space.L,
-                Background = Brushes.Transparent
-            };
-            row.PointerEntered += (_, _) => pie.Highlight(key);   // the legend row points at its slice
-            row.PointerExited += (_, _) => pie.Highlight(null);
-            row.Children.Add(Dot(key));
-            row.Children.Add(Txt(AppsView.Cap(g.Key), TextSize.Small, true).With(t => Grid.SetColumn(t, 1)));
-            row.Children.Add(Txt(n.ToString("N0"), TextSize.Small, false, Muted).With(t => Grid.SetColumn(t, 2)));
-            legend.Children.Add(row);
-        }
-        var body = new Grid
-        {
-            ColumnDefinitions = new ColumnDefinitions("Auto,*"),
-            ColumnSpacing = Space.XXXL,
-            HorizontalAlignment = HorizontalAlignment.Center
-        };
-        legend.MinWidth = Widths.Legend;
-        body.Children.Add(pie.View);
-        body.Children.Add(legend.With(l => Grid.SetColumn(l, 1)));
-        // Scales down (never up) when the card is narrower than donut + legend, instead of the legend running under the next cards
-        var fit = new Viewbox
-        {
-            Stretch = Stretch.Uniform,
-            StretchDirection = StretchDirection.DownOnly,
-            Child = body,
-            VerticalAlignment = VerticalAlignment.Center
-        };
-        var card = Section("apps", "Apps by category", fit);
-        card.Cursor = Hand;
-        card.PointerReleased += (_, _) => open();
-        card.Keys(open);
-        return card;
     }
 
     /// <summary>Chart color of each level in a breakdown, by rank: the level with the most items in color 1.</summary>

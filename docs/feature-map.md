@@ -40,7 +40,7 @@ Rules that shape every change: the scanner is read-only; only `SkillManager`, `P
 
 | Feature | Route (nav label) | Core | UI | Data / setting | Tests |
 |---|---|---|---|---|---|
-| Overview tiles, charts, "Changed since" | `Dashboard` | `ScanDiff`, `Fingerprint`, `ItemAuthor`, `PluginParts`, `AppToolkit` | `DashboardView` (+`.Loading`, `.Plugins`, `.Stack`), `FlowChart` (+`.Layout`, `.Paint`, `.Fade`), `PieChart`, `LimitsView.Strip` | `cache/last-scan.json` | `PagesTests`, `RevealTests`, `AppToolkitTests`, `AppToolkitCardTests` |
+| Overview tiles, charts, "Changed since" | `Dashboard` | `ScanDiff`, `Fingerprint`, `ItemAuthor`, `PluginParts`, `AppToolkit` | `DashboardView` (+`.Loading`, `.Plugins`, `.Stack`), `FlowChart` (+`.Layout`, `.Paint`, `.Fade`), `DashboardView.Categories`, `DotBurst`, `LimitsView.Strip` (+`.Today`) | `cache/last-scan.json` | `PagesTests`, `RevealTests`, `AppToolkitTests`, `AppToolkitCardTests` |
 | App list, group, filters | `Apps` | `AppCatalog`, `Scanner`, `AppFolderProbe` (Add app: what a config folder holds) | `AppsView`, `AddAppDialog` | `apps.json` (custom `custom.` ids) | `PagesTests`, `AppFolderProbeTests`, `DialogChromeTests` |
 | One app: plugins, skills, config files (filter by Level, Project) | `App:<id>` | `Scanner`, `UsageReport` | `AppDetailView`, `UsageCard`, `LimitsView`, `AppActions`, `DayBars` | `default/apps.json` | `PagesTests` |
 | Plugins list + detail | `Plugin` | `PluginReaders*`, `PluginManifests`, `PluginManager` | `LibraryView`, `ItemBrowser`, `DetailPanel`, `SkillFilter` | app's `plugins` field | `PluginReadersTests`, `PluginManagerTests` |
@@ -72,6 +72,7 @@ Rules that shape every change: the scanner is read-only; only `SkillManager`, `P
 | Update check, model data download | Settings › Updates | `UpdateCheck`, `ModelDataUpdate` | `UpdateView` (+`.ModelData`) | off by default; api.github.com only | `UpdateCheckTests`, `ModelDataUpdateTests` |
 | Search and command palette (Ctrl+K) | overlay | `ItemSearch`, `SearchQuery` | `CommandPalette` | none | `SearchHighlightTests` |
 | Crash report | on next start | `CrashLog`, `CrashReport` | `CrashNotice` | `logs/crash.log` | `CrashReportTests` |
+| Window opens where it was left (size, side, maximized, full screen) | none | `WidgetPlacement`, `MainPlace` (state.json) | `MainWindow.Place` | `MainWindowPlaceTests` |
 | Scan cache, start-up speed | none | `ScanCache`, `PerfLog` | `MainWindow.Perf`, `MemoryTrim`, `Reveal`, `Busy` | `cache/scan-cache.json`, `logs/perf.log` | `ScanCacheTests`, `PerfLogTests` |
 | Start from the last scan, rescan and check projects on file changes | `Dashboard` | `ScanSnapshot`, `ScanWatcher`, `ScanDiff.Then` | `MainWindow.Scan`, `MainWindow.Watch`, `DashboardView.ShowChanges` | `cache/scan-result.json` | `ScanSnapshotTests`, `MainWindowTests` |
 

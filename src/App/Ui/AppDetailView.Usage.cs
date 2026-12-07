@@ -41,7 +41,7 @@ internal partial class AppDetailView
 
         if (cards.Count == 1)
         {
-            cards.Add(Txt("No usage for this app: it has no live limits and its logs hold no token counts.", TextSize.Small, false, Muted));
+            cards.Add(Txt("No usage data: no limits or token counts.", TextSize.Small, false, Muted));
         }
 
         return Page([.. cards]);

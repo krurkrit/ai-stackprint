@@ -76,11 +76,11 @@ internal partial class LogViewer
         list.Children.Add(Txt("Bookmarks and notes", TextSize.Small, true, Muted).With(t => t.Margin = new Thickness(0, errors.Count > 0 ? Space.S : 0, 0, 0)));
         if (_marks is not { CanMark: true })
         {
-            list.Children.Add(Txt("This file is shown cut to its end, so its steps cannot be kept by line. Open a shorter file.", TextSize.Small, false, Muted));
+            list.Children.Add(Txt("File too long to bookmark.", TextSize.Small, false, Muted));
         }
         else if (marks.Count == 0)
         {
-            list.Children.Add(Txt("No bookmarks yet. Click a line in Compact (or hover a card), then press Bookmark or add a note.", TextSize.Small, false, Muted));
+            list.Children.Add(Txt("No bookmarks. Click a line, then Bookmark.", TextSize.Small, false, Muted));
         }
 
         foreach (var b in marks)

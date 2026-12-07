@@ -153,7 +153,7 @@ public sealed class ModelsViewTests : IDisposable
         Assert.Contains("Compare models", texts);
         Assert.Contains("Cheap input", texts);
         Assert.Contains("Benchmarks", texts);   // the second chart; with benchmarks off it is a hint to turn them on
-        Assert.Contains(texts, s => s.Contains("Settings › Benchmarks", StringComparison.Ordinal));
+        Assert.Contains(texts, s => s.Contains("free Artificial Analysis key", StringComparison.Ordinal));
         var tips = w.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Ellipse>().Select(e => ToolTip.GetTip(e)?.ToString() ?? "").ToList();
         Assert.Equal(12, tips.Count);   // two models, six axes
         Assert.Contains(tips, s => s.Contains("claude-opus-5-5") && s.Contains("Context: 1M") && s.Contains("100% on the scale of all models"));

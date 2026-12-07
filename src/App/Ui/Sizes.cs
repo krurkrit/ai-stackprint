@@ -42,7 +42,7 @@ internal static class Sizes
     internal const double LogoXL = 56;           // app or project logo beside a page title
     internal const double IconBox = 24;          // coordinate box icon paths are drawn in
     internal const double Swatch = 28;           // color swatch buttons
-    internal const double Dimmed = 0.45;         // opacity of settings that do nothing while the switch above them is off
+    internal const double Dimmed = 0.45;         // opacity of what steps back: settings under an off switch, the other parts of a bar
     internal const double ShadowRoom = 24;       // transparent room around a dialog card for its shadow
     internal const double Splitter = 6;          // drag handle between resizable panes
     internal const double LabelColumn = 170;     // name column of dashboard bars

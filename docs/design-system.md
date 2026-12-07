@@ -190,7 +190,7 @@ Built in `W` (`Widgets*.cs`); use these instead of building the same thing again
 - **Search** (`W.SearchBox`): search icon inside, one input tall. Filter after typing pauses (`.OnPause`, 150 ms), not on every key; mark matches on `HighlightKey` with `Table.Marked` (or `Table.NameDesc(..., marks:)`).
 - **Chips and status** (`W.Chip`, `W.Status`): `Caption` text, `Radius.Pill`.
 - **Dots** (`W.Dot`, `W.DotText`): `Sizes.Dot`, sitting on the text baseline.
-- **Charts**: bars use `Sizes.Bar` and `Radius.S`; series colors are the chart palette (`W.ChartKey`, see Color above); status colors are never series. The donut (`PieChart`) animates in once and when its values change.
+- **Charts**: bars use `Sizes.Bar` and `Radius.S`; series colors are the chart palette (`W.ChartKey`, see Color above); status colors are never series.
 
 **Usage widget** (`UsageWidget`, docs/mockups/tray-widget.png): a card of the surface color (or the widget's own Background; its own Text color makes muted text at 75 % and the border at 20 %) whose background alone takes `widgetOpacity` (text, bars, icons and the 1 px border stay solid; opaque under the pointer, over `Duration.Fast`), `Radius.L`, padding 10 / 12 / 12; as wide as its longest line (`SizeToContent`), the bars at least `Widths.WidgetBar` and taking the rest.
 - Its settings and the tray menu's Settings use `WidgetCard`: the widget's padding, corner and 24 px ×, a `Small` emphasis title, `Small` labels and check boxes, `Caption` muted headings; not a dialog's title and padding.

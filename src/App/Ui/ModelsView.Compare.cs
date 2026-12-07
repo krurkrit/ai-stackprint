@@ -173,7 +173,7 @@ internal partial class ModelsView
         var models = _picked.Select(k => _rows.FirstOrDefault(r => r.Key == k)).OfType<ModelRow>().ToList();
         if (models.Count < ModelCompare.MinModels)
         {
-            _results.Content = Txt($"Pick {ModelCompare.MinModels} to {ModelCompare.MaxModels} models above to compare them. You can also use the compare button on a row of the Catalog.", TextSize.Small, false, Muted);
+            _results.Content = Txt($"Pick {ModelCompare.MinModels} to {ModelCompare.MaxModels} models, or use compare in the Catalog.", TextSize.Small, false, Muted);
             return;
         }
 
@@ -195,7 +195,7 @@ internal partial class ModelsView
             legend.Children.Add(Row(dot, Txt(models[i].Key, TextSize.Body, true), Txt(ProviderName(models[i].Provider), TextSize.Small, false, Muted)));
         }
 
-        legend.Children.Add(Txt("Each axis runs from the worst (0%) to the best (100%) of all models: the biggest size or the lowest price is best (100% on a price is only for free). The scale is logarithmic. Hover a corner for the real value.", TextSize.Caption, false, Muted)
+        legend.Children.Add(Txt("0% = worst, 100% = best (largest size, lowest price). Log scale. Hover for values.", TextSize.Caption, false, Muted)
             .With(t => t.MaxWidth = Widths.LabelL * 1.5));
         var body = new StackPanel
         {

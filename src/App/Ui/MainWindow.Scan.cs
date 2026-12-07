@@ -166,7 +166,7 @@ internal partial class MainWindow
 
         if (first && kind == ScanKind.Asked && !PerfRun)
         {
-            await Task.Delay(_settle);   // the dashboard's first animation (the donut unfolds) runs on a quiet CPU: the project checks start after it
+            await Task.Delay(_settle);   // the dashboard's first animation (the "Apps" chart sweeps in) runs on a quiet CPU: the project checks start after it
         }
 
         if (kind == ScanKind.Asked)

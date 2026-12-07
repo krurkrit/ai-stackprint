@@ -56,8 +56,7 @@ internal static class AlertsSection
             Spacing = Space.L,
             Children =
             {
-                Wrap(Txt("A rule alerts once per window when its conditions hold: AND / OR groups, nested up to 3 levels. Pace rules work for apps whose limits "
-                    + "have a known length and reset, such as Claude Code and Codex CLI.", TextSize.Small, false, Muted)),
+                Wrap(Txt("Alerts once per window. Pace rules need a known limit length and reset (e.g. Claude Code, Codex CLI).", TextSize.Small, false, Muted)),
                 rules
             }
         }, add);
@@ -67,7 +66,7 @@ internal static class AlertsSection
             Spacing = Space.M,
             Children =
             {
-                Wrap(Txt("Notifications on this computer only, nothing is sent anywhere. They come while the tray is on or the window is open; Do Not Disturb applies.", TextSize.Small, false, Muted)),
+                Wrap(Txt("Local notifications only. Needs the tray or an open window. Follows Do Not Disturb.", TextSize.Small, false, Muted)),
                 TraySettings.Switch("Send alerts", st.AlertsEnabled, on =>
                 {
                     st.AlertsEnabled = on;
@@ -75,7 +74,7 @@ internal static class AlertsSection
                     TraySettings.Dim(rulesCard, on);
                 }),
                 Row(Txt("Active hours", TextSize.Small), AlertHoursPick.Build(st.AlertHours, Save)),
-                Wrap(Txt("Outside them no rule is checked, and what came due then is skipped: it is not sent later, as with Pause. A rule can have its own hours.", TextSize.Caption, false, Muted))
+                Wrap(Txt("Alerts due outside these hours are skipped, not sent later. Rules can set their own hours.", TextSize.Caption, false, Muted))
             }
         }, PauseButton(x));
         return new StackPanel { Spacing = Space.XL, Children = { alerts, rulesCard } };

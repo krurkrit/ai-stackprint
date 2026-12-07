@@ -112,7 +112,7 @@ internal static class AppearanceSection
         {
             st.FadeSeconds = (int)n;
             SettingsStore.Save(st);
-        }), "Seconds new lines, steps and search results stay highlighted while they fade (1 to 60)");
+        }), "How long new items stay highlighted (1–60 seconds).");
 
         Group("Motion");
         var motion = new ToggleSwitch { IsChecked = st.Animations };
@@ -121,7 +121,7 @@ internal static class AppearanceSection
             st.Animations = Motion.Enabled = motion.IsChecked == true;
             SettingsStore.Save(st);
         };
-        Add("Animations", Stated(motion, "On", "Off"), "Pages, pop-ups, dialogs, panels, charts and selection move softly; off shows changes at once");
+        Add("Animations", Stated(motion, "On", "Off"), "Smooth transitions. Off shows changes at once.");
 
         var preview = new Border
         {
@@ -152,7 +152,7 @@ internal static class AppearanceSection
         var colors = new StackPanel
         {
             Spacing = Space.M,
-            Children = { Title("Colors", TextSize.Body), Txt("Empty = default (shown grayed). Type #RRGGBB, or click the swatch to pick; opacity is separate.", TextSize.Caption, false, Muted),
+            Children = { Title("Colors", TextSize.Body), Txt("Empty = default. Type #RRGGBB or click the swatch. Opacity is separate.", TextSize.Caption, false, Muted),
             ColorSettings.Build(st, Change) }
         };
         return Section("text_font", "Appearance", new StackPanel

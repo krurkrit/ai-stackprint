@@ -51,22 +51,45 @@ internal static partial class LimitsView
     public static Control Strip(Ctx x)
     {
         var apps = x.S.Defs.Where(d => Has(d) && x.Info(d.Id)?.Installed == true && x.ShownApps.Any(a => a.Id == d.Id)).ToList();
-        if (apps.Count == 0)
+        // Three cells side by side (the card is three quarters of the page): the numbers, then the apps
+        var host = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*"), ColumnSpacing = Space.XXXL, RowSpacing = Space.XL };
+        var numbers = NumberCells(x, apps.Count);
+        void Place(Control cell)
         {
-            // Not a blank half page: say why nothing shows, and which apps would
-            var known = x.S.Defs.Where(Has).Select(d => d.Name).Order(StringComparer.OrdinalIgnoreCase).ToList();
-            var why = known.Count == 0 ? "No app found here shows its plan and limits."
-                : $"None of the apps found here shows its plan and limits. Apps that do: {string.Join(", ", known)}.";
-            return Section("data_pie", "Usage", Txt(why, TextSize.Small, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
+            var at = host.Children.Count;
+            if (at % 3 == 0)
+            {
+                host.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            }
+
+            Grid.SetColumn(cell, at % 3);
+            Grid.SetRow(cell, at / 3);
+            host.Children.Add(cell);
         }
 
-        var host = new StackPanel { Spacing = Space.XL };
+        if (apps.Count == 0)
+        {
+            // Say why no limits show, and which apps would
+            var known = x.S.Defs.Where(Has).Select(d => d.Name).Order(StringComparer.OrdinalIgnoreCase).ToList();
+            var why = known.Count == 0 ? "No app found here shows its plan and limits."
+                : $"No limits here. Supported: {string.Join(", ", known)}.";
+            numbers.ForEach(Place);
+            var note = Txt(why, TextSize.Small, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
+            host.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            Grid.SetRow(note, host.RowDefinitions.Count - 1);
+            Grid.SetColumnSpan(note, 3);
+            host.Children.Add(note);
+            return Section("data_pie", "Usage", host);
+        }
+
         void Render()
         {
             host.Children.Clear();
+            host.RowDefinitions.Clear();
+            numbers.ForEach(Place);
             foreach (var d in apps)
             {
-                var g = new StackPanel { Spacing = Space.M };   // the app's name above its limits: the card is half the page wide
+                var g = new StackPanel { Spacing = Space.M };   // the app's name above its limits
                 g.Children.Add(new Border
                 {
                     Background = Avalonia.Media.Brushes.Transparent,
@@ -77,7 +100,7 @@ internal static partial class LimitsView
                     .With(b => b.PointerReleased += (_, _) => x.Go("Usage:" + d.Id))
                     .Keys(() => x.Go("Usage:" + d.Id)));
                 g.Children.Add(Body(x, d, compact: true));
-                host.Children.Add(g);
+                Place(g);
             }
         }
         Render();
@@ -105,10 +128,11 @@ internal static partial class LimitsView
             }
             if (!on)
             {
-                sp.Children.Add(Row(Txt("Live limits are off for this app.", TextSize.Small, false, Muted), Btn("Turn on…", () => Consent(x, d), false, "data_pie").With(b => b.MinHeight = Sizes.CompactControl)));
+                sp.Children.Add(Wrapped(Txt("Live limits off.", TextSize.Small, false, Muted), Btn("Turn on…", () => Consent(x, d), false, "data_pie").With(b => b.MinHeight = Sizes.CompactControl)));
                 return sp;
             }
         }
+        var updated = x.Limits.Fetched(d.Id) is { } at ? Busy.Inline(st.Busy, $"Updated {Ago(at)}" + (on ? "" : " · live calls off")) : null;
         if (st.Data is { } s)
         {
             var head = new List<Control>();
@@ -122,9 +146,16 @@ internal static partial class LimitsView
                 head.Add(Txt("from the app's own log", TextSize.Caption, false, Muted));
             }
 
+            // The age shares the plan's line
+            if (updated != null)
+            {
+                head.Add(updated);
+                updated = null;
+            }
+
             if (head.Count > 0)
             {
-                sp.Children.Add(Row([.. head]));
+                sp.Children.Add(Wrapped([.. head]));
             }
 
             foreach (var w in s.Windows)
@@ -148,7 +179,12 @@ internal static partial class LimitsView
         }
         if (st.Message != null && st.State != LimitState.Ok)
         {
-            sp.Children.Add(Row(Icon(st.State is LimitState.Off ? "info" : "warning", IconSize.S).Themed(TextElement.ForegroundProperty, st.State is LimitState.Off ? Muted : WarningMark), Txt(st.Message, TextSize.Caption, false, Muted)));
+            // A grid, not a row: the message is a sentence and wraps beside its icon in a narrow cell
+            var mark = Icon(st.State is LimitState.Off ? "info" : "warning", IconSize.S).Themed(TextElement.ForegroundProperty, st.State is LimitState.Off ? Muted : WarningMark);
+            mark.VerticalAlignment = VerticalAlignment.Top;
+            var message = Txt(st.Message, TextSize.Caption, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
+            Grid.SetColumn(message, 1);
+            sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = Space.M, Children = { mark, message } });
         }
 
         if (on && st.State is (LimitState.NoSignIn or LimitState.Expired or LimitState.SignInAgain) && LimitProviders.Find(d.Limits)?.SignIn is { } command)
@@ -156,15 +192,28 @@ internal static partial class LimitsView
             sp.Children.Add(Btn(st.State == LimitState.NoSignIn ? "Sign in" : "Sign in again", () => SignIn(x, d, command), true, "arrow_right").With(b => b.MinHeight = Sizes.CompactControl));
         }
 
-        if (x.Limits.Fetched(d.Id) is { } at)
+        if (updated != null)
         {
-            sp.Children.Add(Busy.Inline(st.Busy, $"Updated {Ago(at)}" + (on ? "" : " · live calls off")));
+            sp.Children.Add(updated);
         }
 
         return sp;
     }
 
     private const string AccentKeyForPlan = Accent;
+
+    /// <summary>A row that breaks onto the next line when the room is narrow.</summary>
+    private static WrapPanel Wrapped(params Control[] parts)
+    {
+        var p = new WrapPanel { ItemSpacing = Space.M, LineSpacing = Space.XS };
+        foreach (var c in parts)
+        {
+            c.VerticalAlignment = VerticalAlignment.Center;
+            p.Children.Add(c);
+        }
+
+        return p;
+    }
 
     /// <summary>One window: name, percent used, reset, and when it fills at the current pace.</summary>
     private static StackPanel Window(LimitWindow w, LimitSnapshot? prev, LimitSnapshot now, bool compact)
@@ -186,7 +235,8 @@ internal static partial class LimitsView
         return new StackPanel
         {
             Spacing = Space.XS,
-            Children = { Row(Txt(w.Name, TextSize.Small, true), Txt(text, TextSize.Caption, false, Muted)), bar }
+            // compact: a third of the card is narrow, so the figures go under the name when they do not fit beside it
+            Children = { Wrapped(Txt(w.Name, TextSize.Small, true), Txt(text, TextSize.Caption, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap)), bar }
         };
     }
 }

@@ -28,8 +28,7 @@ internal static class CreditsSection
             Spacing = Space.L,
             Children =
             {
-                Txt($"AI Stackprint {UpdateCheck.Label} is free software under the MIT License. It stands on the free and open-source projects below; thank you to their authors. " +
-                    "Fonts are not bundled: they are used when installed. Logos belong to their owners and only identify the apps.", TextSize.Small, false, Muted),
+                Txt($"AI Stackprint {UpdateCheck.Label} is free software under the MIT License, built on the projects below. Thank you to their authors. Fonts aren't bundled. Logos belong to their owners.", TextSize.Small, false, Muted),
                 table
             }
         });

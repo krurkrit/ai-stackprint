@@ -35,7 +35,7 @@ What the app draws today. Sizes are for the default 14 px base (Settings › App
 | Card title (`W.Section`) | UI / heading | 16 | Heading | Text |
 | Section title inside a page | UI / heading | 16 or 20 | Heading | Text |
 | Dialog title | UI / heading | 20 | Heading | Text |
-| Big number on a tile, donut centre | UI / heading | 32 | Heading, tabular digits | Text |
+| Big number on a tile | UI / heading | 32 | Heading, tabular digits | Text |
 | Body text, descriptions | UI | 14 | Body | Text |
 | Table header | UI | 12 | Emphasis | Muted |
 | Table main value (name) | UI | 12 (`Small`) or 14 | Emphasis | Text |

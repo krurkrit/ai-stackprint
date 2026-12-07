@@ -113,11 +113,11 @@ public sealed partial class LimitsService(Func<Settings> settings, LimitHistory?
         {
             if (!Enabled(d.Id))
             {
-                next = new(logs != null ? LimitState.Ok : LimitState.Off, logs, old, logs == null ? "Live limits are off for this app." : null, false);
+                next = new(logs != null ? LimitState.Ok : LimitState.Off, logs, old, logs == null ? "Live limits off." : null, false);
             }
             else if (p.Credential(PathUtil.Home) is not { } c)
             {
-                next = new(LimitState.NoSignIn, logs, old, "No saved sign-in was found in a file (it may be in the system keychain).", false);
+                next = new(LimitState.NoSignIn, logs, old, "No sign-in file (may be in keychain).", false);
             }
             else if (e.Status.State == LimitState.SignInAgain && Stamp(c.File) == e.CredStamp)
             {
@@ -141,7 +141,7 @@ public sealed partial class LimitsService(Func<Settings> settings, LimitHistory?
             }
         }
         catch (LimitHttpException ex) when (ex.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
-        { next = new(LimitState.SignInAgain, old ?? logs, old, $"{d.Name} no longer accepts the saved sign-in. Sign in again in {d.Name}.", false); }
+        { next = new(LimitState.SignInAgain, old ?? logs, old, "Sign-in rejected. Sign in again.", false); }
         catch (LimitHttpException ex) when (ex.StatusCode == HttpStatusCode.TooManyRequests)
         {
             var wait = ex.RetryAfter ?? TimeSpan.FromMinutes(5);
@@ -188,8 +188,8 @@ public sealed partial class LimitsService(Func<Settings> settings, LimitHistory?
     {
         var age = DateTime.UtcNow - expiresUtc;
         var ago = age.TotalHours < 1 ? "less than an hour ago" : age.TotalHours < 48 ? $"{(int)age.TotalHours} hours ago" : $"{(int)age.TotalDays} days ago";
-        var renew = cli != null ? $"Run `{cli}` once to renew." : $"Open {app} once to renew.";
-        return $"Sign-in expired {ago}. {renew}";
+        var renew = cli != null ? $"Run `{cli}`." : $"Open {app}.";
+        return $"Expired {ago}. {renew}";
     }
 
     internal static string ShortMessage(Exception ex) => ex switch

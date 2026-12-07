@@ -63,7 +63,7 @@ internal partial class AppDetailView
                 _preview = _preview == i.Path ? null : i.Path;
                 x.Go("App:" + i.App);
             }, _preview == i.Path));
-            table.Content = Table.Build(cols, rows, cfg.Count == 0 ? "No instruction or settings files found. Add project folders to see project files." : "Nothing matches. Clear the search or filters.");
+            table.Content = Table.Build(cols, rows, cfg.Count == 0 ? "No files found. Add project folders." : "Nothing matches. Clear the search or filters.");
         }
 
         _configFill = Fill;

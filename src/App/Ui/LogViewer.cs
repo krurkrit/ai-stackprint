@@ -65,13 +65,13 @@ internal partial class LogViewer
         ToolTip.SetTip(_case, "Match case");
         ToolTip.SetTip(_regex, "Regular expression");
         ToolTip.SetTip(_only, "Show only matching lines (Raw)");
-        ToolTip.SetTip(_all, "On: search every log file of this app, newest first (results are lines of the files, shown in Raw).\nOff: search only the open file.");
+        ToolTip.SetTip(_all, "On: search all this app's logs. Off: this file only.");
         foreach (var t in new[] { _case, _regex, _only, _all })
         {
             t.VerticalContentAlignment = VerticalAlignment.Center;
         }
 
-        ToolTip.SetTip(_query, "Words match separately, in any order, on one line (Raw) or in one step (Conversation); \"quotes\" match a phrase.\nConversation: role:user, role:assistant, tool:bash keep only those steps. Lines: role:error, role:warn keep only those levels.\nEnter: next match · Shift+Enter: previous");
+        ToolTip.SetTip(_query, "Words in any order; \"quotes\" for phrases.\nFilters: role:user, role:assistant, tool:bash, role:error, role:warn.\nEnter: next. Shift+Enter: previous.");
         _wait.Tick += (_, _) =>
         {
             _wait.Stop();

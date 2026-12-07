@@ -38,7 +38,7 @@ internal static partial class DashboardView
 
         if (sp.Children.Count == 0)
         {
-            sp.Children.Add(Txt("No plugin adds skills, commands, agents, hooks or servers that could be found.", TextSize.Small, false, Muted));
+            sp.Children.Add(Txt("No plugin additions found.", TextSize.Small, false, Muted));
         }
 
         var keywords = plugins.SelectMany(i => i.Keywords).GroupBy(k => k, StringComparer.OrdinalIgnoreCase)

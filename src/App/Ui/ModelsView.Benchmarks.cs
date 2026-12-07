@@ -20,7 +20,7 @@ internal partial class ModelsView
     {
         if (!BenchmarksSection.Ready(x))
         {
-            return Section("data_pie", "Benchmarks", Hint("Compare these models on intelligence, professional skills, speed and cost per task with scores from Artificial Analysis. Turn it on and save a free API key in Settings › Benchmarks.",
+            return Section("data_pie", "Benchmarks", Hint("Needs a free Artificial Analysis key.",
                 Btn("Open Settings", () => x.Go("Settings:Benchmarks"), false, "settings")));
         }
 
@@ -66,7 +66,7 @@ internal partial class ModelsView
             legend.Children.Add(Txt("No scores for " + string.Join(", ", r.Missing) + ".", TextSize.Caption, false, Muted));
         }
 
-        legend.Children.Add(Txt("Each axis runs from the worst (0%) to the best (100%) of all models on Artificial Analysis. Where a model was run at several efforts, its best run is shown. Hover a corner for the real value.",
+        legend.Children.Add(Txt("0% = worst, 100% = best. Shows each model's best run. Hover for values.",
             TextSize.Caption, false, Muted).With(t => t.MaxWidth = Widths.LabelL * 1.5));
         legend.Children.Add(Btn("Data: Artificial Analysis", () => BenchmarksSection.Open(x, BenchmarkUpdate.Site), false, "open"));
         var body = new StackPanel

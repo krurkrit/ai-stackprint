@@ -79,10 +79,9 @@ internal static class BenchmarksSection
             Spacing = Space.L,
             Children =
             {
-                Txt($"The Benchmarks chart on the Models page compares models on intelligence, professional skills (engineering, finance, legal, strategy), speed, first token and cost per task. The scores come from Artificial Analysis ({BenchmarkUpdate.Host}), " +
-                    "which asks for credit and a free API key. Off until you turn it on and save a key; a download is at most once a day, and only the key is sent, to that host only. " +
-                    "The key stays in state.json on this computer: it is never shown again, logged or exported.", TextSize.Small, false, Muted),
-                Row(Btn("Artificial Analysis", () => Open(x, BenchmarkUpdate.Site + "/data-api"), false, "open"), Txt("Free keys are made in your account there.", TextSize.Small, false, Muted)),
+                Txt($"Compares models on the Models page, using Artificial Analysis ({BenchmarkUpdate.Host}). Needs a free key. Off until you add one. " +
+                "Downloads once a day at most and sends only the key, only to that host. The key stays on this computer and is never shown, logged or exported.", TextSize.Small, false, Muted),
+                Row(Btn("Artificial Analysis", () => Open(x, BenchmarkUpdate.Site + "/data-api"), false, "open"), Txt("Get a free key from your account there.", TextSize.Small, false, Muted)),
                 on,
                 keyRow,
                 Txt(saved ? "A key is saved." : "No key saved.", TextSize.Small, false, Muted),

@@ -158,7 +158,7 @@ internal partial class LogsView(Ctx x)
                 OffContent = "Follow newest",
                 IsChecked = _viewer.Follow
             };
-            ToolTip.SetTip(follow, "Open the newest log file, switch to a new file when one appears, and stay at the end. Clicking an older file turns it off.");
+            ToolTip.SetTip(follow, "Follow the newest log. Opening an older file stops it.");
             follow.IsCheckedChanged += (_, _) =>
             {
                 if ((follow.IsChecked == true) == _viewer.Follow)
@@ -196,7 +196,7 @@ internal partial class LogsView(Ctx x)
         {
             Content = loading ? Card(Busy.Loading("Reading log folders…")).With(c => c.MinHeight = Heights.ViewerL)   // as tall as the viewer: nothing moves when it arrives
                 : def == null ? Empty("No app found here keeps log files that AI Stackprint can read. Their logs show here once one is installed.")
-                : _files.Count == 0 ? Empty("No log files in the folders above yet. They show here as soon as the app writes one.")
+                : _files.Count == 0 ? Empty("No log files yet.")
                 : _viewer.Build(_file, () => x.Go("Logs:" + _app))
         };
         right.Children.Add(_viewerHost);

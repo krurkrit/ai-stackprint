@@ -60,7 +60,7 @@ internal class PermissionsView(Ctx x)
         DockPanel.SetDock(health, Dock.Right);
         head.Children.Add(health);
         head.Children.Add(H1("Permissions"));
-        var intro = PageIntro.Build("What each agent may do without asking you. Read-only: a row opens its file.", "About permissions",
+        var intro = PageIntro.Build("What agents do without asking. Rows open files.", "About permissions",
             ("Sources", "Each agent's settings at every level: modes, allow, ask and deny rules, sandbox settings."),
             ("Hooks", "Hooks that run before a tool and can block it."),
             ("Best effort", "Gemini CLI, Qwen Code, OpenCode and Zed are read best effort."));
@@ -78,7 +78,8 @@ internal class PermissionsView(Ctx x)
     {
         var tiles = new WrapPanel();
         void Tile(string label, string value) => tiles.Children.Add(UsageCard.Stat(label, value).With(s => s.Margin = new Thickness(0, 0, Space.L, 0)));
-        Tile("Apps that run something without asking", all.Where(p => p.Risk == Permissions.Warning).SelectMany(p => p.Apps).Distinct().Count().ToString("N0"));
+        Tile("Apps that skip asking", all.Where(p => p.Risk == Permissions.Warning).SelectMany(p => p.Apps).Distinct().Count().ToString("N0"));
+        ToolTip.SetTip(tiles.Children[0], "Apps that run something without asking");
         Tile("Allow rules", all.Count(p => p.Kind == "Allow").ToString("N0"));
         Tile("Deny rules", all.Count(p => p.Kind == "Deny").ToString("N0"));
         Tile("Guarding hooks", all.Count(p => p.Kind == "Hook").ToString("N0"));
@@ -93,7 +94,7 @@ internal class PermissionsView(Ctx x)
         if (shown.Count == 0)
         {
             _body.Content = TableSurface(Table.Build(Columns(), [], x.S.Permissions.Count == 0
-                ? "No permission settings in the apps' settings files, and no hooks that guard tool calls." : "Nothing matches. Clear the search or filters."));
+                ? "No permission settings or guard hooks." : "Nothing matches. Clear the search or filters."));
             return;
         }
 

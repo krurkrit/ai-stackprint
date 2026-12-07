@@ -79,7 +79,7 @@ public sealed class ModelsViewValueTests : IDisposable
         Assert.Equal(["Catalog", "Compare", "Value"], w.GetVisualDescendants().OfType<TabControl>().Single().Items.OfType<TabItem>().Select(i => i.Header));
         var texts = Ui.Texts(w);
         Assert.Contains("Price against score", texts);
-        Assert.Contains(texts, t => t.Contains("needs benchmark scores", StringComparison.Ordinal));
+        Assert.Contains(texts, t => t.Contains("Needs benchmark scores", StringComparison.Ordinal));
         Assert.Contains("Turn on in Settings › Benchmarks", texts);
         Assert.Empty(w.GetVisualDescendants().OfType<ValueChart>());
     }

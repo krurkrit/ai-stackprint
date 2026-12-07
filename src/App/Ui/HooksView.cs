@@ -56,7 +56,7 @@ internal class HooksView(Ctx x)
         head.Children.Add(H1("Hooks"));
         var apps = all.SelectMany(h => h.Apps).Distinct().Count();
         var intro = PageIntro.Build($"{ReadableLog.Plural(all.Count, "hook")} in {ReadableLog.Plural(apps, "app")}. A hook runs a command with your rights, or asks the model a prompt.", "About hooks",
-            ("When", "A hook runs when something happens: a tool is used, a prompt is sent, a session starts or ends."),
+            ("When", "Runs on events: tool use, prompt, session start or end."),
             ("Matcher", "Says which tools or files the hook applies to."),
             ("Secrets", "Secret-looking values are hidden."),
             ("Best effort", "Kiro's hook files are read best effort."));
