@@ -15,24 +15,28 @@ public static class ContextHow
         ["claude"] =
         [
             ("Files", "CLAUDE.md, .claude/CLAUDE.md and CLAUDE.local.md; your ~/.claude/CLAUDE.md and rules; the managed policy"),
-            ("Folders", "the start folder and every folder above it; CLAUDE.md in folders below loads when Claude Code reads files there"),
+            ("AGENTS.md", "read when there is no CLAUDE.md in the start folder or above; the Project instructions setting in /config reads both"),
+            ("At start", "the start folder and every folder above it"),
+            ("Below", "a folder's file loads when Claude Code first reads or edits a file there"),
             ("Imports", "@path lines load that file too, up to four hops"),
             ("Rules", ".claude/rules files with paths: load only for matching files"),
-            ("Limit", "a warning past 40,000 characters; nothing is cut"),
+            ("Size", "keep each file under about 200 lines"),
         ],
         ["codex"] =
         [
             ("Per folder", "one file: AGENTS.override.md, else AGENTS.md, else a project_doc_fallback_filenames name"),
-            ("Folders", "from the project root (.git, or project_root_markers) down to the start folder"),
+            ("At start", "built once per session, from the project root (.git, or project_root_markers) down to the start folder"),
+            ("Below", "folders below the start folder are not part of the session; start Codex there to load them"),
             ("Priority", "files are joined in that order: the one closer to the start folder comes later and wins a conflict"),
-            ("Limit", "the files together stop at project_doc_max_bytes (32 KiB by default, config.toml), without a warning"),
+            ("Limit", "Codex stops adding files at project_doc_max_bytes together (32 KiB by default, config.toml)"),
             ("Global", "~/.codex/AGENTS.override.md or AGENTS.md comes first; whether it counts toward the limit is not documented"),
         ],
         ["gemini"] =
         [
-            ("Files", "GEMINI.md, or the names in context.fileName"),
+            ("Files", "GEMINI.md, or the names in context.fileName; AGENTS.md only if listed there"),
+            ("At start", "~/.gemini/GEMINI.md, then the start folder and its parents up to the .git folder"),
+            ("Below", "folders below are scanned (.gitignore and .geminiignore apply); when they load is not documented"),
             ("Imports", "@path lines load that file too"),
-            ("Folders", "files in folders below load when Gemini CLI works there"),
         ],
         ["copilot"] =
         [
@@ -56,13 +60,17 @@ public static class ContextHow
         ],
         ["qwen"] =
         [
-            ("Files", "QWEN.md, or the names in context.fileName; .qwen/QWEN.local.md; AGENTS.md"),
-            ("Folders", "from ~/.qwen down to the start folder"),
+            ("Files", "QWEN.md, .qwen/QWEN.local.md and AGENTS.md"),
+            ("At start", "~/.qwen/QWEN.md, the project's files and ~/.qwen/rules; .qwen/rules in a trusted folder"),
+            ("Rules", "a rule with paths: loads when a matching file is read or edited"),
+            ("Below", "when QWEN.md in folders below loads is not documented"),
         ],
         ["opencode"] =
         [
-            ("Files", "~/.config/opencode/AGENTS.md, else ~/.claude/CLAUDE.md; the first AGENTS.md going up, else CLAUDE.md"),
-            ("More", "the instructions paths and globs in opencode.json; web addresses are not read here"),
+            ("Files", "AGENTS.md; CLAUDE.md in a folder without one; global ~/.config/opencode/AGENTS.md, else ~/.claude/CLAUDE.md"),
+            ("At start", "the global file, then every file from the start folder up to the project root"),
+            ("Below", "loaded when a file there is read or the folder is listed; later edits need a new session"),
+            ("More", "the instructions paths, globs and web addresses in opencode.json (web addresses are not read here)"),
         ],
     };
 
