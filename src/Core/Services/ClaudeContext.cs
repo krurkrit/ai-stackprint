@@ -10,7 +10,8 @@ namespace AiStackprint.Services;
 /// <summary>
 /// Claude Code (code.claude.com/docs/en/memory): CLAUDE.md, .claude/CLAUDE.md and CLAUDE.local.md from the start folder and every folder above it,
 /// the user file and rules, managed policy, @imports (four hops), auto memory (first 200 lines or 25 KB) at launch; CLAUDE.md in sub-folders on demand;
-/// rules with paths: front matter only for matching files. Warns above 40,000 characters.
+/// rules with paths: front matter only for matching files. AGENTS.md and .claude/AGENTS.md stand in when no folder from the start folder up has a
+/// CLAUDE.md of its own, or beside them with the instructionFiles setting (<c>ClaudeContext.Agents.cs</c>). Warns above 40,000 characters.
 /// </summary>
 internal partial class ClaudeContext : IContextRule
 {
@@ -52,11 +53,22 @@ internal partial class ClaudeContext : IContextRule
             Add(Path.Combine(dir, ".claude", "CLAUDE.md"), LoadWhen.Always);
             Add(Path.Combine(dir, "CLAUDE.local.md"), LoadWhen.Always, "Local (personal)");
         }
+        var (agents, agentsBelow) = Agents(start, claudeHome);
+        foreach (var f in agents.Where(f => File.Exists(f) && seen.Add(Path.GetFullPath(f))))
+        {
+            files.Add(Measure(f, LoadWhen.Always));
+        }
+
         Rules(Path.Combine(project, ".claude", "rules"), "Project rule");
         Memory(Path.Combine(claudeHome, "projects", NotLetterOrDigit().Replace(start, "-"), "memory", "MEMORY.md"));
         foreach (var f in Below(start, ["CLAUDE.md", "CLAUDE.local.md"]))
         {
             Add(f, LoadWhen.OnDemand, "When Claude reads files in that folder");
+        }
+
+        foreach (var f in agentsBelow.Where(f => seen.Add(Path.GetFullPath(f))))
+        {
+            files.Add(Measure(f, LoadWhen.OnDemand, null, "When Claude reads a file in that folder"));
         }
 
         foreach (var f in files.Where(f => f.Chars > WarnChars))

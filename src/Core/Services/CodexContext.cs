@@ -10,7 +10,7 @@ namespace AiStackprint.Services;
 /// <summary>
 /// Codex (developers.openai.com/codex/guides/agents-md): the global AGENTS.override.md or AGENTS.md, then one file per folder from the project root
 /// (nearest .git) down to the start folder: AGENTS.override.md, AGENTS.md, then project_doc_fallback_filenames. Empty files are skipped.
-/// Project files stop at project_doc_max_bytes (32 KiB by default) without a warning.
+/// Project files stop at project_doc_max_bytes (32 KiB by default).
 /// </summary>
 internal partial class CodexContext : IContextRule
 {
@@ -55,7 +55,7 @@ internal partial class CodexContext : IContextRule
                     Note = left == 0 ? "Not loaded: over project_doc_max_bytes" : $"Cut after {left:N0} bytes"
                 };
                 findings.Add(new(left == 0 ? $"{Rel(pick, root)} is not loaded: the files before it already use the {max:N0}-byte limit (project_doc_max_bytes)."
-                    : $"{Rel(pick, root)} is cut after {left:N0} of {cf.Bytes:N0} bytes: Codex stops at {max:N0} bytes (project_doc_max_bytes) without a warning."));
+                    : $"{Rel(pick, root)} is cut after {left:N0} of {cf.Bytes:N0} bytes: Codex stops at {max:N0} bytes (project_doc_max_bytes)."));
             }
             used += cf.Kept ?? cf.Bytes;
             files.Add(cf);

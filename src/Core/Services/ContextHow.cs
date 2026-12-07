@@ -68,7 +68,7 @@ public static class ContextHow
         ["opencode"] =
         [
             ("Files", "AGENTS.md; CLAUDE.md in a folder without one; global ~/.config/opencode/AGENTS.md, else ~/.claude/CLAUDE.md"),
-            ("At start", "the global file, then every file from the start folder up to the project root"),
+            ("At start", "the global file, then each file from the start folder up toward home (outside home: to the project root)"),
             ("Below", "loaded when a file there is read or the folder is listed; later edits need a new session"),
             ("More", "the instructions paths, globs and web addresses in opencode.json (web addresses are not read here)"),
         ],

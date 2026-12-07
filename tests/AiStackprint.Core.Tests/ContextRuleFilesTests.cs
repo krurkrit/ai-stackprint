@@ -8,6 +8,7 @@ using Xunit;
 namespace AiStackprint.Core.Tests;
 
 /// <summary>The files each app's rule finds: global files, the fall-backs to Claude Code's files, triggers and the findings about them.</summary>
+[Collection("Environment")]   // ContextTests sets CLAUDE_CONFIG_DIR
 public sealed class ContextRuleFilesTests : IDisposable
 {
     private readonly string _tmp = Directory.CreateTempSubdirectory("sp-rules-").FullName;
@@ -65,7 +66,52 @@ public sealed class ContextRuleFilesTests : IDisposable
         Write(_home, ".config/opencode/AGENTS.md", "own");
         Write(_project, "AGENTS.md", "own");
         r = Read("opencode");
-        Assert.Equal(["Global", "First AGENTS.md going up"], r.Files.Take(2).Select(f => f.Note));
+        Assert.Equal(["Global", "Start folder and every folder up"], r.Files.Take(2).Select(f => f.Note));
+    }
+
+    [Fact]
+    public void OpenCode_joins_every_folder_up_and_loads_sub_folders_on_demand()
+    {
+        Write(_project, "AGENTS.md", "root");
+        Write(_project, "svc/CLAUDE.md", "svc");
+        Write(_project, "svc/api/AGENTS.md", "api");
+        Write(_project, "svc/api/CLAUDE.md", "not read");
+        Write(_project, "svc/api/v1/AGENTS.md", "v1");
+        Directory.CreateDirectory(Path.Combine(_project, ".git"));
+        var r = ContextBudget.Find("opencode")!.Read(_project, Path.Combine(_project, "svc", "api"), _home);
+        var mine = r.Files.Where(f => ContextBudget.Inside(f.Path, _project)).Select(f => (Path.GetRelativePath(_project, f.Path).Replace('\\', '/'), f.Load));
+        Assert.Equal([("svc/api/AGENTS.md", LoadWhen.Always), ("svc/CLAUDE.md", LoadWhen.Always), ("AGENTS.md", LoadWhen.Always), ("svc/api/v1/AGENTS.md", LoadWhen.OnDemand)], mine);
+    }
+
+    [Fact]
+    public void OpenCode_walks_up_toward_home_for_a_project_inside_it()
+    {
+        Write(_tmp, "AGENTS.md", "home itself: not read");
+        var work = Path.Combine(_tmp, "work");
+        Write(work, "AGENTS.md", "above the project");
+        var project = Path.Combine(work, "app");
+        Write(project, "AGENTS.md", "app");
+        var r = ContextBudget.Find("opencode")!.Read(project, project, _tmp);
+        Assert.Equal([Path.Combine(project, "AGENTS.md"), Path.Combine(work, "AGENTS.md")], r.Files.Select(f => f.Path));
+    }
+
+    [Fact]
+    public void Claude_reads_AGENTS_md_only_without_a_CLAUDE_md_unless_set_to_read_both()
+    {
+        Write(_home, ".claude/CLAUDE.md", "user: does not count");
+        Write(_project, "AGENTS.md", "root");
+        Write(_project, "pkg/AGENTS.md", "pkg");
+        Write(_project, "own/AGENTS.md", "not read");
+        Write(_project, "own/CLAUDE.md", "own");
+        List<(string, LoadWhen)> Mine() => [.. Read("claude").Files.Where(f => ContextBudget.Inside(f.Path, _project))
+            .Select(f => (Path.GetRelativePath(_project, f.Path).Replace('\\', '/'), f.Load)).Order()];
+        Assert.Equal([("AGENTS.md", LoadWhen.Always), ("own/CLAUDE.md", LoadWhen.OnDemand), ("pkg/AGENTS.md", LoadWhen.OnDemand)], Mine());
+
+        Write(_project, "CLAUDE.md", "root");
+        Assert.DoesNotContain(Mine(), f => f.Item1.EndsWith("AGENTS.md", StringComparison.Ordinal));
+
+        Write(_home, ".claude/settings.json", """{ "pluginConfigs": { "cc-plugin-agents-md@builtin": { "options": { "instructionFiles": "claude-md-and-agents-md" } } } }""");
+        Assert.Contains(("AGENTS.md", LoadWhen.Always), Mine());
     }
 
     [Fact]

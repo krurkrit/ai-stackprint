@@ -8,8 +8,8 @@ using static AiStackprint.Services.ContextBudget;
 namespace AiStackprint.Services;
 
 /// <summary>
-/// OpenCode (opencode.ai/docs/rules): ~/.config/opencode/AGENTS.md, else ~/.claude/CLAUDE.md; the first AGENTS.md (else CLAUDE.md) found going up
-/// from the start folder; files named by "instructions" in opencode.json (paths and globs; web addresses are reported, not read).
+/// OpenCode (opencode.ai/docs/rules): ~/.config/opencode/AGENTS.md, else ~/.claude/CLAUDE.md; every folder's AGENTS.md (else CLAUDE.md) from the
+/// start folder up, and those in sub-folders on demand; files named by "instructions" in opencode.json (paths and globs; web addresses are reported, not read).
 /// OPENCODE_DISABLE_CLAUDE_CODE(_PROMPT) turns the Claude Code files off. No size limit is documented.
 /// </summary>
 internal sealed class OpenCodeContext : IContextRule
@@ -39,19 +39,13 @@ internal sealed class OpenCodeContext : IContextRule
             files.Add(Measure(Path.Combine(home, ".claude", "CLAUDE.md"), LoadWhen.Always, null, "Global · Claude Code's file (no opencode AGENTS.md)"));
         }
 
-        foreach (var dir in Ancestors(start).AsEnumerable().Reverse())
+        // the start folder first, then every folder up: below the home folder ("toward home": we leave home itself out), or up to the project root for a workspace outside it
+        var folders = Inside(start, home) ? Chain(home, start).Skip(1) : Chain(RootOf(start, [".git"]) ?? project, start);
+        foreach (var dir in folders.Reverse())
         {
-            var agents = Path.Combine(dir, "AGENTS.md");
-            var claudeMd = Path.Combine(dir, "CLAUDE.md");
-            if (File.Exists(agents))
+            if (Own(dir, claude) is { } own && !files.Any(x => Same(x.Path, own)))
             {
-                files.Add(Measure(agents, LoadWhen.Always, null, "First AGENTS.md going up"));
-                break;
-            }
-            if (claude && File.Exists(claudeMd))
-            {
-                files.Add(Measure(claudeMd, LoadWhen.Always, null, "Claude Code's file (no AGENTS.md)"));
-                break;
+                files.Add(Measure(own, LoadWhen.Always, null, Path.GetFileName(own) == "AGENTS.md" ? "Start folder and every folder up" : "Claude Code's file (no AGENTS.md)"));
             }
         }
 
@@ -61,8 +55,22 @@ internal sealed class OpenCodeContext : IContextRule
             Instructions(file, root, files, findings);
         }
 
+        foreach (var dir in Below(start, ["AGENTS.md", "CLAUDE.md"]).Select(f => Path.GetDirectoryName(f)!).Distinct())
+        {
+            if (Own(dir, claude) is { } own && !files.Any(x => Same(x.Path, own)))
+            {
+                files.Add(Measure(own, LoadWhen.OnDemand, null, "When a file there is read or the folder is listed"));
+            }
+        }
+
         return new ContextReport(Id, "characters", null, null, files, findings);
     }
+
+    /// <summary>A folder's file: AGENTS.md, else CLAUDE.md unless the Claude Code files are turned off.</summary>
+    private static string? Own(string dir, bool claude) =>
+        File.Exists(Path.Combine(dir, "AGENTS.md")) ? Path.Combine(dir, "AGENTS.md")
+        : claude && File.Exists(Path.Combine(dir, "CLAUDE.md")) ? Path.Combine(dir, "CLAUDE.md")
+        : null;
 
     /// <summary>"instructions": paths and globs relative to the config's folder, added at launch; web addresses noted.</summary>
     private static void Instructions(string config, string root, List<ContextFile> files, List<Finding> findings)

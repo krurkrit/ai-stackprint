@@ -189,9 +189,9 @@ public sealed class ProjectChecksTests : IDisposable
     [Fact]
     public void Apps_that_read_no_file_here_are_listed_once_when_others_do()
     {
-        Write("AGENTS.md", "Shared rules for every agent here.");
+        Write("CLAUDE.md", "Rules only Claude Code reads here.");
         var idle = Assert.Single(Run().Issues, i => i.Finding.Text.StartsWith("No instruction file here for", StringComparison.Ordinal));
-        Assert.Contains("Claude Code (reads CLAUDE.md", idle.Finding.Text);
-        Assert.DoesNotContain("Codex", idle.Finding.Text);
+        Assert.Contains("Codex", idle.Finding.Text);
+        Assert.DoesNotContain("Claude Code", idle.Finding.Text);
     }
 }
