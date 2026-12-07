@@ -18,6 +18,7 @@ internal partial class MainWindow
     {
         Closing += (_, e) =>
         {
+            SavePlace();
             if (_host is { } h && e.CloseReason == WindowCloseReason.WindowClosing && !e.IsProgrammatic && h.KeepsRunning)
             {
                 e.Cancel = true;
@@ -63,6 +64,7 @@ internal partial class MainWindow
             _body.Content = null;
         }
 
+        SavePlace();
         Hide();
         MemoryTrim.Request(workingSet: true);
     }

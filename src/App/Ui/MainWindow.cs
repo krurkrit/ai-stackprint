@@ -66,6 +66,7 @@ internal partial class MainWindow : Window
             LoadProjects();
         }
 
+        KeepPlace();
         Table.VirtualFrom = _s.Settings.VirtualListRows;
         Ui.Theme.Appearance(Application.Current!, _s.Settings);
         _x = new Ctx(_s, this, Go, Scan)

@@ -19,6 +19,7 @@ public class UiState
     public string ModelsTab { get; set; } = "Catalog";      // the tab the Models page was left on: Catalog, Compare or Value
     public string ProjectTab { get; set; } = "Overview";    // the tab a project page was left on: Overview, Skills, Commands, Files or Servers (every project opens on it)
     public WidgetPlace? WidgetPosition { get; set; }        // where the usage widget was left, and the screen it was on
+    public MainPlace? MainPosition { get; set; }             // where the main window was left: place, size, maximized or full screen
     public Dictionary<string, DateTime> AlertsSent { get; set; } = [];   // alert key → when it was sent (UTC): each alert fires at most once
     public DateTime? AlertsPausedUntil { get; set; }        // "Pause alerts for 1 hour" (UTC)
 }
