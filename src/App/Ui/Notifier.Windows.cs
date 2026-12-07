@@ -107,14 +107,14 @@ internal static partial class Notifier
 
         /// <summary>
         /// The toast: only the alert (title, text) and Pause as an <c>aistackprint:</c> link; the icon and "AI Stackprint" are in the header Windows draws from the app id,
-        /// so the body does not repeat them. Clicking the toast itself opens the app's page.
+        /// so the body does not repeat them. Clicking the toast itself opens the app's page. "long": about 25 seconds, not the system's short default.
         /// </summary>
         public static string Xml(Alert a)
         {
             static string E(string s) => SecurityElement.Escape(s);
             var open = E(OpenLink(a));
             var actions = a.Pause ? $"<action content=\"Pause alerts for 1 hour\" activationType=\"protocol\" arguments=\"{E(PauseLink)}\"/>" : "";
-            return $"<toast activationType=\"protocol\" launch=\"{open}\"><visual><binding template=\"ToastGeneric\"><text>{E(a.Title)}</text><text>{E(a.Text)}</text>{(a.Note is { } n ? $"<text>{E(n)}</text>" : "")}</binding></visual>"
+            return $"<toast duration=\"long\" activationType=\"protocol\" launch=\"{open}\"><visual><binding template=\"ToastGeneric\"><text>{E(a.Title)}</text><text>{E(a.Text)}</text>{(a.Note is { } n ? $"<text>{E(n)}</text>" : "")}</binding></visual>"
                 + (a.Silent ? "<audio silent=\"true\"/>" : "")
                 + (actions.Length > 0 ? $"<actions>{actions}</actions>" : "") + "</toast>";
         }
