@@ -247,6 +247,7 @@ internal sealed partial class FilterBar<T>
         {
             DockPanel.SetDock(help, Dock.Right);
             help.VerticalAlignment = VerticalAlignment.Center;
+            help.Margin = new Avalonia.Thickness(Space.M, 0, 0, 0);   // as far from the search as from what follows
             first = new DockPanel { MinWidth = Widths.Search, Children = { help, first } };
         }
 

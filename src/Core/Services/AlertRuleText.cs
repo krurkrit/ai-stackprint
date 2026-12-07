@@ -63,16 +63,22 @@ public static class AlertRuleText
         var parts = new List<string>();
         if (n.Above is { Count: > 0 } a)
         {
-            parts.Add("at least " + string.Join(", ", a.Select(v => V(v) + unit)));
+            parts.Add("at least " + string.Join(", then ", a.Select(v => V(v) + unit)));
         }
 
         if (n.Below is { Count: > 0 } b)
         {
-            parts.Add("under " + string.Join(", ", b.Select(v => V(v) + unit)));
+            parts.Add("under " + string.Join(", then ", b.Select(v => V(v) + unit)));
+        }
+
+        if (n is { Measure: "overPace", Above: [0], Below: null or [] })
+        {
+            parts = [];   // "over its pace by at least 0 points" is just "over its pace"
         }
 
         var lasts = n.For is > 0 && m?.CanLast == true ? $" for {n.For} min" : "";
-        return $"{Window(n.Window)} {m?.Label ?? n.Measure} {string.Join(" and ", parts)}{lasts}";
+        var what = parts.Count == 0 ? "over its pace" : $"{m?.Label ?? n.Measure} {string.Join(" and ", parts)}";
+        return $"{Window(n.Window)} {what}{lasts}";
     }
 
     private static string V(double v) => v.ToString("0.##", _en);

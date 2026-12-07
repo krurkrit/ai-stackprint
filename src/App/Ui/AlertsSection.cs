@@ -35,7 +35,10 @@ internal static class AlertsSection
             rules.Children.Clear();
             foreach (var r in st.AlertRules)
             {
-                rules.Children.Add(RuleRow(x, r, Save, Fill));
+                var row = RuleRow(x, r, Save, Fill);
+                rules.Children.Add(rules.Children.Count == 0 ? row
+                    : new Border { BorderThickness = new Thickness(0, Stroke.Thin, 0, 0), Padding = new Thickness(0, Space.M, 0, 0), Child = row }
+                        .Themed(Border.BorderBrushProperty, BorderKey));   // a line between rules, as between table rows
             }
 
             var on = st.AlertRules.Count(r => r.On);
@@ -99,7 +102,7 @@ internal static class AlertsSection
     private static Control RuleRow(Ctx x, AlertRule r, Action save, Action fill)
     {
         var st = x.S.Settings;
-        var sw = new ToggleSwitch { IsChecked = r.On, OnContent = null, OffContent = null, MinWidth = 0, VerticalAlignment = VerticalAlignment.Top };
+        var sw = new ToggleSwitch { IsChecked = r.On, OnContent = null, OffContent = null, MinWidth = 0 };
         sw.IsCheckedChanged += (_, _) =>
         {
             r.On = sw.IsChecked == true;
@@ -125,9 +128,10 @@ internal static class AlertsSection
         var edit = IconBtn("edit", "Edit rule", () => _ = Edit(x, r, fill));
         var delete = IconBtn("delete", "Delete rule", () => _ = Delete(x, r, fill));
         var grid = new Grid { ColumnDefinitions = new("Auto,*,Auto,Auto,Auto"), ColumnSpacing = Space.M };
-        Control[] cells = [sw, text, tags.With(t => t.VerticalAlignment = VerticalAlignment.Top), edit, delete];
+        Control[] cells = [sw, text, tags, edit, delete];
         for (var i = 0; i < cells.Length; i++)
         {
+            cells[i].VerticalAlignment = VerticalAlignment.Center;   // switch, text, tags and icons share the row's middle
             Grid.SetColumn(cells[i], i);
             grid.Children.Add(cells[i]);
         }

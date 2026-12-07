@@ -105,14 +105,9 @@ internal static class AppearanceSection
         }
 
         Group("Logs");
-        var lines = new ToggleSwitch
-        {
-            IsChecked = st.LogLineNumbers,
-            OnContent = "Shown",
-            OffContent = "Hidden"
-        };
+        var lines = new ToggleSwitch { IsChecked = st.LogLineNumbers };
         lines.IsCheckedChanged += (_, _) => Change(() => st.LogLineNumbers = lines.IsChecked == true);
-        Add("Line numbers", lines, "Logs only; the config editor always shows them");
+        Add("Line numbers", Stated(lines, "Shown", "Hidden"), "Logs only; the config editor always shows them");
         Add("New log lines", SizeBox(Math.Max(1, st.FadeSeconds), 1, 60, n =>
         {
             st.FadeSeconds = (int)n;
@@ -120,18 +115,13 @@ internal static class AppearanceSection
         }), "Seconds new lines, steps and search results stay highlighted while they fade (1 to 60)");
 
         Group("Motion");
-        var motion = new ToggleSwitch
-        {
-            IsChecked = st.Animations,
-            OnContent = "On",
-            OffContent = "Off"
-        };
+        var motion = new ToggleSwitch { IsChecked = st.Animations };
         motion.IsCheckedChanged += (_, _) =>
         {
             st.Animations = Motion.Enabled = motion.IsChecked == true;
             SettingsStore.Save(st);
         };
-        Add("Animations", motion, "Pages, pop-ups, dialogs, panels, charts and selection move softly; off shows changes at once");
+        Add("Animations", Stated(motion, "On", "Off"), "Pages, pop-ups, dialogs, panels, charts and selection move softly; off shows changes at once");
 
         var preview = new Border
         {
@@ -146,7 +136,7 @@ internal static class AppearanceSection
             Txt("Emphasis text · format-code · Project level", TextSize.Body, true), Txt("Muted detail text", TextSize.Caption, false, Muted)
         }
             }
-        }.Themed(Border.BackgroundProperty, Background);
+        }.Themed(Border.BackgroundProperty, Subtle);   // a tinted box, so its inner padding reads as a preview, not an indent
 
         var reset = Btn("Reset to defaults", () => Change(() =>
         {
@@ -170,6 +160,17 @@ internal static class AppearanceSection
             Spacing = Space.XL,
             Children = { grid, preview, colors }
         }, reset);
+    }
+
+    /// <summary>A switch with its state as text beside it, on the same middle line as the note after it (the switch's own text sits lower).</summary>
+    private static Control Stated(ToggleSwitch sw, string on, string off)
+    {
+        sw.OnContent = sw.OffContent = null;
+        sw.MinWidth = 0;
+        sw.VerticalAlignment = VerticalAlignment.Center;
+        var state = Txt(sw.IsChecked == true ? on : off, TextSize.Body).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+        sw.IsCheckedChanged += (_, _) => state.Text = sw.IsChecked == true ? on : off;
+        return Row(sw, state);
     }
 
     private const string NotInstalled = " (not installed)";

@@ -46,7 +46,8 @@ internal static partial class W
     /// <summary>Numbers only (digits and separators): aligned digits in the body font.</summary>
     private static void NumberStyle(TextBlock t, string s)
     {
-        if (s.Length == 0 || s.Length > 24 || !s.All(c => char.IsDigit(c) || c is ',' or '.' or ' ' or '%' or ':' or '-' or '/'))
+        if (s.Length == 0 || s.Length > 24 || !s.All(c => char.IsDigit(c) || c is ',' or '.' or ' ' or '%' or ':' or '-' or '/')
+            || s.IndexOf('-', 1) > 0)   // a date: tabular figures would space its hyphens out; a leading minus is a number
         {
             return;
         }

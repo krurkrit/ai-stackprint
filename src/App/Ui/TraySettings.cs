@@ -272,7 +272,7 @@ internal static class TraySettings
         sw.Margin = new Thickness(0, 0, Space.M, 0);
         d.Children.Add(sw);
         var text = new StackPanel { Spacing = Space.XXS, VerticalAlignment = VerticalAlignment.Center };
-        text.Children.Add(Txt(label, TextSize.Small));
+        text.Children.Add(Txt(label, TextSize.Body));
         if (note != null)
         {
             text.Children.Add(Txt(note, TextSize.Caption, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));

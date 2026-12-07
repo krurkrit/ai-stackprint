@@ -118,10 +118,11 @@ public sealed class AlertRuleSettingsTests : IDisposable
     public void A_rule_reads_back_as_a_sentence()
     {
         var d = SettingsStore.Defaults().AlertRules;
-        Assert.Equal("When Short window used at least 80%, 95% and Long window full before its reset by at least 1 h", AlertRuleText.Sentence(d[0]));
-        Assert.Equal("When (Long window time passed at least 20%, 50% and Long window forecast at its reset under 50%) or "
+        Assert.Equal("When Short window used at least 80%, then 95% and Long window full before its reset by at least 1 h", AlertRuleText.Sentence(d[0]));
+        Assert.Equal("When (Long window time passed at least 20%, then 50% and Long window forecast at its reset under 50%) or "
             + "(Long window full at the short-window pace, before its reset by under 2 h and Long window time to its reset at least 5 h)", AlertRuleText.Sentence(d[2]));
         Assert.Equal("When the long window resets", AlertRuleText.Sentence(d[3]));
+        Assert.Contains("Long window over its pace and", AlertRuleText.Sentence(d[1]), StringComparison.Ordinal);   // 0 points over reads without the number
         Assert.Equal("not between 22:00 and 08:00, weekdays", AlertRuleText.Hours(new AlertHours { Mode = "not", Days = [1, 2, 3, 4, 5] }));
     }
 }

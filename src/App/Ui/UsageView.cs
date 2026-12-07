@@ -54,7 +54,7 @@ internal partial class UsageView(Ctx x)
             });
         }
 
-        return Page(head, intro, _host.Free());
+        return Page(head, new Border { MinHeight = Theme.InputHeight, Child = intro.With(t => t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center) }, _host.Free());   // as tall as an intro with its ⓘ
     }
 
     /// <summary>

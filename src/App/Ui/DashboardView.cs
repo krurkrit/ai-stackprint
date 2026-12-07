@@ -58,7 +58,8 @@ internal static partial class DashboardView
         charts.Children.Add(left);
         charts.Children.Add(right);
         var stack = AppToolkits(x);
-        return stack == null ? Page(head, tiles, charts) : Page(head, stack, tiles, charts);
+        var cards = new StackPanel { Spacing = Space.XL, Children = { tiles, charts } };   // one gap between cards, down as across
+        return stack == null ? Page(head, cards) : Page(head, stack, cards);
     }
 
     /// <summary>What kinds of AI apps are installed: the installed apps by category as a donut, with the count of each (apps that are not installed do not count).</summary>
@@ -180,7 +181,10 @@ internal static partial class DashboardView
                 other ? null : () => x.Browse(skills >= plugins ? "Skill" : "Plugin", null, $"author:\"{name}\""), $"{name}\nSkills: {skills}\nPlugins: {plugins}"));
         }
 
-        sp.Children.Add(Row(DotText("Skills", skillKey), DotText("Plugins", pluginKey)).With(r => r.Margin = new Thickness(0, Space.XS, 0, 0)));
+        sp.Children.Add(new WrapPanel
+        {
+            Children = { DotText("Skills", skillKey).With(t => t.Margin = new Thickness(0, Space.XS, Space.XL, 0)), DotText("Plugins", pluginKey).With(t => t.Margin = new Thickness(0, Space.XS, Space.XL, 0)) }
+        });
         return sp;
     }
 }

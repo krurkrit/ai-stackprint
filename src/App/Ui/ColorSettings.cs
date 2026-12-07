@@ -42,7 +42,7 @@ internal static class ColorSettings
         {
             g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             var row = g.RowDefinitions.Count - 1;
-            var label = new StackPanel { Children = { Txt(r.Label, TextSize.Body, false, Muted), Txt(r.Hint, TextSize.Tiny, false, Muted) } };
+            var label = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { Txt(r.Label, TextSize.Body, false, Muted), Txt(r.Hint, TextSize.Tiny, false, Muted).With(t => t.IsVisible = r.Hint.Length > 0) } };   // an empty hint is still a line tall
             Grid.SetRow(label, row);
             g.Children.Add(label);
             for (var t = 0; t < 2; t++)

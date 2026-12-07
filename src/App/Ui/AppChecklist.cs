@@ -30,6 +30,7 @@ internal static class AppChecklist
             {
                 Content = AppName(a.Logo, a.Category, a.Name, Sizes.LogoS).With(n => n.Opacity = a.Installed ? 1 : Sizes.Dimmed),
                 IsChecked = on.Contains(a.Id),
+                Padding = new Avalonia.Thickness(Space.M, Math.Max(0, (Theme.InputHeight - Sizes.LogoS) / 2), 0, 0),   // the logo and name level with the box
                 Margin = new Avalonia.Thickness(0, 0, Space.L, Space.XS)
             };
             if (!a.Installed)

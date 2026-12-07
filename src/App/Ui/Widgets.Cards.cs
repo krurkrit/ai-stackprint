@@ -22,16 +22,8 @@ internal static partial class W
         }
             .Themed(Border.BackgroundProperty, Surface).Themed(Border.BorderBrushProperty, BorderKey);   // the line of a text box
 
-    /// <summary>The surface of a page that is only a table: the card color with a smaller corner (no icon header, so no concentric corner) and a little padding.</summary>
-    public static Border TableSurface(Control table) =>
-        new Border
-        {
-            CornerRadius = new CornerRadius(Radius.L),
-            Padding = new Thickness(Space.S, Space.L, Space.S, Space.S),
-            BorderThickness = new Thickness(Stroke.Thin),
-            Child = table
-        }
-            .Themed(Border.BackgroundProperty, Surface).Themed(Border.BorderBrushProperty, BorderKey);
+    /// <summary>The surface of a page that is only a table: a card like any other, so every list page has the same padding and corner.</summary>
+    public static Border TableSurface(Control table) => Card(table);
 
     /// <summary>Card with the standard header and <paramref name="body"/> below it.</summary>
     public static Border Section(string icon, string title, Control body, params Control[] actions)

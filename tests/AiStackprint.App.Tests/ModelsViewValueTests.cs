@@ -92,8 +92,8 @@ public sealed class ModelsViewValueTests : IDisposable
         var texts = Ui.Texts(w);
         Assert.Contains("Best value", texts);
         Assert.Contains("bargain-1", texts);   // the only model above the line
-        Assert.Contains("anthropic", texts);
-        Assert.Contains("openai", texts);
+        Assert.Contains("Anthropic", texts);
+        Assert.Contains("OpenAI", texts);
         Ui.WaitUntil(() => Ui.Texts(w).Contains("Models you used"));   // claude-opus-5-5 is in the made-up log
         Assert.Contains("claude-opus-5-5", Ui.Texts(w));
     }

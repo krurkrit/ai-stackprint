@@ -130,7 +130,7 @@ internal sealed class ValueChart : Control
         _map.Points.Select(p => (P: p, D: (At(p) - at).X * (At(p) - at).X + (At(p) - at).Y * (At(p) - at).Y)).Where(t => t.D <= Reach * Reach).OrderBy(t => t.D).Select(t => t.P).FirstOrDefault();
 
     internal static string Tip(ValuePoint p, bool line) =>
-        $"{p.Key} · {p.Provider}\n{Money(p.Price)} per 1M tokens · score {p.Score.ToString("0.#", CultureInfo.InvariantCulture)}" +
+        $"{p.Key} · {ModelsView.ProviderName(p.Provider)}\n{Money(p.Price)} per 1M tokens · score {p.Score.ToString("0.#", CultureInfo.InvariantCulture)}" +
         (line ? $"\n{(p.Gap >= 0 ? "Above" : "Below")} the line by {Math.Abs(p.Gap).ToString("0", CultureInfo.InvariantCulture)} points" : "") +
         (p.Used ? "\nIn your logs" : "") + "\nClick to open in the Catalog";
 

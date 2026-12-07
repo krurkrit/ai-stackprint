@@ -77,7 +77,7 @@ internal partial class ModelsView
         };
         foreach (var p in order)
         {
-            legend.Children.Add(Row(Dot(ChartKey(Slot(p))), Txt(p, TextSize.Small, false, Muted)).With(r => r.Margin = new Thickness(0, 0, Space.L, 0)));
+            legend.Children.Add(Row(Dot(ChartKey(Slot(p))), Txt(ProviderName(p), TextSize.Small, false, Muted)).With(r => r.Margin = new Thickness(0, 0, Space.L, 0)));
         }
 
         if (map.Points.Any(p => p.Used))

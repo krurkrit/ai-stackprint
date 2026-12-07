@@ -133,7 +133,8 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
                 Header = "Value",
                 Content = _valuePane.Free()
             } },
-            SelectedIndex = tab
+            SelectedIndex = tab,
+            Padding = new Avalonia.Thickness(0, Space.L, 0, 0)   // the panes share the page's left and right edges
         };
         _tabs.SelectionChanged += (_, e) =>
         {
