@@ -2,6 +2,7 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace AiStackprint.Services;
 
@@ -27,6 +28,19 @@ public static class ModelCompare
         new("Cheap cache read", "price.cacheRead", false),
         new("Cheap cache write", "price.cacheWrite", false),
     ];
+
+    private static readonly string[] _defaultFamilies = [@"^claude-opus-(\d+(?:-\d{1,2})?)$", @"^gpt-(\d+(?:\.\d+)?)-sol$"];
+
+    /// <summary>The models compared when none were picked: the newest Claude Opus and the newest GPT Sol among <paramref name="keys"/>.</summary>
+    public static List<string> Defaults(IReadOnlyList<string> keys) => [.. _defaultFamilies.Select(family => keys
+        .Select(k => (Key: k, Match: Regex.Match(k, family)))
+        .Where(m => m.Match.Success)
+        .OrderByDescending(m => Version.Parse(Dotted(m.Match.Groups[1].Value)))
+        .Select(m => m.Key)
+        .FirstOrDefault()).OfType<string>()];
+
+    /// <summary>"5-5" and "5.5" as "5.5"; "5" as "5.0".</summary>
+    private static string Dotted(string v) => v.Replace('-', '.') is var d && d.Contains('.') ? d : d + ".0";
 
     /// <param name="models">The chosen models.</param>
     /// <param name="all">Every model: the scale of each axis runs from the worst to the best of these.</param>

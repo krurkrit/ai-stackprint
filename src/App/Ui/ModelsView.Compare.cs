@@ -19,11 +19,16 @@ internal partial class ModelsView
 {
     private bool _syncingSlots;   // a box is being set from its slot: its events are not the reader's
 
-    /// <summary>The slots from state.json: the saved models that still exist, first slot first.</summary>
+    /// <summary>The slots from state.json: the saved models that still exist, first slot first; with none, the newest Claude Opus and GPT Sol.</summary>
     private void LoadSlots()
     {
         Array.Clear(_slots);
         var keep = x.S.State.ComparedModels.Where(k => _rows.Any(r => r.Key == k)).Distinct().Take(ModelCompare.MaxModels).ToList();
+        if (keep.Count == 0)
+        {
+            keep = ModelCompare.Defaults([.. _rows.Select(r => r.Key)]);
+        }
+
         for (var i = 0; i < keep.Count; i++)
         {
             _slots[i] = keep[i];

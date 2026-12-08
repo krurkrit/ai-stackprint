@@ -81,9 +81,13 @@ internal partial class AppDetailView(Ctx x)
     private StackPanel Header(AppDefinition d, AppInfo? info, string parent)
     {
         var installed = info?.Installed == true;
-        var chips = Row(Chip(AppsView.Cap(d.Category)),
-            installed ? Status("Installed") : Chip("Not found", BorderKey),
-            Chip(d.Origin == AppOrigin.Custom ? "Custom app" : "Built-in"));
+        var chips = (StackPanel)Row(Chip(AppsView.Cap(d.Category)),
+            installed ? Status("Installed") : Chip("Not found", BorderKey));
+        if (d.Origin == AppOrigin.Custom)
+        {
+            chips.Children.Add(Chip("Custom app"));
+        }
+
         var title = new StackPanel
         {
             Spacing = Space.M,
@@ -130,7 +134,8 @@ internal partial class AppDetailView(Ctx x)
 
         if (d.Notes != null)
         {
-            sp.Children.Add(Row(Icon("info", IconSize.S).Themed(TextElement.ForegroundProperty, Muted), Txt(d.Notes, TextSize.Small, false, Muted)));
+            sp.Children.Add(Beside(Icon("info", IconSize.S).Themed(TextElement.ForegroundProperty, Muted),
+                Txt(d.Notes, TextSize.Small, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap)));
         }
 
         return sp;

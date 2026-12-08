@@ -53,8 +53,7 @@ internal static class UsageArchiveSection
             Spacing = Space.L,
             Children =
             {
-                Txt("Keeps the counts of each day (tokens, replies, cost inputs, project names, hours, sessions) so the Usage page still has them after a tool deletes its logs: " +
-                    "Claude Code removes transcripts older than 30 days. No prompts, replies, file names or paths are kept, and nothing leaves this computer.", TextSize.Small, false, Muted),
+                Txt("Keeps daily counts (tokens, replies, costs, projects, hours, sessions) after apps delete their logs. No prompts, replies, file names or paths. Nothing leaves this computer.", TextSize.Small, false, Muted),
                 on,
                 Row(Txt("Keep for", TextSize.Small, true), keep, Txt("Older days are deleted. The limit readings follow it at the next start.", TextSize.Small, false, Muted)),
                 saved,

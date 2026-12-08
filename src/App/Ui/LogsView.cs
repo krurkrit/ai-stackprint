@@ -195,7 +195,7 @@ internal partial class LogsView(Ctx x)
         _viewerHost = new ContentControl
         {
             Content = loading ? Card(Busy.Loading("Reading log folders…")).With(c => c.MinHeight = Heights.ViewerL)   // as tall as the viewer: nothing moves when it arrives
-                : def == null ? Empty("No app found here keeps log files that AI Stackprint can read. Their logs show here once one is installed.")
+                : def == null ? Empty("No readable logs yet.")
                 : _files.Count == 0 ? Empty("No log files yet.")
                 : _viewer.Build(_file, () => x.Go("Logs:" + _app))
         };
@@ -228,7 +228,8 @@ internal partial class LogsView(Ctx x)
             {
                 if (combo.SelectedItem is AppDefinition d && d.Id != _app)
                 {
-                    x.Go("Logs:" + d.Id);
+                    // Posted: the page that holds this drop-down is replaced only after the drop-down has closed (replacing it while it closes crashed)
+                    Dispatcher.UIThread.Post(() => x.Go("Logs:" + d.Id));
                 }
             };
             Grid.SetColumn(combo, 1);

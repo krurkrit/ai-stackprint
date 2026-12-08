@@ -70,6 +70,14 @@ internal static partial class Theme
             d["AccentFillColor" + name + "Brush"] = B(A(primary, alpha));
         }
 
+        // The slider's filled track and thumb: the accent itself (the dark theme would take a washed-out shade of it)
+        foreach (var part in new[] { "SliderTrackValueFill", "SliderThumbBackground" })
+        {
+            d[part] = B(primary);
+            d[part + "PointerOver"] = B(A(primary, .9));
+            d[part + "Pressed"] = B(A(primary, .8));
+        }
+
         // Charts: the 8 series colors, W.ChartKey(1) to (8). Breakdowns take them by rank (W.RankKeys); levels keep their own slot, as on their chips.
         var chart = p == _dark ? DarkChart : LightChart;
         for (var i = 0; i < chart.Length; i++)

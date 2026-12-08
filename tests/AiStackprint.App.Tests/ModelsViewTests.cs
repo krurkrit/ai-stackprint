@@ -123,7 +123,7 @@ public sealed class ModelsViewTests : IDisposable
     private static List<AutoCompleteBox> Slots(Window w) => [.. w.GetVisualDescendants().OfType<AutoCompleteBox>()];
 
     [AvaloniaFact]
-    public void The_page_has_a_Catalog_tab_without_tick_boxes_and_a_Compare_tab_with_four_empty_slots()
+    public void The_page_has_a_Catalog_tab_without_tick_boxes_and_a_Compare_tab_with_four_slots_starting_with_the_defaults()
     {
         var (w, _) = Open();
         var tabs = w.GetVisualDescendants().OfType<TabControl>().Single();
@@ -135,7 +135,7 @@ public sealed class ModelsViewTests : IDisposable
         var (c, _) = Open(null, state);
         var slots = Slots(c);
         Assert.Equal(4, slots.Count);
-        Assert.All(slots, s => Assert.True(string.IsNullOrEmpty(s.Text)));
+        Assert.Equal(["claude-opus-5-5", "", "", ""], slots.Select(s => s.Text ?? ""));   // the newest Opus; this data has no Sol
         Assert.Contains(Ui.Texts(c), s => s.StartsWith("Pick 2 to 4 models", StringComparison.Ordinal));
     }
 
@@ -206,12 +206,13 @@ public sealed class ModelsViewTests : IDisposable
     {
         var state = new UiState();
         var (w, _) = Open(null, state);
-        var compare = w.GetVisualDescendants().OfType<Button>().First(b => ToolTip.GetTip(b) is string s && s.StartsWith("Compare with", StringComparison.Ordinal));
-        Ui.Click(compare);
+        var gpt = w.GetVisualDescendants().OfType<Grid>().Where(g => Ui.Texts(g).Contains("gpt-6") && !Ui.Texts(g).Contains("claude-opus-5-5"))
+            .SelectMany(g => g.GetVisualDescendants().OfType<Button>()).First(b => ToolTip.GetTip(b) is string s && s.StartsWith("Compare with", StringComparison.Ordinal));
+        Ui.Click(gpt);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal("Compare", state.ModelsTab);
-        Assert.Single(state.ComparedModels);
-        Assert.Equal(state.ComparedModels[0], Slots(w)[0].Text);
+        Assert.Equal(["claude-opus-5-5", "gpt-6"], state.ComparedModels);   // added beside the default
+        Assert.Equal("gpt-6", Slots(w)[1].Text);
     }
 
     [AvaloniaFact]

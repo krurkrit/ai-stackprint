@@ -42,7 +42,7 @@ internal partial class UsageView
         grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
         for (var d = 0; d < days; d++)
         {
-            grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            grid.ColumnDefinitions.Add(new ColumnDefinition(CellHeight, GridUnitType.Pixel));
         }
 
         for (var r = 0; r < map.Rows.Count; r++)
@@ -89,6 +89,21 @@ internal partial class UsageView
             grid.Children.Add(label);
         }
 
+        // Square cells that fit: smaller than their full size when the period's days do not (90 days)
+        grid.SizeChanged += (_, e) =>
+        {
+            var room = e.NewSize.Width - grid.ColumnDefinitions[0].ActualWidth;
+            var side = Math.Clamp((room / days) - grid.ColumnSpacing, 1, CellHeight);
+            foreach (var column in grid.ColumnDefinitions.Skip(1))
+            {
+                column.Width = new GridLength(side);
+            }
+
+            foreach (var line in grid.RowDefinitions.Take(map.Rows.Count))
+            {
+                line.Height = new GridLength(side);
+            }
+        };
         return grid;
     }
 

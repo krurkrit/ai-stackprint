@@ -48,7 +48,7 @@ internal partial class AppDetailView
         }
 
         var cfg = items.Where(i => i.Kind == "Config").OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase).ThenBy(i => Levels.Rank(i.Level)).ToList();
-        var cols = new[] { Cols.Name("File", "1.2*"), Cols.Level(), Cols.Type(), new Col("Holds", "1.6*"), Cols.Path(), Cols.Actions() };
+        var cols = new[] { Cols.Path(), Cols.Level(), Cols.Type(), new Col("Holds", "1.6*"), Cols.Actions() };
         var table = new ContentControl();
         void Fill()   // re-renders only the table, so the tool bar keeps its focus and open menu
         {
@@ -56,7 +56,7 @@ internal partial class AppDetailView
             var searched = cfg.Where(i => words.All(w => $"{i.Name} {i.Description} {i.Path} {LevelLabel(i)}".Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
             var rows = bar.Apply(searched, cfg).Select(i => new TableRow(
             [
-                Txt(i.Name, TextSize.Body, true), LevelCell(i), Txt(i.Description, TextSize.Small), HoldsCell.For(x, i), ItemBrowser.PathCell(i.Path),
+                ItemBrowser.PathCell(i.Path), LevelCell(i), Txt(i.Description, TextSize.Small), HoldsCell.For(x, i),
                 Row(IconBtn("open", "Open file", () => PathUtil.OpenFile(i.Path)), IconBtn("folder_open", "Open folder", () => PathUtil.OpenFolder(i.Path)), IconBtn("copy", "Copy path", () => Toast.Copy(x.Owner, i.Path)))
             ], () =>
             {

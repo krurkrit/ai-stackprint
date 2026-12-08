@@ -104,6 +104,7 @@ internal static class TraySettings
             value.Text = $"{st.WidgetOpacity}%";
             Save();
         };
+        var typed = TypedPercent(value, slider);
         var row = new DockPanel();   // the label, the slider and its value on one line
         var name = Txt("Opacity", TextSize.Small).With(t =>
         {
@@ -111,9 +112,9 @@ internal static class TraySettings
             t.Margin = new Thickness(0, 0, Space.M, 0);
         });
         DockPanel.SetDock(name, Dock.Left);
-        DockPanel.SetDock(value, Dock.Right);
+        DockPanel.SetDock(typed, Dock.Right);
         row.Children.Add(name);
-        row.Children.Add(value);
+        row.Children.Add(typed);
         row.Children.Add(slider);
         sp.Children.Add(row);
         sp.Children.Add(Label("Theme", top: true));
@@ -121,6 +122,50 @@ internal static class TraySettings
         sp.Children.Add(Label("Show", top: true));
         sp.Children.Add(Apps(s, limits, Save));
         return sp;
+    }
+
+    /// <summary>The slider's value; a click turns it into a box to type in. Enter or leaving it sets the slider (kept in its range), Esc keeps the old value.</summary>
+    private static ContentControl TypedPercent(TextBlock value, Slider slider)
+    {
+        var host = new ContentControl { Content = value, Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Ibeam) };
+        value.Background = Avalonia.Media.Brushes.Transparent;   // a click between the digits counts
+        ToolTip.SetTip(value, "Click to type a value");
+        // handledEventsToo: the text takes the press itself to select what it says
+        value.AddHandler(Avalonia.Input.InputElement.PointerPressedEvent, (_, e) =>
+        {
+            var box = new TextBox { Text = ((int)slider.Value).ToString(), MaxLength = 3, MinWidth = Widths.WidgetPercent, Margin = value.Margin };
+            void Done(bool set)
+            {
+                if (host.Content != box)
+                {
+                    return;
+                }
+
+                host.Content = value;
+                if (set && int.TryParse(box.Text?.TrimEnd('%', ' '), out var v))
+                {
+                    slider.Value = Math.Clamp(v, slider.Minimum, slider.Maximum);
+                }
+            }
+
+            box.KeyDown += (_, k) =>
+            {
+                if (k.Key is Avalonia.Input.Key.Enter or Avalonia.Input.Key.Escape)
+                {
+                    k.Handled = true;   // the pop-up stays open
+                    Done(k.Key == Avalonia.Input.Key.Enter);
+                }
+            };
+            box.LostFocus += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() => Done(true));   // posted: a closing pop-up takes the focus while it detaches its controls
+            box.AttachedToVisualTree += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                box.Focus();
+                box.SelectAll();
+            });
+            host.Content = box;
+            e.Handled = true;
+        }, handledEventsToo: true);
+        return host;
     }
 
     /// <summary>A check box per app with live limits on, and under it one per window; a scroll view <see cref="WidgetLines"/> lines tall.</summary>

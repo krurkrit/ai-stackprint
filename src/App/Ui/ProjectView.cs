@@ -198,12 +198,12 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
                 var i = g.First();
                 return new TableRow(
                 [
-                    Txt(i.Name, TextSize.Body, true), Txt(string.Join(", ", g.Select(c => c.Source).Distinct()), TextSize.Small), AppDetailView.LevelCell(i),
-                    Txt(i.Description, TextSize.Small), HoldsCell.For(x, i), ItemBrowser.PathCell(i.Path),
+                    ItemBrowser.PathCell(i.Path), Txt(string.Join(", ", g.Select(c => c.Source).Distinct()), TextSize.Small), AppDetailView.LevelCell(i),
+                    Txt(i.Description, TextSize.Small), HoldsCell.For(x, i),
                     IconBtn("open", "Open file", () => PathUtil.OpenFile(i.Path))
                 ]);
             });
-        var cols = new[] { Cols.Name("File", "1.2*"), Cols.App("Read by"), Cols.Level(), Cols.Type(), new Col("Holds", "1.6*"), Cols.Path(), Cols.Action() };
+        var cols = new[] { Cols.Path(), Cols.App("Read by"), Cols.Level(), Cols.Type(), new Col("Holds", "1.6*"), Cols.Action() };
         return Section("document", "Instructions & settings", Table.Build(cols, rows, "No instruction or settings files apply."));
     }
 }

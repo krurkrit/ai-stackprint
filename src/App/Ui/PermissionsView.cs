@@ -104,14 +104,7 @@ internal class PermissionsView(Ctx x)
             var rows = g.OrderBy(p => Array.IndexOf(Permissions.Kinds, p.Kind)).ThenBy(p => Levels.Rank(p.Level)).ThenBy(p => p.Rule, StringComparer.OrdinalIgnoreCase)
                 .Select(p => new TableRow(
                 [
-                    RiskMark(p.Risk),
-                    Txt(p.Kind, TextSize.Small, true, p.Kind switch
-                    {
-                        "Allow" when p.Risk == Permissions.Warning => WarningKey,   // a risky allow is not good news: green next to the warning mark read as "fine"
-                        "Allow" => SuccessKey,
-                        "Deny" => ErrorKey,
-                        _ => Muted
-                    }),
+                    KindCell(p),
                     RuleCell(p),
                     Level(p.Level, p.Project != null ? $"{p.Level} · {Ctx.ProjectName(p.Project)}" : p.Level, p.LevelLabel),
                     SourceCell.For(x, null, g.Key, p.File),
@@ -124,15 +117,26 @@ internal class PermissionsView(Ctx x)
         _body.Content = cards;
     }
 
-    private static Col[] Columns() => [new("", Px(IconSize.S + Space.S)), Cols.Type("Kind"), new("Rule", "3*", Min: 160), Cols.Level(), new("File", "2*"), Cols.Action()];
+    private static Col[] Columns() => [Cols.Type("Kind"), new("Rule", "3*", Min: 160), Cols.Level(), new("File", "2*"), Cols.Action()];
 
-    private static string Px(double v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    /// <summary>The kind, and after it the mark of a risky rule: a column of its own left a blank strip in front of every other row.</summary>
+    private static Control KindCell(Permission p)
+    {
+        var kind = Txt(p.Kind, TextSize.Small, true, p.Kind switch
+        {
+            "Allow" when p.Risk == Permissions.Warning => WarningKey,   // a risky allow is not good news: green next to the warning mark read as "fine"
+            "Allow" => SuccessKey,
+            "Deny" => ErrorKey,
+            _ => Muted
+        });
+        return RiskMark(p.Risk) is { } mark ? Row(kind, mark) : kind;
+    }
 
-    private static Control RiskMark(string risk) => risk switch
+    private static Control? RiskMark(string risk) => risk switch
     {
         Permissions.Warning => Icon("warning", IconSize.S).Themed(TextElement.ForegroundProperty, WarningMark).With(i => ToolTip.SetTip(i, "Runs something without asking")),
         Permissions.Information => Icon("info", IconSize.S).Themed(TextElement.ForegroundProperty, Muted).With(i => ToolTip.SetTip(i, "Runs some things without asking")),
-        _ => new Panel()
+        _ => null
     };
 
     private static Control RuleCell(Permission p)
