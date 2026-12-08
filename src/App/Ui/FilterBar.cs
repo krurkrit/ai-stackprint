@@ -13,11 +13,14 @@ namespace AiStackprint.Ui;
 /// <summary>
 /// The tool bar of a page with filters: the search, a filter menu per field (shown when it offers two values or more), Group by toggles and Reset at the end
 /// (dimmed while all is as at first), in one row when the window is wide enough; a line under it lists what each filter lets through, the grouping and how many are shown.
+/// A list wider than half the page runs in a strip of that width as a <see cref="Marquee"/>.
 /// A page registers its fields once (<see cref="Add"/>), builds the bar once per visit (a menu stays open while its check boxes change the list),
 /// and on each change passes the items left after the search to <see cref="Apply"/>, which offers the values with counts and returns the items shown.
 /// </summary>
 internal sealed partial class FilterBar<T>
 {
+    private const double LongShare = 0.5;
+
     private sealed class Field(string label, HashSet<string> off, Func<T, IEnumerable<string>> values, Func<string, string> name, Func<IEnumerable<string>, IEnumerable<string>> order)
     {
         public string Label { get; } = label;
@@ -39,6 +42,8 @@ internal sealed partial class FilterBar<T>
     private ContentControl? _groupHost;
     private Button? _reset;
     private TextBlock? _summary;
+    private WrapPanel? _parts;   // the summary part by part, in place of the one text, while a list runs
+    private double _width;
     private int _shown, _total;
 
     /// <param name="search">The search text now.</param>
@@ -134,6 +139,7 @@ internal sealed partial class FilterBar<T>
         _groupHost = null;
         _reset = null;
         _summary = null;
+        _parts = null;
     }
 
     /// <summary>Whether all is as at first: no search, every value of every filter on, the first grouping.</summary>
@@ -185,9 +191,22 @@ internal sealed partial class FilterBar<T>
         }
 
         parts.Add(("Shown", _shown == _total ? $"{_total:N0}" : $"{_shown:N0} of {_total:N0}"));
+        // A list wider than half the page runs in a strip of that width (with Animations off it wraps as text).
+        var runs = parts.Select(p => Motion.On && _width > 0 && Natural(p.Item2) > _width * LongShare).ToList();
+        var split = runs.Contains(true);
+        _parts!.Children.Clear();
+        _parts.IsVisible = split;
+        _summary.IsVisible = !split;
         var inlines = new InlineCollection();
-        foreach (var (label, values) in parts)
+        for (var i = 0; i < parts.Count; i++)
         {
+            var (label, values) = parts[i];
+            if (split)
+            {
+                _parts.Children.Add(Part(label, values, runs[i]));
+                continue;
+            }
+
             if (inlines.Count > 0)
             {
                 inlines.Add(new Run("    "));
@@ -198,6 +217,23 @@ internal sealed partial class FilterBar<T>
         }
 
         _summary.Inlines = inlines;
+    }
+
+    private static TextBlock Small(string text) => Txt(text, TextSize.Small, false, Muted);
+
+    private static double Natural(string values)
+    {
+        var t = Small(values);
+        t.Measure(Avalonia.Size.Infinity);
+        return t.DesiredSize.Width;
+    }
+
+    private DockPanel Part(string label, string values, bool runs)
+    {
+        var name = Txt(label + ": ", TextSize.Small, false, W.Text).With(t => t.FontWeight = Emphasis);
+        DockPanel.SetDock(name, Dock.Left);
+        Control list = runs ? new Marquee(() => Small(values)) { Width = _width * LongShare } : Small(values);
+        return new DockPanel { Children = { name, list } };
     }
 
     /// <summary>
@@ -252,11 +288,21 @@ internal sealed partial class FilterBar<T>
         }
 
         _summary = Txt("", TextSize.Small, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
+        _parts = new WrapPanel { ItemSpacing = Space.XL, LineSpacing = Space.XS };
+        var lines = new StackPanel { Children = { _parts, _summary } };
+        lines.SizeChanged += (_, e) =>
+        {
+            if (e.WidthChanged)
+            {
+                _width = e.NewSize.Width;
+                Summarize();
+            }
+        };
         Refresh();
         return new StackPanel
         {
             Spacing = Space.M,
-            Children = { new ToolbarPanel { Children = { first, right } }, _summary }
+            Children = { new ToolbarPanel { Children = { first, right } }, lines }
         };
     }
 }
