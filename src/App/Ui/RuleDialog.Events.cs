@@ -13,14 +13,15 @@ using static AiStackprint.Ui.W;
 namespace AiStackprint.Ui;
 
 /// <summary>
-/// The two events as conditions: the measure picker of a rule's only line also offers "resets" (a window's reset) and "instruction files reach"
-/// (a share of an app's limit). An event stands alone, so its line has no Add condition, Add group or ×; picking a measure again brings back the
+/// The events as conditions: the measure picker of a rule's only line also offers "resets" (a window's reset), "instruction files reach"
+/// (a share of an app's limit) and "spend reaches" (the estimated cost of a day or month). An event stands alone, so its line has no Add condition, Add group or ×; picking a measure again brings back the
 /// conditions it replaced.
 /// </summary>
 internal sealed partial class RuleDialog
 {
-    private static readonly string[] _eventLabels = ["resets", "instruction files reach"];
-    private static readonly string[] _eventIds = [AlertRuleCheck.ResetsEvent, AlertRuleCheck.InstructionsEvent];
+    private static readonly string[] _eventLabels = ["resets", "instruction files reach", "spend reaches"];
+    private static readonly string[] _eventIds = [AlertRuleCheck.ResetsEvent, AlertRuleCheck.InstructionsEvent, AlertRuleCheck.SpendEvent];
+    private static readonly string[] _periods = [SpendAlerts.Day, SpendAlerts.Month];
 
     private AlertNode? _kept;   // the conditions an event replaced, back when a measure is picked again
 
@@ -52,14 +53,25 @@ internal sealed partial class RuleDialog
         _kept = _r.If ?? _kept;
         _r.If = null;
         _r.Event = id;
-        _r.Window = id == AlertRuleCheck.ResetsEvent ? _r.Window ?? _kept?.Items.FirstOrDefault()?.Window ?? "long" : null;
+        var window = _periods.Contains(_r.Window) ? null : _r.Window;
+        _r.Window = id switch
+        {
+            AlertRuleCheck.ResetsEvent => window ?? _kept?.Items.FirstOrDefault()?.Window ?? "long",
+            AlertRuleCheck.SpendEvent => SpendAlerts.Day,
+            _ => null
+        };
+        _r.Amount = id == AlertRuleCheck.SpendEvent ? _r.Amount ?? AlertRuleCheck.DefaultAmount : null;
+        _r.Project = id == AlertRuleCheck.SpendEvent ? _r.Project : null;
         _r.Percent = id == AlertRuleCheck.InstructionsEvent ? _r.Percent ?? AlertRuleCheck.DefaultPercent : null;
         ShowOnce();
+        ShowApps();
     }
 
     private void FromEvent(IAlertMeasure m)
     {
-        var window = _r.Window;
+        var window = _periods.Contains(_r.Window) ? null : _r.Window;
+        _r.Amount = null;
+        _r.Project = null;
         _r.Event = null;
         _r.Window = null;
         _r.Percent = null;
@@ -82,9 +94,10 @@ internal sealed partial class RuleDialog
 
         _kept = null;
         ShowOnce();
+        ShowApps();
     }
 
-    /// <summary>"When [Long window] [resets]" or "When [instruction files reach] [− 80 +] % of an app's limit", and why it stands alone.</summary>
+    /// <summary>"When [Long window] [resets]", "When [instruction files reach] [− 80 +] % of an app's limit" or "When [spend reaches] $ [− 20 +] per [day]", and why it stands alone.</summary>
     private Control EventBody()
     {
         var fields = new WrapPanel { ItemSpacing = Space.S, LineSpacing = Space.S };
@@ -97,6 +110,10 @@ internal sealed partial class RuleDialog
         if (_r.Event == AlertRuleCheck.InstructionsEvent)
         {
             fields.Children.Add(PercentPick());
+        }
+        else if (_r.Event == AlertRuleCheck.SpendEvent)
+        {
+            fields.Children.Add(AmountPick());
         }
 
         var note = Txt("An event stands alone: pick a measure instead to join conditions with AND / OR.", TextSize.Caption, false, Muted)
@@ -126,12 +143,48 @@ internal sealed partial class RuleDialog
         return Row(box, Txt("% of an app's limit", TextSize.Small, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
     }
 
-    /// <summary>The Once per row: hidden for instruction files, which alert once per level and re-arm when the files shrink.</summary>
+    /// <summary>"$ [− 20 +] per [day]": the estimated cost and its period.</summary>
+    private Control AmountPick()
+    {
+        var box = Stepper(new NumericUpDown
+        {
+            Minimum = 1,
+            Maximum = AlertRuleCheck.MaxAmount,
+            Increment = 5,
+            FormatString = "0.##",
+            Value = _r.Amount ?? AlertRuleCheck.DefaultAmount
+        }, "10000");
+        box.ValueChanged += (_, e) =>
+        {
+            if (e.NewValue is { } v)
+            {
+                _r.Amount = Math.Clamp(v, 1, AlertRuleCheck.MaxAmount);
+                Refresh();
+            }
+        };
+        var period = AlertHoursPick.Pick(_periods, _r.Window == SpendAlerts.Month ? 1 : 0, i => Value(() => _r.Window = _periods[i]));
+        static TextBlock Word(string s) => Txt(s, TextSize.Small, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+        ShowProjects();
+        return Row(Word("$"), box, Word("per"), period, Word("in"), _projects.Free());
+    }
+
+    private readonly ContentControl _projects = new();
+
+    /// <summary>"All projects" or one the logs of this month name (offered once they are read).</summary>
+    private void ShowProjects()
+    {
+        var names = (_usage ?? []).SelectMany(a => a.Result.Buckets).Select(b => b.Project).Where(p => p.Length > 0)
+            .Concat(_r.Project is { } now ? [now] : []).Distinct().Order(StringComparer.OrdinalIgnoreCase).ToList();
+        _projects.Content = AlertHoursPick.Pick([.. names.Prepend("All projects")], _r.Project == null ? 0 : names.IndexOf(_r.Project) + 1,
+            i => Value(() => _r.Project = i == 0 ? null : names[i - 1]));
+    }
+
+    /// <summary>The Once per row: hidden for instruction files (once per level, again when they shrink) and spend (once per its day or month).</summary>
     private void ShowOnce()
     {
         foreach (var c in _onceRow)
         {
-            c.IsVisible = _r.Event != AlertRuleCheck.InstructionsEvent;
+            c.IsVisible = _r.Event is not (AlertRuleCheck.InstructionsEvent or AlertRuleCheck.SpendEvent);
         }
     }
 

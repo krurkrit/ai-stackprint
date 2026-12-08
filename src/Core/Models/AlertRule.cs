@@ -27,6 +27,10 @@ public sealed class AlertRule
     public string? Window { get; set; }
     /// <summary>For the "instructions" event: the share of an app's limit (1 to 100) at which a project's instruction files alert; null: 80.</summary>
     public int? Percent { get; set; }
+    /// <summary>For the "spend" event: the estimated cost in US dollars; its period is <see cref="Window"/> ("day" or "month").</summary>
+    public decimal? Amount { get; set; }
+    /// <summary>For the "spend" event: only the cost in the project of this folder name; null: all projects.</summary>
+    public string? Project { get; set; }
     /// <summary>Plain text shown under the alert's text.</summary>
     public string? Note { get; set; }
     public bool Sound { get; set; } = true;

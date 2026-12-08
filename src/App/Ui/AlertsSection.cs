@@ -1,6 +1,8 @@
 // Copyright (c) AI Stackprint contributors.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+using System.Text.RegularExpressions;
+
 using AiStackprint.Models;
 using AiStackprint.Services;
 
@@ -110,7 +112,7 @@ internal static class AlertsSection
         };
         var text = new StackPanel { Spacing = Space.XXS };
         text.Children.Add(Txt(r.Name.Length > 0 ? r.Name : "Rule", TextSize.Body, true));
-        text.Children.Add(Wrap(Txt(AlertRuleText.Sentence(r) + (r.Hours is { } h ? $" · {AlertRuleText.Hours(h)}" : ""), TextSize.Small)));
+        text.Children.Add(Wrap(Txt(Unbroken(AlertRuleText.Sentence(r) + (r.Hours is { } h ? $" · {AlertRuleText.Hours(h)}" : "")), TextSize.Small)));
         if (r.Overrides is { } o && st.AlertRules.FirstOrDefault(a => a.Id == o) is { } replaced)
         {
             text.Children.Add(Wrap(Txt($"Replaces \"{Name(replaced)}\" for {x.AppName(r.App)}", TextSize.Caption, false, Muted)));
@@ -147,6 +149,7 @@ internal static class AlertsSection
             AlertRuleCheck.Put(x.S.Settings.AlertRules, r, saved);
             SettingsStore.Save(x.S.Settings);
             x.Host?.Apply();
+            x.Host?.CheckSpend();
             fill();
         }
     }
@@ -178,4 +181,7 @@ internal static class AlertsSection
         t.TextWrapping = TextWrapping.Wrap;
         return t;
     }
+
+    /// <summary>A number stays on one line with its unit: "1 h" never leaves the "h" alone on the next line.</summary>
+    private static string Unbroken(string sentence) => Regex.Replace(sentence, @"(\d) (h|min)\b", "$1\u00a0$2", RegexOptions.None, TimeSpan.FromSeconds(1));
 }

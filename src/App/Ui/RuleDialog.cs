@@ -27,6 +27,7 @@ internal sealed partial class RuleDialog
     private readonly TextBlock _problem = Txt("", TextSize.Small, false, ErrorKey).With(t => t.TextWrapping = TextWrapping.Wrap);
     private readonly Button _save;
     private readonly List<Control> _onceRow = [];
+    private readonly ContentControl _apps = new();
 
     public RuleDialog(Ctx x, AlertRule? rule)
     {
@@ -44,7 +45,8 @@ internal sealed partial class RuleDialog
             _r.Name = t.Text?.Trim() ?? "";
             Refresh();
         }));
-        Add(form, "For", Row(AppPick(), _previewPick));
+        ShowApps();
+        Add(form, "For", Row(_apps, _previewPick));
         Add(form, "", _body);
         Grid.SetColumn(_body, 0);
         Grid.SetColumnSpan(_body, 2);   // each line's "When", AND or OR stands in the label column
@@ -97,13 +99,19 @@ internal sealed partial class RuleDialog
         return l;
     }
 
+    /// <summary>The apps offered depend on the event.</summary>
+    private void ShowApps() => _apps.Content = AppPick();
+
     /// <summary>
     /// "All apps" or one app with live limits on or used by a project (for instruction files): an "all apps" rule given one app is saved as a copy that
-    /// replaces it there.
+    /// replaces it there. For spend: the installed apps whose logs have usage.
     /// </summary>
     private Control AppPick()
     {
-        var ids = _x.S.Settings.LimitsEnabled.Concat(_x.S.ContextUses.Select(u => u.AppId)).Append(_r.App).Where(a => a != AlertRules.AllApps).Distinct().ToList();
+        var offered = _r.Event == AlertRuleCheck.SpendEvent
+            ? _x.S.Defs.Where(d => UsageStats.Supports(d) && _x.S.Apps.Any(a => a.Id == d.Id && a.Installed)).Select(d => d.Id)
+            : _x.S.Settings.LimitsEnabled.Concat(_x.S.ContextUses.Select(u => u.AppId));
+        var ids = offered.Append(_r.App).Where(a => a != AlertRules.AllApps).Distinct().ToList();
         var names = ids.Select(_x.AppName).Prepend("All apps").ToArray();
         return AlertHoursPick.Pick(names, _r.App == AlertRules.AllApps ? 0 : ids.IndexOf(_r.App) + 1, i =>
         {

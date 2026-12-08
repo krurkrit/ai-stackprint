@@ -16,6 +16,9 @@ public static partial class AlertRuleCheck
     /// <summary>A project's instruction files (one start folder's chain) reach <see cref="AlertRule.Percent"/> of an app's limit (<see cref="ContextAlerts"/>).</summary>
     public const string InstructionsEvent = "instructions";
     public const int DefaultPercent = 80;
+    /// <summary>The estimated cost of the day or the month (<see cref="AlertRule.Window"/>) reaches <see cref="AlertRule.Amount"/> (<see cref="SpendAlerts"/>).</summary>
+    public const string SpendEvent = "spend";
+    public const decimal DefaultAmount = 20, MaxAmount = 1_000_000;
 
     public static List<AlertRule> Clean(List<AlertRule>? rules)
     {
@@ -30,12 +33,18 @@ public static partial class AlertRuleCheck
 
             if (r.Event != null)
             {
-                if (r.Event is not (ResetsEvent or InstructionsEvent))
+                if (r.Event is not (ResetsEvent or InstructionsEvent or SpendEvent))
                 {
                     continue;
                 }
 
                 r.If = null;
+                if (r.Event == SpendEvent)
+                {
+                    r.Window = r.Window == SpendAlerts.Month ? SpendAlerts.Month : SpendAlerts.Day;
+                    r.Amount = Math.Clamp(r.Amount ?? DefaultAmount, 1, MaxAmount);
+                }
+
                 if (r.Event == InstructionsEvent)
                 {
                     r.Window = null;

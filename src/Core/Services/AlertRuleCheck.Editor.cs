@@ -35,6 +35,7 @@ public static partial class AlertRuleCheck
             {
                 ResetsEvent => null,
                 InstructionsEvent => r.Percent is null or (>= 1 and <= 100) ? null : "The share of the limit is 1% to 100%.",
+                SpendEvent => r.Amount is >= 1 and <= MaxAmount ? null : "The amount is $1 to $1,000,000.",
                 _ => "This event is not known."
             };
         }
@@ -113,7 +114,8 @@ public static partial class AlertRuleCheck
             return;
         }
 
-        if (original!.App == AlertRules.AllApps && edited.App != AlertRules.AllApps)
+        // A spend rule of all apps is their total, so one given an app is changed, not copied
+        if (original!.App == AlertRules.AllApps && edited.App != AlertRules.AllApps && edited.Event != SpendEvent)
         {
             var copy = rules.FindIndex(r => r.App == edited.App && r.Overrides == original.Id);
             edited.Id = copy >= 0 ? rules[copy].Id : NewId();

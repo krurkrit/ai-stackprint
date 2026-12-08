@@ -18,7 +18,9 @@ namespace AiStackprint.Ui;
 internal sealed partial class RuleDialog
 {
     private readonly ComboBox _previewPick = new();
-    private Alert? _instructions;
+    private Alert? _instructions, _spend;
+    private List<AppUsage>? _usage;
+    private bool _readingUsage;
     private readonly TextBlock _previewHead = Txt("", TextSize.Small, true).With(t => t.TextWrapping = TextWrapping.Wrap);
     private readonly StackPanel _toast = new() { Spacing = Space.XXS };
     private readonly TextBlock _verdict = Txt("", TextSize.Caption, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
@@ -51,7 +53,7 @@ internal sealed partial class RuleDialog
 
     private void UpdatePreview()
     {
-        _previewPick.IsVisible = _r.App == AlertRules.AllApps && _previewApps.Count > 0 && _r.Event != AlertRuleCheck.InstructionsEvent;
+        _previewPick.IsVisible = _r.App == AlertRules.AllApps && _previewApps.Count > 0 && _r.Event is not (AlertRuleCheck.InstructionsEvent or AlertRuleCheck.SpendEvent);
         var app = PreviewApp;
         var data = app == null ? null : _x.Limits?.Status(app).Data;
         _check = app != null && data != null
@@ -66,6 +68,12 @@ internal sealed partial class RuleDialog
         if (_r.Event == AlertRuleCheck.InstructionsEvent)
         {
             PreviewInstructions();
+            return;
+        }
+
+        if (_r.Event == AlertRuleCheck.SpendEvent)
+        {
+            PreviewSpend();
             return;
         }
 
@@ -131,6 +139,64 @@ internal sealed partial class RuleDialog
         }
     }
 
+    /// <summary>What was spent in the rule's period, and the alert when that reaches the amount. The month's logs are read once per dialog.</summary>
+    private void PreviewSpend()
+    {
+        _spend = null;
+        _verdict.Text = "";
+        if (_usage == null)
+        {
+            _previewHead.Text = "With your logs";
+            _toast.Children.Add(Busy.Inline(true, "Reading logs…"));
+            if (!_readingUsage)
+            {
+                _readingUsage = true;
+                Fire.Forget(ReadUsage());
+            }
+
+            return;
+        }
+
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        var spent = SpendAlerts.Money(Math.Round(SpendAlerts.Spent(_r, _usage, today), 2));
+        _previewHead.Text = $"Estimated from your logs: {spent} {(_r.Window == SpendAlerts.Month ? "this month" : "today")}";
+        _spend = SpendAlerts.Make(_r, _usage, _x.AppName, today);
+        if (_spend is { } a)
+        {
+            _toast.Children.Add(Txt(a.Title, TextSize.Small, true));
+            _toast.Children.Add(Txt(a.Text, TextSize.Small).With(t => t.TextWrapping = TextWrapping.Wrap));
+            if (a.Note != null)
+            {
+                _toast.Children.Add(Txt(a.Note, TextSize.Small, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
+            }
+
+            _verdict.Text = $"It would send now, once per {SpendAlerts.PeriodName(_r.Window)} (unless it sent already, or outside its hours).";
+        }
+        else
+        {
+            _toast.Children.Add(Txt("Nothing: the amount is not reached.", TextSize.Small, false, Muted));
+            _verdict.Text = "It would not send now.";
+        }
+    }
+
+    private async Task ReadUsage()
+    {
+        var defs = _x.S.Defs.ToList();
+        var projects = _x.S.Projects.ToList();
+        var since = SpendAlerts.Start(SpendAlerts.Month, DateOnly.FromDateTime(DateTime.Today)).ToDateTime(TimeOnly.MinValue);
+        try
+        {
+            _usage = await Task.Run(() => UsageReport.Compute(defs, projects, since, default, _x.Archive));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            _usage = [];
+        }
+
+        ShowProjects();
+        Refresh();
+    }
+
     /// <summary>"true" with a green dot, "false" with a ring, or "left out"; the value now as a tip.</summary>
     private static Control MarkOf(AlertNodeCheck c)
     {
@@ -149,7 +215,13 @@ internal sealed partial class RuleDialog
     {
         var app = PreviewApp;
         var name = app == null ? "AI Stackprint" : _x.AppName(app);
-        var a = (_r.Event == AlertRuleCheck.InstructionsEvent ? _instructions : _check?.Alert) ?? new Alert(AlertKind.Rule, "", app ?? "", $"{name}: {(_r.Name.Length > 0 ? _r.Name : "alert")}",
+        var made = _r.Event switch
+        {
+            AlertRuleCheck.InstructionsEvent => _instructions,
+            AlertRuleCheck.SpendEvent => _spend,
+            _ => _check?.Alert
+        };
+        var a = made ?? new Alert(AlertKind.Rule, "", app ?? "", $"{name}: {(_r.Name.Length > 0 ? _r.Name : "alert")}",
             AlertRuleText.Sentence(_r) + ".", false, _r.Note, !_r.Sound);
         Notifier.Current.Show(a with { Title = a.Title + " (test)", Key = "test|" + Guid.NewGuid().ToString("N") });
         _sent.Text = $"Sent at {DateTime.Now:HH:mm:ss}.";

@@ -84,6 +84,59 @@ internal sealed partial class AppHost
         }
     }
 
+    private static readonly TimeSpan _spendEvery = TimeSpan.FromMinutes(15);
+    private DateTime _spendRead;
+    private bool _spendReading;
+
+    /// <summary>
+    /// The "spend" rules (<see cref="SpendAlerts"/>), from the logs read in the background: after the projects' checks and a saved rule, and after a limit
+    /// reading at most every 15 minutes (no timer of its own; also while the window is hidden). The logs are read only while such a rule is on.
+    /// </summary>
+    public void CheckSpend(bool afterReading = false) => Fire.Forget(CheckSpendAsync(afterReading));
+
+    internal async Task CheckSpendAsync(bool afterReading = false)
+    {
+        var rules = SpendAlerts.Rules(S.Settings);
+        if (rules.Count == 0 || !AlertsOn || _spendReading || (afterReading && DateTime.UtcNow - _spendRead < _spendEvery))
+        {
+            return;
+        }
+
+        _spendReading = true;
+        _spendRead = DateTime.UtcNow;
+        try
+        {
+            var today = DateOnly.FromDateTime(DateTime.Now);
+            var since = rules.Min(r => SpendAlerts.Start(r.Window, today)).ToDateTime(TimeOnly.MinValue);
+            var defs = S.Defs.Where(d => rules.Any(r => r.App == AlertRules.AllApps || r.App == d.Id)).ToList();
+            var projects = S.Projects.ToList();
+            var usage = await Task.Run(() => UsageReport.Compute(defs, projects, since, _stop.Token, Archive), _stop.Token);
+            if (!AlertsOn)
+            {
+                return;
+            }
+
+            var due = SpendAlerts.Check(S.Settings, usage, id => S.Def(id)?.Name ?? id, S.State.AlertsSent, S.State.AlertsPausedUntil, DateTime.Now, DateTime.UtcNow, out var changed);
+            if (changed)
+            {
+                StateStore.Save(S.State);
+            }
+
+            foreach (var a in due)
+            {
+                Notifier.Current.Show(a);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or OperationCanceledException)
+        {
+            // checked again after the next scan or reading
+        }
+        finally
+        {
+            _spendReading = false;
+        }
+    }
+
     /// <summary>The main window was hidden with ×: the first time in a run, a notification says the app is still running.</summary>
     public bool WentToTray()
     {

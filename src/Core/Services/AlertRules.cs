@@ -34,7 +34,7 @@ public sealed partial class AlertRules
         DateTime? pausedUntilUtc, DateTime nowLocal, DateTime nowUtc, out bool changed)
     {
         changed = false;
-        foreach (var old in sent.Where(k => nowUtc - k.Value > KeepKeys).Select(k => k.Key).ToList())
+        foreach (var old in sent.Where(k => nowUtc - k.Value > (k.Key.StartsWith(SpendAlerts.KeyPrefix, StringComparison.Ordinal) ? SpendAlerts.KeepKeys : KeepKeys)).Select(k => k.Key).ToList())
         {
             sent.Remove(old);
             changed = true;

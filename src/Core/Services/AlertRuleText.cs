@@ -24,6 +24,12 @@ public static class AlertRuleText
             return $"When a project's instruction files reach {r.Percent ?? AlertRuleCheck.DefaultPercent}% of an app's limit";
         }
 
+        if (r.Event == AlertRuleCheck.SpendEvent)
+        {
+            var apps = r.App == AlertRules.AllApps ? " of all apps together" : "";
+            return $"When the estimated cost{apps} this {SpendAlerts.PeriodName(r.Window)} {(r.Project == null ? "" : $"in {r.Project} ")}reaches {SpendAlerts.Money(r.Amount ?? AlertRuleCheck.DefaultAmount)}";
+        }
+
         return r.If is { } n ? "When " + Node(n, true) : "";
     }
 

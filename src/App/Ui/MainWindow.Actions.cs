@@ -234,6 +234,7 @@ internal partial class MainWindow
         _s.ProjectHealth = found;
         _s.ContextUses = [.. uses.Where(u => ProjectApps.For(_s, u.Project).Contains(u.AppId))];   // only the apps each project uses
         _x.Host?.CheckContextAlerts(_s.ContextUses);
+        _x.Host?.CheckSpend();
         RefreshNav();
         if (!same && _view is "Dashboard" or "Health")
         {

@@ -227,6 +227,7 @@ internal sealed partial class AppHost
         _tray?.Update();
         _widget?.Update();
         CheckAlerts(appId);
+        CheckSpend(afterReading: true);
     }
 
     /// <summary>The widget's blocks in the order of <see cref="Settings.LimitsEnabled"/>. For the tray ring with no window shown, every window counts.</summary>
