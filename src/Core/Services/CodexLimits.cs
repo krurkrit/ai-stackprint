@@ -15,10 +15,13 @@ public partial class CodexLimits : ILimitProvider
     public string Host => "chatgpt.com";
     public IReadOnlyList<string>? SignIn => ["codex", "login"];
 
-    public Credential? Credential(string home)
+    public string? FolderVariable => "CODEX_HOME";
+    public string OwnFolder(string home) => Environment.GetEnvironmentVariable(FolderVariable!) is { Length: > 0 } c ? c : Path.Combine(home, ".codex");
+    public Credential? Credential(string home) => CredentialIn(OwnFolder(home));
+
+    public Credential? CredentialIn(string folder)
     {
-        var dir = Environment.GetEnvironmentVariable("CODEX_HOME") is { Length: > 0 } c ? c : Path.Combine(home, ".codex");
-        var file = Path.Combine(dir, "auth.json");
+        var file = Path.Combine(folder, "auth.json");
         using var doc = LimitProviders.ReadJson(file);
         var t = doc?.RootElement.Get("tokens") ?? default;
         if (t.OptStr("access_token") is not { Length: > 0 } token)
@@ -29,7 +32,7 @@ public partial class CodexLimits : ILimitProvider
         var claims = t.OptStr("id_token") is { } id ? LimitProviders.JwtClaims(id) : null;
         var plan = claims?.Get("https://api.openai.com/auth").OptStr("chatgpt_plan_type");
         var extra = t.OptStr("account_id") is { } acc ? new Dictionary<string, string> { ["account"] = acc } : null;
-        return new(token, LimitProviders.JwtExpiry(token), file, plan == null ? null : LimitProviders.Cap(plan), extra);
+        return new(token, LimitProviders.JwtExpiry(token), file, plan == null ? null : LimitProviders.Cap(plan), extra) { Account = claims?.OptStr("email") };
     }
 
     public LimitSnapshot? FromLogs(AppDefinition d, IReadOnlyList<string> projects)

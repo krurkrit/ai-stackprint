@@ -31,26 +31,32 @@ internal static partial class LimitsView
         void Render()
         {
             host.Content = Body(x, d, compact: false);
-            resets.Content = ResetsCard(x, d);
+            resets.Content = d.AccountOf == null ? ResetsCard(x, d) : null;
             resets.IsVisible = resets.Content != null;
         }
 
         Render();
         var refresh = IconBtn("arrow_sync", "Refresh now (at most once a minute)", () => x.Limits.Request(d, x.S.Projects, force: true));
-        var card = Section("top_speed", "Plan & limits", host, refresh);
+        var card = Section("top_speed", d.AccountOf == null ? "Plan & limits" : "Plan & limits · " + AccountName(d), host, AccountButtons(x, d, refresh));
         card.AttachedToVisualTree += (_, _) =>
         {
             MainWindow.LimitsChanged += Render;
             x.Limits.Request(d, x.S.Projects);
         };
         card.DetachedFromVisualTree += (_, _) => MainWindow.LimitsChanged -= Render;
-        return new StackPanel { Spacing = Space.XXL, Children = { card, resets } };
+        var all = new StackPanel { Spacing = Space.XXL, Children = { card, resets } };
+        if (d.AccountOf == null)
+        {
+            all.Children.AddRange(x.S.LimitDefs.Where(a => a.AccountOf == d.Id).Select(a => Card(x, a)));
+        }
+
+        return all;
     }
 
     /// <summary>Dashboard, beside Apps by category: per installed app with a provider, its name above its limits.</summary>
     public static Control Strip(Ctx x)
     {
-        var apps = x.S.Defs.Where(d => Has(d) && x.Info(d.Id)?.Installed == true && x.ShownApps.Any(a => a.Id == d.Id)).ToList();
+        var apps = x.S.LimitDefs.Where(d => Has(d) && x.Info(d.AccountOf ?? d.Id)?.Installed == true && x.ShownApps.Any(a => a.Id == (d.AccountOf ?? d.Id))).ToList();
         // Three cells side by side (the card is three quarters of the page): the numbers, then the apps
         var host = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*"), ColumnSpacing = Space.XXXL, RowSpacing = Space.XL };
         var numbers = NumberCells(x, apps.Count);
@@ -97,8 +103,8 @@ internal static partial class LimitsView
                     Child = AppName(d.Logo, d.Category, d.Name, Sizes.LogoS),
                     HorizontalAlignment = HorizontalAlignment.Left
                 }
-                    .With(b => b.PointerReleased += (_, _) => x.Go("Usage:" + d.Id))
-                    .Keys(() => x.Go("Usage:" + d.Id)));
+                    .With(b => b.PointerReleased += (_, _) => x.Go("Usage:" + (d.AccountOf ?? d.Id)))
+                    .Keys(() => x.Go("Usage:" + (d.AccountOf ?? d.Id))));
                 g.Children.Add(Body(x, d, compact: true));
                 Place(g);
             }
@@ -114,11 +120,33 @@ internal static partial class LimitsView
         return card;
     }
 
+    /// <summary>The provider's outage, when asked for and there is one; takes no room otherwise.</summary>
+    private static ContentControl Outage(string provider)
+    {
+        var host = new ContentControl { IsVisible = false };
+        Fire.Forget(Show());
+        return host;
+
+        async Task Show()
+        {
+            if (await ProviderStatus.Outage(provider) is { } outage)
+            {
+                host.Content = Txt("Provider reports: " + outage, TextSize.Small, true, WarningKey);
+                host.IsVisible = true;
+            }
+        }
+    }
+
     private static StackPanel Body(Ctx x, AppDefinition d, bool compact)
     {
         var st = x.Limits.Status(d.Id);
         var on = x.Limits.Enabled(d.Id);
         var sp = new StackPanel { Spacing = compact ? 6 : 10 };
+        if (x.S.Settings.CheckStatus && LimitProviders.Find(d.Limits) is { } provider)
+        {
+            sp.Children.Add(Outage(provider.Id));
+        }
+
         if (st.Data == null)
         {
             if (st.Busy)
@@ -139,6 +167,17 @@ internal static partial class LimitsView
             if (s.Plan != null)
             {
                 head.Add(Chip(s.Plan, AccentKeyForPlan));
+            }
+
+            if (!compact && x.S.Settings.ShowAccount && st.Account is { } account)
+            {
+                head.Add(Txt(account, TextSize.Caption, false, Muted).With(t =>
+                {
+                    if (st.SignInExpires is { } until)
+                    {
+                        ToolTip.SetTip(t, $"The sign-in token is valid until {until.ToLocalTime():ddd HH:mm}; the app renews it.");
+                    }
+                }));
             }
 
             if (s.FromLogs)
@@ -172,7 +211,7 @@ internal static partial class LimitsView
                 sp.Children.Add(Txt(s.Note, TextSize.Caption, false, Muted));
             }
 
-            if (!compact && Pace(x, d, s) is { } pace)
+            if (!compact && d.AccountOf == null && Pace(x, d, s) is { } pace)
             {
                 sp.Children.Add(pace);
             }
@@ -187,7 +226,7 @@ internal static partial class LimitsView
             sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = Space.M, Children = { mark, message } });
         }
 
-        if (on && st.State is (LimitState.NoSignIn or LimitState.Expired or LimitState.SignInAgain) && LimitProviders.Find(d.Limits)?.SignIn is { } command)
+        if (on && st.State is (LimitState.NoSignIn or LimitState.Expired or LimitState.SignInAgain) && d.AccountFolder == null && LimitProviders.Find(d.Limits)?.SignIn is { } command)
         {
             sp.Children.Add(Btn(st.State == LimitState.NoSignIn ? "Sign in" : "Sign in again", () => SignIn(x, d, command), true, "arrow_right").With(b => b.MinHeight = Sizes.CompactControl));
         }

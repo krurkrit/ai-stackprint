@@ -28,7 +28,10 @@ public class AppState
 
     public List<AppDefinition> ShadowedApps { get; set; } = [];                  // your apps.json entries for tools that are now built in (not used)
 
-    public AppDefinition? Def(string id) => Defs.FirstOrDefault(d => d.Id == id);
+    public AppDefinition? Def(string id) => Defs.FirstOrDefault(d => d.Id == id) ?? LimitDefs.FirstOrDefault(d => d.Id == id);
+
+    /// <summary>What can show limits: the apps that have a provider, then the accounts you added.</summary>
+    public IEnumerable<AppDefinition> LimitDefs => Defs.Where(d => d.Limits != null).Concat(Services.LimitAccounts.Definitions(Defs, Settings));
 
     public void Use(Services.Catalog c)
     {

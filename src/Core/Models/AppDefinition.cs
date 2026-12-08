@@ -28,4 +28,7 @@ public class AppDefinition
     public AppUpdate? Update { get; set; }                     // how to check the app for a newer version and update it (npm package, versions folder, command)
     public string? Notes { get; set; }
     [JsonIgnore] public AppOrigin Origin { get; set; }
+    /// <summary>For another account of an app (<see cref="Services.LimitAccounts"/>): that app's id, and the account's config folder.</summary>
+    [JsonIgnore] public string? AccountOf { get; set; }
+    [JsonIgnore] public string? AccountFolder { get; set; }
 }

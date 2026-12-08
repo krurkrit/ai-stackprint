@@ -19,7 +19,7 @@ public static partial class DataImport
         mine is JsonObject m && theirs is JsonObject t ? JsonNode.DeepEquals(JsonLayers.Merge(m, t), m) : JsonNode.DeepEquals(mine, theirs);
 
     /// <summary>Settings that turn on network calls: always left as they are here.</summary>
-    public static readonly string[] Consents = ["limitsEnabled", "checkUpdates", "checkItemUpdates", "updateHosts", "benchmarksEnabled"];
+    public static readonly string[] Consents = ["limitsEnabled", "checkUpdates", "checkItemUpdates", "updateHosts", "benchmarksEnabled", "checkStatus", "limitAccounts"];
 
     public static ImportPlan Plan(string json, DataFiles f, JsonObject? modelSource)
     {

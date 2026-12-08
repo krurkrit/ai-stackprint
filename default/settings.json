@@ -29,6 +29,9 @@
 
   // Network (each is off until you turn it on)
   "limitsEnabled": [],               // app ids whose saved sign-in may be used to ask for live limits
+  "limitAccounts": [],               // more sign-ins of Claude Code or Codex, each {app, name, folder}: its own limits card (Add account on the card)
+  "showAccount": true,               // a limits card shows the signed-in account's email (read from the app's files, never saved or exported); off for screen sharing
+  "checkStatus": false,              // show a provider's outage on its limits card: asks status.claude.com, status.openai.com and www.githubstatus.com, at most every 5 minutes while a card shows
   "limitsRefreshMinutes": 1,         // at most one call per app per this many minutes (at least 1; Codex also asks its limit reset list in the same refresh)
 
   // Usage archive (Settings › Usage archive)
@@ -54,6 +57,7 @@
   // "missing": "skip" leaves it out for an app without the window (otherwise it is false). Measures: used (%), overPace (points over the even pace, or "unit": "%"),
   // fullIn (minutes to 100 % at the rise of the last 30 min), fullBeforeReset (hours between full at the recent pace and the reset; 0 = lasts), forecastAtReset (% used at the reset, recent pace),
   // elapsed (% of the window passed, or "unit": "h"), untilReset (hours), fullAtShortPace (hours between full if every short window is used in full and the reset; 0 = not full before it).
+  // "event": "spend" (no default rule): "amount" in US dollars of estimated cost per "window": "day" | "month"; "app": "*" is all apps together
   // The four default rules (their ids pick their texts): short window nearly full, runs out early, usage left, limit resets
   "alertRules": [
     { "id": "short", "on": true, "name": "Short window nearly full", "app": "*", "once": "short",

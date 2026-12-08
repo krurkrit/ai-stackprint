@@ -25,6 +25,12 @@ public class Settings
     public int VirtualListRows { get; set; }
     public int LimitsRefreshMinutes { get; set; }
     public List<string> LimitsEnabled { get; set; } = [];
+    /// <summary>More sign-ins of an app, each in its own folder (<see cref="Services.LimitAccounts"/>).</summary>
+    public List<LimitAccount> LimitAccounts { get; set; } = [];
+    /// <summary>Show the signed-in account's email on a limits card.</summary>
+    public bool ShowAccount { get; set; }
+    /// <summary>Ask providers' status pages for outages (<see cref="Services.ProviderStatus"/>).</summary>
+    public bool CheckStatus { get; set; }
     /// <summary>Keep the counts of each day's usage (<see cref="Services.UsageArchive"/>).</summary>
     public bool UsageArchiveEnabled { get; set; }
     /// <summary>Days the archive keeps, 1 to 90 (anything else is 90).</summary>

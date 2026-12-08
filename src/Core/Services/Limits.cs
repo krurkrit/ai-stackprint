@@ -40,6 +40,15 @@ public sealed partial class LimitsService(Func<Settings> settings, LimitHistory?
         }
     }
 
+    /// <summary>Drops an account's last reading when it is removed, so the same name starts fresh.</summary>
+    public void Forget(string appId)
+    {
+        lock (_lock)
+        {
+            _cache.Remove(appId);
+        }
+    }
+
     /// <summary>Tests: sets an app's status as if a refresh had just returned it (no call is due for a minute), and raises <see cref="Updated"/>.</summary>
     internal void Seed(string appId, LimitStatus status)
     {
@@ -98,6 +107,7 @@ public sealed partial class LimitsService(Func<Settings> settings, LimitHistory?
         DateTime retry = default;
         LimitSnapshot? logs = null;
         var resets = old?.Resets;
+        Credential? signedIn = null;
         var asked = false;   // the reset list was asked for in this refresh
         try
         {
@@ -115,7 +125,7 @@ public sealed partial class LimitsService(Func<Settings> settings, LimitHistory?
             {
                 next = new(logs != null ? LimitState.Ok : LimitState.Off, logs, old, logs == null ? "Live limits off." : null, false);
             }
-            else if (p.Credential(PathUtil.Home) is not { } c)
+            else if ((signedIn = d.AccountFolder is { } folder ? p.CredentialIn(folder) : p.Credential(PathUtil.Home)) is not { } c)
             {
                 next = new(LimitState.NoSignIn, logs, old, "No sign-in file (may be in keychain).", false);
             }
@@ -125,7 +135,7 @@ public sealed partial class LimitsService(Func<Settings> settings, LimitHistory?
             }
             else if (c.Expires is { } exp && exp < DateTime.UtcNow)
             {
-                next = new(LimitState.Expired, logs ?? old, old, ExpiredMessage(d.Name, p.Id switch { "claude" => "claude", "codex" => "codex", "gemini" => "gemini", _ => null }, exp), false);
+                next = new(LimitState.Expired, logs ?? old, old, ExpiredMessage(d.Name, d.AccountFolder != null ? $"{p.Id}` with `{p.FolderVariable}={d.AccountFolder}" : p.Id switch { "claude" => "claude", "codex" => "codex", "gemini" => "gemini", _ => null }, exp), false);
             }
             else if (logs != null && DateTime.UtcNow - logs.FetchedAt.ToUniversalTime() < TimeSpan.FromMinutes(10))
             {
@@ -170,6 +180,7 @@ public sealed partial class LimitsService(Func<Settings> settings, LimitHistory?
             next = next with { Data = shown with { Resets = resets } };
         }
 
+        next = next with { Account = signedIn?.Account, SignInExpires = signedIn?.Expires };
         lock (_lock)
         {
             e.Status = next;

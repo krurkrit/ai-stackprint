@@ -12,6 +12,12 @@ public interface ILimitProvider
     /// <summary>The only host this provider calls.</summary>
     string Host { get; }
     Credential? Credential(string home);
+    /// <summary>The environment variable that moves the app's sign-in to another folder; null when the app can show only one account.</summary>
+    string? FolderVariable => null;
+    /// <summary>The sign-in kept in another account's folder.</summary>
+    Credential? CredentialIn(string folder) => null;
+    /// <summary>Where the sign-in shown without a folder is kept.</summary>
+    string OwnFolder(string home) => home;
     Task<LimitSnapshot> Fetch(HttpClient http, Credential c, CancellationToken ct);
     /// <summary>Limits the app wrote in its own logs (no network); null when it writes none.</summary>
     LimitSnapshot? FromLogs(AppDefinition d, IReadOnlyList<string> projects) => null;

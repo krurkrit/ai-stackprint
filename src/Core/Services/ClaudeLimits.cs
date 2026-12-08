@@ -14,6 +14,9 @@ public partial class ClaudeLimits : ILimitProvider
     public IReadOnlyList<string>? SignIn => ["claude", "auth", "login"];
 
     public Credential? Credential(string home) => Find(home, Environment.GetEnvironmentVariable);
+    public string? FolderVariable => "CLAUDE_CONFIG_DIR";
+    public Credential? CredentialIn(string folder) => Find(PathUtil.Home, name => name == FolderVariable ? folder : null);
+    public string OwnFolder(string home) => Environment.GetEnvironmentVariable(FolderVariable!) is { Length: > 0 } c ? c : Path.Combine(home, ".claude");
 
     /// <summary>The sign-in file first; without one, the token in CLAUDE_CODE_OAUTH_TOKEN (read from <paramref name="env"/>), kept in memory like the file's.</summary>
     public static Credential? Find(string home, Func<string, string?> env)
@@ -28,7 +31,32 @@ public partial class ClaudeLimits : ILimitProvider
         }
 
         DateTime? exp = o.OptNum("expiresAt") is { } ms ? DateTimeOffset.FromUnixTimeMilliseconds((long)ms).UtcDateTime : null;
-        return new(token, exp, file, Plan(o.OptStr("subscriptionType"), o.OptStr("rateLimitTier")));
+        return new(token, exp, file, Plan(o.OptStr("subscriptionType"), o.OptStr("rateLimitTier"))) { Account = Account(env("CLAUDE_CONFIG_DIR") is { Length: > 0 } ? dir : home) };
+    }
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (DateTime Stamp, string? Email)> _accounts = new();
+
+    /// <summary>The email Claude Code keeps in its .claude.json (not the sign-in file); null when it has none.</summary>
+    private static string? Account(string folder)
+    {
+        var file = Path.Combine(folder, ".claude.json");
+        var stamp = File.GetLastWriteTimeUtc(file);
+        if (_accounts.TryGetValue(file, out var known) && known.Stamp == stamp)
+        {
+            return known.Email;   // the file is large: read again only after it changed
+        }
+
+        try
+        {
+            using var doc = LimitProviders.ReadJson(file);
+            var email = doc?.RootElement.Get("oauthAccount").OptStr("emailAddress");
+            _accounts[file] = (stamp, email);
+            return email;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return null;   // being rewritten: the limits do not depend on it
+        }
     }
 
     /// <summary>"max" + "default_claude_max_20x" → "Max 20x".</summary>

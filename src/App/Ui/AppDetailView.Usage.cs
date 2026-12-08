@@ -32,6 +32,7 @@ internal partial class AppDetailView
 
         if (UsageCard.Supports(d))
         {
+            cards.Add(LiveSessionsCard.Build(x, d));
             cards.Add(new UsageCard(x, d, _usage).Build());
         }
         else if (x.Limits?.History is { } history && LimitsView.Has(d))

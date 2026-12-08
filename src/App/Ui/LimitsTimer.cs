@@ -55,6 +55,6 @@ internal sealed class LimitsTimer
     /// before one (started in the tray), the apps whose live limits are on.
     /// </summary>
     public static IEnumerable<AppDefinition> Apps(AppState s, Func<string, bool> enabled) =>
-        s.Defs.Where(d => d.Limits != null && LimitProviders.Find(d.Limits) != null
-            && (s.Apps.Count > 0 ? s.Apps.Any(a => a.Id == d.Id && a.Installed) : enabled(d.Id)));
+        s.LimitDefs.Where(d => LimitProviders.Find(d.Limits) != null
+            && (s.Apps.Count > 0 ? s.Apps.Any(a => a.Id == (d.AccountOf ?? d.Id) && a.Installed) : enabled(d.Id)));
 }

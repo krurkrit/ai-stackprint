@@ -53,7 +53,9 @@ public sealed class LimitsTests : IDisposable
         Directory.CreateDirectory(Path.Combine(_tmp, ".claude"));
         File.WriteAllText(Path.Combine(_tmp, ".claude", ".credentials.json"),
             """{ "claudeAiOauth": { "accessToken": "tok", "expiresAt": 1893456000000, "subscriptionType": "max", "rateLimitTier": "default_claude_max_5x" } }""");
+        File.WriteAllText(Path.Combine(_tmp, ".claude", ".claude.json"), """{ "oauthAccount": { "emailAddress": "me@example.com" } }""");
         var c = new ClaudeLimits().Credential(_tmp)!;
+        Assert.Equal("me@example.com", c.Account);
         Assert.Equal("tok", c.Token);
         Assert.Equal("Max 5x", c.Plan);
         Assert.Equal(new DateTime(2030, 1, 1, 0, 0, 0, DateTimeKind.Utc), c.Expires);

@@ -1,0 +1,90 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+using AiStackprint.Models;
+using AiStackprint.Services;
+
+using Avalonia.Controls;
+using Avalonia.Platform.Storage;
+
+using static AiStackprint.Ui.W;
+
+namespace AiStackprint.Ui;
+
+/// <summary>Add account and Remove on a limits card (<see cref="LimitAccounts"/>).</summary>
+internal static partial class LimitsView
+{
+    private static string AccountName(AppDefinition d) => d.Id[(d.Id.IndexOf('@') + 1)..];
+
+    private static Control AccountButtons(Ctx x, AppDefinition d, Control refresh)
+    {
+        if (d.AccountOf != null)
+        {
+            return Row(IconBtn("delete", "Remove this account", () => Fire.Forget(RemoveAccount(x, d))), refresh);
+        }
+
+        return LimitProviders.Find(d.Limits)?.FolderVariable == null
+            ? refresh
+            : Row(Btn("Add account", () => Fire.Forget(AddAccount(x, d)), false, "add").With(b => b.MinHeight = Sizes.CompactControl), refresh);
+    }
+
+    private static async Task AddAccount(Ctx x, AppDefinition d)
+    {
+        var p = LimitProviders.Find(d.Limits)!;
+        var command = string.Join(' ', p.SignIn!);
+        var example = Path.Combine(PathUtil.Home, $".{d.Id}-work");
+        var set = OperatingSystem.IsWindows() ? $"$env:{p.FolderVariable} = \"{example}\"; {command}" : $"{p.FolderVariable}=\"{example}\" {command}";
+        if (!await Dialogs.Confirm(x.Owner, $"Another {d.Name} account",
+            $"Sign the other account into a folder of its own first, so it does not replace this one. In a terminal:\n\n{set}\n\nThen choose that folder.", "Choose folder"))
+        {
+            return;
+        }
+
+        var picked = await x.Owner.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = $"The other account's {d.Name} folder" });
+        if (picked.Count == 0 || picked[0].TryGetLocalPath() is not { } folder)
+        {
+            return;
+        }
+
+        if (!HasSignIn(p, folder))
+        {
+            await Dialogs.Message(x.Owner, "No sign-in there", $"{folder} holds no {d.Name} sign-in. Run the sign-in command above with this folder, then add it again.", warn: true);
+            return;
+        }
+
+        if (LimitAccounts.Add(x.S.Settings, d, folder, p.OwnFolder(PathUtil.Home)) is not { } account)
+        {
+            await Dialogs.Message(x.Owner, "Already shown", "That folder's account already has a card.");
+            return;
+        }
+
+        SettingsStore.Save(x.S.Settings);
+        x.Refresh();
+        await ConsentAsync(x, x.S.Def(LimitAccounts.Id(account))!);
+    }
+
+    private static bool HasSignIn(ILimitProvider p, string folder)
+    {
+        try
+        {
+            return p.CredentialIn(folder) != null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            return false;
+        }
+    }
+
+    private static async Task RemoveAccount(Ctx x, AppDefinition d)
+    {
+        if (!await Dialogs.Confirm(x.Owner, $"Remove {d.Name}", $"Stops showing this account. {d.AccountFolder} and its sign-in stay as they are.", "Remove"))
+        {
+            return;
+        }
+
+        LimitAccounts.Remove(x.S.Settings, d.Id);
+        SettingsStore.Save(x.S.Settings);
+        x.Limits.Forget(d.Id);
+        x.Refresh();
+    }
+}
