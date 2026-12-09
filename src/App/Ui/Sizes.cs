@@ -46,5 +46,16 @@ internal static class Sizes
     internal const double ShadowRoom = 24;       // transparent room around a dialog card for its shadow
     internal const double Splitter = 6;          // drag handle between resizable panes
     internal const double LabelColumn = 170;     // name column of dashboard bars
+    internal const double SyncName = 230;        // Agents sync: the item name column
+    internal const double SyncCell = 44;         // Agents sync: one app's column
+    internal static readonly Avalonia.CornerRadius SyncDotCorner = new(SyncDot / 2);
+    internal static readonly Avalonia.Thickness SyncRing = new(Stroke.Medium);   // the ring of "none"
+    internal const double SyncDot = 12;          // Agents sync: the dot of a cell
+    internal const double DiffFiles = 150;       // side-by-side diff: the file list, before it scrolls
+    internal static readonly Avalonia.Thickness DiffEdgeBefore = new(Stroke.Thin, 0, 0, 0);   // the line before the middle gutter
+    internal static readonly Avalonia.Thickness DiffEdgeAfter = new(0, 0, Stroke.Thin, 0);   // the line after a line number column
+    internal const double DiffStrip = 3;         // side-by-side diff: the thin line where the other side has no lines
+    internal const double DiffNumber = 52;       // side-by-side diff: the line number column
+    internal const double DiffGutter = 72;       // side-by-side diff: the middle column with the arrows
     internal const double NumberColumn = 48;     // count column of dashboard bars
 }

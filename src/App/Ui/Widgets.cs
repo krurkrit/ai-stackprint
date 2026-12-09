@@ -16,6 +16,7 @@ internal static partial class W
     internal const string Subtle = "Ap.Hover", Selected = "Ap.Selected", SelectedSolid = "Ap.SelectedSolid", BorderKey = "Ap.Divider";
     internal const string Accent = "Ap.Accent", OnAccent = "Ap.OnAccent", Link = "Ap.Link";
     internal const string ErrorKey = "Ap.Error", ErrorFill = "Ap.ErrorFill", ErrorHover = "Ap.ErrorHover", ErrorPressed = "Ap.ErrorPressed", OnError = "Ap.OnError", WarningKey = "Ap.Warning", SuccessKey = "Ap.Success";
+    internal const string DiffChanged = "Ap.DiffChanged", DiffAdded = "Ap.DiffAdded", DiffRemoved = "Ap.DiffRemoved";
     internal const string ErrorMark = "Ap.ErrorMark", WarningMark = "Ap.WarningMark", SuccessMark = "Ap.SuccessMark";   // status icons, bars and dots (3:1); the keys above are status text (7.1:1)
     internal const string ChartIn = "Ap.ChartIn", ChartOut = "Ap.ChartOut", ChartWrite = "Ap.ChartWrite", ChartRead = "Ap.ChartRead";
     internal const string SuccessText = "Ap.SuccessText", SelectionKey = "Ap.Selection", HighlightKey = "Ap.Highlight", HighlightRingKey = "Ap.HighlightRing", ScrimKey = "Ap.Scrim";

@@ -99,6 +99,7 @@ public sealed partial class PagesTests : IDisposable
             ("Commands", () => new LibraryView(x, "Command").Build()),
             ("Agents", () => new LibraryView(x, "Agent").Build()),
             ("Servers", () => new McpView(x).Build()),
+            ("Agents sync", () => new SetupSyncView(x).Build()),
             ("Hooks", () => new HooksView(x).Build()),
             ("Permissions", () => new PermissionsView(x).Build()),
             ("Usage", () => new UsageView(x).Build()),

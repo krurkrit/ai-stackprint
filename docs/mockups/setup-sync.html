@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><title>Setup sync mockup</title>
+<style>
+body{font:14px system-ui,sans-serif;background:#f4f4f5;color:#1f2328;margin:24px}
+h1{font-size:20px}h2{font-size:16px;margin:0 0 2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:14px}
+.sub{color:#666;margin-bottom:8px}
+table{width:100%;border-collapse:collapse;text-align:center}
+th{color:#888;font-weight:400}th:first-child,td:first-child{text-align:left}
+td,th{padding:7px 4px;border-top:1px solid #eee}
+.diff{background:#fff3cd;color:#8a6100}.miss{background:#eee;color:#777}
+.chip{display:inline-block;padding:2px 9px;border-radius:8px;background:#eee;margin-right:6px}
+.chip.w{background:#fff3cd;color:#8a6100}
+.pro{color:#1a7f37}.con{color:#c62828}
+pre{background:#f3f3f3;border-radius:8px;padding:10px;margin:8px 0}
+button{padding:6px 14px;border:1px solid #bbb;border-radius:8px;background:#fff;margin-left:6px}
+.dlg{border:2px solid #bbb;margin-top:16px}
+</style>
+<h1>Setup sync: two layouts (sample data)</h1>
+<div class="row">
+<div class="card"><h2>A. Two apps</h2><div class="sub">Pick the pair, read the list</div>
+<div><span class="chip">Claude Code</span>&harr;<span class="chip" style="margin-left:6px">Codex</span></div>
+<table><tr><th>Item</th><th>Claude</th><th>Codex</th><th>State</th></tr>
+<tr><td>deploy</td><td>&#10003;</td><td>none</td><td>Only Claude</td></tr>
+<tr><td>code-review</td><td>&#10003;</td><td>&#10003;</td><td class="diff">Differs</td></tr>
+<tr><td>postgres</td><td>none</td><td>&#10003;</td><td>Only Codex</td></tr></table>
+<p class="pro">+ Simple, reads like a diff</p><p class="con">- Needs a new pair for each app</p></div>
+<div class="card"><h2>B. Grid of all apps</h2><div class="sub">Like HarnessKit</div>
+<div><span class="chip w">2 differ</span><span class="chip">9 missing</span><span class="chip">14 same</span></div>
+<table><tr><th>Item</th><th>Claude</th><th>Codex</th><th>Gemini</th></tr>
+<tr><td>deploy</td><td>&#10003;</td><td class="miss">missing</td><td class="miss">missing</td></tr>
+<tr><td>code-review</td><td>&#10003;</td><td class="diff">older</td><td>&#10003;</td></tr>
+<tr><td>postgres</td><td class="miss">missing</td><td>&#10003;</td><td>&#10003;</td></tr></table>
+<p class="pro">+ Whole picture at once</p><p class="con">- Wide with many apps</p></div>
+</div>
+<div class="card dlg"><h2>Copy step (both layouts)</h2><div class="sub">Copy deploy to Codex and Gemini CLI. Source: Claude Code. New folders, nothing is overwritten.</div>
+<pre>+ ~/.codex/skills/deploy/SKILL.md
++ ~/.gemini/skills/deploy/SKILL.md</pre>
+<div class="sub">Replaced files are saved first in backups/sync-2026-12-09, with one click to restore.</div>
+<div style="text-align:right"><button>Cancel</button><button>Copy 2 items</button></div></div>

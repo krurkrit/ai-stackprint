@@ -76,6 +76,8 @@ internal partial class MainWindow
             "Agent" => _agents.Build(),
             "Health" => _health.Build(),
             "Mcp" => _mcp.Build(),
+            "Setup" => _setup.Build(),
+            _ when _view.StartsWith("Setup:") => _setupDiff.Build(_view[6..]),
             "Hooks" => _hooks.Build(),
             "Permissions" => _permissions.Build(),
             "Usage" => _usage.Build(),
@@ -160,6 +162,12 @@ internal partial class MainWindow
                 break;
             case "Mcp":
                 _mcp.Leave();
+                break;
+            case var v when v.StartsWith("Setup:"):
+                _setupDiff.Leave();
+                break;
+            case "Setup":
+                _setup.Leave();
                 break;
             case "Hooks":
                 _hooks.Leave();

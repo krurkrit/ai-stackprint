@@ -1,6 +1,6 @@
 # Plan: several accounts on one machine
 
-Not started. Written 2026-11-28. Nothing is decided yet: the decisions below come first, then mockups (`docs/mockups/`), then `decisions.md`. Delete this file when the last phase is merged.
+Partly done (2026-12-09): "Add account" on the Plan & limits card of Claude Code and Codex (limits, email, alerts, widget; keys `app@name`, `Settings.LimitAccounts`, `LimitAccounts`). Everything else below (usage, skills, plugins, logs per account, detection, apps.json `homeEnv`) is not started. Written 2026-11-28. Nothing is decided yet: the decisions below come first, then mockups (`docs/mockups/`), then `decisions.md`. Delete this file when the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 

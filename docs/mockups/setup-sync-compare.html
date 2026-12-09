@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><title>Setup sync: compare panel</title>
+<style>
+body{font:14px system-ui,sans-serif;background:#f4f4f5;color:#1f2328;margin:24px;max-width:1000px}
+h1{font-size:20px}h2{font-size:16px;margin:26px 0 6px}.lead{color:#666;margin:0 0 10px}
+.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center}.title{font-size:17px;font-weight:600}
+.ver{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.v{border:1px solid #ddd;border-radius:10px;padding:10px 12px}.v.sel{border:2px solid #4285f4}
+.v b{font-size:15px}.mut{color:#777;font-size:13px}
+.logo{display:inline-flex;width:22px;height:22px;border-radius:6px;color:#fff;font-size:10px;font-weight:600;align-items:center;justify-content:center;margin-right:4px}
+.new{background:#e6f4ea;color:#1a7f37;border-radius:8px;padding:1px 8px;font-size:12px;margin-left:6px}
+.diff{display:grid;grid-template-columns:1fr 1fr;border:1px solid #ddd;border-radius:10px;overflow:hidden;font:12.5px ui-monospace,Consolas,monospace}
+.diff div{padding:2px 10px;white-space:pre-wrap;min-height:20px}.h{background:#f3f3f3;font:600 12px system-ui;padding:6px 10px!important}
+.rm{background:#ffe3e3}.ad{background:#dcf5e1}.fold{grid-column:1/3;background:#f7f7f8;color:#777;text-align:center;font:12px system-ui}
+.files{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.f{border:1px solid #ddd;border-radius:8px;padding:3px 10px;font-size:13px}.f.c{background:#fff3cd;border-color:#f0a500}.f.n{background:#dcf5e1;border-color:#2da44e}.f.s{color:#888}.f.on{outline:2px solid #4285f4}
+table{border-collapse:collapse;width:100%}td,th{padding:7px 10px;border-top:1px solid #eee;text-align:left;font-size:13px}th{color:#777;font-weight:400;border-top:0}
+td.rmc{background:#ffe3e3}td.adc{background:#dcf5e1}
+.foot{display:flex;justify-content:space-between;margin-top:12px;align-items:center}button{padding:6px 14px;border:1px solid #bbb;border-radius:8px;background:#fff}
+</style>
+<h1>Setup sync: compare panel (sample data)</h1>
+<h2>1. A skill with several files</h2><p class="lead">Opens when you click an amber dot of "code-review".</p>
+<div class="card">
+<div class="top"><div class="title">code-review · Skills</div><button>Close</button></div>
+<div class="ver">
+<div class="v sel"><b>Version A</b> <span class="mut">edited 3 Dec</span><br><span class="logo" style="background:#d97757">C</span><span class="logo" style="background:#222">Cu</span><span class="logo" style="background:#6b4fd6">Q</span><br><span class="mut">Claude Code, Cursor, Qwen Code</span></div>
+<div class="v sel"><b>Version B</b><span class="new">newest</span> <span class="mut">edited 8 Dec</span><br><span class="logo" style="background:#10a37f">X</span><span class="logo" style="background:#4285f4">G</span><br><span class="mut">Codex CLI, Gemini CLI</span></div>
+</div>
+<div class="files"><span class="f c on">SKILL.md changed</span><span class="f n">run.py only in B</span><span class="f s">notes.md same</span></div>
+<div class="diff">
+<div class="h">A · SKILL.md</div><div class="h">B · SKILL.md</div>
+<div class="fold">12 unchanged lines</div>
+<div class="rm">- Check for bugs.</div><div class="ad">+ Check for bugs and missing tests.</div>
+<div>Keep comments short.</div><div>Keep comments short.</div>
+<div class="rm">- Reply in one paragraph.</div><div class="ad">+ Reply as a short list, worst first.</div>
+<div class="fold">8 unchanged lines</div>
+</div>
+<div class="foot"><span class="mut">Phase 2 only: copying changes files, after a preview and backup.</span><span><button>Copy A to B…</button> <button>Copy B to A…</button></span></div>
+</div>
+<h2>2. A server</h2><p class="lead">Opens from an amber dot of "github".</p>
+<div class="card">
+<div class="top"><div class="title">github · MCP servers</div><button>Close</button></div>
+<div class="ver">
+<div class="v sel"><b>Version A</b> <span class="mut">9 apps</span><br><span class="mut">Claude Code, Codex CLI, Gemini CLI, Cursor, Windsurf, OpenCode, Goose, Qwen Code, Kiro</span></div>
+<div class="v sel"><b>Version B</b> <span class="mut">1 app</span><br><span class="logo" style="background:#6e40c9">Cp</span><span class="mut">GitHub Copilot</span></div>
+</div>
+<table><tr><th>Field</th><th>A</th><th>B</th></tr>
+<tr><td>Command</td><td>npx</td><td>npx</td></tr>
+<tr><td>Arguments</td><td class="rmc">-y @modelcontextprotocol/server-github</td><td class="adc">-y @github/github-mcp-server</td></tr>
+<tr><td>Environment names</td><td>GITHUB_TOKEN</td><td>GITHUB_TOKEN</td></tr></table>
+<p class="mut">Only names of environment variables are shown, never their values.</p>
+</div>

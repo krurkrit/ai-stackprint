@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><title>Setup sync: compare page v2</title>
+<style>
+body{font:14px system-ui,sans-serif;background:#f4f4f5;color:#1f2328;margin:24px;max-width:1050px}
+.crumb{font-size:22px;font-weight:600}.crumb a{color:#4285f4;font-weight:500;text-decoration:none}.crumb span{color:#999;margin:0 8px}
+.sub{color:#666;margin:4px 0 14px}.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:14px}
+.sel{display:grid;grid-template-columns:44px 1fr 64px 1fr;align-items:center}
+.pick{border:1px solid #bbb;border-radius:8px;padding:6px 10px;background:#fff}.pick small{color:#777;display:block;font-size:12px}
+.tools{display:flex;gap:8px;align-items:center;margin:12px 0 8px}button{padding:5px 12px;border:1px solid #bbb;border-radius:8px;background:#fff}
+.files{display:flex;gap:8px;margin-bottom:8px}.f{border:1px solid #ddd;border-radius:8px;padding:3px 10px;font-size:13px}.f.on{outline:2px solid #4285f4}
+.wrap{border:1px solid #ddd;border-radius:8px;overflow:hidden}
+.hd{display:grid;grid-template-columns:44px 1fr 64px 1fr;background:#f3f3f3;font:600 12px system-ui;border-bottom:1px solid #ddd}.hd div{padding:6px 8px}
+table.diff{border-collapse:collapse;width:100%;font:13px ui-monospace,Consolas,monospace;table-layout:fixed}
+.diff td{padding:0 8px;height:22px;white-space:pre;overflow:hidden}
+.ln{width:44px;text-align:right;color:#999;background:#f7f7f8;border-right:1px solid #e5e5e5}
+.gut{text-align:center;background:#f7f7f8;border-left:1px solid #e5e5e5;border-right:1px solid #e5e5e5}
+.b{display:inline-block;width:22px;height:18px;line-height:17px;border-radius:5px;background:#fff;border:1px solid #aaa;margin:0 1px;cursor:pointer;font-size:13px}
+tr.m td.t,tr.m .gut{background:#d4e1f9}tr.a td.t,tr.a .gut{background:#cfe8c4}tr.d td.t,tr.d .gut{background:#e3e3e3}
+tr.m .ln{background:#c4d6f5}tr.a .ln{background:#bfe0b2}tr.d .ln{background:#d4d4d4}
+td.ph0{background:repeating-linear-gradient(135deg,transparent 0 5px,rgba(255,255,255,.55) 5px 10px)!important}
+tr.a td.l{border-top:2px solid #6dbb4e;border-bottom:2px solid #6dbb4e}tr.d td.r{border-top:2px solid #999;border-bottom:2px solid #999}
+.ph{color:#6a6a6a;font:italic 12px system-ui}
+.foot{margin-top:10px;color:#666;font-size:13px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}.foot span.k{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+</style>
+<div class="crumb"><a href="#">Setup sync</a><span>&rsaquo;</span>code-review</div>
+<div class="sub">Skills &middot; 5 apps have it, 2 versions</div>
+<div class="card">
+<div class="sel"><div></div><div class="pick"><small>Left &middot; Version A &middot; edited 3 Dec</small>Claude Code, Cursor, Qwen Code &#9662;</div><div></div><div class="pick"><small>Right &middot; Version B &middot; edited 8 Dec, newest</small>Codex CLI, Gemini CLI &#9662;</div></div>
+<div class="tools"><button>&uarr; Previous difference</button><button>&darr; Next difference</button><span style="color:#666">3 differences</span></div>
+<div class="files"><span class="f on">SKILL.md &middot; changed</span><span class="f">run.py &middot; only on the right</span><span class="f">notes.md &middot; same</span></div>
+<div class="wrap"><div class="hd"><div></div><div>SKILL.md &middot; A</div><div></div><div>SKILL.md &middot; B</div></div>
+<table class="diff"><colgroup><col style="width:44px"><col><col style="width:64px"><col></colgroup><tr><td class="ln">1</td><td class="t"># Code review</td><td class="gut"></td><td class="t"># Code review</td></tr><tr><td class="ln">2</td><td class="t"></td><td class="gut"></td><td class="t"></td></tr><tr><td class="ln">3</td><td class="t">Review the diff for:</td><td class="gut"></td><td class="t">Review the diff for:</td></tr><tr class="m"><td class="ln">4</td><td class="t l">- bugs</td><td class="gut"><span class="b">&raquo;</span><span class="b">&laquo;</span></td><td class="t r">- bugs and missing tests</td></tr><tr><td class="ln">5</td><td class="t">- unclear names</td><td class="gut"></td><td class="t">- unclear names</td></tr><tr class="d"><td class="ln">6</td><td class="t l">- style nits</td><td class="gut"><span class="b">&raquo;</span><span class="b">&laquo;</span></td><td class="t r ph0"><i class="ph">removed here</i></td></tr><tr><td class="ln">7</td><td class="t"></td><td class="gut"></td><td class="t"></td></tr><tr><td class="ln">8</td><td class="t">Keep comments short.</td><td class="gut"></td><td class="t">Keep comments short.</td></tr><tr><td class="ln">9</td><td class="t"></td><td class="gut"></td><td class="t"></td></tr><tr class="m"><td class="ln">10</td><td class="t l">Reply in one paragraph.</td><td class="gut"><span class="b">&raquo;</span><span class="b">&laquo;</span></td><td class="t r">Reply as a short list, worst first.</td></tr><tr class="a"><td class="ln"></td><td class="t l ph0"><i class="ph">insert point</i></td><td class="gut"><span class="b">&raquo;</span><span class="b">&laquo;</span></td><td class="t r">Link each point to the line.</td></tr><tr><td class="ln">11</td><td class="t">Never change files.</td><td class="gut"></td><td class="t">Never change files.</td></tr></table></div>
+<div class="foot"><span><span class="k" style="background:#d4e1f9"></span>changed</span><span><span class="k" style="background:#cfe8c4"></span>added on the right: the left shows where it would go (after line 10)</span><span><span class="k" style="background:#e3e3e3"></span>only on the left</span></div>
+</div>

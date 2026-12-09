@@ -17,7 +17,8 @@ Find the doc for the task here, then read only the section you need: search its 
 | `install-macos.md` | how a Mac user installs the app today and what is missing for a smooth install |
 | `fonts-inventory.md` | which family, size and weight each place on screen uses (and what differs from the ladder) |
 | `font-color-comparison.md` | font and color per place, side by side with Fluent UI 2 and Material 3 |
-| `plan-accounts.md` | plan, not started: several accounts of a tool on one machine (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`) |
+| `plan-accounts.md` | plan, limits part done ("Add account" on the limits card): several accounts of a tool on one machine (`CLAUDE_CONFIG_DIR`, `CODEX_HOME`); usage, skills and logs per account not started |
+| `plan-setup-sync.md` | plan, phase 1 (the grid) done: a grid of what differs between apps (skills, instructions, servers), then copy one item to other apps with a preview and backup |
 | `plan-charts.md` | plan, not started: new charts (work by hour and weekday, cost heatmap, models price against score, sessions strip, shared-items network, code written per project and session) |
 | `plan-languages.md` | plan, not started: a UI in more than one language |
 | `plan-permissions-providers.md` | plan, phase 1 done (Permissions page): Providers, API-key presence, Tags, and a history of the app's own changes |

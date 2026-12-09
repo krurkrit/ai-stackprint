@@ -1,0 +1,71 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+using System.Text;
+
+namespace AiStackprint.Services;
+
+/// <summary>A file <see cref="SetupSync"/> will write: where, and the whole new text.</summary>
+/// <param name="Original">What the file held when it was read; null: not checked. A file that holds something else now is not written.</param>
+public sealed record SetupWrite(string File, string Text, string? Original = null);
+
+/// <summary>
+/// Copying one change of the side-by-side diff to the other side (<see cref="Apply"/>, in memory), and writing the result to disk after the user confirmed
+/// (<see cref="Write"/>: each file is copied to <c>backups/sync-…</c> first; one that changed on disk since it was read is refused).
+/// </summary>
+public static class SetupSync
+{
+    /// <summary>
+    /// The new text of one side after copying <paramref name="block"/> across from the other (<paramref name="toRight"/>: left → right).
+    /// Every other change keeps this side's own lines.
+    /// </summary>
+    public static string Apply(IReadOnlyList<DiffRow> rows, int block, bool toRight)
+    {
+        var lines = new List<string>();
+        foreach (var r in rows)
+        {
+            var take = r.Block == block ? (toRight ? r.Left : r.Right) : (toRight ? r.Right : r.Left);
+            if (take != null)
+            {
+                lines.Add(take);
+            }
+        }
+
+        return string.Join('\n', lines);
+    }
+
+    /// <summary>The text as the file had it: the line ending and the final newline of <paramref name="original"/> kept.</summary>
+    public static string Restyle(string text, string? original)
+    {
+        var o = original ?? "";
+        var body = text.Length > 0 && (o.Length == 0 || o.EndsWith('\n')) ? text + "\n" : text;
+        return o.Contains("\r\n") ? body.Replace("\n", "\r\n") : body;
+    }
+
+    /// <summary>Writes each file after backing the old one up under <paramref name="backups"/>/sync-&lt;stamp&gt;/. Returns the backup folder.</summary>
+    public static string Write(IReadOnlyList<SetupWrite> writes, string backups, Func<DateTime>? now = null)
+    {
+        var folder = Path.Combine(backups, "sync-" + (now?.Invoke() ?? DateTime.Now).ToString("yyyyMMdd-HHmmss"));
+        if (writes.FirstOrDefault(w => w.Original != null && File.Exists(w.File) && File.ReadAllText(w.File) != w.Original) is { } changed)
+        {
+            throw new IOException($"{changed.File} changed since it was read. Nothing was written.");
+        }
+
+        var n = 0;
+        foreach (var w in writes)
+        {
+            if (File.Exists(w.File))
+            {
+                var dir = Path.Combine(folder, (++n).ToString());
+                Directory.CreateDirectory(dir);
+                File.Copy(w.File, Path.Combine(dir, Path.GetFileName(w.File)));
+                File.WriteAllText(Path.Combine(dir, "original-path.txt"), w.File);
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(w.File)!);
+            File.WriteAllText(w.File, w.Text, new UTF8Encoding(false));
+        }
+
+        return folder;
+    }
+}

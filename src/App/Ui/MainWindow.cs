@@ -27,6 +27,8 @@ internal partial class MainWindow : Window
     private readonly AppsView _apps;
     private readonly HealthView _health;
     private readonly McpView _mcp;
+    private readonly SetupSyncView _setup;
+    private readonly SetupDiffView _setupDiff;
     private readonly HooksView _hooks;
     private readonly PermissionsView _permissions;
     private readonly UsageView _usage;
@@ -96,6 +98,8 @@ internal partial class MainWindow : Window
         _logs = new LogsView(_x);
         _health = new HealthView(_x);
         _mcp = new McpView(_x);
+        _setup = new SetupSyncView(_x);
+        _setupDiff = new SetupDiffView(_x);
         _hooks = new HooksView(_x);
         _permissions = new PermissionsView(_x);
         _usage = new UsageView(_x);

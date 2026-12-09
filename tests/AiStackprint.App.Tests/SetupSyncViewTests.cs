@@ -1,0 +1,70 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+using AiStackprint.Models;
+using AiStackprint.Services;
+using AiStackprint.Ui;
+
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+
+using Xunit;
+
+namespace AiStackprint.App.Tests;
+
+/// <summary>Agents sync: the grid names what differs or is missing, hides what is the same, and opens a cell's detail.</summary>
+public sealed class SetupSyncViewTests : IDisposable
+{
+    private readonly string _dir = Directory.CreateTempSubdirectory("sync-view-").FullName;
+
+    public void Dispose() => Directory.Delete(_dir, true);
+
+    private Item Skill(string app, string name, string body)
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(_dir, app, name)).FullName;
+        var file = Path.Combine(folder, "SKILL.md");
+        File.WriteAllText(file, body);
+        return new Item("Skill", name, "", app, "User", file) { App = app };
+    }
+
+    private Ctx Context()
+    {
+        static AppDefinition App(string id) => new() { Id = id, Name = id.ToUpperInvariant(), Skills = [new SkillSource { Level = "User", Path = "~/x" }] };
+        var s = new AppState
+        {
+            Defs = [App("a"), App("b")],
+            Apps = [new AppInfo("a", "A", "agent", null, true, null), new AppInfo("b", "B", "agent", null, true, null)],
+            Items = [Skill("a", "deploy", "x"), Skill("a", "review", "old"), Skill("b", "review", "new"), Skill("a", "identical", "s"), Skill("b", "identical", "s")]
+        };
+        return new Ctx(s, new Window(), _ => { }, () => { });
+    }
+
+    [AvaloniaFact]
+    public void The_grid_shows_rows_that_differ_or_are_missing_and_hides_the_same()
+    {
+        var w = Ui.Show(new SetupSyncView(Context()).Build());
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("Skills"), 15000);
+
+        var texts = Ui.Texts(w);
+        Assert.Contains("deploy", texts);
+        Assert.Contains("review", texts);
+        Assert.DoesNotContain("identical", texts);   // the same everywhere: hidden while "Only rows that differ" is on
+        Assert.Contains("1 same", texts);
+        Assert.Contains("1 differ", texts);
+        Assert.Contains("1 missing somewhere", texts);
+    }
+
+    [AvaloniaFact]
+    public void The_compare_page_has_a_breadcrumb_and_shows_both_versions_side_by_side()
+    {
+        var ctx = Context();
+        var w = Ui.Show(new SetupDiffView(ctx).Build("Skills|review"));
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("1 difference"), 15000);
+
+        var texts = Ui.Texts(w);
+        Assert.Contains("Agents sync", texts);
+        Assert.Contains("review", texts);
+        Assert.Contains("old", texts);
+        Assert.Contains("new", texts);
+    }
+}

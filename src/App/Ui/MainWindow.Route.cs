@@ -204,6 +204,7 @@ internal partial class MainWindow
         nav.Children.Add(Go("bot", "Agents", "Agent"));
         nav.Children.Add(Go("server", "Servers", "Mcp"));
         nav.Children.Add(Go("flash", "Hooks", "Hooks"));
+        nav.Children.Add(Go("agents_sync", "Agents sync", "Setup"));
         nav.Children.Add(Go("shield", "Permissions", "Permissions"));
         nav.Children.Add(Go("data_pie", "Usage", "Usage"));
         nav.Children.Add(Go("brain_circuit", "Models", "Models"));

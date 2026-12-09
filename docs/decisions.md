@@ -77,6 +77,10 @@ Decisions agreed with the owner. Read before UI work. Rules in `AGENTS.md` win o
 ## Config files
 - A config file is the source, not the thing: the app page's and project's "Instructions & settings" tables have a "Holds" column ("2 MCP servers · 1 hook · model claude-opus-5-5 · 3 permission rules", "12 patterns" for an ignore file), so a settings file explains itself. Servers and hooks link to their page. How many project files an ignore file hides stays in the project's Checks card (it needs the file list).
 
+## Agents sync
+- Own page after Hooks (side menu "Agents sync"). A grid per kind (instruction file, Skills, MCP servers), a column per installed app that can have that kind; cells say "same", "differs" (with a dot) or "missing"; "Only rows that differ" is on at first; a level drop-down (User or a project); a toggle per app hides its column. Nothing is copied from this page yet (phase 2 in `plan-setup-sync.md`).
+- Mockup: `docs/mockups/setup-sync.html`.
+
 ## Hooks
 - Hooks are their own page, not part of the config files: each row is one command or prompt with its event, matcher, app, level and source, because a hook runs with your rights on every matching event and is the part of a settings file most worth seeing. Hooks a plugin adds are rows of that plugin ("from plugin X").
 - One generic parser reads every documented JSON shape; formats that are not stable (Kiro) are read best effort and say so. Warnings: a missing script, or download-and-run in one step. Nothing is run.
