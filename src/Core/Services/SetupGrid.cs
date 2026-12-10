@@ -20,7 +20,8 @@ public sealed record SetupVersion(string Fingerprint, IReadOnlyList<string> Apps
 
 /// <param name="Kind">Instructions, Skills or MCP servers.</param>
 /// <param name="Versions">The distinct copies, the most common first (the newest first when they are as common): A, B, C.</param>
-public sealed record SetupRow(string Kind, string Name, IReadOnlyDictionary<string, SetupEntry> Cells, IReadOnlyList<SetupVersion> Versions)
+/// <param name="Reference">The app the others were compared with (version A); null: the most common copy.</param>
+public sealed record SetupRow(string Kind, string Name, IReadOnlyDictionary<string, SetupEntry> Cells, IReadOnlyList<SetupVersion> Versions, string? Reference = null)
 {
     public SyncStatus Status => Versions.Count > 1 ? SyncStatus.Differs
         : Cells.Values.Any(c => c.State == SyncCell.Missing) ? SyncStatus.Missing : SyncStatus.Same;

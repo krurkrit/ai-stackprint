@@ -1,0 +1,92 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Agents sync: grid redesign (mockup)</title>
+<style>
+body{font:14px system-ui,sans-serif;background:#f4f4f5;color:#1f2328;margin:24px;max-width:1180px}
+h1{font-size:24px;margin:0 0 6px}
+.sub{color:#555;margin-bottom:14px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.sel,.search{border:1px solid #bbb;border-radius:8px;background:#fff;padding:6px 12px;min-height:20px}
+.sel b{font-weight:600}
+.sw{width:34px;height:18px;border-radius:9px;background:#2a5db0;position:relative;display:inline-block;vertical-align:middle}
+.sw:after{content:"";position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:7px;background:#fff}
+.chips{display:flex;gap:8px;margin-bottom:14px}
+.chip{border:1px solid #d5d5d8;border-radius:14px;padding:3px 12px;background:#ececee;font-size:13px;cursor:pointer}
+.chip.on{background:#d4e1f9;border-color:#2a5db0}
+.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse}
+th{font-weight:500;color:#666;font-size:12px;padding:4px 0;text-align:center}
+th.n,td.n{text-align:left}
+td{padding:7px 0;border-top:1px solid #eee;text-align:center}
+td.n{font-weight:500;width:20%}
+td.st{text-align:left;color:#666;font-size:13px;width:18%}
+td.act{text-align:right;width:20%;white-space:nowrap}
+.logo{display:inline-block;width:24px;height:24px;line-height:24px;border-radius:6px;background:#e6e8ec;font-size:11px;font-weight:600}
+.logo.ref{outline:2px solid #2a5db0}
+.same{display:inline-block;width:12px;height:12px;border-radius:6px;background:#1a9a3a}
+.diff{display:inline-block;width:16px;height:16px;line-height:16px;font-size:10px;font-weight:700;color:#fff;background:#b07d00;transform:rotate(45deg);border-radius:3px}
+.diff i{display:block;transform:rotate(-45deg);font-style:normal}
+.none{display:inline-block;width:10px;height:10px;border-radius:6px;border:2px solid #bbb}
+.btn{border:1px solid #bbb;border-radius:8px;padding:3px 10px;background:#fff;font-size:13px;margin-left:6px;display:inline-block}
+.btn.p{background:#2a5db0;color:#fff;border-color:#2a5db0}
+.legend{display:flex;gap:18px;align-items:center;color:#555;font-size:13px;margin-top:6px}
+.tip{position:absolute;left:50%;top:30px;transform:translateX(-50%);z-index:2;background:#222;color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;text-align:left;white-space:nowrap;box-shadow:0 2px 8px #0003}.tip small{color:#ccc}
+.tip2{background:#222;color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;display:inline-block;margin:4px 0}
+.note{background:#fff8e1;border:1px solid #f0d98a;border-radius:8px;padding:8px 12px;margin:0 0 14px;font-size:13px}
+tr:hover td{background:#f7f9fd}
+</style>
+
+<h1>Agents sync</h1>
+<div class="sub">Compare your instruction files, skills and servers across apps, and copy a change across. Nothing is written until you confirm; every old file is backed up first.</div>
+
+<div class="bar">
+  <span class="search">&#128269; Search name</span>
+  <span class="sel"><b>Compare with:</b> Most common copy &#9662;</span>
+  <span class="sel">Apps (8 of 10) &#9662;</span>
+  <span><span class="sw"></span> Only rows that differ</span>
+</div>
+
+<div class="chips">
+  <span class="chip on">3 differ</span><span class="chip">4 missing somewhere</span><span class="chip">12 same</span>
+</div>
+
+<div class="note"><b>Compare with: Claude Code</b> &mdash; a dot says whether the app's copy is the same as Claude Code's. (Picking "Most common copy" uses the version most apps hold.)</div>
+
+<div class="card"><h2>&#10024; Skills</h2>
+<table>
+<tr><th class="n"></th><th></th>
+<th><span class="logo ref" title="Claude Code (reference)">CC</span></th><th><span class="logo" title="Codex CLI">Cx</span></th><th><span class="logo" title="Gemini CLI">Ge</span></th><th><span class="logo" title="Cursor">Cu</span></th><th><span class="logo" title="Qwen Code">Qw</span></th><th><span class="logo" title="Antigravity CLI">Ag</span></th><th><span class="logo" title="Windsurf">Ws</span></th><th></th></tr>
+<tr><td class="n">code-review</td><td class="st">2 versions</td>
+<td><span class="same"></span></td><td style="position:relative"><span class="diff"><i>B</i></span><div class="tip">Codex CLI &harr; Claude Code (reference)<br><small>Codex holds version B, edited 8 Dec. Click to compare.</small></div></td><td><span class="diff"><i>B</i></span></td><td><span class="same"></span></td><td><span class="same"></span></td><td><span class="same"></span></td><td><span class="same"></span></td>
+<td class="act"></td></tr>
+<tr><td class="n">deploy</td><td class="st">1 version · 4 missing</td>
+<td><span class="same"></span></td><td><span class="same"></span></td><td><span class="same"></span></td><td><span class="none"></span></td><td><span class="none"></span></td><td><span class="none"></span></td><td><span class="none"></span></td>
+<td class="act"><span class="btn p">Copy to 4 apps&hellip;</span></td></tr>
+<tr><td class="n">tdd</td><td class="st">1 version · 6 missing</td>
+<td><span class="same"></span></td><td><span class="none"></span></td><td><span class="none"></span></td><td><span class="none"></span></td><td><span class="none"></span></td><td><span class="none"></span></td><td><span class="none"></span></td>
+<td class="act"><span class="btn p">Copy to 6 apps&hellip;</span></td></tr>
+</table></div>
+
+<div class="card"><h2>What a dot opens</h2>
+<table>
+<tr><td class="n"><span class="diff" style="margin-right:10px"><i>B</i></span> a different copy</td><td class="st" style="width:auto">Compare page: <b>Codex CLI</b> (left, version B) &harr; <b>Claude Code</b> (right, the reference, version A). Arrows copy a change either way.</td></tr>
+<tr><td class="n"><span class="none" style="margin-right:12px"></span> no copy</td><td class="st" style="width:auto">Compare page: <b>Cursor</b> (left, no copy) &harr; <b>Claude Code</b> (right). The page offers <b>Copy to Cursor&hellip;</b>; with no file on the left there are no line arrows.</td></tr>
+<tr><td class="n"><span class="same" style="margin-right:12px"></span> same</td><td class="st" style="width:auto">Not clickable: nothing to compare. The tip says "same as Claude Code".</td></tr>
+<tr><td class="n"><span class="logo ref" style="margin-right:10px">CC</span> the reference</td><td class="st" style="width:auto">Not clickable. It is the one the others are compared with.</td></tr>
+</table>
+<div class="tip2">Compare page title: Agents sync &rsaquo; code-review &nbsp;&middot;&nbsp; sub line: Codex CLI against Claude Code (reference)</div></div>
+
+<div class="card"><h2>&#128221; Instructions</h2>
+<table>
+<tr><td class="n">Global instructions</td><td class="st">3 versions</td>
+<td><span class="same"></span></td><td><span class="diff"><i>B</i></span></td><td><span class="diff"><i>C</i></span></td><td><span class="none"></span></td><td><span class="same"></span></td><td><span class="diff"><i>B</i></span></td><td><span class="none"></span></td>
+<td class="act"></td></tr>
+</table></div>
+
+<div class="legend">
+  <span><span class="same"></span> same as the reference</span>
+  <span><span class="diff" style="margin:0 4px"><i>B</i></span> a different copy (letter = which version)</span>
+  <span><span class="none"></span> no copy</span>
+  <span>Click a dot to open that app's copy next to the reference (the tip says which).</span>
+</div>

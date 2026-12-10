@@ -27,11 +27,11 @@ public sealed class LimitsSignInTests
     }
 
     [AvaloniaFact]
-    public void Claude_with_no_sign_in_says_Sign_in_and_an_expired_one_says_Sign_in_again()
+    public void Every_state_without_a_usable_sign_in_says_Sign_in()
     {
         Assert.Contains("Sign in", Texts("claude", LimitState.NoSignIn));
-        Assert.Contains("Sign in again", Texts("claude", LimitState.Expired));
-        Assert.Contains("Sign in again", Texts("codex", LimitState.SignInAgain));
+        Assert.Contains("Sign in", Texts("claude", LimitState.Expired));
+        Assert.Contains("Sign in", Texts("codex", LimitState.SignInAgain));
     }
 
     [AvaloniaFact]

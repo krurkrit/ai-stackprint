@@ -175,6 +175,21 @@ public sealed class SetupCompareTests : IDisposable
     }
 
     [Fact]
+    public void A_chosen_reference_app_is_version_A_and_the_others_are_compared_with_it()
+    {
+        var items = new[] { Skill("a", "r", "1"), Skill("b", "r", "1"), Skill("c", "r", "2") };
+        var defs = new[] { App("a"), App("b"), App("c") };
+        var all = new HashSet<string> { "a", "b", "c" };
+
+        var row = Assert.Single(SetupCompare.Build(items, [], defs, all, null, reference: "c").Rows);
+
+        Assert.Equal("c", row.Reference);
+        Assert.Equal([SyncCell.Differs, SyncCell.Differs, SyncCell.Same], row.Cells.Values.Select(x => x.State));   // a and b differ from c
+        Assert.Equal(["c"], row.Versions[0].Apps);
+        Assert.Null(Assert.Single(SetupCompare.Build(items, [], defs, all, null, reference: "zzz").Rows).Reference);   // no such app: the most common copy
+    }
+
+    [Fact]
     public void A_skills_files_say_which_changed_and_which_are_on_one_side()
     {
         string Make(string name, params (string File, string Text)[] files)

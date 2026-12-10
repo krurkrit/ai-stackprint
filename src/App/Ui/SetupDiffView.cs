@@ -23,7 +23,8 @@ internal sealed class SetupDiffView(Ctx x)
 {
     private const int Context = 3;
     private string _key = "";
-    private int _left, _right = 1;
+    private int _left, _right = 1;   // an index into the row's versions; -1: no copy
+    private string? _app, _reference;   // the app whose copy was clicked (it starts on the left), and the reference app chosen on the grid (null: the most common copy)
     private string? _file;
     private bool _all;
     private int _at = -1;
@@ -46,14 +47,16 @@ internal sealed class SetupDiffView(Ctx x)
     {
         if (key != _key)
         {
-            (_key, _left, _right, _file, _all, _at) = (key, 0, 1, null, false, -1);
+            (_key, _file, _all, _at, _left) = (key, null, false, -1, int.MinValue);
             (_pendLeft, _pendRight) = (null, null);
         }
 
-        var at = key.IndexOf('|');
-        var (kind, name) = at < 0 ? (key, key) : (key[..at], key[(at + 1)..]);
+        var parts = key.Split('|');
+        var (kind, name) = parts.Length < 2 ? (key, key) : (parts[0], parts[1]);
+        _app = parts.Length > 2 && parts[2].Length > 0 ? parts[2] : null;
+        _reference = parts.Length > 3 && parts[3].Length > 0 ? parts[3] : null;
         _body = new();
-        Busy.Into(_body, "Comparing the copies…", _ => SetupCompare.Build(x.S.Items, x.S.Mcp, x.S.Defs, new HashSet<string>(x.ShownApps.Where(a => a.Installed).Select(a => a.Id)), null).Rows
+        Busy.Into(_body, "Comparing the copies…", _ => SetupCompare.Build(x.S.Items, x.S.Mcp, x.S.Defs, new HashSet<string>(x.ShownApps.Where(a => a.Installed).Select(a => a.Id)), null, _reference).Rows
             .FirstOrDefault(r => r.Kind == kind && r.Name == name), row =>
         {
             _row = row;
@@ -64,6 +67,11 @@ internal sealed class SetupDiffView(Ctx x)
 
     private string Label(int i)
     {
+        if (i < 0)
+        {
+            return "No copy" + (_app != null && _row!.Cells.TryGetValue(_app, out var c) && c.State == SyncCell.Missing ? " · " + x.AppName(_app) + " has none" : "");
+        }
+
         var v = _row!.Versions[i];
         var newest = _row.Versions.Max(o => o.Edited) == v.Edited ? " · newest" : "";
         return $"{(char)('A' + i)} · {string.Join(", ", v.Apps.Select(x.AppName))} · edited {v.Edited.ToLocalTime():d MMM}{newest}";
@@ -71,15 +79,23 @@ internal sealed class SetupDiffView(Ctx x)
 
     private Control Compose()
     {
-        if (_row is not { Versions.Count: > 1 } row)
+        if (_row is not { } row || (row.Versions.Count < 2 && !row.Cells.Values.Any(c => c.State == SyncCell.Missing)))
         {
             return Txt(_row == null ? "This item is not found any more. Go back and look again." : "Every app that has it holds the same copy.", TextSize.Small, false, Muted);
         }
 
-        _left = Math.Clamp(_left, 0, row.Versions.Count - 1);
-        _right = Math.Clamp(_right, 0, row.Versions.Count - 1);
+        if (_left == int.MinValue)
+        {
+            // The clicked app's copy against the most common one (against the next most common when it is the most common itself)
+            _left = _app != null && row.Cells.TryGetValue(_app, out var own) ? own.Version : 0;
+            _right = _left != 0 ? 0 : row.Versions.Count > 1 ? 1 : -1;
+        }
+
+        _left = Math.Clamp(_left, -1, row.Versions.Count - 1);
+        _right = Math.Clamp(_right, -1, row.Versions.Count - 1);
         var stack = new StackPanel { Spacing = Space.XL };
-        stack.Children.Add(Txt($"{row.Kind} · {row.Versions.Sum(v => v.Apps.Count)} apps have it, in {row.Versions.Count} versions", TextSize.Small, false, Muted));
+        var who = _app != null ? x.AppName(_app) + " against " + (row.Reference != null ? x.AppName(row.Reference) + " (the reference)" : "the most common copy") : "";
+        stack.Children.Add(Txt($"{row.Kind} · {row.Versions.Sum(v => v.Apps.Count)} apps have it, in {row.Versions.Count} version{(row.Versions.Count == 1 ? "" : "s")}{(who.Length > 0 ? " · " + who : "")}", TextSize.Small, false, Muted));
         var pick = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = Space.XL };
         pick.Children.Add(Picker("Left", _left, i => _left = i));
         pick.Children.Add(Picker("Right", _right, i => _right = i).With(p => Grid.SetColumn(p, 1)));
@@ -99,7 +115,8 @@ internal sealed class SetupDiffView(Ctx x)
             Redraw();
         });
         var swap = Btn("Swap sides", Swap, false, "arrow_swap").With(b => b.MinHeight = Sizes.CompactControl);
-        stack.Children.Add(Row(prev, next, swap, all));
+        var tools = new List<Control> { prev, next, swap, all };
+        stack.Children.Add(Row([.. tools]));
         Redraw();
         stack.Children.Add(_diff);
         stack.Children.Add(Wrap(Key(DiffChanged, "changed"), Key(DiffAdded, "added: the other side shows a thin line where it would go"), Key(DiffRemoved, "only on the left")));
@@ -118,13 +135,13 @@ internal sealed class SetupDiffView(Ctx x)
 
     private Control Picker(string side, int current, Action<int> set)
     {
-        var combo = new ComboBox { ItemsSource = Enumerable.Range(0, _row!.Versions.Count).Select(Label).ToList(), SelectedIndex = current, HorizontalAlignment = HorizontalAlignment.Stretch };
+        var combo = new ComboBox { ItemsSource = Enumerable.Range(-1, _row!.Versions.Count + 1).Select(Label).ToList(), SelectedIndex = current + 1, HorizontalAlignment = HorizontalAlignment.Stretch };
         AutomationName(combo, side + " version");
         combo.SelectionChanged += (_, _) =>
         {
-            if (combo.SelectedIndex >= 0 && combo.SelectedIndex != current)
+            if (combo.SelectedIndex >= 0 && combo.SelectedIndex - 1 != current)
             {
-                set(combo.SelectedIndex);
+                set(combo.SelectedIndex - 1);
                 (_file, _at) = (null, -1);
                 (_pendLeft, _pendRight) = (null, null);
                 Dispatcher.UIThread.Post(() => _body.Content = Compose());   // posted: not while the drop-down closes
@@ -138,7 +155,7 @@ internal sealed class SetupDiffView(Ctx x)
     /// <summary>For a skill: which of its files to compare.</summary>
     private Control? Files(SetupRow row)
     {
-        if (row.Kind != SetupCompare.Skills || !Directory.Exists(row.Versions[_left].Path) || !Directory.Exists(row.Versions[_right].Path))
+        if (row.Kind != SetupCompare.Skills || _left < 0 || _right < 0 || !Directory.Exists(row.Versions[_left].Path) || !Directory.Exists(row.Versions[_right].Path))
         {
             return null;
         }
@@ -177,12 +194,12 @@ internal sealed class SetupDiffView(Ctx x)
 
     private (string? Left, string? Right) Texts()
     {
-        var (a, b) = (_row!.Versions[_left], _row.Versions[_right]);
-        var (l, r) = _row.Kind switch
+        var (a, b) = (_left < 0 ? null : _row!.Versions[_left], _right < 0 ? null : _row!.Versions[_right]);
+        var (l, r) = _row!.Kind switch
         {
-            SetupCompare.Skills => (SetupDiff.Read(a.Path, _file), SetupDiff.Read(b.Path, _file)),
-            SetupCompare.Servers => (SetupDiff.ServerText(a.Text), SetupDiff.ServerText(b.Text)),
-            _ => (SetupDiff.Read(a.Path), SetupDiff.Read(b.Path))
+            SetupCompare.Skills => (SetupDiff.Read(a?.Path, _file), SetupDiff.Read(b?.Path, _file)),
+            SetupCompare.Servers => (SetupDiff.ServerText(a?.Text), SetupDiff.ServerText(b?.Text)),
+            _ => (SetupDiff.Read(a?.Path), SetupDiff.Read(b?.Path))
         };
         return (_pendLeft ?? l, _pendRight ?? r);
     }
@@ -350,7 +367,7 @@ internal sealed class SetupDiffView(Ctx x)
 
         var rightSide = side(right.Select(o => Line(o.Right!)), 4, right.Count == 0);
         var gutter = new Grid { Children = { new DiffConnector(leftSide, rightSide, key) } };
-        if (Writable)
+        if (Writable && _left >= 0 && _right >= 0)
         {
             gutter.Children.Add(Arrows(rows[0].Block));
         }

@@ -18,7 +18,8 @@ public static class SetupCompare
     private const long MaxText = 1 << 20;
 
     /// <param name="project">The project folder; null: User level.</param>
-    public static SetupGrid Build(IReadOnlyList<Item> items, IReadOnlyList<McpServer> servers, IReadOnlyList<AppDefinition> defs, IReadOnlySet<string> installed, string? project)
+    /// <param name="reference">The app whose copy the others are compared with; null: the most common copy. A row the reference app has no copy of falls back to the most common.</param>
+    public static SetupGrid Build(IReadOnlyList<Item> items, IReadOnlyList<McpServer> servers, IReadOnlyList<AppDefinition> defs, IReadOnlySet<string> installed, string? project, string? reference = null)
     {
         var apps = defs.Where(d => installed.Contains(d.Id)).ToList();
         var columns = new Dictionary<string, IReadOnlyList<string>>();
@@ -30,7 +31,7 @@ public static class SetupCompare
         var files = ins.ToDictionary(id => id, id => items.FirstOrDefault(i => i.Kind == "Config" && i.App == id && i.Description == "Instructions" && At(i, level, project) && File.Exists(i.Path)));
         if (files.Values.Any(f => f != null))
         {
-            rows.Add(Row(Instructions, project == null ? "Global instructions" : "Project instructions", ins, id => files[id] is { } f ? Entry(f.Path, TextHash(f.Path)) : null));
+            rows.Add(Row(Instructions, project == null ? "Global instructions" : "Project instructions", ins, id => files[id] is { } f ? Entry(f.Path, TextHash(f.Path)) : null, reference));
         }
 
         var sk = apps.Where(d => d.Skills.Any(s => s.Level == level)).Select(d => d.Id).ToList();
@@ -39,7 +40,7 @@ public static class SetupCompare
             .GroupBy(i => i.Name, StringComparer.OrdinalIgnoreCase).OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase);
         foreach (var g in skills)
         {
-            rows.Add(Row(Skills, g.Key, sk, id => g.FirstOrDefault(i => i.App == id) is { } i ? Entry(Folder(i.Path), Fingerprint.Of(i)) : null));
+            rows.Add(Row(Skills, g.Key, sk, id => g.FirstOrDefault(i => i.App == id) is { } i ? Entry(Folder(i.Path), Fingerprint.Of(i)) : null, reference));
         }
 
         var mine = servers.Where(s => s.Kind == "MCP" && s.Plugin == null && (project == null ? s.Level == "User" && s.Project == null : s.Project == project)).ToList();
@@ -47,7 +48,7 @@ public static class SetupCompare
         columns[Servers] = sv;
         foreach (var g in mine.GroupBy(s => s.Name, StringComparer.OrdinalIgnoreCase).OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase))
         {
-            rows.Add(Row(Servers, g.Key, sv, id => g.FirstOrDefault(s => s.Apps.Contains(id)) is { } s ? new SetupEntry(SyncCell.Same, s.File, s.Fingerprint, s.What) : null));
+            rows.Add(Row(Servers, g.Key, sv, id => g.FirstOrDefault(s => s.Apps.Contains(id)) is { } s ? new SetupEntry(SyncCell.Same, s.File, s.Fingerprint, s.What) : null, reference));
         }
 
         return new SetupGrid(columns, rows);
@@ -60,7 +61,7 @@ public static class SetupCompare
 
     private static SetupEntry? Entry(string path, string? hash) => hash == null ? null : new SetupEntry(SyncCell.Same, path, hash);
 
-    private static SetupRow Row(string kind, string name, IReadOnlyList<string> columns, Func<string, SetupEntry?> find)
+    private static SetupRow Row(string kind, string name, IReadOnlyList<string> columns, Func<string, SetupEntry?> find, string? reference)
     {
         var found = columns.ToDictionary(id => id, find);
         var groups = found.Where(f => f.Value != null).GroupBy(f => f.Value!.Fingerprint)
@@ -68,6 +69,15 @@ public static class SetupCompare
             .OrderByDescending(g => g.Apps.Count).ThenByDescending(g => g.Edited).ToList();
         // One copy everywhere, or one clearly the most common: that one is "same" and the rest differ. A tie has no "same": every copy differs.
         var settled = groups.Count == 1 || (groups.Count > 1 && groups[0].Apps.Count > groups[1].Apps.Count);
+        // A chosen reference app that has the item: its copy is A and "same" is "like the reference"
+        var chosen = reference != null && found.TryGetValue(reference, out var own) && own != null ? groups.FindIndex(g => g.Apps.Contains(reference)) : -1;
+        if (chosen > 0)
+        {
+            groups.Insert(0, groups[chosen]);
+            groups.RemoveAt(chosen + 1);
+        }
+
+        settled |= chosen >= 0;
         var cells = columns.ToDictionary(id => id, id =>
         {
             if (found[id] is not { } e)
@@ -78,7 +88,7 @@ public static class SetupCompare
             var v = groups.FindIndex(g => g.Apps.Contains(id));
             return e with { State = groups.Count == 1 || (settled && v == 0) ? SyncCell.Same : SyncCell.Differs, Version = v };
         });
-        return new SetupRow(kind, name, cells, [.. groups.Select(g => new SetupVersion(g.First.Fingerprint!, g.Apps, g.First.Path!, g.First.Text, g.Edited))]);
+        return new SetupRow(kind, name, cells, [.. groups.Select(g => new SetupVersion(g.First.Fingerprint!, g.Apps, g.First.Path!, g.First.Text, g.Edited))], chosen >= 0 ? reference : null);
     }
 
     internal static DateTime Stamp(string? path)

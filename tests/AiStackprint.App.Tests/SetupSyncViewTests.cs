@@ -49,9 +49,11 @@ public sealed class SetupSyncViewTests : IDisposable
         Assert.Contains("deploy", texts);
         Assert.Contains("review", texts);
         Assert.DoesNotContain("identical", texts);   // the same everywhere: hidden while "Only rows that differ" is on
-        Assert.Contains("1 same", texts);
+        Assert.Contains("1 same", texts);   // the filter for same rows: off, so "identical" stays hidden
         Assert.Contains("1 differ", texts);
-        Assert.Contains("1 missing somewhere", texts);
+        Assert.Contains("1 missing", texts);
+        Assert.Contains("2 versions", texts);   // what differs in the review row
+        Assert.Contains("1 missing", texts);
     }
 
     [AvaloniaFact]

@@ -50,6 +50,7 @@ internal static class Sizes
     internal const double SyncCell = 44;         // Agents sync: one app's column
     internal static readonly Avalonia.CornerRadius SyncDotCorner = new(SyncDot / 2);
     internal static readonly Avalonia.Thickness SyncRing = new(Stroke.Medium);   // the ring of "none"
+    internal const double SyncStatus = 190;      // Agents sync: what differs in a row
     internal const double SyncDot = 12;          // Agents sync: the dot of a cell
     internal const double DiffFiles = 150;       // side-by-side diff: the file list, before it scrolls
     internal static readonly Avalonia.Thickness DiffEdgeBefore = new(Stroke.Thin, 0, 0, 0);   // the line before the middle gutter
