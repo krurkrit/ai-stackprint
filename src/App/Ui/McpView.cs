@@ -51,15 +51,8 @@ internal class McpView(Ctx x)
 
     public Control Build()
     {
-        var all = x.S.Mcp;
         var head = Head();
         head.Children.Add(H1("Servers"));
-        var apps = all.SelectMany(s => s.Apps).Distinct().Count();
-        var intro = PageIntro.Build($"{ReadableLog.Plural(all.Count, "server")} in {ReadableLog.Plural(apps, "app")}. Programs run with your rights.", "About servers",
-            ("MCP", "Tools for the model: local programs or web services."),
-            ("LSP", "LSP servers give the agent code intelligence (errors, definitions)."),
-            ("Secrets", "Secret-looking values are hidden."),
-            ("Not read", "Goose and Continue keep servers in YAML and are not read here (Goose extensions are on the Plugins page)."));
         _box ??= SearchBox("Search name, app, command, plugin or file").With(b => b.Text = _query).OnPause(t =>
         {
             _query = t.Trim();
@@ -67,7 +60,7 @@ internal class McpView(Ctx x)
         });
         var bar = Bar().Build(_box);
         Fill();
-        return Page(head, intro, bar, _table.Free());
+        return Page(head, bar, _table.Free());
     }
 
     private void Fill()
@@ -93,7 +86,7 @@ internal class McpView(Ctx x)
             SourceCell.For(x, s.Plugin, s.Apps.FirstOrDefault() ?? "", s.File),
             IconBtn("open", "Open file", () => PathUtil.OpenFile(s.File))
         ]));
-        _table.Content = TableSurface(Table.Build([Cols.Name(), Cols.App(), Cols.Level(), Cols.Type(),
+        _table.Content = TableSurface(Table.Build([Cols.Name(), Cols.App(), Cols.Level(), Cols.Type(help: HeaderHelp.Servers),
             new Col("Runs", "2.4*"), .. (notes ? [new Col("Note", "1.5*")] : Array.Empty<Col>()), new Col("Source", "2*"), Cols.Action()], rows,
             x.S.Mcp.Count == 0 ? "No MCP or LSP servers in the apps' config files or plugins." : "Nothing matches. Clear the search or filters."));
     }

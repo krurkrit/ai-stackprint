@@ -13,12 +13,21 @@ public class AiStackprintApp : Application
         Styles.Add(Theme.Fluent());   // Fluent controls with the app's palette; variant follows the OS (ThemeVariant.Default)
         Styles.Add(Theme.Controls());   // Fluent 2 control templates; our accent and palette stay
         Styles.Add(CodeView.EditorStyles());
+        Styles.Add(TrayMenuStyle.Build());   // a tighter tray menu
         Motion.Install();   // pop-ups fade and slide in
         Theme.Appearance(this, Services.SettingsStore.Defaults());   // defaults until AppHost loads settings.json
     }
 
     public override void OnFrameworkInitializationCompleted()
     {
+        Avalonia.Threading.Dispatcher.UIThread.UnhandledException += (_, e) =>
+        {
+            if (Services.CrashLog.IsPopupClose(e.Exception))
+            {
+                Services.CrashLog.Write("A pop-up closed with an error (the app kept running)", e.Exception);
+                e.Handled = true;
+            }
+        };
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime d)
         {
             var args = d.Args ?? [];

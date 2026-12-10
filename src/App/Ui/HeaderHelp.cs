@@ -29,6 +29,15 @@ internal static class HeaderHelp
         return list;
     }
 
+    /// <summary>What a server's type means and what the Servers page reads (the Type column of the Servers page).</summary>
+    public static Control Servers() => Panel("About servers",
+    [
+        ("MCP", "Tools for the model: local programs or web services."),
+        ("LSP", "LSP servers give the agent code intelligence (errors, definitions)."),
+        ("Runs", "Programs run with your rights. Secret-looking values are hidden."),
+        ("Not read", "Goose and Continue keep servers in YAML and are not read here (Goose extensions are on the Plugins page).")
+    ]);
+
     /// <summary>What each kind of app is (the Category column of the Apps page); the same kinds as the Add an app dialog offers.</summary>
     public static Control Categories() => Panel("Categories", AppCategories.Order.Select(c => (AppsView.Plural(c), AppCategories.About[c])));
 

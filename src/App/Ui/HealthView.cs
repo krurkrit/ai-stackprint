@@ -52,17 +52,17 @@ internal class HealthView(Ctx x)
     public Control Build()
     {
         var head = Head();
-        head.Children.Add(H1("Health"));
-        // One line, and what each area checks behind the ⓘ (four lines of text above the findings drew the eye first)
-        var intro = PageIntro.Build("Read-only checks. A clean result does not guarantee safety.", "What Health checks",
+        // What each area checks is behind the ⓘ next to the title (text above the findings drew the eye first)
+        head.Children.Add(PageIntro.Titled("Health", "What Health checks",
+            ("What", "Read-only checks. A clean result does not guarantee safety."),
             ("Safety", "Findings to review in installed plugins and skills: hidden text, download-and-run commands, missing hook scripts."),
             ("Config files", "Your user-level settings and MCP files."),
             ("Models", "Config files that pin a model which retires within a year (a warning within 90 days), from the model data."),
             ("Skills", "Checked against the Agent Skills format (agentskills.io), Claude Code's skill-list budget and duplicate names."),
             ("Plugins", "Plugins that are missing or run programs."),
-            ("Projects", "Instruction files over an app's limit, rules that never load, text loaded twice, broken links, secrets and permission settings in config files. Details on each project page."));
+            ("Projects", "Instruction files over an app's limit, rules that never load, text loaded twice, broken links, secrets and permission settings in config files. Details on each project page.")));
 
-        var page = new List<Control> { head, intro };
+        var page = new List<Control> { head };
         if (!x.S.HealthReady)
         {
             page.Add(Busy.Status("Checking projects…", out _));   // the projects' checks follow the scan; the page redraws when they are done

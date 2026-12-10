@@ -91,11 +91,11 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
         var add = Btn("Add model", () => Edit(null, null), true, "add");
         DockPanel.SetDock(add, Dock.Right);
         head.Children.Add(add);
-        head.Children.Add(H1("Models"));
         var table = ModelCatalog.Load();
-        var intro = PageIntro.Build($"{ReadableLog.Plural(_rows.Count, "model")} from model data of {table.Updated} ({(table.Downloaded ? "downloaded" : "built in")}), with your changes.", "About models",
+        head.Children.Add(PageIntro.Titled("Models", "About models",
+            ("Model data", $"{ReadableLog.Plural(_rows.Count, "model")} from model data of {table.Updated} ({(table.Downloaded ? "downloaded" : "built in")}), with your changes."),
             ("Prices", "USD per 1M tokens; costs on the Usage page use them."),
-            ("Your changes", "Shown in accent color. Saved in models.json."));
+            ("Your changes", "Shown in accent color. Saved in models.json.")));
         _box ??= SearchBox("Search model or provider").With(b => b.Text = _query).OnPause(t =>
         {
             _query = t.Trim();
@@ -154,7 +154,7 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
                 FillValuePane();
             }
         };
-        return Page(head, intro, _tabs);
+        return Page(head, _tabs);
     }
 
     private void Fill()

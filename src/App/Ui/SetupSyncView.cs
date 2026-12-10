@@ -4,6 +4,7 @@
 using AiStackprint.Services;
 
 using Avalonia.Controls;
+using Avalonia.Layout;
 
 using static AiStackprint.Ui.W;
 
@@ -22,31 +23,68 @@ internal sealed partial class SetupSyncView(Ctx x)
     private readonly HashSet<string> _status = [nameof(SyncStatus.Differs), nameof(SyncStatus.Missing)];   // the rows shown
     private readonly HashSet<string> _off = [];   // apps hidden from the grids
     private SetupGrid? _grid;
-    private ContentControl _body = new();
+    private ContentControl _body = new(), _toolbar = new(), _chips = new();
+    private Button? _reset;
 
     /// <summary>The page was left: new controls for the next visit (see <see cref="ItemBrowser.Leave"/>).</summary>
-    public void Leave() => _body = new();
+    public void Leave()
+    {
+        _body = new();
+        _toolbar = new();
+        _chips = new();
+        _reset = null;
+    }
 
     public Control Build()
     {
         var head = Head();
-        head.Children.Add(H1("Agents sync"));
-        var intro = PageIntro.Build("Compare your instruction files, skills and servers across apps, and copy a change across. Nothing is written until you confirm; every replaced file is backed up first.",
-            "About Agents sync",
+        head.Children.Add(PageIntro.Titled("Agents sync", "About Agents sync",
+            ("What", "Compare your instruction files, skills and servers across apps, and copy a change across. Nothing is written until you confirm; every replaced file is backed up first."),
             ("Compare with", "Each copy is compared with a reference: the copy most apps hold, or the one in the app you choose. Its column has an outline."),
             ("Dots", "Green: the same as the reference. Amber: a different copy. An empty ring: no copy."),
             ("Click", "An amber dot or an empty ring opens that app's copy next to the reference. A green dot and the reference column have nothing to compare."),
             ("Same", "The copies hold the same text (line endings and trailing spaces do not count). A skill is its whole folder."),
-            ("Servers", "Compared by name and definition; secret values are never shown, and servers are not written."));
+            ("Servers", "Compared by name and definition; secret values are never shown, and servers are not written.")));
+        _body = new();
+        _toolbar.Content = Toolbar();
+        Recompare();
+        return Page(head, _toolbar.Free(), _body.Free());
+    }
+
+    /// <summary>The bar of the other list pages: the search on the left, the filters on the right, Reset last.</summary>
+    private Control Toolbar()
+    {
         var search = SearchBox("Search name").With(b => b.Text = _query).OnPause(q =>
         {
             _query = q.Trim();
             Redraw();
         });
-        _body = new();
-        Recompare();
-        return Page(head, intro, Row(search, ReferencePicker(), AppFilter()), _body.Free());
+        search.MinWidth = Widths.Search;
+        _reset = IconBtn("arrow_reset", "Reset the search, filters and compare with", () =>
+        {
+            _query = "";
+            _reference = null;
+            _off.Clear();
+            _status.Clear();
+            _status.UnionWith([nameof(SyncStatus.Differs), nameof(SyncStatus.Missing)]);
+            _toolbar.Content = Toolbar();
+            Recompare();
+        });
+        _reset.Resources["ButtonBackgroundDisabled"] = Avalonia.Media.Brushes.Transparent;
+        _reset.Resources["ButtonBorderBrushDisabled"] = Avalonia.Media.Brushes.Transparent;
+        var reset = _reset;
+        reset.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == Avalonia.Input.InputElement.IsEnabledProperty && reset.Content is Control c)
+            {
+                c.Opacity = reset.IsEnabled ? 1 : .35;
+            }
+        };
+        var right = new WrapPanel { ItemSpacing = Space.M, LineSpacing = Space.M, HorizontalAlignment = HorizontalAlignment.Right, Children = { ReferencePicker(), AppFilter(), _chips.Free(), reset } };
+        return new ToolbarPanel { Children = { search, right } };
     }
+
+    private bool AtStart => _query == "" && _reference == null && _off.Count == 0 && _status.SetEquals([nameof(SyncStatus.Differs), nameof(SyncStatus.Missing)]);
 
     private HashSet<string> Installed() => [.. x.ShownApps.Where(a => a.Installed).Select(a => a.Id)];
 
@@ -99,7 +137,8 @@ internal sealed partial class SetupSyncView(Ctx x)
 
                 Redraw();
             });
-        stack.Children.Add(chips);
+        _chips.Content = Row(Txt("Show", TextSize.Small, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), chips);
+        _reset?.IsEnabled = !AtStart;
 
         var any = false;
         foreach (var (kind, icon) in _kinds)

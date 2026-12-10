@@ -40,6 +40,7 @@ internal static class Sizes
     internal const double NavIndicator = 16;     // the accent pill at the left of the selected side menu entry
     internal const double ScrollGutter = 12;     // room kept beside a list for its scroll bar, which lies over the content (Fluent's bar when the pointer is on it)
     internal const double LogoXL = 56;           // app or project logo beside a page title
+    internal const double TrayRow = 24;          // a tray menu row (the system tray menus of other apps are about this tall)
     internal const double IconBox = 24;          // coordinate box icon paths are drawn in
     internal const double Swatch = 28;           // color swatch buttons
     internal const double Dimmed = 0.45;         // opacity of what steps back: settings under an off switch, the other parts of a bar

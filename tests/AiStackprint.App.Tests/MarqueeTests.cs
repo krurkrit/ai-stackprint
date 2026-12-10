@@ -44,4 +44,34 @@ public class MarqueeTests
             Motion.Disabled = off;
         }
     }
+
+    [AvaloniaTheory]
+    [InlineData(1100)]
+    [InlineData(1300)]
+    [InlineData(1900)]
+    public void A_running_list_fills_its_line_and_keeps_the_other_parts_on_it(int width)
+    {
+        var off = Motion.Disabled;
+        Motion.Disabled = false;
+        try
+        {
+            var bar = new FilterBar<(string App, string From)>(() => "", () => { }, () => { });
+            bar.Add("App", [], v => [v.App]);
+            bar.Add("From", [], v => [v.From]);
+            var content = bar.Build(new TextBox());
+            var items = Enumerable.Range(0, 60).Select(i => ("App" + (i % 4), "plugin-source-name-" + i)).ToArray();
+            bar.Apply(items, items);
+            var w = new Window { Width = width, Height = 500, Content = content };
+            w.Show();
+            w.UpdateLayout();
+            var parts = w.GetVisualDescendants().OfType<WrapPanel>().First(p => p.Children.Count > 1 && p.Children.All(c => c is DockPanel)).Children;
+            Assert.All(parts, p => Assert.Equal(0, p.Bounds.Y));   // one line: "Shown" is not pushed down
+            Assert.True(parts[^1].Bounds.Right > width * .9, "the list took the free room");
+            w.Close();
+        }
+        finally
+        {
+            Motion.Disabled = off;
+        }
+    }
 }

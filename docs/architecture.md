@@ -232,6 +232,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `Tokens` (sizes, spacing, radii, type, motion durations: see `docs/design-system.md`)
   - `TransferSection` (Settings › Export and import)
   - `TrayHost` (tray icon, tooltip, menu)
+  - `TrayMenuStyle` (a tighter tray menu: Avalonia draws it on Windows, rows of `Sizes.TrayRow`, small text)
   - `TrayIconArt` (the ring bitmap, menu icons, the taskbar's theme)
   - `TrayNotice` ("Still running in the tray" pop-up, when system notifications are off)
   - `WidgetCard` (the card of the widget's settings and the tray menu's Settings, drawn like the widget: its padding, corner, text sizes and small ×)

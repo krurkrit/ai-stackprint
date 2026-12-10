@@ -83,4 +83,19 @@ public sealed class CrashReportTests : IDisposable
         Assert.Contains("default folder", File.ReadAllText(CrashLog.File));
         Assert.True(CrashLog.TakeNew());
     }
+
+    private sealed class TracedException(string stack) : ArgumentOutOfRangeException("index")
+    {
+        public override string StackTrace => stack;
+    }
+
+    [Fact]
+    public void Only_the_error_of_a_pop_up_closing_is_told_apart()
+    {
+        const string popup = "at Avalonia.Visual.OnDetachedFromVisualTreeCore(VisualTreeAttachmentEventArgs e)\n   at Avalonia.Controls.Primitives.Popup.CloseCore()";
+        Assert.True(CrashLog.IsPopupClose(new TracedException(popup)));
+        Assert.False(CrashLog.IsPopupClose(new TracedException("at Avalonia.Visual.OnDetachedFromVisualTreeCore(VisualTreeAttachmentEventArgs e)")));   // not from a pop-up
+        Assert.False(CrashLog.IsPopupClose(new InvalidOperationException(popup)));   // another kind of error
+        Assert.False(CrashLog.IsPopupClose(null));
+    }
 }

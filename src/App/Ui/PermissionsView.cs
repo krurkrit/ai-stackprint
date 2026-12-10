@@ -59,11 +59,11 @@ internal class PermissionsView(Ctx x)
         var health = Btn("Open in Health", () => x.Go("Health"), icon: "stethoscope");
         DockPanel.SetDock(health, Dock.Right);
         head.Children.Add(health);
-        head.Children.Add(H1("Permissions"));
-        var intro = PageIntro.Build("What agents do without asking. Rows open files.", "About permissions",
+        head.Children.Add(PageIntro.Titled("Permissions", "About permissions",
+            ("What", "What agents do without asking. Rows open files."),
             ("Sources", "Each agent's settings at every level: modes, allow, ask and deny rules, sandbox settings."),
             ("Hooks", "Hooks that run before a tool and can block it."),
-            ("Best effort", "Gemini CLI, Qwen Code, OpenCode and Zed are read best effort."));
+            ("Best effort", "Gemini CLI, Qwen Code, OpenCode and Zed are read best effort.")));
         _box ??= SearchBox("Search rule, app, note or file").With(b => b.Text = _query).OnPause(t =>
         {
             _query = t.Trim();
@@ -71,7 +71,7 @@ internal class PermissionsView(Ctx x)
         });
         var bar = Bar().Build(_box);
         Fill();
-        return Page(head, intro, Totals(all), bar, _body.Free());
+        return Page(head, Totals(all), bar, _body.Free());
     }
 
     private static Control Totals(List<Permission> all)

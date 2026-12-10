@@ -51,15 +51,13 @@ internal class HooksView(Ctx x)
 
     public Control Build()
     {
-        var all = x.S.Hooks;
         var head = Head();
-        head.Children.Add(H1("Hooks"));
-        var apps = all.SelectMany(h => h.Apps).Distinct().Count();
-        var intro = PageIntro.Build($"{ReadableLog.Plural(all.Count, "hook")} in {ReadableLog.Plural(apps, "app")}. A hook runs a command with your rights, or asks the model a prompt.", "About hooks",
+        head.Children.Add(PageIntro.Titled("Hooks", "About hooks",
+            ("Runs", "A hook runs a command with your rights, or asks the model a prompt."),
             ("When", "Runs on events: tool use, prompt, session start or end."),
             ("Matcher", "Says which tools or files the hook applies to."),
             ("Secrets", "Secret-looking values are hidden."),
-            ("Best effort", "Kiro's hook files are read best effort."));
+            ("Best effort", "Kiro's hook files are read best effort.")));
         _box ??= SearchBox("Search event, matcher, app, command, plugin or file").With(b => b.Text = _query).OnPause(t =>
         {
             _query = t.Trim();
@@ -67,7 +65,7 @@ internal class HooksView(Ctx x)
         });
         var bar = Bar().Build(_box);
         Fill();
-        return Page(head, intro, bar, _table.Free());
+        return Page(head, bar, _table.Free());
     }
 
     private void Fill()

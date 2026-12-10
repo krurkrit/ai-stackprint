@@ -67,7 +67,9 @@ public sealed partial class TrayWidgetTests
         }
 
         w.Close();
+        var rows = w.GetVisualDescendants().OfType<MenuItem>().Select(m => m.Bounds.Height).ToList();
         Assert.True(size.Width <= Widths.Widget, $"the menu is {size.Width} wide");
+        Assert.All(rows, r => Assert.True(r <= Sizes.TrayRow, $"a menu row is {r} tall"));
         h.Quit();
     }
 

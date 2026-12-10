@@ -18,6 +18,13 @@ public static class CrashLog
         TaskScheduler.UnobservedTaskException += (_, e) => Write("Background work failed (the app kept running)", e.Exception);
     }
 
+    /// <summary>
+    /// The error Avalonia throws when a pop-up closes while its controls are detached and the list of children shrinks under it (an index out of range
+    /// inside the detach, reached from the pop-up's close). The pop-up is gone by then: the app can go on.
+    /// </summary>
+    public static bool IsPopupClose(Exception? e) =>
+        e is ArgumentOutOfRangeException && e.StackTrace is { } s && s.Contains("Popup.CloseCore", StringComparison.Ordinal) && s.Contains("OnDetachedFromVisualTreeCore", StringComparison.Ordinal);
+
     /// <param name="folder">Where crash.log goes; the app data folder when null.</param>
     public static void Write(string what, Exception? e, string? folder)
     {

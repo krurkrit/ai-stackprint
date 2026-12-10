@@ -194,6 +194,7 @@ internal sealed partial class FilterBar<T>
         // A list wider than half the page runs in a strip of that width (with Animations off it wraps as text).
         var runs = parts.Select(p => Motion.On && _width > 0 && Natural(p.Item2) > _width * LongShare).ToList();
         var split = runs.Contains(true);
+        var strip = split ? Strip(parts, runs) : 0;
         _parts!.Children.Clear();
         _parts.IsVisible = split;
         _summary.IsVisible = !split;
@@ -203,7 +204,7 @@ internal sealed partial class FilterBar<T>
             var (label, values) = parts[i];
             if (split)
             {
-                _parts.Children.Add(Part(label, values, runs[i]));
+                _parts.Children.Add(Part(label, values, runs[i] ? strip : 0));
                 continue;
             }
 
@@ -221,18 +222,46 @@ internal sealed partial class FilterBar<T>
 
     private static TextBlock Small(string text) => Txt(text, TextSize.Small, false, Muted);
 
-    private static double Natural(string values)
+    private double Natural(string values) => Width(Small(values));
+
+    /// <summary>
+    /// The width of each running strip: half the page at least; when the other parts leave more room on the same line (the line is justified),
+    /// the strip takes it, up to the whole list (then it needs no run).
+    /// </summary>
+    private double Strip(List<(string, string)> parts, List<bool> runs)
     {
-        var t = Small(values);
-        t.Measure(Avalonia.Size.Infinity);
-        return t.DesiredSize.Width;
+        var used = (parts.Count - 1) * Space.XL;   // the gaps between parts
+        var natural = 0.0;
+        for (var i = 0; i < parts.Count; i++)
+        {
+            // Measured as laid out: the part itself (a running one: its name only, and the whole list for how far it may stretch)
+            used += Width(runs[i] ? new DockPanel { Children = { LabelOf(parts[i].Item1) } } : Part(parts[i].Item1, parts[i].Item2, 0));
+            natural = runs[i] ? Math.Max(natural, Natural(parts[i].Item2)) : natural;
+        }
+
+        var free = (_width - used - Space.XL) / runs.Count(r => r);   // a gap to spare: the parts stay on this line
+        return Math.Max(_width * LongShare, Math.Min(natural, free));
     }
 
-    private DockPanel Part(string label, string values, bool runs)
+    /// <summary>The width a control takes in the line. Measured before it is shown, so it gets the line's font (a loose control would measure in the default font).</summary>
+    private double Width(Control c)
+    {
+        TextElement.SetFontFamily(c, TextElement.GetFontFamily(_parts!));
+        c.Measure(Avalonia.Size.Infinity);
+        return c.DesiredSize.Width;
+    }
+
+    private static TextBlock LabelOf(string label)
     {
         var name = Txt(label + ": ", TextSize.Small, false, W.Text).With(t => t.FontWeight = Emphasis);
         DockPanel.SetDock(name, Dock.Left);
-        Control list = runs ? new Marquee(() => Small(values)) { Width = _width * LongShare } : Small(values);
+        return name;
+    }
+
+    private static DockPanel Part(string label, string values, double strip)
+    {
+        var name = LabelOf(label);
+        Control list = strip > 0 ? new Marquee(() => Small(values)) { Width = strip } : Small(values);
         return new DockPanel { Children = { name, list } };
     }
 
