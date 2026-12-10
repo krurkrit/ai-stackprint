@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Update now - mockup</title>
+<style>
+:root{--bg:#14161a;--surface:#1c1f25;--border:#2b2f38;--text:#e6e8ec;--muted:#98a0ad;--accent:#4c8dff;--warn:#e0a030;--ok:#3fb27f}
+*{box-sizing:border-box}body{margin:0;padding:28px;background:var(--bg);color:var(--text);font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+h1{font-size:18px;margin:0 0 4px}p.s{color:var(--muted);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:22px}
+.case h2{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px;font-weight:600}
+.stage{background:#0e1013;border:1px dashed var(--border);border-radius:10px;padding:18px;min-height:150px;display:flex;align-items:flex-end;justify-content:flex-end}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;display:flex;flex-direction:column;gap:10px;min-width:300px}
+.row{display:flex;align-items:center;gap:10px}.sp{gap:8px}
+.ic{width:16px;height:16px;border-radius:50%;background:var(--accent);flex:none;display:grid;place-items:center;font-size:10px;color:#fff}
+.ic.w{background:var(--warn)}.ic.o{background:var(--ok)}
+.t{font-size:13px;font-weight:600}.m{font-size:12px;color:var(--muted)}
+.btn{border:1px solid var(--border);background:transparent;color:var(--text);border-radius:6px;padding:5px 12px;font:inherit;font-size:12px}
+.btn.p{background:var(--accent);border-color:var(--accent);color:#fff}
+.bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;width:42%;background:var(--accent)}
+.dlg{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+.dlg .t{font-size:15px}.dlg .b{display:flex;justify-content:flex-end;gap:8px}
+.stage.c{align-items:center;justify-content:center}
+</style></head><body>
+<h1>Update now</h1><p class="s">Bottom-right notice, in each state. Colors follow the app theme; sample data.</p>
+<div class="grid">
+<div class="case"><h2>1 · Installed copy</h2><div class="stage"><div class="card">
+<div class="row"><span class="ic">⟳</span><span class="t">AI Stackprint 0.7.0 is available</span></div>
+<div class="row sp"><button class="btn p">Update now</button><button class="btn">Release page</button><button class="btn">Later</button></div></div></div></div>
+
+<div class="case"><h2>2 · Downloading</h2><div class="stage"><div class="card">
+<div class="row"><span class="ic">⟳</span><span class="t">AI Stackprint 0.7.0 is available</span></div>
+<div class="row"><span class="m">Downloading… 42%</span></div><div class="bar"><i></i></div>
+<div class="row sp"><button class="btn">Release page</button><button class="btn">Later</button></div></div></div></div>
+
+<div class="case"><h2>3 · Ready</h2><div class="stage"><div class="card">
+<div class="row"><span class="ic o">✓</span><span class="t">Ready to install 0.7.0</span></div>
+<div class="m">The app closes and opens again.</div>
+<div class="row sp"><button class="btn p">Restart</button><button class="btn">Later</button></div></div></div></div>
+
+<div class="case"><h2>4 · Failed</h2><div class="stage"><div class="card">
+<div class="row"><span class="ic w">!</span><span class="t">Could not update</span></div>
+<div class="m">GitHub did not answer in time.</div>
+<div class="row sp"><button class="btn p">Retry</button><button class="btn">Release page</button><button class="btn">Later</button></div></div></div></div>
+
+<div class="case"><h2>5 · Portable, AppImage, source run</h2><div class="stage"><div class="card">
+<div class="row"><span class="ic">⟳</span><span class="t">AI Stackprint 0.7.0 is available</span></div>
+<div class="row sp"><button class="btn p">Release page</button><button class="btn">Later</button></div></div></div></div>
+</div></body></html>

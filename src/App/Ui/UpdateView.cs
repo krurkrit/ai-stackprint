@@ -41,7 +41,7 @@ internal static partial class UpdateView
             Children =
             {
                 Txt($"This is version {UpdateCheck.Label}. A check asks {UpdateCheck.Host} for the latest release of {UpdateCheck.Repo} and for its model data (sizes and prices of AI models); nothing about you or this computer is sent. " +
-                    "Off until you turn it on. New versions are downloaded from the release page, not by this app; the model data is saved for you alone.", TextSize.Small, false, Muted),
+                    "Off until you turn it on. A new version is downloaded from github.com only when you press Update now on the notice (installed copies), and installed only when you then press Restart; otherwise use the release page. The model data is saved for you alone.", TextSize.Small, false, Muted),
                 daily,
                 Row(Btn("Check now", () => CheckNow(x, result), false, "arrow_sync"), result),
                 ModelData(x),
@@ -106,10 +106,11 @@ internal static partial class UpdateView
         }
     }
 
-    /// <summary>Stays at the bottom right until Release page or Later; Later skips this version.</summary>
+    /// <summary>Stays at the bottom right until Release page or Later; Later skips this version. An installed copy also gets Update now (<see cref="InstallAsync"/>).</summary>
     private static void Notice(Ctx x, UpdateCheck.Release r)
     {
         Toast.Unpin(_notice);
+        var status = new ContentControl();
         _notice = new Border
         {
             CornerRadius = new CornerRadius(Radius.L),
@@ -122,11 +123,13 @@ internal static partial class UpdateView
                 Children =
                 {
                     Row(Icon("arrow_sync", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, Accent), Txt($"AI Stackprint {r.Version} is available", TextSize.Small, true)),
-                    Row(Btn("Release page", () =>
+                    status,
+                    Row(SelfUpdate.CanInstall ? Btn("Update now", () => Fire.Forget(InstallAsync(x, r, status)), true, "arrow_sync") : new Panel(),
+                        Btn("Release page", () =>
                     {
                         Open(x, r);
                         Toast.Unpin(_notice);
-                    }, true, "open"),
+                    }, !SelfUpdate.CanInstall, "open"),
                         Btn("Later", () =>
                         {
                             x.S.State.UpdateDismissed = r.Version.ToString();

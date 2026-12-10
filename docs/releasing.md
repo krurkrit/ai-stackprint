@@ -33,7 +33,7 @@ Only Windows is released for now; the Linux and macOS rows are what those builds
 | Linux (x64) | an `.AppImage` | Make it executable and run it |
 | macOS (Apple silicon) | a `.pkg` installer and a portable zip | Open the .pkg |
 
-Each also gets `*-full.nupkg` and `releases.<channel>.json`: Velopack's update packages (for in-app updates, if added later).
+Each also gets `*-full.nupkg` and `releases.<channel>.json`: Velopack's update packages: the in-app "Update now" (`SelfUpdate`) reads them from the latest GitHub release, so a release must be published (not a draft or pre-release) with these files attached. Portable zips and AppImages cannot self-update.
 
 ## Build one locally
 Needs the .NET SDK and `vpk` (`dotnet tool install -g vpk --version 1.2.161`); on Linux and macOS also `rsvg-convert` (librsvg) to make the icon from `src/App/Assets/app-icon.svg`.
