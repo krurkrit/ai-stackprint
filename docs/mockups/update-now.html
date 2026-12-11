@@ -18,24 +18,43 @@ h1{font-size:18px;margin:0 0 4px}p.s{color:var(--muted);margin:0 0 22px}
 .dlg{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
 .dlg .t{font-size:15px}.dlg .b{display:flex;justify-content:flex-end;gap:8px}
 .stage.c{align-items:center;justify-content:center}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 26px}
+.ev{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;position:relative;font-size:12px}
+.ev b{display:block;font-size:12px;margin-bottom:3px}.ev span{color:var(--muted)}
+.ev.u{border-color:var(--accent)}.ev.n{border-style:dashed}
+.ev:not(:last-child)::after{content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--muted);z-index:1}
+h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.lg{color:var(--muted);font-size:12px;margin:-14px 0 22px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid var(--accent);margin:0 4px 0 10px;vertical-align:-1px}.lg i.d{border:1px dashed var(--border)}
 </style></head><body>
 <h1>Update now</h1><p class="s">Bottom-right notice, in each state. Colors follow the app theme; sample data.</p>
+<h3>Events, in order</h3>
+<div class="flow">
+<div class="ev"><b>1 · App starts</b><span>First scan finishes. Switch "Check GitHub for updates" must be on.</span></div>
+<div class="ev"><b>2 · Check due?</b><span>Last check at least 1 day ago. Otherwise nothing happens.</span></div>
+<div class="ev"><b>3 · Ask GitHub</b><span>api.github.com: latest release, drafts and pre-releases skipped.</span></div>
+<div class="ev"><b>4 · Newer?</b><span>Release &gt; this build, and not put off with Later. Else silent.</span></div>
+<div class="ev n"><b>5 · Notice shows</b><span>Bottom right. Card 1 below. Later hides this version.</span></div>
+<div class="ev u"><b>6 · Update now</b><span>Click. Downloads the package from github.com. Cards 2, 4.</span></div>
+<div class="ev u"><b>7 · Restart</b><span>Click. App closes, update applies, new version opens. Card 3.</span></div>
+</div>
+<p class="lg"><i></i>you click <i class="d"></i>appears on screen. Check now (Settings) runs 3 and 4 at once and shows the result in Settings, not as the notice. Card 5: portable, AppImage and source runs stop at 5 with only Release page.</p>
+<h3>What you see</h3>
 <div class="grid">
-<div class="case"><h2>1 · Installed copy</h2><div class="stage"><div class="card">
+<div class="case"><h2>1 · Installed copy (event 5)</h2><div class="stage"><div class="card">
 <div class="row"><span class="ic">⟳</span><span class="t">AI Stackprint 0.7.0 is available</span></div>
 <div class="row sp"><button class="btn p">Update now</button><button class="btn">Release page</button><button class="btn">Later</button></div></div></div></div>
 
-<div class="case"><h2>2 · Downloading</h2><div class="stage"><div class="card">
+<div class="case"><h2>2 · Downloading (event 6)</h2><div class="stage"><div class="card">
 <div class="row"><span class="ic">⟳</span><span class="t">AI Stackprint 0.7.0 is available</span></div>
 <div class="row"><span class="m">Downloading… 42%</span></div><div class="bar"><i></i></div>
 <div class="row sp"><button class="btn">Release page</button><button class="btn">Later</button></div></div></div></div>
 
-<div class="case"><h2>3 · Ready</h2><div class="stage"><div class="card">
+<div class="case"><h2>3 · Ready (event 7 next)</h2><div class="stage"><div class="card">
 <div class="row"><span class="ic o">✓</span><span class="t">Ready to install 0.7.0</span></div>
 <div class="m">The app closes and opens again.</div>
 <div class="row sp"><button class="btn p">Restart</button><button class="btn">Later</button></div></div></div></div>
 
-<div class="case"><h2>4 · Failed</h2><div class="stage"><div class="card">
+<div class="case"><h2>4 · Failed (during 6)</h2><div class="stage"><div class="card">
 <div class="row"><span class="ic w">!</span><span class="t">Could not update</span></div>
 <div class="m">GitHub did not answer in time.</div>
 <div class="row sp"><button class="btn p">Retry</button><button class="btn">Release page</button><button class="btn">Later</button></div></div></div></div>
