@@ -56,6 +56,12 @@ internal static partial class UpdateView
     private static async Task StartupAsync(Ctx x)
     {
         await ItemUpdatesAsync(x);
+        if (SelfUpdate.LocalSource != null)
+        {
+            await LocalNoticeAsync(x);   // test seam: the notice comes from the local package folder, not GitHub
+            return;
+        }
+
         var st = x.S.Settings;
         if (!st.CheckUpdates)
         {
@@ -106,39 +112,21 @@ internal static partial class UpdateView
         }
     }
 
-    /// <summary>Stays at the bottom right until Release page or Later; Later skips this version. An installed copy also gets Update now (<see cref="InstallAsync"/>).</summary>
+    /// <summary>Stays at the bottom right until Release page or Later. The card changes with the state (<see cref="Available"/>, downloading, ready, failed), see UpdateView.Install.cs.</summary>
     private static void Notice(Ctx x, UpdateCheck.Release r)
     {
         Toast.Unpin(_notice);
-        var status = new ContentControl();
+        var body = new ContentControl();
         _notice = new Border
         {
             CornerRadius = new CornerRadius(Radius.L),
             BorderThickness = new Thickness(Stroke.Thin),
             Padding = new Thickness(Space.XL, Space.L),
             HorizontalAlignment = HorizontalAlignment.Right,
-            Child = new StackPanel
-            {
-                Spacing = Space.M,
-                Children =
-                {
-                    Row(Icon("arrow_sync", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, Accent), Txt($"AI Stackprint {r.Version} is available", TextSize.Small, true)),
-                    status,
-                    Row(SelfUpdate.CanInstall ? Btn("Update now", () => Fire.Forget(InstallAsync(x, r, status)), true, "arrow_sync") : new Panel(),
-                        Btn("Release page", () =>
-                    {
-                        Open(x, r);
-                        Toast.Unpin(_notice);
-                    }, !SelfUpdate.CanInstall, "open"),
-                        Btn("Later", () =>
-                        {
-                            x.S.State.UpdateDismissed = r.Version.ToString();
-                            StateStore.Save(x.S.State);
-                            Toast.Unpin(_notice);
-                        }))
-                }
-            }
+            MaxWidth = Widths.DialogM,   // a long error line wraps inside the card; three buttons fit
+            Child = body
         }.Themed(Border.BackgroundProperty, Surface).Themed(Border.BorderBrushProperty, BorderKey);
+        Available(x, r, body);
         Toast.Pin(_notice);
     }
 

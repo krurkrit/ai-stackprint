@@ -37,6 +37,13 @@ Nothing in a test may read this machine's home folder, open a program or reach t
 
 Restore a replaced seam in `Dispose` (UI tests run one at a time).
 
+## Trying Update now for real (by hand, not a test)
+`SelfUpdate` reads a local folder instead of GitHub when the environment variable `AISTACKPRINT_UPDATE_SOURCE` names a folder of Velopack packages; the notice then appears for any package there, without the GitHub check.
+1. `dotnet publish src/App -c Release -r win-x64 --self-contained -o <pub>`, then `vpk pack -u AiStackprintTest -v 0.90.0 -p <pub> -o <a> -e AiStackprint.exe -i src/App/Assets/app-icon.ico -r win-x64` and again with `-v 0.90.1 -o <b>`. A different pack id (`AiStackprintTest`) keeps your real install untouched.
+2. Run `<a>\AiStackprintTest-win-Setup.exe --silent`, quit what it starts, then start `%LOCALAPPDATA%\AiStackprintTest\current\AiStackprint.exe` with `AISTACKPRINT_UPDATE_SOURCE=<b>` set. Click Update now, then Restart; `current\sq.version` then says 0.90.1.
+3. Hide `<b>\*-0.90.1-full.nupkg` before the click to see the "Could not update" card.
+4. Remove it again: delete `%LOCALAPPDATA%\AiStackprintTest` and the `AiStackprintTest` key under `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall`.
+
 ## Screenshots
 
 `pwsh build/test-and-capture.ps1 -Open` runs all tests and writes PNGs of every page and the main features, light and dark, with an `index.html` gallery (`ScreenshotTests`; they write only when `STACKPRINT_SHOTS` is set).

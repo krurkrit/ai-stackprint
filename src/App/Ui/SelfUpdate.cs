@@ -20,7 +20,11 @@ internal static class SelfUpdate
     /// <summary>The project's GitHub page, where Velopack reads the release list and downloads the package.</summary>
     public static string Source => $"https://github.com/{UpdateCheck.Repo}";
 
-    private static Velopack.UpdateManager Manager => _manager ??= new Velopack.UpdateManager(new GithubSource(Source, null, false));
+    /// <summary>Test seam: a folder of Velopack packages (what <c>vpk pack</c> writes) to update from instead of GitHub. Set by the environment variable <c>AISTACKPRINT_UPDATE_SOURCE</c>; see docs/testing.md.</summary>
+    public static string? LocalSource => Environment.GetEnvironmentVariable("AISTACKPRINT_UPDATE_SOURCE") is { Length: > 0 } d && Directory.Exists(d) ? d : null;
+
+    private static Velopack.UpdateManager Manager => _manager ??= new Velopack.UpdateManager(
+        LocalSource is { } dir ? new SimpleFileSource(new DirectoryInfo(dir)) : new GithubSource(Source, null, false));
 
     /// <summary>This copy was put in place by the installer, so it can replace itself.</summary>
     public static bool CanInstall
