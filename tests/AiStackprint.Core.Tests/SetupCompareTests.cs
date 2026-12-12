@@ -22,6 +22,12 @@ public sealed class SetupCompareTests : IDisposable
         Configs = [new ConfigFile { Kind = "instructions", Level = "User", Path = "~/AGENTS.md" }, new ConfigFile { Kind = "mcp", Level = "User", Path = "~/mcp.json" }]
     };
 
+    private static Item At(Item skill, DateTime edited)
+    {
+        File.SetLastWriteTimeUtc(skill.Path, edited);
+        return skill;
+    }
+
     private Item Skill(string app, string name, string body, params (string File, string Text)[] more)
     {
         var folder = Directory.CreateDirectory(Path.Combine(_dir, app, name)).FullName;
@@ -68,7 +74,8 @@ public sealed class SetupCompareTests : IDisposable
         Assert.Equal([SyncCell.Same, SyncCell.Same, SyncCell.Differs, SyncCell.Missing], row.Cells.Values.Select(c => c.State));
         Assert.Equal([2, 1], row.Versions.Select(v => v.Apps.Count));
 
-        var tie = SetupCompare.Build([Skill("a", "y", "1"), Skill("b", "y", "1"), Skill("c", "y", "2"), Skill("d", "y", "2")], [], [App("a"), App("b"), App("c"), App("d")],
+        var then = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);   // set by hand: files written in a row can share a time on Linux
+        var tie = SetupCompare.Build([At(Skill("a", "y", "1"), then), At(Skill("b", "y", "1"), then), At(Skill("c", "y", "2"), then.AddDays(1)), At(Skill("d", "y", "2"), then.AddDays(1))], [], [App("a"), App("b"), App("c"), App("d")],
             new HashSet<string> { "a", "b", "c", "d" }, null);
         var split = Assert.Single(tie.Rows);
         Assert.All(split.Cells.Values, c => Assert.Equal(SyncCell.Differs, c.State));
