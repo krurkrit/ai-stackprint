@@ -57,7 +57,7 @@ internal static partial class Theme
             // Side-by-side diff: changed lines in the accent color, added in the success color, removed in the text color, each as a tint of the theme
             [W.DiffChanged] = B(A(primary, p == _dark ? .3 : .2)),
             [W.DiffAdded] = B(A(C(p.States.SuccessMark), p == _dark ? .3 : .25)),
-            [W.DiffRemoved] = B(A(fg, p == _dark ? .15 : .12)),
+            [W.DiffRemoved] = B(A(C(Warning), p == _dark ? .3 : .4)),
             [W.ScrimKey] = B(A(Colors.Black, p == _dark ? .5 : .35)),   // behind the search overlay
         };
         // FluentAvalonia builds its accent fills from these seven colors (it would otherwise use its own purple)

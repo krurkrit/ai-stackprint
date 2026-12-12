@@ -15,7 +15,7 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// The comparison page of one Agents sync row (route <c>Setup:kind|name</c>, title "Agents sync › name"): two versions side by side as in an IDE's differences viewer.
-/// A line number column in front of each side; changed lines blue, added green, removed gray; where one side has no line the other's is
+/// A line number column in front of each side; changed lines blue, only on the right green, only on the left amber; where one side has no line the other's is
 /// matched by a colored empty row. In the middle gutter each change has two arrows: keep the left or keep the right. They copy that change to the other side;
 /// the changed side is saved (after a confirm, with a backup) from the bar above the diff.
 /// </summary>
@@ -119,7 +119,7 @@ internal sealed class SetupDiffView(Ctx x)
         stack.Children.Add(Row([.. tools]));
         Redraw();
         stack.Children.Add(_diff);
-        stack.Children.Add(Wrap(Key(DiffChanged, "changed"), Key(DiffAdded, "added: the other side shows a thin line where it would go"), Key(DiffRemoved, "only on the left")));
+        stack.Children.Add(Wrap(Key(DiffChanged, "changed"), Key(DiffAdded, "only on the right"), Key(DiffRemoved, "only on the left")));
         stack.Children.Add(Txt("An arrow copies that change to the other side. Nothing is written until you press Save changes: the old files are then copied to the backups folder.", TextSize.Caption, false, Muted)
             .With(t => t.TextWrapping = TextWrapping.Wrap));
         return stack;
