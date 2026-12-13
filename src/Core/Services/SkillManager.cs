@@ -22,7 +22,12 @@ public static class SkillManager
                 .Select(r => Path.Combine(project, r.Path.Replace('/', Path.DirectorySeparatorChar))).FirstOrDefault();
         }
 
-        return level == "User" ? d.Skills.Where(r => r.Level == "User" && Fits(r)).Select(r => PathUtil.Expand(r.Path)).FirstOrDefault() : null;
+        if (level != "User")
+        {
+            return null;
+        }
+
+        return d.SharedSkills is { } shared ? PathUtil.Expand(shared) : d.Skills.Where(r => r.Level == "User" && Fits(r)).Select(r => PathUtil.Expand(r.Path)).FirstOrDefault();
 
         static bool Fits(SkillSource r) => r.Layout == "skill-folders" && !r.Bundled && PathUtil.OsMatches(r.Os);
     }
@@ -44,6 +49,12 @@ public static class SkillManager
         CopyDir(source, dest);
         return dest;
     }
+
+    /// <summary>The files <see cref="Install"/> copies, relative to <paramref name="source"/> (symlinked folders are skipped).</summary>
+    public static IReadOnlyList<string> Files(string source) =>
+        [.. Directory.EnumerateFiles(source).Select(f => Path.GetFileName(f)),
+            .. Directory.EnumerateDirectories(source).Where(d => new DirectoryInfo(d).LinkTarget == null)
+                .SelectMany(d => Files(d).Select(f => Path.GetFileName(d) + "/" + f))];
 
     /// <summary>Why a skill cannot be removed here, or null when it can.</summary>
     public static string? CannotRemove(Item skill) =>

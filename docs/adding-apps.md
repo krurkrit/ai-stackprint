@@ -50,6 +50,7 @@ Three ways, easiest first.
 | `configs` | Instruction, settings, MCP, ignore or hook files, or rules folders (below). Shown on the app page with a read-only preview. |
 | `commands` | Folders of command files (saved prompts you run, such as `/review`): the Commands page. |
 | `agents` | Folders of agent files (sub-agents the main agent hands work to): the Agents page. |
+| `sharedSkills` | A User skills folder under Shared agents (`~/.agents/skills`) the app also reads: Agents sync counts its skills as the app's, and new skills go there. |
 | `pluginFormat` + `pluginManifest` | The app's own list of installed plugins and the `IPluginReader` that reads it. |
 | `pluginCommands` | The app's own CLI for installing, removing and updating (`update`, with `{plugin}` only) plugins. Each item is one argument; `{plugin}` and `{scope}` (`user`, `project`, `local`) are filled in. Project scopes run in the project folder. Without it, plugins are listed but not managed. |
 | `plugins` | More plugin or extension folders, read the same way for every app (below). |

@@ -19,7 +19,7 @@ namespace AiStackprint.Ui;
 /// matched by a colored empty row. In the middle gutter each change has two arrows: keep the left or keep the right. They copy that change to the other side;
 /// the changed side is saved (after a confirm, with a backup) from the bar above the diff.
 /// </summary>
-internal sealed class SetupDiffView(Ctx x)
+internal sealed partial class SetupDiffView(Ctx x)
 {
     private const int Context = 3;
     private string _key = "";
@@ -41,6 +41,7 @@ internal sealed class SetupDiffView(Ctx x)
         _diff = new();
         _blocks.Clear();
         _row = null;
+        _copied = null;
     }
 
     public Control Build(string key)
@@ -49,6 +50,7 @@ internal sealed class SetupDiffView(Ctx x)
         {
             (_key, _file, _all, _at, _left) = (key, null, false, -1, int.MinValue);
             (_pendLeft, _pendRight) = (null, null);
+            _copied = null;
         }
 
         var parts = key.Split('|');
@@ -81,6 +83,11 @@ internal sealed class SetupDiffView(Ctx x)
     {
         if (_row is not { } row || (row.Versions.Count < 2 && !row.Cells.Values.Any(c => c.State == SyncCell.Missing)))
         {
+            if (_row != null && _copied != null)
+            {
+                return Copied();
+            }
+
             return Txt(_row == null ? "This item is not found any more. Go back and look again." : "Every app that has it holds the same copy.", TextSize.Small, false, Muted);
         }
 
@@ -100,6 +107,15 @@ internal sealed class SetupDiffView(Ctx x)
         pick.Children.Add(Picker("Left", _left, i => _left = i));
         pick.Children.Add(Picker("Right", _right, i => _right = i).With(p => Grid.SetColumn(p, 1)));
         stack.Children.Add(pick);
+        if (_copied != null)
+        {
+            stack.Children.Add(Copied());
+        }
+        else if (CopyOffer(row) is { } offer)
+        {
+            stack.Children.Add(offer);
+        }
+
         var files = Files(row);
         if (files != null)
         {
@@ -427,7 +443,7 @@ internal sealed class SetupDiffView(Ctx x)
             }
         }
 
-        return writes;
+        return [.. writes.DistinctBy(w => w.File)];   // two apps can read one shared folder
     }
 
     private async Task SaveAsync()

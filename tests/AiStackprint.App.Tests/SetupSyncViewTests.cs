@@ -69,4 +69,15 @@ public sealed class SetupSyncViewTests : IDisposable
         Assert.Contains("old", texts);
         Assert.Contains("new", texts);
     }
+
+    [AvaloniaFact]
+    public void The_compare_page_offers_to_copy_a_skill_to_the_app_that_lacks_it()
+    {
+        var ctx = Context();
+        ctx.S.Defs[1].SharedSkills = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());   // not the real home folder
+        var w = Ui.Show(new SetupDiffView(ctx).Build("Skills|deploy|b"));
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("B does not have this skill."), 15000);
+
+        Assert.Contains("Copy to B", Ui.Texts(w));
+    }
 }

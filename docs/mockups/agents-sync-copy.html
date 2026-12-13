@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><title>Agents sync: copy a skill to an app without it</title>
+<style>
+body{font:14px system-ui,sans-serif;background:#f4f4f5;color:#1f2328;margin:24px;max-width:1000px}
+h2{font-size:15px;margin:28px 0 8px}h2:first-of-type{margin-top:0}h2 small{font-weight:400;color:#666}
+.crumb{font-size:22px;font-weight:600}.crumb a{color:#4285f4;font-weight:500;text-decoration:none}.crumb span{color:#999;margin:0 8px}
+.sub{color:#666;margin:4px 0 12px}.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick{border:1px solid #bbb;border-radius:8px;padding:6px 10px;background:#fff}.pick small{color:#777;display:block;font-size:12px}
+.offer{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:12px;border:1px solid #ddd;border-radius:10px;padding:10px 14px}
+.offer small{display:block;color:#666;margin-top:2px}
+button{padding:6px 14px;border:1px solid #bbb;border-radius:8px;background:#fff;font:inherit;white-space:nowrap}button.pri{background:#4285f4;border-color:#4285f4;color:#fff}
+button:disabled{opacity:.45}
+.files{margin-top:12px;border:1px solid #ddd;border-radius:8px;padding:4px 0}.files div{display:flex;gap:10px;padding:3px 12px}.files .on{background:#e8f0fe}.files em{font-style:normal;color:#8a5a00;font-size:13px}
+.diff{margin-top:12px;border:1px solid #ddd;border-radius:8px;overflow:hidden;display:grid;grid-template-columns:36px 1fr 36px 1fr;font:13px ui-monospace,Consolas,monospace}
+.diff>div{padding:1px 8px;min-height:20px;white-space:pre}.n{text-align:right;color:#999;background:#f7f7f8}.l{background:#ffe69c}
+.dim{background:#d9d9db;border-radius:12px;padding:28px;display:flex;justify-content:center}
+.dlg{background:#fff;border-radius:12px;padding:18px 20px;width:520px;box-shadow:0 8px 30px rgba(0,0,0,.2)}.dlg b{font-size:16px}
+.dlg code{display:block;background:#f4f4f5;border-radius:6px;padding:6px 10px;margin:8px 0;font-size:13px;white-space:pre-wrap}
+.dlg .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.ok{border-left:4px solid #6dbb4e}
+.note{color:#666;font-size:13px;margin-top:8px}
+</style>
+
+<h2>1. Compare page, one side has no copy <small>(opened from an empty ring on the grid)</small></h2>
+<div class="crumb"><a href="#">Agents sync</a><span>&rsaquo;</span>code-review</div>
+<div class="sub">Skills &middot; 3 apps have it, in 1 version &middot; Codex CLI against the most common copy</div>
+<div class="card">
+<div class="two"><div class="pick"><small>Left</small>A &middot; Claude Code, Cursor, Qwen Code &middot; edited 8 Dec &#9662;</div><div class="pick"><small>Right</small>No copy &middot; Codex CLI has none &#9662;</div></div>
+<div class="offer"><div><b>Codex CLI does not have this skill.</b><small>Copy version A to ~/.agents/skills/code-review</small></div><button class="pri">Copy to Codex CLI</button></div>
+<div class="files"><div class="on">SKILL.md <em>only on the left</em></div><div>run.py <em>only on the left</em></div><div>notes.md <em>only on the left</em></div></div>
+<div class="diff"><div class="n l">1</div><div class="l"># Code review</div><div class="n"></div><div></div><div class="n l">2</div><div class="l"></div><div class="n"></div><div></div><div class="n l">3</div><div class="l">Review the diff for bugs.</div><div class="n"></div><div></div></div>
+</div>
+
+<h2>2. Confirm <small>(lists every file that will be created)</small></h2>
+<div class="dim"><div class="dlg"><b>Copy code-review to Codex CLI?</b>
+<p>A new folder is created with 3 files. Nothing is replaced.</p>
+<code>~/.agents/skills/code-review
+  SKILL.md
+  run.py
+  notes.md</code>
+<div class="note">This is the Shared agents folder: other apps that read it get the skill too.</div>
+<div class="note">A skill can contain scripts that the app may run. Copy only skills you trust.</div>
+<div class="btns"><button>Cancel</button><button class="pri">Copy</button></div></div></div>
+
+<h2>3. After <small>(the page is rescanned; the right side now holds the copy)</small></h2>
+<div class="crumb"><a href="#">Agents sync</a><span>&rsaquo;</span>code-review</div>
+<div class="sub">Skills &middot; 4 apps have it, in 1 version</div>
+<div class="card">
+<div class="offer ok" style="margin-top:0"><div><b>Copied to Codex CLI.</b><small>~/.agents/skills/code-review &middot; undo with Remove on the Skills page (moves it to backups).</small></div><button>Back to Agents sync</button></div>
+</div>
+
+<h2>4. Cannot copy <small>(the button stays, disabled, with the reason)</small></h2>
+<div class="card">
+<div class="offer" style="margin-top:0"><div><b>Cline does not have this skill.</b><small>A folder named code-review is already there without a SKILL.md, so it is left alone.</small></div><button disabled>Copy to Cline</button></div>
+</div>

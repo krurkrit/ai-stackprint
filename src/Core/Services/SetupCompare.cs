@@ -36,11 +36,14 @@ public static class SetupCompare
 
         var sk = apps.Where(d => d.Skills.Any(s => s.Level == level)).Select(d => d.Id).ToList();
         columns[Skills] = sk;
-        var skills = items.Where(i => i.Kind == "Skill" && i.Plugin == null && !i.Bundled && At(i, level, project) && sk.Contains(i.App))
+        // An app also has what lies in the shared folder it reads (AppDefinition.SharedSkills), unless it has its own copy
+        var shared = apps.Where(d => project == null && d.SharedSkills != null).ToDictionary(d => d.Id, d => PathUtil.Expand(d.SharedSkills!));
+        bool Reads(string id, Item i) => shared.TryGetValue(id, out var root) && string.Equals(Path.GetFullPath(Path.GetDirectoryName(Folder(i.Path))!), Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase);
+        var skills = items.Where(i => i.Kind == "Skill" && i.Plugin == null && !i.Bundled && At(i, level, project) && (sk.Contains(i.App) || sk.Any(id => Reads(id, i))))
             .GroupBy(i => i.Name, StringComparer.OrdinalIgnoreCase).OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase);
         foreach (var g in skills)
         {
-            rows.Add(Row(Skills, g.Key, sk, id => g.FirstOrDefault(i => i.App == id) is { } i ? Entry(Folder(i.Path), Fingerprint.Of(i)) : null, reference));
+            rows.Add(Row(Skills, g.Key, sk, id => (g.FirstOrDefault(i => i.App == id) ?? g.FirstOrDefault(i => Reads(id, i))) is { } i ? Entry(Folder(i.Path), Fingerprint.Of(i)) : null, reference));
         }
 
         var mine = servers.Where(s => s.Kind == "MCP" && s.Plugin == null && (project == null ? s.Level == "User" && s.Project == null : s.Project == project)).ToList();

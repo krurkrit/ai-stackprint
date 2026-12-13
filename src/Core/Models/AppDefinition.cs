@@ -17,6 +17,7 @@ public class AppDefinition
     public List<ConfigFile> Configs { get; set; } = [];
     public List<PartSource> Commands { get; set; } = [];     // command (saved prompt) folders
     public List<PartSource> Agents { get; set; } = [];       // agent (sub-agent) folders
+    public string? SharedSkills { get; set; }                  // a User skills folder of Shared agents this app also reads: new skills go there
     public string? PluginFormat { get; set; }                 // key of an IPluginReader
     public string? PluginManifest { get; set; }
     public PluginCommands? PluginCommands { get; set; }

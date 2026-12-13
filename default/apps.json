@@ -95,6 +95,7 @@
     {
       "id": "codex-cli", "update": {"npm": "@openai/codex"}, "context": "codex", "limits": "codex", "name": "Codex CLI", "category": "agent", "logo": "codex",
       "detect": ["~/.codex"],
+      "sharedSkills": "~/.agents/skills",
       "skills": [
         {"path": "~/.codex/skills/.system", "level": "User", "label": "SYSTEM (bundled)", "bundled": true},
         {"path": "~/.codex/skills", "level": "User", "label": "USER (legacy folder)"},

@@ -22,6 +22,34 @@ public sealed class SetupCompareTests : IDisposable
         Configs = [new ConfigFile { Kind = "instructions", Level = "User", Path = "~/AGENTS.md" }, new ConfigFile { Kind = "mcp", Level = "User", Path = "~/mcp.json" }]
     };
 
+    [Fact]
+    public void A_skill_in_the_shared_folder_an_app_reads_is_that_apps_too()
+    {
+        var item = Skill("shared-agents", "deploy", "x");
+        var reader = App("codex");
+        reader.SharedSkills = Path.Combine(_dir, "shared-agents");
+
+        var grid = SetupCompare.Build([item], [], [reader, App("other")], new HashSet<string> { "codex", "other" }, null);
+
+        var row = Assert.Single(grid.Rows);
+        Assert.Equal(SyncCell.Same, row.Cells["codex"].State);
+        Assert.Equal(SyncCell.Missing, row.Cells["other"].State);
+    }
+
+    [Fact]
+    public void New_skills_go_to_the_shared_folder_an_app_reads_and_every_file_is_listed()
+    {
+        var reader = App("codex");
+        reader.Skills[0].Layout = "skill-folders";
+        reader.SharedSkills = Path.Combine(_dir, "shared");
+        var folder = Path.GetDirectoryName(Skill("a", "deploy", "x", ("run.py", "y")).Path)!;
+        Directory.CreateDirectory(Path.Combine(folder, "docs"));
+        File.WriteAllText(Path.Combine(folder, "docs", "notes.md"), "z");
+
+        Assert.Equal(reader.SharedSkills, SkillManager.TargetRoot(reader, "User", null));
+        Assert.Equal(["SKILL.md", "docs/notes.md", "run.py"], SkillManager.Files(folder).Order(StringComparer.Ordinal));
+    }
+
     private static Item At(Item skill, DateTime edited)
     {
         File.SetLastWriteTimeUtc(skill.Path, edited);

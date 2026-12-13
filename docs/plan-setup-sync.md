@@ -1,6 +1,6 @@
 # Plan: agents sync (compare apps, then copy)
 
-Phase 1 built (2026-12-09), phase 2 not started. Written 2026-12-09. Mockup agreed: layout B (a grid, one column per app) in `docs/mockups/setup-sync.html`. Nothing is decided past what is listed under "Decided".
+Phase 1 built (2026-12-09). Phase 2: copying a skill to an app without it built (2026-12-13); replacing a whole skill and Restore are not. Written 2026-12-09. Mockup agreed: layout B (a grid, one column per app) in `docs/mockups/setup-sync.html`. Nothing is decided past what is listed under "Decided".
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated. Delete this file when the last phase is merged.
 
 ## Goal
