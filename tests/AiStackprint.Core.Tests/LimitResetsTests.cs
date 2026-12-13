@@ -52,7 +52,7 @@ public sealed class LimitResetsTests
     [Fact]
     public async Task Codex_asks_for_the_list_with_one_get_and_never_redeems()
     {
-        var http = new StubHandler(_ => StubHandler.Json(_list));
+        var http = new StubHandler(_ => StubHandler.Json(_list.Replace("2026-12-12T", "2099-12-12T").Replace("2026-12-26T", "2099-12-26T")));   // Resets drops what expired by the real clock
         var c = new Credential("tok", null, "auth.json", "Plus", new Dictionary<string, string> { ["account"] = "acc-1" });
         var resets = await new CodexLimits().Resets(new HttpClient(http), c, TestContext.Current.CancellationToken);
         Assert.Equal(2, resets!.Count);
