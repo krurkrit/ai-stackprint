@@ -1,11 +1,11 @@
 {
   "$schema": "./models.schema.json",
   "version": 1,
-  "updated": "2026-12-06",
+  "updated": "2026-12-14",
   "source": {
     "name": "LiteLLM model_prices_and_context_window.json",
     "url": "https://github.com/BerriAI/litellm",
-    "commit": "9ab2a1fce374eb20faf7ed5532df27e671e244d9",
+    "commit": "343ab6a568a4d18fea10dcbc9dceedcc00d31f91",
     "license": "MIT"
   },
   "models": {
@@ -332,6 +332,9 @@
       "contextWindow": 1000000,
       "maxOutput": 393216,
       "price": { "input": 0.3, "output": 1.2, "cacheRead": 0.006, "cacheWrite": 0 },
+      "retires": "2026-09-10",
+      "successor": "deepseek-flash",
+      "retiresSource": "https://api-docs.deepseek.com/updates#deepseek-v41-flash-release",
       "source": "https://api-docs.deepseek.com/quick_start/pricing"
     },
     "deepseek-v4-flash-vision-exp": {
@@ -339,6 +342,9 @@
       "contextWindow": 1000000,
       "maxOutput": 393216,
       "price": { "input": 0.3, "output": 1.2, "cacheRead": 0.006, "cacheWrite": 0 },
+      "retires": "2026-09-10",
+      "successor": "deepseek-flash",
+      "retiresSource": "https://api-docs.deepseek.com/updates#deepseek-v41-flash-release",
       "source": "https://api-docs.deepseek.com/quick_start/pricing"
     },
     "deepseek-v4-pro": {
@@ -713,7 +719,7 @@
       "contextWindow": 131072,
       "maxOutput": 65536,
       "price": { "input": 1.5, "output": 9 },
-      "retires": "2026-12-03",
+      "retires": "2026-12-10",
       "successor": "gemini-omni-1.2-flash",
       "retiresSource": "https://ai.google.dev/gemini-api/docs/deprecations",
       "source": "https://ai.google.dev/gemini-api/docs/models/gemini-omni-flash"
@@ -1454,6 +1460,16 @@
       "maxOutput": 128000,
       "price": { "input": 2, "output": 10, "cacheRead": 0.1, "cacheWrite": 2.5 },
       "above": [ { "tokens": 272000, "input": 4, "output": 15, "cacheRead": 0.2, "cacheWrite": 5 } ],
+      "multipliers": { "us": 1.1 },
+      "webSearch": 0.01,
+      "source": "https://developers.openai.com/api/docs/pricing"
+    },
+    "gpt-6.3-astra": {
+      "provider": "openai",
+      "contextWindow": 922000,
+      "maxOutput": 128000,
+      "price": { "input": 8, "output": 40, "cacheRead": 0.4, "cacheWrite": 10 },
+      "above": [ { "tokens": 272000, "input": 16, "output": 60, "cacheRead": 0.8, "cacheWrite": 20 } ],
       "multipliers": { "us": 1.1 },
       "webSearch": 0.01,
       "source": "https://developers.openai.com/api/docs/pricing"
