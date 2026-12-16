@@ -104,6 +104,12 @@ public sealed class SettingsFlowsTests : IDisposable
     [AvaloniaFact]
     public void Every_switch_and_reset_on_the_page_works()
     {
+        var colored = SettingsStore.Defaults();
+        colored.Light.Accent = "#112233";
+        colored.Dark.Selection = "#445566";
+        colored.Light.Chart = ["#778899"];
+        colored.ChartColors.Mode = Models.ChartColors.GoldenAngle;
+        SettingsStore.Save(colored);
         var w = OpenSettings();
         foreach (var t in w.GetVisualDescendants().OfType<ToggleSwitch>().Where(t => t.IsEffectivelyVisible && t.Content is null).Take(8).ToList())
         {
@@ -111,7 +117,16 @@ public sealed class SettingsFlowsTests : IDisposable
             Dispatcher.UIThread.RunJobs();
         }
 
-        Press(w, "Reset level colors");
+        var tab = w.GetVisualDescendants().OfType<TabItem>().First(t => t.Header as string == "Colors");
+        tab.IsSelected = true;   // Appearance has General and Colors tabs; Reset colors is on Colors
+        Settle(w);
+        Press(w, "Reset colors");
+        var reset = SettingsStore.Load();   // the theme colors back to their defaults; the chart colors keep theirs
+        Assert.Equal((null, null, "#778899", Models.ChartColors.GoldenAngle), (reset.Light.Accent, reset.Dark.Selection, reset.Light.Chart?.Single(), reset.ChartColors.Mode));
+        Press(w, "Reset chart colors");
+        reset = SettingsStore.Load();
+        Assert.Equal((null, Models.ChartColors.PhaseLoop), (reset.Light.Chart, reset.ChartColors.Mode));
+        Assert.True(w.GetVisualDescendants().OfType<TabItem>().First(t => t.Header as string == "Colors").IsSelected);   // the rebuilt page opens on the same tab
         Press(w, "Reset to defaults");
         Assert.Contains("Appearance", Ui.Texts(w));
         Press(w, "App visibility");

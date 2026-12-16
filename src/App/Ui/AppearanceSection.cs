@@ -148,18 +148,57 @@ internal static class AppearanceSection
             st.Animations = d.Animations;
             st.Light = new();
             st.Dark = new();
+            st.ChartColors = d.ChartColors;
         }), false, "arrow_reset");
-        var colors = new StackPanel
+        var resetColors = Btn("Reset colors", () => Change(() =>
         {
-            Spacing = Space.M,
-            Children = { Title("Colors", TextSize.Body), Txt("Empty = default. Type #RRGGBB or click the swatch. Opacity is separate.", TextSize.Caption, false, Muted),
-            ColorSettings.Build(st, Change) }
+            foreach (var t in new[] { st.Light, st.Dark })
+            {
+                (t.Card, t.Main, t.Side, t.Top, t.Text, t.Muted, t.Border, t.Link) = (null, null, null, null, null, null, null, null);
+                (t.Accent, t.Hover, t.Selection) = (null, null, null);
+            }
+        }), false, "arrow_reset").With(b => b.HorizontalAlignment = HorizontalAlignment.Left);   // every color above it; the chart colors keep theirs
+        var resetChart = Btn("Reset chart colors", () => Change(() =>
+        {
+            st.Light.Chart = null;
+            st.Dark.Chart = null;
+            st.ChartColors = SettingsStore.Defaults().ChartColors;
+        }), false, "arrow_reset").With(b => b.HorizontalAlignment = HorizontalAlignment.Left);   // both palettes and the generator
+        var colors = new StackPanel { Spacing = Space.M, Children = { Titled("Colors", ColorSettings.Help), ColorSettings.Build(st, Change), resetColors } };
+        var chart = new StackPanel { Spacing = Space.M, Children = { Titled("Chart colors", ChartPaletteSettings.Help), ChartPaletteSettings.Build(st, Change), resetChart } };
+        return Section("text_font", "Appearance", Tabs(x, ("General", new StackPanel { Spacing = Space.XL, Children = { grid, preview } }),
+            ("Colors", new StackPanel { Spacing = Space.XL, Children = { colors, chart } })), reset);
+    }
+
+    /// <summary>A group's title with an ⓘ after it that opens <paramref name="help"/> (what each row is for, kept off the page).</summary>
+    private static Control Titled(string title, Func<Control> help)
+    {
+        var info = IconBtn("info", $"About {title.ToLowerInvariant()}", () => { });
+        info.Flyout = InfoFlyout.Make(help(), PlacementMode.BottomEdgeAlignedLeft);
+        info.VerticalAlignment = VerticalAlignment.Center;
+        return Row(Title(title, TextSize.Body).With(t => t.VerticalAlignment = VerticalAlignment.Center), info);
+    }
+
+    /// <summary>
+    /// General (fonts, logs, motion) and Colors (theme and chart colors). The tab is remembered (<see cref="Models.UiState.AppearanceTab"/>):
+    /// each change rebuilds the page, which opens on it again.
+    /// </summary>
+    private static TabControl Tabs(Ctx x, params (string Name, Control Pane)[] panes)
+    {
+        var tabs = new TabControl
+        {
+            ItemsSource = panes.Select(p => new TabItem { Header = p.Name, Content = p.Pane }).ToArray(),
+            SelectedIndex = Math.Max(0, Array.FindIndex(panes, p => p.Name == x.S.State.AppearanceTab)),
+            Padding = new Thickness(0, Space.L, 0, 0)
         };
-        return Section("text_font", "Appearance", new StackPanel
+        tabs.SelectionChanged += (_, e) =>
         {
-            Spacing = Space.XL,
-            Children = { grid, preview, colors }
-        }, reset);
+            if (e.Source == tabs)   // not a combo box inside a tab
+            {
+                x.S.State.AppearanceTab = panes[Math.Max(0, tabs.SelectedIndex)].Name;
+            }
+        };
+        return tabs;
     }
 
     /// <summary>A switch with its state as text beside it, on the same middle line as the note after it (the switch's own text sits lower).</summary>

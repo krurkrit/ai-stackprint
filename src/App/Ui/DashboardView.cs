@@ -112,18 +112,19 @@ internal static partial class DashboardView
         }
 
         var max = top.Max(t => t.Skills + t.Plugins);
-        var kinds = RankKeys([top.Sum(t => t.Skills), top.Sum(t => t.Plugins)]);   // skills or plugins, whichever is more, in color 1
-        string skillKey = kinds[0], pluginKey = kinds[1];
+        // Skills or plugins, whichever is more, comes first in color 1
+        var pluginsFirst = top.Sum(t => t.Plugins) > top.Sum(t => t.Skills);
+        string skillKey = ChartKey(pluginsFirst ? 2 : 1), pluginKey = ChartKey(pluginsFirst ? 1 : 2);
         var sp = new StackPanel { Spacing = Space.M };
         foreach (var (name, skills, plugins, other) in top)
         {
-            sp.Children.Add(Bar(Txt(name, TextSize.Small, true).With(b => b.TextTrimming = TextTrimming.CharacterEllipsis), [(skills, skillKey), (plugins, pluginKey)], skills + plugins, max,
+            sp.Children.Add(Bar(Txt(name, TextSize.Small, true).With(b => b.TextTrimming = TextTrimming.CharacterEllipsis), pluginsFirst ? [(plugins, pluginKey), (skills, skillKey)] : [(skills, skillKey), (plugins, pluginKey)], skills + plugins, max,
                 other ? null : () => x.Browse(skills >= plugins ? "Skill" : "Plugin", null, $"author:\"{name}\""), $"{name}\nSkills: {skills}\nPlugins: {plugins}"));
         }
 
         sp.Children.Add(new WrapPanel
         {
-            Children = { DotText("Skills", skillKey).With(t => t.Margin = new Thickness(0, Space.XS, Space.XL, 0)), DotText("Plugins", pluginKey).With(t => t.Margin = new Thickness(0, Space.XS, Space.XL, 0)) }
+            Children = { DotText(pluginsFirst ? "Plugins" : "Skills", ChartKey(1)).With(t => t.Margin = new Thickness(0, Space.XS, Space.XL, 0)), DotText(pluginsFirst ? "Skills" : "Plugins", ChartKey(2)).With(t => t.Margin = new Thickness(0, Space.XS, Space.XL, 0)) }
         });
         return sp;
     }

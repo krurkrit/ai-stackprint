@@ -58,13 +58,15 @@ internal static partial class W
     public static double Size(double px) => Math.Round(px * Scale, 1);
     /// <summary>Chart color of an app category (its slot in <see cref="Theme.Categories"/>); an unknown category is "Other", in muted gray.</summary>
     public static string CategoryKey(string category) => Array.IndexOf(Theme.Categories, category) >= 0 ? "Ap.Cat." + category : Muted;
-    public static string LevelKey(string level) => "Ap.Level." + level;
 
-    /// <summary>Series colors in a chart (<see cref="Theme.LightChart"/>): past these, series are "Other".</summary>
-    public const int ChartSlots = 8;
+    /// <summary>
+    /// Series colors in a chart: the palette, then generated ones (<see cref="Theme.Slots"/>; with a generator mode no limit,
+    /// <see cref="int.MaxValue"/>); past these, series are "Other". Set by <see cref="Theme.Appearance"/>.
+    /// </summary>
+    public static int ChartSlots { get; set; } = 8;
 
     /// <summary>Chart color of series <paramref name="slot"/> (1 to <see cref="ChartSlots"/>); past the last slot the muted gray of "Other".</summary>
-    public static string ChartKey(int slot) => slot is >= 1 and <= ChartSlots ? $"Ap.Chart.{slot}" : Muted;
+    public static string ChartKey(int slot) => slot >= 1 && slot <= ChartSlots ? Theme.SlotKey(slot) : Muted;
 
     /// <summary>
     /// Chart colors by rank: the largest value gets chart color 1, the next color 2, and so on (ties keep their order); past

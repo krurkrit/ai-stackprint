@@ -184,4 +184,16 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(90, d.UsageArchiveDays);
         Assert.DoesNotContain("widgetTheme", SettingsStore.Changes(d).ToJsonString(), StringComparison.Ordinal);   // a default is not written to the user's file
     }
+
+    [Fact]
+    public void Level_colors_of_earlier_builds_are_dropped_and_the_themes_other_colors_kept()
+    {
+        System.IO.File.WriteAllText(File, """{ "version": 1, "light": { "accent": "#123456", "levels": ["#445566", null, null, null] }, "dark": { "levels": [] } }""");
+        var s = SettingsStore.Load(File);
+        Assert.Equal("#123456", s.Light.Accent);
+
+        SettingsStore.Save(s, File);
+        Assert.Equal("""{"accent":"#123456"}""", Saved()["light"]!.ToJsonString());
+        Assert.Null(Saved()["dark"]);
+    }
 }

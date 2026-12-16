@@ -24,8 +24,17 @@
   "fadeSeconds": 10,                 // new log lines, steps and search results stay highlighted this long, 1 to 60 seconds
   "animations": true,               // pages, pop-ups, dialogs, toasts, panels, charts, hover and selection move softly (100 to 400 ms); false shows every change at once
   "virtualListRows": 40,             // a list with more rows than this builds only the rows on screen (less memory and time); 0 = every list does
-  "light": {},                       // color overrides (accent, hover, selection, levels) as hex; empty: the app default
+  "light": {},                       // color overrides as hex (card, main, side, top, text, muted, border, link, accent, hover, selection, chart: the chart palette, slot 1 first); empty: the app default
   "dark": {},
+  "chartColors": {                   // colors a chart needs past the palette, as many as it needs, anchored on the palette's first color (slot N always gets the same color)
+    "mode": "phaseLoop",             // phaseLoop (the default), goldenAngle, hueStep, arcSpan, ramp, combined: by formula in OKLCH; gray: "Other" in gray
+    "perRound": 8,                   // every mode but goldenAngle: colors in the first round (round the wheel, or from the first color to the end values); each later round falls between the colors before it
+    "lightnessStep": 0.06,           // phaseLoop: lightness added each round (turning back at 0.3 and 0.9); goldenAngle: added to every second color (−1 to 1)
+    "chromaStep": -0.02,             // phaseLoop: chroma added each round (turning back at 0.04 and 0.3)
+    "hueSpan": 120,                  // arcSpan, combined: degrees the hue turns from the first color to the last
+    "lightnessEnd": 0.62,            // ramp, combined: the last color's lightness (0 to 1; 0.62 sits between the light and dark palettes)
+    "chromaEnd": 0.06                // ramp, combined: the last color's chroma
+  },
 
   // Network (each is off until you turn it on)
   "limitsEnabled": [],               // app ids whose saved sign-in may be used to ask for live limits

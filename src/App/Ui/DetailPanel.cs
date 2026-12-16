@@ -90,7 +90,7 @@ internal partial class DetailPanel(Ctx x)
             ItemSpacing = Space.S,
             LineSpacing = Space.S,
             VerticalAlignment = VerticalAlignment.Center,
-            Children = { Chip(It.Kind), Chip(AppDetailView.LevelLabel(It), LevelKey(It.Level)) }
+            Children = { Chip(It.Kind), Chip(AppDetailView.LevelLabel(It)) }
         };
         if (It.Version != null)
         {

@@ -239,4 +239,54 @@ public sealed partial class ScreenshotTests : IDisposable
             w.Close();
         }
     }
+
+    [AvaloniaFact]
+    public void Colors_in_each_themes_own_column()
+    {
+        Assert.SkipUnless(_out != null, "Set STACKPRINT_SHOTS to a folder to write screenshots.");
+        foreach (var theme in _themes)
+        {
+            Settings? s = null;
+            Style(theme, st =>
+            {
+                st.Light.Card = "#FFF8EC";
+                st.Dark.Text = "#E8E2D0";
+                s = st;
+            });
+            var w = Open(new Border { Padding = new Thickness(Space.XXL), Child = new StackPanel { Spacing = Space.XL, Children = { ColorSettings.Build(s!, change => change()), ChartPaletteSettings.Build(s!, change => change()) } } }, 1100, 1500);
+            Shot(w, $"colors-{theme.ToLowerInvariant()}");
+            w.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Chart_colors_with_a_generator_mode()
+    {
+        Assert.SkipUnless(_out != null, "Set STACKPRINT_SHOTS to a folder to write screenshots.");
+        foreach (var theme in _themes)
+        {
+            foreach (var mode in new[] { ChartColors.PhaseLoop, ChartColors.Ramp })
+            {
+                Settings? s = null;
+                Style(theme, st =>
+                {
+                    st.ChartColors.Mode = mode;
+                    s = st;
+                });
+                var w = Open(new Border { Padding = new Thickness(Space.XXL), Child = ChartPaletteSettings.Build(s!, change => change()) }, 1100, 900);
+                Shot(w, $"chart-colors-{mode}-{theme.ToLowerInvariant()}");
+                var generated = w.GetVisualDescendants().OfType<Button>().First(b => ToolTip.GetTip(b) is string t && t.StartsWith("Slot 9 ", StringComparison.Ordinal));
+                var content = (Control)((Flyout)generated.Flyout!).Content!;
+                w.Close();
+                var swatch = w.GetVisualDescendants().OfType<Button>().First(b => ToolTip.GetTip(b) is string t && t.StartsWith("Slot 1 ", StringComparison.Ordinal));
+                var picker = (Control)((Flyout)swatch.Flyout!).Content!;
+                var pop = Open(new Border { Padding = new Thickness(Space.XL), Child = content }.Themed(Border.BackgroundProperty, W.Surface), 360, 200);
+                Shot(pop, $"chart-colors-{mode}-slot-{theme.ToLowerInvariant()}");   // a generated color's pop-up
+                pop.Close();
+                pop = Open(new Border { Padding = new Thickness(Space.XL), Child = picker }.Themed(Border.BackgroundProperty, W.Surface), 360, 520);
+                Shot(pop, $"chart-colors-{mode}-picker-{theme.ToLowerInvariant()}");   // a palette color's picker, its code box on top
+                pop.Close();
+            }
+        }
+    }
 }

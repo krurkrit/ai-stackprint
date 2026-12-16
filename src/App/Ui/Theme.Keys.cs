@@ -10,8 +10,10 @@ namespace AiStackprint.Ui;
 
 internal static partial class Theme
 {
-    private static ResourceDictionary Keys(Palette p, ThemeColors o, ColorPaletteResources fluent)
+    private static ResourceDictionary Keys(bool dark, ThemeColors o, ColorPaletteResources fluent)
     {
+        var p = Mine(dark, o);
+        Fill(fluent, p);
         Color fg = C(p.Fg), bg = C(p.Bg);
         var custom = ParseHex(o.Accent);
         var primary = custom ?? C(p.Primary);
@@ -34,7 +36,7 @@ internal static partial class Theme
             [W.SelectedSolid] = B(Color.FromUInt32(Services.Contrast.Blend(A(primary, p.SelectedAlpha).ToUInt32(), C(p.Top).ToUInt32()))),   // the selected theme button as seen on the top bar, opaque: for a pop-up, which has nothing under it to show through
             [W.Accent] = B(primary),
             [W.OnAccent] = B(onPrimary),
-            [W.Link] = B(custom == null ? C(p.Link) : LinkFor(custom.Value, p)),
+            [W.Link] = B(ParseHex(o.Link) ?? (custom == null ? C(p.Link) : LinkFor(custom.Value, p))),
             [W.SelectionKey] = B(selection),
             ["TextControlSelectionHighlightColor"] = B(selection),
             // Status: text at 7.1:1 (ErrorKey, WarningKey, SuccessKey, SuccessText for "Installed"), marks for icons, bars and dots at 3:1
@@ -52,13 +54,13 @@ internal static partial class Theme
             ["ButtonBackgroundPointerOver"] = B(hover),
             // New log lines/steps, fading out: amber fill behind the text and a solid ring (light: orange, dark: yellow)
             [W.HighlightKey] = B(A(C(Warning), p.HighlightAlpha)),
-            [W.HighlightRingKey] = B(C(p == _dark ? Warning : OrangeAccent)),
-            [W.ErrorTint] = B(A(C(DangerFill), ErrorTintAlpha(p))),   // text past a limit, in a code view
+            [W.HighlightRingKey] = B(C(dark ? Warning : OrangeAccent)),
+            [W.ErrorTint] = B(A(C(DangerFill), ErrorTintAlpha(dark))),   // text past a limit, in a code view
             // Side-by-side diff: changed lines in the accent color, added in the success color, removed in the text color, each as a tint of the theme
-            [W.DiffChanged] = B(A(primary, p == _dark ? .3 : .2)),
-            [W.DiffAdded] = B(A(C(p.States.SuccessMark), p == _dark ? .3 : .25)),
-            [W.DiffRemoved] = B(A(C(Warning), p == _dark ? .3 : .4)),
-            [W.ScrimKey] = B(A(Colors.Black, p == _dark ? .5 : .35)),   // behind the search overlay
+            [W.DiffChanged] = B(A(primary, dark ? .3 : .2)),
+            [W.DiffAdded] = B(A(C(p.States.SuccessMark), dark ? .3 : .25)),
+            [W.DiffRemoved] = B(A(C(Warning), dark ? .3 : .4)),
+            [W.ScrimKey] = B(A(Colors.Black, dark ? .5 : .35)),   // behind the search overlay
         };
         // FluentAvalonia builds its accent fills from these seven colors (it would otherwise use its own purple)
         d["SystemAccentColor"] = primary;
@@ -82,11 +84,11 @@ internal static partial class Theme
             d[part + "Pressed"] = B(A(primary, .8));
         }
 
-        // Charts: the 8 series colors, W.ChartKey(1) to (8). Breakdowns take them by rank (W.RankKeys); levels keep their own slot, as on their chips.
-        var chart = p == _dark ? DarkChart : LightChart;
-        for (var i = 0; i < chart.Length; i++)
+        // Charts: the series colors, W.ChartKey(1) on: the palette, then generated ones (Theme.Slots; SlotKey adds more when a chart asks); past
+        // W.ChartSlots "Other" in gray. Breakdowns take them by rank (W.RankKeys).
+        for (var i = 1; i <= _lightSlots.Length; i++)
         {
-            d[W.ChartKey(i + 1)] = B(C(chart[i].Hex));
+            d[$"Ap.Chart.{i}"] = B(Chart(dark, i));
         }
 
         string[] series = [W.ChartIn, W.ChartOut, W.ChartWrite, W.ChartRead];
@@ -100,10 +102,6 @@ internal static partial class Theme
             d[W.CategoryKey(Categories[i])] = d[W.ChartKey(i + 1)];
         }
 
-        for (var i = 0; i < LevelNames.Length; i++)
-        {
-            d[W.LevelKey(LevelNames[i])] = ParseHex(o.Levels?.ElementAtOrDefault(i)) is { } level ? B(level) : d[W.ChartKey(i + 1)];
-        }
         // Inputs sit on cards: card background and the divider color as border (cards themselves have no border)
         foreach (var k in new[] { "TextControlBackground", "TextControlBackgroundPointerOver", "TextControlBackgroundFocused", "ComboBoxBackground" })
         {
@@ -181,30 +179,6 @@ internal static partial class Theme
         return d;
     }
 
-    private static ColorPaletteResources FluentPalette(Palette p)
-    {
-        Color bg = C(p.Bg), fg = C(p.Fg);
-        return new ColorPaletteResources
-        {
-            Accent = C(p.Primary),
-            RegionColor = bg,
-            ErrorText = C(p.States.DangerText),
-            AltHigh = bg,
-            AltMediumHigh = A(bg, .8),
-            AltMedium = A(bg, .6),
-            AltMediumLow = A(bg, .4),
-            AltLow = A(bg, .2),
-            BaseHigh = fg,
-            BaseMediumHigh = A(fg, .8),
-            BaseMedium = A(fg, .6),
-            BaseMediumLow = A(fg, .4),
-            BaseLow = A(fg, .2),
-            ChromeMedium = C(p.Surface),
-            ChromeLow = C(p.Surface),
-            ChromeAltLow = fg,
-        };
-    }
-
     /// <summary>Status text colors on a theme (each at least 7.1:1 on the card and main backgrounds), with those two backgrounds.</summary>
     public static (Color Error, Color Warning, Color Success, Color Background, Color Main) Status(bool dark)
     {
@@ -229,11 +203,11 @@ internal static partial class Theme
         static Color On(Color top, Color under) => Color.FromUInt32(Services.Contrast.Blend(top.ToUInt32(), under.ToUInt32()));
         Color hover = A(C(p.Fg), p.HoverAlpha), selected = A(C(p.Primary), p.SelectedAlpha);
         return [C(p.Bg), C(p.Main), C(p.Side), C(p.Top), On(hover, C(p.Bg)), On(hover, C(p.Side)), On(selected, C(p.Bg)), On(selected, C(p.Side)), On(selected, C(p.Top)),
-            On(A(C(p.Selection), p.SelectionAlpha), C(p.Bg)), On(A(C(Warning), p.HighlightAlpha), C(p.Bg)), On(A(C(DangerFill), ErrorTintAlpha(p)), C(p.Bg))];
+            On(A(C(p.Selection), p.SelectionAlpha), C(p.Bg)), On(A(C(Warning), p.HighlightAlpha), C(p.Bg)), On(A(C(DangerFill), ErrorTintAlpha(dark)), C(p.Bg))];
     }
 
     /// <summary>The danger tint behind text: lighter than the amber highlight in the light theme, where dark red darkens the text's ground (7:1 kept).</summary>
-    private static double ErrorTintAlpha(Palette p) => p == _dark ? p.HighlightAlpha : p.HighlightAlpha * .2;
+    private static double ErrorTintAlpha(bool dark) => dark ? _dark.HighlightAlpha : _light.HighlightAlpha * .2;
 
     /// <summary>Text, muted text and link of a theme (the defaults).</summary>
     public static (Color Text, Color Muted, Color Link) Inks(bool dark)

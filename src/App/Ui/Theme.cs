@@ -14,7 +14,7 @@ namespace AiStackprint.Ui;
 /// <summary>
 /// Design tokens mapped to resource keys used by <see cref="W"/>,
 /// plus the Fluent palette so built-in controls match. The only place colors are defined;
-/// Appearance settings may override accent, hover and selection per theme.
+/// Appearance settings may override the card, areas, text, border, link, accent, hover, selection, level and chart colors per theme.
 /// </summary>
 internal static partial class Theme
 {
@@ -55,8 +55,6 @@ internal static partial class Theme
     // Areas: top bar, sidebar, main area, and cards/lists/bottom panel/text boxes (Surface = Bg)
     // Main and side are small OKLCH lightness steps below the card, so muted text keeps 7.1:1 on all of them
     private const string LightSide = "#E8EAEC", LightMain = "#EFF1F3", DarkSide = "#1E1F20", DarkMain = "#1A1C1D", DarkTop = "#202123", DarkBorder = "#343434";
-
-    public static readonly string[] LevelNames = ["System", "Local", "Project", "User"];
 
     // Tints (hover, selected, text selection, new-line highlight): the strongest that keep text and muted text at 7.1:1 on them
     private sealed record Palette(string Bg, string Fg, string Surface, string Primary, string OnPrimary, string Link, string Muted,
@@ -103,31 +101,6 @@ internal static partial class Theme
     /// <summary>App categories, each with the chart slot of its place here (1 to 7), whatever the chart shows.</summary>
     public static readonly string[] Categories = ["agent", "chat", "editor", "orchestrator", "runtime", "shared", "custom"];
 
-    /// <summary>A chart color: the exact hex, and its OKLCH rounded (L to .01, C to .001, H to 1°); ThemeTests keeps the two in step.</summary>
-    public sealed record ChartColor(string Hex, double Lightness, double Chroma, double Hue);
-
-    /// <summary>
-    /// The chart palette: 8 series colors per theme (light on #F8F9FA, dark on #262626). Slot N is series N: a chart takes them in order and never
-    /// reorders or cycles them; past 8 series the rest are "Other" in muted gray, never a new hue. Light slot 5 is 3.1:1 on the card: never text.
-    /// </summary>
-    public static readonly ChartColor[] LightChart =
-    [
-        new("#1958BB", .48, .169, 260), new("#994403", .49, .131, 49), new("#056A3E", .46, .109, 156), new("#7C4096", .48, .144, 315),
-        new("#BC8302", .65, .135, 78), new("#058292", .56, .095, 210), new("#C02658", .53, .190, 8), new("#747D00", .56, .127, 115)
-    ];
-
-    public static readonly ChartColor[] DarkChart =
-    [
-        new("#F7791A", .71, .180, 50), new("#42ACFF", .72, .154, 246), new("#42DC9A", .80, .159, 160), new("#C888E3", .72, .144, 315),
-        new("#F8C739", .85, .158, 88), new("#45C5CE", .76, .110, 202), new("#FC647B", .70, .186, 14), new("#ADBE5A", .77, .127, 118)
-    ];
-
-    /// <summary>The color of chart slot <paramref name="slot"/> (1 to 8) in a theme.</summary>
-    public static Color Chart(bool dark, int slot) => C((dark ? DarkChart : LightChart)[slot - 1].Hex);
-
-    /// <summary>Default level color (System, Local, Project, User): chart slots 1 to 4.</summary>
-    public static Color LevelDefault(bool dark, int i) => Chart(dark, i + 1);
-
     /// <summary>Default colors shown as placeholders in Appearance: (accent, hover, selection) for a theme.</summary>
     public static (Color Accent, Color Hover, Color Selection, Color Background, Color Text) Defaults(bool dark)
     {
@@ -163,9 +136,10 @@ internal static partial class Theme
         W.Body = (FontWeight)body.Weight;
         W.Emphasis = (FontWeight)emphasis.Weight;
         _controls?.CustomAccentColor = ParseHex(s.Light.Accent) ?? C(_light.Primary);   // its light fills are fixed when it loads
+        MakeSlots(s);
 
-        app.Resources.ThemeDictionaries[ThemeVariant.Light] = Keys(_light, s.Light, _lightFluent);
-        app.Resources.ThemeDictionaries[ThemeVariant.Dark] = Keys(_dark, s.Dark, _darkFluent);
+        app.Resources.ThemeDictionaries[ThemeVariant.Light] = _lightKeys = Keys(false, s.Light, _lightFluent);
+        app.Resources.ThemeDictionaries[ThemeVariant.Dark] = _darkKeys = Keys(true, s.Dark, _darkFluent);
     }
 
     /// <summary>

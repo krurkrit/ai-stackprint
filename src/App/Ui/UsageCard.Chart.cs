@@ -27,9 +27,11 @@ internal partial class UsageCard
         var byDay = b.Where(v => v.Day >= first).GroupBy(v => v.Day).ToDictionary(g => g.Key, g => g.ToList());
         var keep = cost ? new[] { true } : [true, true, writes, reads];
         var shown = b.Where(v => v.Day >= first).ToList();
-        var keys = cost ? [ChartKey(1)] : RankKeys([.. new double[] { shown.Sum(v => v.Input), shown.Sum(v => v.Output), shown.Sum(v => v.CacheWrite), shown.Sum(v => v.CacheRead) }
-            .Where((_, k) => keep[k])]);   // the token type with the most in this period in color 1
-        var names = (cost ? _costNames : _tokenNames).Where((_, k) => keep[k]).ToArray();
+        // The token type with the most in this period comes first, in color 1: the legend and the stack read in the palette's order
+        var totals = new double[] { shown.Sum(v => v.Input), shown.Sum(v => v.Output), shown.Sum(v => v.CacheWrite), shown.Sum(v => v.CacheRead) };
+        var order = Enumerable.Range(0, keep.Length).Where(k => keep[k]).OrderByDescending(k => cost ? 0 : totals[k]).ToArray();
+        var keys = order.Select((_, n) => ChartKey(n + 1)).ToArray();
+        var names = order.Select(k => (cost ? _costNames : _tokenNames)[k]).ToArray();
         legend = new WrapPanel { Children = { } };
         for (var k = 0; k < names.Length; k++)
         {
@@ -43,7 +45,8 @@ internal partial class UsageCard
             var list = byDay.GetValueOrDefault(d) ?? [];
             long i = list.Sum(v => v.Input), o = list.Sum(v => v.Output), w = list.Sum(v => v.CacheWrite), c = list.Sum(v => v.CacheRead);
             var money = list.Sum(v => ModelCatalog.Cost(v) ?? 0m);
-            var parts = (cost ? new[] { (double)money } : [i, o, w, c]).Where((_, k) => keep[k]).ToArray();
+            var values = cost ? new[] { (double)money } : [i, o, w, c];
+            var parts = order.Select(k => values[k]).ToArray();
             var isKept = _last?.Archived?.Contains(d) == true;
             if (isKept)
             {

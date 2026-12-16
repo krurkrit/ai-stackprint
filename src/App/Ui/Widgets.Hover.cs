@@ -30,29 +30,17 @@ internal static partial class W
         return b;
     }
 
+    /// <summary>The class of a button that keeps its fill under the pointer (<see cref="KeepFill"/>; its style is in <see cref="Theme"/>'s inputs).</summary>
+    public const string KeepFillClass = "keepFill";
+
     /// <summary>
     /// A color swatch keeps its color and border under the pointer and when pressed (a hover fill would hide the color it shows); the hand cursor says it can be clicked.
-    /// Call after setting its background.
+    /// Only the swatch: the buttons in its pop-up keep the normal hover.
     /// </summary>
     public static Button KeepFill(this Button b)
     {
         b.Cursor = Hand;
-        var app = Avalonia.Application.Current!;
-        foreach (var v in new[] { Avalonia.Styling.ThemeVariant.Light, Avalonia.Styling.ThemeVariant.Dark })
-        {
-            var d = new Avalonia.Controls.ResourceDictionary();
-            foreach (var state in new[] { "PointerOver", "Pressed" })
-            {
-                d["ButtonBackground" + state] = b.Background;
-                if (app.TryGetResource(BorderKey, v, out var border))
-                {
-                    d["ButtonBorderBrush" + state] = border;
-                }
-            }
-
-            b.Resources.ThemeDictionaries[v] = d;
-        }
-
+        b.Classes.Add(KeepFillClass);
         return b;
     }
 }

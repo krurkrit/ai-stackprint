@@ -32,13 +32,15 @@ internal sealed partial class PaceChart : Control
     internal static double HeightFor(double width) => Math.Clamp(width * Aspect, Heights.Chart, MaxHeightFor);
 
     /// <summary>
-    /// The same in both views: your use, "Now" and the forecast and the weekly pace in chart color 1, the 5-hour pace (and its band) in chart
-    /// color 2; the line says what (use solid, pace dashed and thin, forecast dotted).
+    /// The same in both views: your use, "Now" and the forecast in chart color 1, the weekly pace in the success mark, the 5-hour pace (and
+    /// its band) in chart color 2; the line says what (use solid, pace dashed and thin, forecast dotted).
     /// </summary>
-    public static readonly string WeekKey = W.ChartKey(1), FiveKey = W.ChartKey(2);
+    public const string WeekKey = W.SuccessMark;
+
+    public static readonly string FiveKey = W.ChartKey(2);
 
     /// <summary>Your use, "Now" and the forecast: the same color in both views.</summary>
-    public static readonly string UseKey = WeekKey;
+    public static readonly string UseKey = W.ChartKey(1);
 
     /// <summary>This view's own even pace: the weekly pace in the weekly view, the 5-hour pace in the 5-hour view.</summary>
     private string PaceKey => _zoomed ? FiveKey : WeekKey;

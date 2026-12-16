@@ -163,7 +163,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
         };
         foreach (var l in _order)
         {
-            summary.Children.Add(Chip($"{l} skills {skills.Count(s => s.Level == l)}", LevelKey(l)).With(c => c.VerticalAlignment = VerticalAlignment.Center));
+            summary.Children.Add(Chip($"{l} skills {skills.Count(s => s.Level == l)}").With(c => c.VerticalAlignment = VerticalAlignment.Center));
         }
 
         return summary;

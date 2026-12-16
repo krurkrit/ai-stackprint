@@ -29,6 +29,7 @@ internal partial class ContextSection
         var bar = new Grid { Height = Sizes.BarThin, ClipToBounds = true };
         long at = 0;
         var n = 0;
+        var keys = SizeKeys(r);
         void Segment(long size, string brush, string tip)
         {
             if (size <= 0)
@@ -49,7 +50,7 @@ internal partial class ContextSection
             var size = r.Wants(f);
             var inside = Math.Clamp(limit - at, 0, size);
             var name = $"{n}. {ShortPath(f.Path)}: {size:N0} {r.Unit}";
-            Segment(inside, ChartKey(n), name);
+            Segment(inside, keys[n - 1], name);
             Segment(size - inside, ErrorMark, name + (f.Cut ? $", {size - inside:N0} past the limit, not loaded" : $", {size - inside:N0} past the limit"));
             at += size;
         }
@@ -75,6 +76,9 @@ internal partial class ContextSection
         return new StackPanel { Spacing = Space.XS, Children = { shown, caption } };
     }
 
+    /// <summary>The color of each counted file, in load order: the largest takes chart color 1, the next 2, and so on.</summary>
+    private static string[] SizeKeys(ContextReport r) => RankKeys([.. Counted(r).Select(f => (double)r.Wants(f))]);
+
     /// <summary>The order number of a launch file and the dot of its bar segment; "–" for a file that does not count toward the limit.</summary>
     private static Control Order(ContextReport r, ContextFile f)
     {
@@ -85,6 +89,6 @@ internal partial class ContextSection
         }
 
         return Row(new Border { Width = Sizes.Dot, Height = Sizes.Dot, CornerRadius = new CornerRadius(Radius.XS), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }
-            .Themed(Border.BackgroundProperty, r.Limit == null ? Muted : ChartKey(n)), Txt($"{n}", TextSize.Small));
+            .Themed(Border.BackgroundProperty, r.Limit == null ? Muted : SizeKeys(r)[n - 1]), Txt($"{n}", TextSize.Small));
     }
 }

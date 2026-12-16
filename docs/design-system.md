@@ -140,7 +140,7 @@ Fixed in both themes: the accent (light `#1450A0`, dark `#FD7E14`) and the card 
 
 Danger text and mark are one color in each theme. A strong red cannot reach 7:1 on the dark card, so dark danger text is the one exception to AAA: pure red at 3.7:1, chosen to look like danger; it always comes with an icon or words that say what is wrong.
 
-**Chart palette** (`Theme.LightChart` / `Theme.DarkChart`, keys `W.ChartKey(1)` to `(8)`, `Ap.Chart.1` to `.8`). Eight series colors per theme, for every chart and graph; light on `#F8F9FA`, dark on `#262626`. The hex is exact and the OKLCH is it rounded; `ThemeTests` keeps the two in step, so a change to one means working out the other (clamped to sRGB). A custom accent does not change them.
+**Chart palette** (`Theme.LightChart` / `Theme.DarkChart`, keys `W.ChartKey(1)` to `(W.ChartSlots)`, `Ap.Chart.1` on). Eight series colors per theme by default, for every chart and graph; light on `#F8F9FA`, dark on `#262626`. The hex is exact and the OKLCH is it rounded; `ThemeTests` keeps the two in step, so a change to one means working out the other (clamped to sRGB). A custom accent does not change them. The user may replace a theme's palette (`ThemeColors.Chart`) and have colors generated past it (`Settings.ChartColors`, `PaletteGenerator`, as many as a chart needs; see decisions.md › Typography and appearance); `Theme.Slots` gives every slot's color.
 
 | Slot | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|
@@ -149,21 +149,23 @@ Danger text and mark are one color in each theme. A strong red cannot reach 7:1 
 
 Rules:
 - Slot N is series N, in order; never reordered or cycled.
-- A breakdown is colored by rank (`W.RankKeys`): the largest gets slot 1, the next slot 2, and so on, so the palette is always used in order; a new period or filter can repaint it:
+- A breakdown is colored by rank (`W.RankKeys`): the largest gets slot 1, the next slot 2, and so on, so the palette is always used in order. Level names and the "Apps" chart's kinds are still listed in their own order. A new period or filter can repaint it. Such breakdowns:
   - every Dashboard chart: apps by category, the "Apps" chart's kinds, skills by app (by level), and skills or plugins per author;
+  - the context bar's launch files (by size);
   - the Usage page's apps (most tokens first) and an app's token types (In/Out/Write/Read, most in the period first).
 - Some series keep a fixed slot, because the color names the thing everywhere:
-  - levels System, Local, Project, User: slots 1–4, as on the level chips (the user may override them), except on the Dashboard, which ranks them;
-  - the limit pace chart: the week in slot 1, the 5-hour window in slot 2, in both views;
+  - levels System, Local, Project, User: no color of their own (level colors were removed 2026-12-16); the Dashboard ranks them like any breakdown;
+  - the limit pace chart: your use in slot 1, the weekly pace in the success mark, the 5-hour window in slot 2, in both views;
   - log-graph sub-agent n: slot n (`W.AgentKey`);
   - models compared: their slot in the comparison (1–4).
-- More than 8 series: the rest are "Other" in muted gray (`W.ChartKey` past 8, an unknown category, sub-agent 9 and up). Never a new hue.
+- The value chart's providers take slots by number of models; past the last slot (`W.ChartSlots`) they are one "Other".
+- More series than slots: the rest are "Other" in muted gray (`W.ChartKey` past `W.ChartSlots`, an unknown category, a sub-agent past the last slot). With "Other in gray" the slots are the palette's eight; a generator mode (the default is phase-shifted loop) makes as many as a chart needs (`W.ChartSlots` is then unlimited), so nothing is "Other" but an unknown category.
 - Color is never the only cue: each chart has a legend, labels, markers or dashes.
 - Text always uses the text tokens, never a series color. Light slot 5 is only 3.1:1 on the card.
 - What `dataviz`'s palette validator says about it: neighbours stay ≥ 19 ΔE apart for normal vision. For color-blind readers the closest pairs are light 2/3 (6.6, protan) and dark 7/8 (7.6, deutan), so legends and labels matter there. The validator's own bands also flag light slot 6 (chroma .095) and dark slots for their lightness.
 
 **Limit pace chart** (`PaceChart`, `LimitsView.Pace`): a Weekly / 5-hour switch (`W.Segmented`, at the left of the legend's line through `W.LegendRow`, remembered per app for the run; every window with a known length, biggest first, when there are more) zooms the chart to the current 5-hour window on its own scale (100 % = its quota; times without the day), with the weekly pace put on that scale (up to the week's reset; a muted note at the bottom right or top left when it is off the scale); the cards stay weekly. Both views have the same legend, in this order: Now, the use (Weekly use / 5-hour use), Weekly pace, 5-hour pace, Forecast. Faint dotted lines at each midnight (each hour in the 5-hour view), from 0 up to the 100 % line. No reset lines (the right end is the reset), except in the 5-hour view when the 5-hour window ends after the week resets: a dashed vertical "Weekly reset" line (`ResetDash`) from 0 up to the 100 % line, never above it. In the weekly view the 5-hour pace starts one window before its band and runs on until it reaches 100 % of the week (full windows nonstop), clipped at the end. Three stat cards (label, figure in `Title` size, one line with a mark: success dot, info icon or warning icon) on the hover tint, a legend that draws each line's style, then the chart (680 × 300 proportions, 240 to 360 tall).
-- The same colors in both views: your use, "Now" and the forecast and the weekly pace in chart slot 1 (`UseKey`, `WeekKey`); the 5-hour pace and its band in slot 2 (`FiveKey`). The line says what: use solid, pace dashed and thin (`PaceDash`, 1 px), forecast dotted. The "Limit" point in the warning mark; "Reset" at the end of the even pace line (100 % at the right end): above it, under the 5-hour name, or under the line when the "Limit" time is there.
+- The same colors in both views: your use, "Now" and the forecast in chart slot 1 (`UseKey`); the weekly pace in the success mark (`WeekKey`), so it never reads as the forecast; the 5-hour pace and its band in slot 2 (`FiveKey`). The line says what: use solid, pace dashed and thin (`PaceDash`, 1 px), forecast dotted. The "Limit" point in the warning mark; "Reset" at the end of the even pace line (100 % at the right end): above it, under the 5-hour name, or under the line when the "Limit" time is there.
 - A card's success dot sits in a box as tall as an icon, so it lines up with the first line of text.
 - Every series also has a legend or a label, so color is never the only cue.
 

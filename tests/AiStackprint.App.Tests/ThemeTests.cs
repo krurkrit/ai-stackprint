@@ -78,7 +78,7 @@ public class ThemeTests
     {
         var card = Theme.Status(dark).Background.ToUInt32();
         var palette = dark ? Theme.DarkChart : Theme.LightChart;
-        Assert.Equal(W.ChartSlots, palette.Length);
+        Assert.Equal(8, palette.Length);
         Assert.Equal(palette.Length, palette.Select(p => p.Hex).Distinct().Count());
         foreach (var p in palette)
         {
@@ -104,11 +104,70 @@ public class ThemeTests
         Assert.Equal(Get(W.ChartKey(1)), Get(W.ChartIn));
         Assert.Equal(Get(W.ChartKey(4)), Get(W.ChartRead));
         Assert.All(Theme.Categories.Select((c, i) => (c, i)), t => Assert.Equal(Get(W.ChartKey(t.i + 1)), Get(W.CategoryKey(t.c))));
-        Assert.All(Theme.LevelNames.Select((l, i) => (l, i)), t => Assert.Equal(Get(W.ChartKey(t.i + 1)), Get(W.LevelKey(t.l))));
         Assert.Equal(W.Muted, W.ChartKey(W.ChartSlots + 1));
         Assert.Equal(W.Muted, W.CategoryKey("something new"));
         Assert.Equal((W.Muted, W.ChartKey(3)), (W.AgentKey(0), W.AgentKey(3)));
         Theme.Appearance(Application.Current!, SettingsStore.Defaults());
+    }
+
+    [AvaloniaFact]
+    public void The_users_card_area_text_and_link_colors_replace_the_themes_own()
+    {
+        var settings = SettingsStore.Defaults();
+        settings.Dark.Card = "#101820";
+        settings.Dark.Main = "#202830";
+        settings.Dark.Text = "#F0E0C0";
+        settings.Dark.Link = "#80C0FF";
+        settings.Light.Muted = "not a color";
+        static Avalonia.Media.Color? Get(string key, ThemeVariant v) => Application.Current!.TryGetResource(key, v, out var r) ? (r as Avalonia.Media.ISolidColorBrush)?.Color : null;
+        try
+        {
+            Theme.Appearance(Application.Current!, settings);
+            var dark = ThemeVariant.Dark;
+            Assert.Equal(Avalonia.Media.Color.Parse("#101820"), Get(W.Surface, dark));
+            Assert.Equal(Avalonia.Media.Color.Parse("#101820"), Get(W.Background, dark));
+            Assert.Equal(Avalonia.Media.Color.Parse("#202830"), Get(W.MainKey, dark));
+            Assert.Equal(Avalonia.Media.Color.Parse("#F0E0C0"), Get(W.Text, dark));
+            Assert.Equal(Avalonia.Media.Color.Parse("#80C0FF"), Get(W.Link, dark));
+            Assert.Equal(Get(W.Surface, dark), Get("TextControlBackground", dark));   // inputs follow the card
+            Assert.Equal(Theme.Base(false).Muted, Get(W.Muted, ThemeVariant.Light));   // not a color: the theme's own
+            Assert.Equal(Theme.Base(true).Side, Get(W.SideKey, dark));   // not set: the theme's own
+        }
+        finally
+        {
+            Theme.Appearance(Application.Current!, SettingsStore.Defaults());
+        }
+    }
+
+    /// <summary>The user's palette fills the first slots; a generator mode makes as many more as charts ask for, and "gray" leaves them "Other".</summary>
+    [AvaloniaFact]
+    public void A_users_palette_and_generated_colors_fill_the_chart_slots()
+    {
+        var settings = SettingsStore.Defaults();
+        settings.Theme = "Light";
+        settings.Light.Chart = ["#112233", "#445566", "not a color"];
+        settings.ChartColors.Mode = Models.ChartColors.Gray;
+        static Avalonia.Media.Color? Get(string key) => Application.Current!.TryGetResource(key, ThemeVariant.Light, out var v) ? (v as Avalonia.Media.ISolidColorBrush)?.Color : null;
+        try
+        {
+            Theme.Appearance(Application.Current!, settings);
+            Assert.Equal(8, W.ChartSlots);   // the dark theme keeps its built-in eight
+            Assert.Equal(Avalonia.Media.Color.Parse("#445566"), Get(W.ChartKey(2)));
+            Assert.Equal(Avalonia.Media.Color.Parse(Theme.LightChart[2].Hex), Get(W.ChartKey(3)));   // padded to the dark theme's eight: never gray in one theme only
+
+            settings.ChartColors.Mode = Models.ChartColors.GoldenAngle;
+            Theme.Appearance(Application.Current!, settings);
+            Assert.Equal(int.MaxValue, W.ChartSlots);   // no last slot: a chart gets as many as it asks for, each by formula
+            var golden = PaletteGenerator.Generate(0xFF112233, 61, settings.ChartColors);
+            Assert.Equal(Avalonia.Media.Color.FromUInt32(golden[2]), Get(W.ChartKey(3)));   // slot k is color k−1 of the run from slot 1
+            Assert.Equal(Avalonia.Media.Color.FromUInt32(golden[59]), Get(W.ChartKey(60)));   // made when asked for, in both themes
+            Assert.NotNull(Application.Current!.TryGetResource(W.ChartKey(60), ThemeVariant.Dark, out var dark) ? dark : null);
+            Assert.Equal(Avalonia.Media.Color.FromUInt32(golden[2]), Theme.NextColor(false, settings));   // + offers the color slot 3 gets now
+        }
+        finally
+        {
+            Theme.Appearance(Application.Current!, SettingsStore.Defaults());
+        }
     }
 
     [AvaloniaTheory]

@@ -124,8 +124,6 @@ internal static partial class W
             VerticalAlignment = VerticalAlignment.Center
         }.Themed(Border.BorderBrushProperty, key);
 
-    public static Control LevelDot(string level) => level == "Local" ? Ring(LevelKey(level)) : Dot(LevelKey(level));
-
     /// <summary>Success status as green text: no pill, no border.</summary>
     public static Control Status(string s) =>
         Txt(s, TextSize.Caption, true, SuccessText).With(t =>
@@ -158,8 +156,9 @@ internal static partial class W
     public static Control Level(string level, string? text = null, string? appWord = null)
     {
         // One TextBlock: it gets the column width and trims instead of overlapping the next column
-        var t = (LevelDots ? WithDot(LevelDot(level), text ?? level, TextSize.Small) : Txt(text ?? level, TextSize.Small).With(x => x.TextWrapping = TextWrapping.NoWrap)).With(x =>
+        var t = Txt(text ?? level, TextSize.Small).With(x =>
         {
+            x.TextWrapping = TextWrapping.NoWrap;
             x.TextTrimming = TextTrimming.CharacterEllipsis;
             x.VerticalAlignment = VerticalAlignment.Center;
         });
@@ -170,7 +169,7 @@ internal static partial class W
 
     public static Control Chip(string s, string? dotKey = null)
     {
-        Control body = dotKey == null || (!LevelDots && dotKey.StartsWith("Ap.Level.")) ? Txt(s, TextSize.Caption, true) : WithDot(dotKey.StartsWith("Ap.Level.") ? LevelDot(dotKey[9..]) : Dot(dotKey), s, TextSize.Caption, true);
+        Control body = dotKey == null ? Txt(s, TextSize.Caption, true) : WithDot(Dot(dotKey), s, TextSize.Caption, true);
         return new Border
         {
             CornerRadius = new CornerRadius(Radius.Pill),
@@ -243,9 +242,6 @@ internal static partial class W
         DockPanel.SetDock(icon, Dock.Left);
         return new DockPanel { Children = { icon, text } };
     }
-
-    /// <summary>Level dots are shown only where the design asks for them (dashboard bars, legend, Levels help).</summary>
-    public static bool LevelDots { get; set; }
 
     public static readonly Cursor Hand = new(StandardCursorType.Hand);
 }

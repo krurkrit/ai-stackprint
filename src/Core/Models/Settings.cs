@@ -57,6 +57,8 @@ public class Settings
     public bool BenchmarksEnabled { get; set; }
     public ThemeColors Light { get; set; } = new();
     public ThemeColors Dark { get; set; } = new();
+    /// <summary>How charts get colors past the palette (<see cref="Services.PaletteGenerator"/>).</summary>
+    public ChartColors ChartColors { get; set; } = new();
 
     /// <summary>Keys of a newer version (or ones this version dropped): read and written back unchanged.</summary>
     [System.Text.Json.Serialization.JsonExtensionData]

@@ -3,7 +3,9 @@
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -68,6 +70,18 @@ internal static partial class Theme
         styles.Add(new Style(x => x.OfType<RadioButton>().Class(":checked").Template().OfType<Avalonia.Controls.Shapes.Ellipse>().Name("CheckGlyph"))
         {
             Setters = { new Setter(Layoutable.WidthProperty, Sizes.RadioDot), new Setter(Layoutable.HeightProperty, Sizes.RadioDot), new Setter(Visual.OpacityProperty, .9) }
+        });
+        // A color swatch (W.KeepFill) keeps its own fill and border under the pointer and when pressed: a hover fill would hide the color it shows.
+        // A style on the class, not resources on the swatch: those would reach the buttons in its pop-up too (their hover would turn the swatch's color)
+        styles.Add(new Style(x => Selectors.Or(
+            x.Is<Button>().Class(W.KeepFillClass).Class(":pointerover").Template().OfType<ContentPresenter>().Name("PART_ContentPresenter"),
+            x.Is<Button>().Class(W.KeepFillClass).Class(":pressed").Template().OfType<ContentPresenter>().Name("PART_ContentPresenter")))
+        {
+            Setters =
+            {
+                new Setter(ContentPresenter.BackgroundProperty, new TemplateBinding(TemplatedControl.BackgroundProperty)),
+                new Setter(ContentPresenter.BorderBrushProperty, new TemplateBinding(TemplatedControl.BorderBrushProperty))
+            }
         });
         // Fluent UI 2: everything that is clicked shows the hand, like the app's clickable rows and cards (check boxes, radio buttons
         // and switches are toggle buttons); a disabled one keeps the arrow, and so do the window buttons (MainWindow.TitleBtn), as the system's own do

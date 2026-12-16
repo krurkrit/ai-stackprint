@@ -60,6 +60,11 @@ public static class SettingsStore
             mine.Remove(k);
         }
 
+        foreach (var theme in new[] { "light", "dark" })
+        {
+            (mine[theme] as JsonObject)?.Remove("levels");   // level colors: never shown, dropped 2026-12-16
+        }
+
         var legacy = new JsonObject();
         foreach (var k in _stateKeys)
         {

@@ -74,7 +74,9 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `ModelCompare` (the six size and price axes of the Models radar: a percent from the worst to the best of all models, log scale, 100 % on a price only for free) + `ModelValue` (Models › Value: blended price, the least-squares line through score against log price, each model's gap from it) + `BenchmarkStore` (`cache/benchmarks.json`; which rows are a catalog model run at several efforts) + `BenchmarkCompare` (the Benchmarks radar axes) + `BenchmarkUpdate` (Artificial Analysis download with your key; see Rules in AGENTS.md)
   - `ModelDataUpdate` (downloads `default/models.json` from api.github.com into `cache/models.json`, valid copies only)
   - `ModelRetirement` (config files that pin a retiring model)
+  - `ColorCode` (reads a pasted or typed color code: #RGB, #RRGGBB, rgb(…), oklch(…))
   - `Oklch` (OKLCH colors; checks the chart palette in `Theme`)
+  - `PaletteGenerator` (chart colors past the palette by formula in OKLCH, anchored on the palette's first color, as many as asked for, rounds splitting the gaps; its settings: `ChartColors`)
   - `PathUtil` (the home folder, replaceable in tests: see `docs/testing.md`)
   - `PerfLog` (perf.log rows of the `--perf` run and the report comparing the last two runs)
   - `PluginContents` (a plugin's commands and agents as rows of that plugin: default folders plus the paths its manifest names)
@@ -118,13 +120,15 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `AppActions`
   - `AppCategories` (the kinds of app in one order, for the Category help and the Add an app dialog)
   - `AppDetailView` (`.Usage`: Usage › app, only limits and usage; `.Configs`: the app page's Instructions & settings with search, Level and Project filters; + `UsageCard`, `LimitsView` (`.Consent`: reset times, consent dialog, settings; `.Pace`: the weekly pace on Usage › app; `.Resets`: the Limit resets card under Plan & limits), `PaceChart` (the pace chart: use, even pace, 5-hour pace, forecast; `.Short`: the weekly view's 5-hour band and line; `.Weekly`: the 5-hour view's weekly pace and "Weekly reset" line; `.Hover`: the box under the pointer), `ResetChart` (the limit resets chart: the weekly scale, longer to the right, scrolled sideways; use, weekly pace per week, a line with date and time at each expiry, a pace to each expiry with 2+ resets), `UseLine` (the smooth use line both charts draw))
-  - `AppearanceSection`
+  - `AppearanceSection` (tabs General and Colors, the tab kept in `UiState.AppearanceTab`)
   - `AppHost` (the running app: settings, projects, live limits, the main window made when first opened, tray, widget; `.Alerts`: alerts after each reading, pause; `AppLifetime`: `IAppLifetime` wraps Avalonia's lifetime, so tests can fake it)
   - `AppsView` (`.Filters`: its fields on the filter tool bar: Status and Category, Group by Category and Status)
   - `BenchmarksSection` (Settings › Benchmarks: switch, API key, Refresh now)
   - `Busy` (the loading icon; `Busy.Into` fades the result in)
+  - `ChartPaletteSettings` (Appearance › Colors › Chart colors: each theme's palette, change, remove, add; the next generated colors, copy or add one; the hue wheels; `.Generator`: the mode and its own values; `.Codes`: the paste box above each picker, a slot's codes with copy buttons)
   - `CodeView` (the only AvaloniaEdit user; `.Flash`: the fading tint; `.Mark`: a tint that stays, from an offset to the end; `.Scroll`: lines and scrolling)
-  - `ColorSettings`
+  - `ColorSettings` (Appearance › Colors: card, main, side, top, text, muted, border, link, accent, hover and selection colors per theme; `Help`: the ⓘ; `.Editor`: one color's hex box, picker, opacity, reset and contrast note)
+  - `ThemeColumns` (the Light and Dark columns of Appearance › Colors, each drawn in its own theme on its card color: `ThemeVariantScope`)
   - `CommandPalette` (Ctrl+K)
   - `ConfigPanel`
   - `ContextSection.View` (By app / By file tabs and the App filter menu)
@@ -155,6 +159,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `HoldsCell` (a config file's "Holds" cell; servers and hooks link to their page)
   - `HookFlow` + `HookFlow.Parts` (the Event dialog: the hook events of one app as a lifecycle diagram, an app picker, a "yours" label on events the user has hooks for) and `HookFlows` (the data: each app's events, from its own docs)
   - `HooksView` (Hooks page)
+  - `HueWheel` (the OKLCH hue wheel of Chart colors: the ring of hues, a numbered dot per slot, each a button for its codes)
   - `PermissionsView` (Permissions page)
   - `Icons`
   - `InfoFlyout` (an ⓘ pop-up's content)
@@ -227,7 +232,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `SourceCell` ("from plugin X" link above a file path, for servers and hooks)
   - `StepContext` (one open file: its bookmarks and the links from a step)
   - `Table` (`.Build`: building the table; `Scrollable` keeps a table as wide as its scroll viewer, so star columns do not push the last ones off the card)
-  - `Theme` (colors + fonts; `.Keys`: the color keys and Fluent palette; `.Inputs`: one height for text boxes, drop-downs, check boxes and radios, text gaps from the font's line height)
+  - `Theme` (colors + fonts; `.Mine`: the user's area, text, border and link colors over the theme's own, and Fluent's palette from them; `.Chart`: the built-in chart palettes, each theme's palette and the chart slots made from them, `SlotKey` making more on demand; `.Keys`: the color keys and Fluent palette; `.Inputs`: one height for text boxes, drop-downs, check boxes and radios, text gaps from the font's line height)
   - `Toast`
   - `Tokens` (sizes, spacing, radii, type, motion durations: see `docs/design-system.md`)
   - `TransferSection` (Settings › Export and import)
@@ -463,8 +468,8 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
 Settings › Appearance: font family (installed fonts), base size 12–18, body and emphasis weight (one list, 300–700), log & code font and size (typed number, 10–18, default 14; search results in the log viewer use the same size), log line numbers, and accent / hover / selection colors for each theme (hex or swatches; a hint shows when contrast drops below 7.1:1). `Theme.Appearance` applies them; the UI is rebuilt so sizes take effect.
 
 ## Theming
-- Colors: tokens in `Theme` (cards light `#F8F9FA` / dark `#262626`, blue / orange accent; the rest worked out from them for 7.1:1 text: see Color in `docs/design-system.md`). `Theme` sets both `W` resource keys and the Fluent palette so built-in controls match. Status colors have a text key (7.1:1) and a mark key (3:1); charts use the 8-color chart palette (`Theme.LightChart` / `DarkChart`, keys `W.ChartKey(1..8)`; past 8 series "Other" in gray).
-- Level colors: chart slots 1–4 by default (System, Local, Project, User), overridable per theme. Order everywhere: System → Local → Project → User; ⓘ next to level filters explains each.
+- Colors: tokens in `Theme` (cards light `#F8F9FA` / dark `#262626`, blue / orange accent; the rest worked out from them for 7.1:1 text: see Color in `docs/design-system.md`). `Theme` sets both `W` resource keys and the Fluent palette so built-in controls match. Status colors have a text key (7.1:1) and a mark key (3:1); charts use the 8-color chart palette (`Theme.LightChart` / `DarkChart`, keys `W.ChartKey(1..8)`; past the palette series are "Other" in gray, or with a generator mode get generated colors, as many as needed).
+- Levels have no color of their own (level colors were removed 2026-12-16: nothing showed them). Order everywhere: System → Local → Project → User; ⓘ next to level filters explains each.
 - Status: the "Installed" status is plain green text, no pill and no border.
 - Font: Inter, Noto Sans, platform default. Monospace: JetBrains Mono, Cascadia Mono, Consolas.
 - Theme: System (default, follows the OS), Light or Dark; saved in `settings.json`.

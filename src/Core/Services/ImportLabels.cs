@@ -16,6 +16,7 @@ public static class ImportLabels
         ["hiddenApps"] = "Hidden apps",
         ["light"] = "Light theme colors",
         ["dark"] = "Dark theme colors",
+        ["chartColors"] = "Generated chart colors",
         ["fadeSeconds"] = "New log lines (seconds)",
         ["virtualListRows"] = "Rows built in long lists",
         ["limitsEnabled"] = "Live limits",

@@ -2,6 +2,7 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 using AiStackprint.Models;
+using AiStackprint.Services;
 using AiStackprint.Ui;
 
 using Avalonia;
@@ -52,8 +53,18 @@ public sealed class PageHeadTests
     {
         Assert.Equal([W.ChartKey(2), W.ChartKey(1), W.ChartKey(3)], W.RankKeys([5, 40, 2]));
         Assert.Equal([W.ChartKey(1), W.ChartKey(2)], W.RankKeys([7, 7]));   // a tie keeps its order
-        var many = W.RankKeys([.. Enumerable.Range(0, 10).Select(i => (double)(10 - i))]);
-        Assert.Equal(W.ChartSlots, many.Count(k => k != W.Muted));   // past the last color: "Other"
-        Assert.Equal(W.Muted, many[^1]);
+        var gray = SettingsStore.Defaults();
+        gray.ChartColors.Mode = Models.ChartColors.Gray;   // with "Other in gray", past the palette's eight
+        Theme.Appearance(Application.Current!, gray);
+        try
+        {
+            var many = W.RankKeys([.. Enumerable.Range(0, 10).Select(i => (double)(10 - i))]);
+            Assert.Equal(8, many.Count(k => k != W.Muted));   // past the last color: "Other"
+            Assert.Equal(W.Muted, many[^1]);
+        }
+        finally
+        {
+            Theme.Appearance(Application.Current!, SettingsStore.Defaults());
+        }
     }
 }
