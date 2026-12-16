@@ -107,8 +107,9 @@ public static class WidgetRows
     /// <summary>"5-hour" stays as the provider names it; "Weekly" reads "weekly" inside a sentence.</summary>
     public static string Lower(string window) => window.Length > 0 && char.IsUpper(window[0]) ? char.ToLowerInvariant(window[0]) + window[1..] : window;
 
-    /// <summary>To the nearest minute: a reset at 16:59:59 reads 17:00.</summary>
-    public static string Time(DateTime t) => t.AddSeconds(30).ToString("HH:mm", _en);
+    /// <summary>The minute, seconds cut as on the app pages: 20:10:50 reads 20:10, never a minute that has not begun.</summary>
+    public static string Time(DateTime t) => t.ToString("HH:mm", _en);
 
-    public static string Day(DateTime t) => t.AddSeconds(30).ToString("ddd HH:mm", _en);
+    /// <summary>Day and minute, seconds cut (see <see cref="Time"/>).</summary>
+    public static string Day(DateTime t) => t.ToString("ddd HH:mm", _en);
 }

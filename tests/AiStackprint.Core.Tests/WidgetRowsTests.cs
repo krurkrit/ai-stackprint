@@ -43,6 +43,15 @@ public class WidgetRowsTests
     }
 
     [Fact]
+    public void Times_cut_the_seconds_as_the_app_pages_do()
+    {
+        var t = new DateTime(2026, 11, 12, 20, 10, 50, DateTimeKind.Local);   // a Thursday
+        Assert.Equal("20:10", WidgetRows.Time(t));
+        Assert.Equal("Thu 20:10", WidgetRows.Day(t));
+        Assert.Equal("16:59", WidgetRows.Time(new DateTime(2026, 11, 12, 16, 59, 59, DateTimeKind.Local)));
+    }
+
+    [Fact]
     public void The_long_window_says_when_it_runs_out_how_much_is_left_or_that_it_lasts()
     {
         var reset = new DateTime(2026, 11, 17, 22, 0, 0, DateTimeKind.Local);   // a Tuesday; the window started Tue 10 November 22:00
