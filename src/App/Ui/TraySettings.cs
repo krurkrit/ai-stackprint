@@ -21,7 +21,7 @@ internal static class TraySettings
     /// <summary>The widget's app and window switches show this many lines, then scroll.</summary>
     public const int WidgetLines = 10;
 
-    /// <summary>Keep running in the tray, and under it Start at login (greyed out while the tray is off).</summary>
+    /// <summary>Keep running in the tray, and under it, aligned with it, Start at login (greyed out while the tray is off: it needs the tray).</summary>
     public static Control Tray(Settings st, Action changed)
     {
         var host = new ContentControl();
@@ -42,9 +42,6 @@ internal static class TraySettings
                 changed();
                 Dim(login, on);
             }).With(Compact);
-            // Start at login's switch sits under the tray switch's label: it depends on it (a fixed indent missed the label by a few pixels)
-            var parent = ((Panel)tray).Children.OfType<ToggleSwitch>().First();
-            parent.SizeChanged += (_, e) => login.Margin = new Thickness(e.NewSize.Width + parent.Margin.Right, 0, 0, 0);
             sp.Children.Add(tray);
             sp.Children.Add(login);
 

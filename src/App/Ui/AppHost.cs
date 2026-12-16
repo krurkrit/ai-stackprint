@@ -104,6 +104,10 @@ internal sealed partial class AppHost
         {
             _tray.Dispose();
             _tray = null;
+            if (!Quitting && (_main == null || _main.InTray))
+            {
+                Open(null);   // with no tray icon left, the window is the only way back to the app and to quit it
+            }
         }
 
         var login = TrayOn && s.StartAtLogin;

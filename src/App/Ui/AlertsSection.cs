@@ -53,7 +53,7 @@ internal static class AlertsSection
 
         add = Btn("Add rule", () => _ = Edit(x, null, Fill), true, "add");
         Fill();
-        var rulesCard = Section("flow", "Rules", new StackPanel
+        var rulesCard = Section("alert_rules", "Rules", new StackPanel
         {
             Spacing = Space.L,
             Children =

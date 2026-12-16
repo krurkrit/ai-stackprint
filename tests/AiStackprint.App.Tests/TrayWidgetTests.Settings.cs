@@ -36,6 +36,10 @@ public sealed partial class TrayWidgetTests
         Dispatcher();
         Assert.False(h.S.Settings.TrayEnabled);
         Assert.False(Sw(w, "Start at login").IsEffectivelyEnabled);   // still there, greyed out
+        Assert.Equal(Avalonia.VisualExtensions.TranslatePoint(Sw(w, "Keep running in the tray"), default, w)!.Value.X, Avalonia.VisualExtensions.TranslatePoint(Sw(w, "Start at login"), default, w)!.Value.X);   // aligned
+        Assert.Null(h.Tray);
+        Assert.True(h.Main is { InTray: false, IsVisible: true });   // no tray icon left: the window shows, so the app can be quit
+        Assert.Equal(ShutdownMode.OnMainWindowClose, _life.ShutdownMode);
         w.Close();
         h.Quit();
     }

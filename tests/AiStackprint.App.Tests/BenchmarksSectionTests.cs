@@ -42,7 +42,7 @@ public sealed class BenchmarksSectionTests
     }
 
     [AvaloniaFact]
-    public void With_a_key_the_card_never_shows_it_and_offers_Remove_key()
+    public void With_a_key_the_card_shows_only_its_last_four_characters_and_offers_Remove_key()
     {
         var w = Open(new UiState
         {
@@ -51,11 +51,18 @@ public sealed class BenchmarksSectionTests
             BenchmarkResult = "742 models saved."
         }, true);
         var texts = Ui.Texts(w);
-        Assert.Contains("A key is saved.", texts);
-        Assert.DoesNotContain(texts, t => t.Contains("aa_secret-value"));
+        Assert.Contains("Key saved: ••••alue", texts);
+        Assert.DoesNotContain(texts, t => t.Contains("secret"));
         Assert.DoesNotContain(w.GetVisualDescendants().OfType<TextBox>(), b => (b.Text ?? "").Contains("aa_secret-value"));
         Assert.Contains(w.GetVisualDescendants().OfType<Button>(), b => Ui.Texts(b).Contains("Remove key"));
         Assert.Contains(texts, t => t.StartsWith("Last download", StringComparison.Ordinal) && t.EndsWith("742 models saved.", StringComparison.Ordinal));
         Assert.Equal('•', w.GetVisualDescendants().OfType<TextBox>().Single().PasswordChar);
     }
+
+    [Theory]
+    [InlineData("aa_BwRJk29XqL3f9a", "••••3f9a")]
+    [InlineData("  aa_BwRJk29XqL3f9a\n", "••••3f9a")]   // as pasted
+    [InlineData("short-key01", "••••")]   // under 12: only dots, so no more than a third ever shows
+    public void A_saved_key_shows_as_its_last_four_characters(string key, string shown) =>
+        Assert.Equal(shown, BenchmarksSection.Masked(key));
 }

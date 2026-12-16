@@ -71,7 +71,7 @@ internal static class BenchmarksSection
         };
         var result = new ContentControl();
         var save = Btn("Save key", () => SaveKey(x, key.Text), false, "save");
-        var keyRow = saved ? Row(key, save, Btn("Remove key", () => RemoveKey(x), false, "delete")) : Row(key, save);
+        var keyRow = saved ? Row(key, save, DangerBtn("Remove key", () => _ = RemoveKey(x), "delete")) : Row(key, save);
 
         var last = x.S.State.BenchmarkCheckedUtc is { } at ? $"Last download {at.ToLocalTime():yyyy-MM-dd HH:mm}: {x.S.State.BenchmarkResult}" : "Not downloaded yet.";
         return Section("trophy", "Benchmarks", new StackPanel
@@ -80,11 +80,11 @@ internal static class BenchmarksSection
             Children =
             {
                 Txt($"Compares models on the Models page, using Artificial Analysis ({BenchmarkUpdate.Host}). Needs a free key. Off until you add one. " +
-                "Downloads once a day at most and sends only the key, only to that host. The key stays on this computer and is never shown, logged or exported.", TextSize.Small, false, Muted),
+                "Downloads once a day at most and sends only the key, only to that host. The key stays on this computer and is never logged or exported; only its last 4 characters are shown.", TextSize.Small, false, Muted),
                 Row(Btn("Artificial Analysis", () => Open(x, BenchmarkUpdate.Site + "/data-api"), false, "open"), Txt("Get a free key from your account there.", TextSize.Small, false, Muted)),
                 on,
                 keyRow,
-                Txt(saved ? "A key is saved." : "No key saved.", TextSize.Small, false, Muted),
+                Txt(saved ? $"Key saved: {Masked(x.S.State.BenchmarkKey!)}" : "No key saved.", TextSize.Small, false, Muted),
                 Row(Btn("Refresh now", async () =>
                 {
                     if (!Ready(x))
@@ -104,6 +104,17 @@ internal static class BenchmarksSection
         });
     }
 
+    /// <summary>
+    /// A saved key as it may be shown: its last 4 characters after dots (••••3f9a), so two keys can be told apart; a key under 12 characters
+    /// shows only dots, so no more than a third of it ever shows.
+    /// </summary>
+    internal static string Masked(string key)
+    {
+        const int Shown = 4, Shortest = 12;
+        key = key.Trim();
+        return key.Length < Shortest ? "••••" : "••••" + key[^Shown..];
+    }
+
     private static void SaveKey(Ctx x, string? text)
     {
         if (!string.IsNullOrWhiteSpace(text))
@@ -114,8 +125,15 @@ internal static class BenchmarksSection
         }
     }
 
-    private static void RemoveKey(Ctx x)
+    /// <summary>Asks first (the key cannot be shown again to copy it back), then forgets it.</summary>
+    private static async Task RemoveKey(Ctx x)
     {
+        if (!await Dialogs.Confirm(x.Owner, "Remove key",
+            "Remove the saved Artificial Analysis key? The Models page stops showing benchmark scores until you save a key again.", "Remove", danger: true))
+        {
+            return;
+        }
+
         x.S.State.BenchmarkKey = null;
         StateStore.Save(x.S.State);
         x.Refresh();

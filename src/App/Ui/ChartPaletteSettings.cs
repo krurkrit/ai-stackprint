@@ -14,7 +14,7 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// Appearance › Colors › Chart colors: the palette of each theme (click a color to change or remove it, + to add the next one), the next
-/// generated colors (click one to copy its code or add it to the palette), each theme's hue wheel, and how colors are generated
+/// generated colors (click one for its code or to add it to the palette), each theme's hue wheel, and how colors are generated
 /// (<see cref="Models.ChartColors"/>, the mode's own values only).
 /// </summary>
 internal static partial class ChartPaletteSettings
@@ -59,9 +59,9 @@ internal static partial class ChartPaletteSettings
     /// <summary>What each row is and does (the ⓘ beside the Chart colors title).</summary>
     public static Control Help() => HeaderHelp.Panel("Chart colors",
     [
-        ("Palette", "Series take these in order, slot 1 first. Click a color to change or remove it, or paste a code (#RRGGBB, oklch(…)) into the box on top; + adds the next one."),
-        ("Generated colors", $"What a chart gets past the palette, by the formula below, as many as it needs; the next {Shown} show. Click one to copy its code or add it to the palette."),
-        ("Hue wheel", "Each slot at its hue, 0° at the top. Slot 1, which the formula starts from, is ringed; later rounds sit further in. Click a dot to copy its code.")
+        ("Palette", "Series take these in order, slot 1 first. Click a color to change or remove it (the OKLCH tab changes lightness or chroma and keeps the hue), or paste a code (#RRGGBB, oklch(…)) into the box on top; + adds the next one. Beside the picker: the color before and now, and the generated colors and hue wheel as they would be with it."),
+        ("Generated colors", $"What a chart gets past the palette, by the formula below, as many as it needs; the next {Shown} show. Click one for its code and to add it to the palette."),
+        ("Hue wheel", "Each slot at its hue, 0° at the top. Slot 1, which the formula starts from, is ringed; later rounds sit further in. Click a dot for its code.")
     ]);
 
     private static ThemeColors Of(Settings st, bool dark) => dark ? st.Dark : st.Light;
@@ -80,17 +80,36 @@ internal static partial class ChartPaletteSettings
             var at = i;
             var view = Picker(colors[at]);
             var saved = false;   // the rebuilt page closes the picker: a color saved already is not saved again
-            var remove = Btn("Remove", () =>
+            Flyout? flyout = null;
+            Button? swatch = null;
+            async Task Remove()
             {
-                saved = true;
-                Save(st, dark, change, colors.Where((_, n) => n != at));
-            }, false, "delete").With(b => b.IsEnabled = colors.Count > 1);
+                if (TopLevel.GetTopLevel(swatch) is not Window owner)
+                {
+                    return;
+                }
+
+                saved = true;   // the pick is dropped: the dialog closes the picker
+                flyout!.Hide();
+                var theme = dark ? "dark" : "light";
+                if (await Dialogs.Confirm(owner, "Remove color", $"Remove slot {at + 1} ({Rgb(colors[at])}) from the {theme} theme's palette? The colors after it move up one slot.", "Remove", danger: true))
+                {
+                    Save(st, dark, change, colors.Where((_, n) => n != at));
+                    return;
+                }
+
+                saved = false;
+                view.Color = colors[at];   // kept as it was: the picker opens on it again
+            }
+
+            var remove = DangerBtn("Remove", () => _ = Remove(), "delete").With(b => b.IsEnabled = colors.Count > 1);
             var code = CodeBox(view, c =>
             {
                 saved = true;
                 Save(st, dark, change, colors.Select((old, n) => n == at ? c : old));
             });
-            var flyout = new Flyout { Content = new StackPanel { Spacing = Space.M, Children = { code, view, remove } } };
+            flyout = PickerFlyout(new StackPanel { Spacing = Space.M, Children = { code, view, remove } }, Preview(st, colors, at, colors[at], view));
+            PickerEscape.Add(flyout, view);   // Esc: back to the color it had, nothing saved
             flyout.Closed += (_, _) =>
             {
                 var picked = Color.FromRgb(view.Color.R, view.Color.G, view.Color.B);
@@ -99,7 +118,8 @@ internal static partial class ChartPaletteSettings
                     Save(st, dark, change, colors.Select((c, n) => n == at ? picked : c));
                 }
             };   // committed on close: each change rebuilds the page, which would close the picker
-            wrap.Children.Add(Swatch(colors[at], $"Slot {at + 1} · {Rgb(colors[at])}", flyout));
+            swatch = Swatch(colors[at], $"Slot {at + 1} · {Rgb(colors[at])}", flyout);
+            wrap.Children.Add(swatch);
         }
 
         var add = Picker(Theme.NextColor(dark, st));   // the color the next slot gets now (with "Other in gray", a golden-angle one)
@@ -115,27 +135,25 @@ internal static partial class ChartPaletteSettings
             HorizontalContentAlignment = HorizontalAlignment.Center,
             VerticalContentAlignment = VerticalAlignment.Center,
             CornerRadius = new CornerRadius(Radius.M),
-            Flyout = new Flyout
+            Flyout = PickerFlyout(new StackPanel
             {
-                Content = new StackPanel
+                Spacing = Space.M,
+                Children =
                 {
-                    Spacing = Space.M,
-                    Children =
-                    {
-                        CodeBox(add, c => Save(st, dark, change, [.. colors, c])), add,
-                        Btn("Add", () => Save(st, dark, change, [.. colors, Color.FromRgb(add.Color.R, add.Color.G, add.Color.B)]), true, "add")
-                    }
+                    CodeBox(add, c => Save(st, dark, change, [.. colors, c])), add,
+                    Btn("Add", () => Save(st, dark, change, [.. colors, Color.FromRgb(add.Color.R, add.Color.G, add.Color.B)]), true, "add")
                 }
-            }
+            }, Preview(st, colors, colors.Count, null, add))
         };
+        PickerEscape.Add((Flyout)plus.Flyout, add);
         ToolTip.SetTip(plus, "Add a color");
         wrap.Children.Add(plus);
         return wrap;
     }
 
     /// <summary>
-    /// The next <see cref="Shown"/> colors charts get after the palette in this theme as applied (<see cref="Theme.Chart"/>), each a button to copy
-    /// its code or add it to the palette; with "Other in gray", that note instead.
+    /// The next <see cref="Shown"/> colors charts get after the palette in this theme as applied (<see cref="Theme.Chart"/>), each a button for
+    /// its code and to add it to the palette; with "Other in gray", that note instead.
     /// </summary>
     private static Control Generated(Settings st, bool dark, Action<Action> change)
     {
@@ -150,9 +168,7 @@ internal static partial class ChartPaletteSettings
         for (var slot = count + 1; slot <= Math.Min(W.ChartSlots, count + Shown); slot++)
         {
             var c = Theme.Chart(dark, slot);
-            Button? swatch = null;
-            swatch = Swatch(c, $"Slot {slot} · {Rgb(c)}", new Flyout { Content = Details(slot, c, () => swatch, () => Save(st, dark, change, [.. palette, c]), count + 1) });
-            wrap.Children.Add(swatch);
+            wrap.Children.Add(Swatch(c, $"Slot {slot} · {Rgb(c)}", new Flyout { Content = Details(c, () => Save(st, dark, change, [.. palette, c]), count + 1) }));
         }
 
         return wrap;
@@ -165,8 +181,8 @@ internal static partial class ChartPaletteSettings
         var count = palette.Length;
         var shown = Math.Min(W.ChartSlots, count + Shown);   // as the row above: a shorter palette in gray mode shows only its padding
         var colors = Enumerable.Range(1, shown).Select(s => Theme.Chart(dark, s)).ToList();
-        // a dot opens its codes to copy, as a generated color does (one past the palette can be added to it too)
-        Control Dot(int i, Color c, Func<Control?> near) => Details(i + 1, c, near, i < count ? null : () => Save(st, dark, change, [.. palette, c]), count + 1);
+        // a dot opens the same pop-up as a generated color (one past the palette can be added to it)
+        Control Dot(int i, Color c) => Details(c, i < count ? null : () => Save(st, dark, change, [.. palette, c]), count + 1);
         return HueWheel.Build(colors, count, st.ChartColors, Dot).With(w => w.HorizontalAlignment = HorizontalAlignment.Center);   // in the middle of its theme's card
     }
 

@@ -125,7 +125,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `AppsView` (`.Filters`: its fields on the filter tool bar: Status and Category, Group by Category and Status)
   - `BenchmarksSection` (Settings › Benchmarks: switch, API key, Refresh now)
   - `Busy` (the loading icon; `Busy.Into` fades the result in)
-  - `ChartPaletteSettings` (Appearance › Colors › Chart colors: each theme's palette, change, remove, add; the next generated colors, copy or add one; the hue wheels; `.Generator`: the mode and its own values; `.Codes`: the paste box above each picker, a slot's codes with copy buttons)
+  - `ChartPaletteSettings` (Appearance › Colors › Chart colors: each theme's palette, change, remove, add; the next generated colors, their code or add one; the hue wheels; `.Generator`: the mode and its own values; `.Codes`: the paste box above each picker, a slot's pop-up: its color and hex code on one line, "Add to palette" under them; `.Preview`: beside a picker, the color before and now and the generated colors and hue wheel as they would be with it)
   - `CodeView` (the only AvaloniaEdit user; `.Flash`: the fading tint; `.Mark`: a tint that stays, from an offset to the end; `.Scroll`: lines and scrolling)
   - `ColorSettings` (Appearance › Colors: card, main, side, top, text, muted, border, link, accent, hover and selection colors per theme; `Help`: the ⓘ; `.Editor`: one color's hex box, picker, opacity, reset and contrast note)
   - `ThemeColumns` (the Light and Dark columns of Appearance › Colors, each drawn in its own theme on its card color: `ThemeVariantScope`)
@@ -159,7 +159,10 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `HoldsCell` (a config file's "Holds" cell; servers and hooks link to their page)
   - `HookFlow` + `HookFlow.Parts` (the Event dialog: the hook events of one app as a lifecycle diagram, an app picker, a "yours" label on events the user has hooks for) and `HookFlows` (the data: each app's events, from its own docs)
   - `HooksView` (Hooks page)
-  - `HueWheel` (the OKLCH hue wheel of Chart colors: the ring of hues, a numbered dot per slot, each a button for its codes)
+  - `HueWheel` (the OKLCH hue wheel of Chart colors: the ring of hues, a numbered dot per slot, each a button for its codes, or only shown in a picker's preview with the picked slot ringed)
+  - `OklchTab` (an OKLCH tab added to a color picker after its own: L, C and H sliders and boxes, what a screen cannot show striped; `.Track`: a slider, its colors drawn only when shown)
+  - `PickerEscape` (Esc in a color picker's pop-up: closes it and puts the color back, so nothing is saved)
+
   - `PermissionsView` (Permissions page)
   - `Icons`
   - `InfoFlyout` (an ⓘ pop-up's content)
@@ -475,7 +478,7 @@ Settings › Appearance: font family (installed fonts), base size 12–18, body 
 - Theme: System (default, follows the OS), Light or Dark; saved in `settings.json`.
 
 ## Icons
-- `src/App/Assets/icons.json`: UI icons (Fluent UI System Icons, 24 regular; `prompt`, `server`, `delete` and `tray` are our own, drawn in that style: 24 px grid, 1.5 px line). `src/App/Assets/logos.json`: app logos (LobeHub Icons, Simple Icons). Both embedded.
+- `src/App/Assets/icons.json`: UI icons (Fluent UI System Icons, 24 regular; `prompt`, `server`, `delete`, `tray` and `alert_rules` (a bullet list with Fluent's 12 px filled bell, for Settings › Alerts › Rules) are our own, drawn in that style: 24 px grid, 1.5 px line). `src/App/Assets/logos.json`: app logos (LobeHub Icons, Simple Icons). Both embedded.
 - Format: `{ "name": [ { "d": "<path data>", "o": <opacity, optional> } ] }` on a 24x24 grid; a leading `F1 ` means nonzero fill.
 - `W.Icon(name)` and `W.AppLogo(logo, category)` render them in the inherited text color, so they follow the theme. Monochrome by design (no brand hex).
 - App icon: an orange cat head whose face is the white stack of layers. `src/App/Assets/app-icon.svg` is the source (clear down to 16 px, so one drawing for every size); `app-icon.ico` (16 to 256 px, rendered from it) is the exe, window and Windows installer icon; `build/pack.ps1` makes the Linux and macOS icons from the SVG.

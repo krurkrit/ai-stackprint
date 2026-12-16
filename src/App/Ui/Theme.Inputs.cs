@@ -98,6 +98,11 @@ internal static partial class Theme
         {
             Setters = { new Setter(TemplatedControl.PaddingProperty, new Thickness(Space.XS)) }
         });
+        // A chart palette color's pop-up: its picker and, beside it, the preview, wider than Fluent's pop-up limit
+        styles.Add(new Style(x => x.OfType<FlyoutPresenter>().Class(ChartPaletteSettings.PickerPresenter))
+        {
+            Setters = { new Setter(Layoutable.MaxWidthProperty, double.PositiveInfinity) }
+        });
         // An ⓘ pop-up: only its dialog card shows (with room for the card's shadow), not the presenter's own fill, border and padding
         styles.Add(new Style(x => x.OfType<FlyoutPresenter>().Class(InfoFlyout.PresenterClass))
         {

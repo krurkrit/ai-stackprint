@@ -98,6 +98,15 @@ public sealed class SettingsFlowsTests : IDisposable
         Assert.Contains(Ui.Texts(w), t => t.Contains("does not accept this key", StringComparison.Ordinal));
         Assert.DoesNotContain(Ui.Texts(w), t => t.Contains("secret-key", StringComparison.Ordinal));   // a saved key is never shown again
         Press(w, "Remove key");
+        var ask = Assert.Single(w.OwnedWindows);   // asks first, Remove in the danger color
+        Assert.Contains(Ui.Texts(ask), t => t.StartsWith("Remove the saved Artificial Analysis key?", StringComparison.Ordinal));
+        Ui.Click(Ui.Button(ask, "Cancel"));
+        Settle(w);
+        Assert.Contains(w.GetVisualDescendants().OfType<Button>(), b => b.IsEffectivelyVisible && Ui.Texts(b).Contains("Remove key"));   // still saved
+        Press(w, "Remove key");
+        Ui.Click(Ui.Button(Assert.Single(w.OwnedWindows), "Remove"));
+        Settle(w);
+        Assert.DoesNotContain(w.GetVisualDescendants().OfType<Button>(), b => b.IsEffectivelyVisible && Ui.Texts(b).Contains("Remove key"));
         w.Close();
     }
 

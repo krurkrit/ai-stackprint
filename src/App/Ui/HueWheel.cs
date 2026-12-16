@@ -20,7 +20,7 @@ namespace AiStackprint.Ui;
 /// and each chart slot as a numbered dot at its own hue with a line from the middle; slot 1, the color the generated ones start from, has a
 /// ring round it. Generated colors in later rounds sit further in (a ramp's, which share a hue, step inward one by one as small dots, every second one to the other side of the ray, so none covers another), and a round of a
 /// phase-shifted loop or hue step is joined up, so the rounds' shapes show. Each dot is a button: <c>details</c> makes what its pop-up shows
-/// (the slot's codes to copy).
+/// (the slot's code; "Add to palette" for one past it).
 /// </summary>
 internal static class HueWheel
 {
@@ -32,9 +32,17 @@ internal static class HueWheel
     private const double RampFrom = (Outer + Inner) / 2 + RoundOut - FirstDot - FirstRing - SmallDot - Gap, RampTo = Center + SmallDot + Fan;
     private const int Segments = 72, Tries = 12;
     private const double Inward = 4;   // the step a covering dot moves in by
+    private const double MarkOut = 3;  // the picked slot's ring: this far outside the dot (outside slot 1's ring)
 
-    /// <param name="details">For slot index i (0-based) and its color, the pop-up's content; the last argument gives the dot, for the copy notice.</param>
-    public static Control Build(IReadOnlyList<Color> colors, int palette, ChartColors g, Func<int, Color, Func<Control?>, Control> details)
+    /// <summary>How wide and high the wheel is, its hue labels included.</summary>
+    internal const double Size = Box;
+
+    /// <param name="details">
+    /// For slot index i (0-based) and its color, the pop-up's content. Null: the dots are
+    /// only shown (a picker's preview).
+    /// </param>
+    /// <param name="mark">The slot (0-based) being picked, ringed in the accent color; -1 for none.</param>
+    public static Control Build(IReadOnlyList<Color> colors, int palette, ChartColors g, Func<int, Color, Control>? details, int mark = -1)
     {
         var canvas = new Canvas { Width = Box, Height = Box };
         canvas.Children.Add(new Ring { Width = Box, Height = Box, IsHitTestVisible = false });
@@ -122,7 +130,16 @@ internal static class HueWheel
                     .Themed(Shape.StrokeProperty, Text), points[i], r + FirstRing));
             }
 
+            if (i == mark)
+            {
+                var around = r + FirstRing + MarkOut;
+                var across = 2 * around;
+                canvas.Children.Add(At(new Ellipse { Width = across, Height = across, StrokeThickness = Stroke.Medium, IsHitTestVisible = false }
+                    .Themed(Shape.StrokeProperty, Accent), points[i], around));
+            }
+
             var c = colors[i];
+            var tip = $"Slot {i + 1} · #{c.R:X2}{c.G:X2}{c.B:X2}" + (i < palette ? "" : " · generated");
             var dot = new Grid
             {
                 Width = size,
@@ -142,9 +159,14 @@ internal static class HueWheel
                 });
             }
 
-            var at = i;
-            Button? button = null;
-            button = new Button
+            if (details == null)
+            {
+                ToolTip.SetTip(dot, tip);
+                canvas.Children.Add(At(dot, points[i], r));
+                continue;
+            }
+
+            var button = new Button
             {
                 Width = size,
                 Height = size,
@@ -155,9 +177,9 @@ internal static class HueWheel
                 CornerRadius = new CornerRadius(r),
                 Background = Brushes.Transparent,
                 Content = dot,
-                Flyout = new Flyout { Content = details(at, c, () => button) }
+                Flyout = new Flyout { Content = details(i, c) }
             }.KeepFill();   // the dot itself, no button fill on hover
-            ToolTip.SetTip(button, $"Slot {i + 1} · #{c.R:X2}{c.G:X2}{c.B:X2}" + (i < palette ? "" : " · generated"));
+            ToolTip.SetTip(button, tip);
             canvas.Children.Add(At(button, points[i], r));
         }
 

@@ -95,8 +95,8 @@ internal static partial class ColorSettings
             IsAlphaEnabled = false,
             IsColorSpectrumVisible = true,
             IsComponentTextInputVisible = false,
-            IsHexInputVisible = true
-        };
+            IsHexInputVisible = false   // the code is in the box above the picker
+        }.With(OklchTab.Add);   // the same tabs as a chart palette color's picker
         var swatches = new WrapPanel
         {
             Width = SwatchesWidth,
@@ -119,6 +119,7 @@ internal static partial class ColorSettings
             swatches.Children.Add(sw);
         }
         var flyout = new Flyout { Content = new StackPanel { Children = { view, swatches } } };
+        PickerEscape.Add(flyout, view);   // Esc: back to the color it had, nothing saved
         flyout.Closed += (_, _) =>
         {
             box.Text = Rgb(view.Color);

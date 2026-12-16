@@ -280,11 +280,15 @@ public sealed partial class ScreenshotTests : IDisposable
                 w.Close();
                 var swatch = w.GetVisualDescendants().OfType<Button>().First(b => ToolTip.GetTip(b) is string t && t.StartsWith("Slot 1 ", StringComparison.Ordinal));
                 var picker = (Control)((Flyout)swatch.Flyout!).Content!;
-                var pop = Open(new Border { Padding = new Thickness(Space.XL), Child = content }.Themed(Border.BackgroundProperty, W.Surface), 360, 200);
+                var pop = Open(new Border { Padding = new Thickness(Space.XL), Child = content, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top }.Themed(Border.BackgroundProperty, W.Surface), 360, 200);   // as wide as a pop-up: its content
                 Shot(pop, $"chart-colors-{mode}-slot-{theme.ToLowerInvariant()}");   // a generated color's pop-up
                 pop.Close();
-                pop = Open(new Border { Padding = new Thickness(Space.XL), Child = picker }.Themed(Border.BackgroundProperty, W.Surface), 360, 520);
-                Shot(pop, $"chart-colors-{mode}-picker-{theme.ToLowerInvariant()}");   // a palette color's picker, its code box on top
+                pop = Open(new Border { Padding = new Thickness(Space.XL), Child = picker }.Themed(Border.BackgroundProperty, W.Surface), 700, 560);
+                Shot(pop, $"chart-colors-{mode}-picker-{theme.ToLowerInvariant()}");   // a palette color's picker, its code box on top, the preview beside it
+                var tabs = picker.GetVisualDescendants().OfType<TabControl>().First();
+                tabs.SelectedIndex = tabs.ItemCount - 1;
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                Shot(pop, $"chart-colors-{mode}-oklch-{theme.ToLowerInvariant()}");   // its OKLCH tab
                 pop.Close();
             }
         }
