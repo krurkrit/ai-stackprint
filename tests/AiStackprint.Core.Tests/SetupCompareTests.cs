@@ -53,6 +53,7 @@ public sealed class SetupCompareTests : IDisposable
     private static Item At(Item skill, DateTime edited)
     {
         File.SetLastWriteTimeUtc(skill.Path, edited);
+        Directory.SetLastWriteTimeUtc(Path.GetDirectoryName(skill.Path)!, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));   // folders made in the same instant, as on CI: their own time decides nothing
         return skill;
     }
 

@@ -94,11 +94,26 @@ public static class SetupCompare
         return new SetupRow(kind, name, cells, [.. groups.Select(g => new SetupVersion(g.First.Fingerprint!, g.Apps, g.First.Path!, g.First.Text, g.Edited))], chosen >= 0 ? reference : null);
     }
 
+    /// <summary>
+    /// When a copy was last edited: a file's own time; for a skill's folder the newest of its files (a folder's own time changes only
+    /// when a file is added or removed, not when SKILL.md is edited).
+    /// </summary>
     internal static DateTime Stamp(string? path)
     {
         try
         {
-            return path == null ? default : File.Exists(path) ? File.GetLastWriteTimeUtc(path) : Directory.GetLastWriteTimeUtc(path);
+            if (path == null)
+            {
+                return default;
+            }
+
+            if (File.Exists(path))
+            {
+                return File.GetLastWriteTimeUtc(path);
+            }
+
+            var files = SkillManager.Files(path).Select(f => File.GetLastWriteTimeUtc(Path.Combine(path, f))).ToList();
+            return files.Count > 0 ? files.Max() : Directory.GetLastWriteTimeUtc(path);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
