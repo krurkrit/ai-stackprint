@@ -8,19 +8,18 @@ namespace AiStackprint.Ui;
 
 internal static partial class LimitsView
 {
-    /// <summary>"Sign in": a dialog shows the command, and after Open it runs in a terminal window. The app never sees the sign-in: the command saves its own file, which the card reads.</summary>
-    public static void SignIn(Ctx x, AppDefinition d, IReadOnlyList<string> command) => Fire.Forget(SignInAsync(x, d, command));
+    /// <summary>What the "Sign in" button does, shown on hover: the exact command, and that the app never handles the sign-in.</summary>
+    private static string SignInTip(AppDefinition d, IReadOnlyList<string> command) =>
+        $"Opens a terminal and runs: {string.Join(' ', command)}\n" +
+        $"{d.Name} saves the sign-in itself; AI Stackprint never sees your password. The card updates by itself.";
 
-    private static async Task SignInAsync(Ctx x, AppDefinition d, IReadOnlyList<string> command)
+    /// <summary>"Sign in": runs the app's own command in a terminal window. The app never sees the sign-in: the command saves its own file, which the card reads.</summary>
+    public static void SignIn(Ctx x, AppDefinition d, IReadOnlyList<string> command)
     {
-        var ok = await Dialogs.Confirm(x.Owner, $"Sign in to {d.Name}",
-            $"AI Stackprint will open a terminal and run {d.Name}'s own sign-in:\n\n{string.Join(' ', command)}\n\n" +
-            $"{d.Name} saves the sign-in itself; AI Stackprint only reads that file, as before, and never sees your password. " +
-            "Close the terminal when it says you are signed in; the card updates by itself.", "Open terminal and sign in").ConfigureAwait(true);
-        if (ok && !SignInTerminal.Start(command))
+        if (!SignInTerminal.Start(command))
         {
-            await Dialogs.Message(x.Owner, $"Sign in to {d.Name}",
-                $"The {command[0]} command or a terminal was not found on this computer, so AI Stackprint cannot start the sign-in. Install {d.Name}, or sign in from the app itself; this card picks it up by itself.", false, true).ConfigureAwait(true);
+            Fire.Forget(Dialogs.Message(x.Owner, $"Sign in to {d.Name}",
+                $"The {command[0]} command or a terminal was not found on this computer, so AI Stackprint cannot start the sign-in. Install {d.Name}, or sign in from the app itself; this card picks it up by itself.", false, true));
         }
     }
 }

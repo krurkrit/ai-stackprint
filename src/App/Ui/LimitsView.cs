@@ -228,7 +228,11 @@ internal static partial class LimitsView
 
         if (on && st.State is (LimitState.NoSignIn or LimitState.Expired or LimitState.SignInAgain) && d.AccountFolder == null && LimitProviders.Find(d.Limits)?.SignIn is { } command)
         {
-            sp.Children.Add(Btn("Sign in", () => SignIn(x, d, command), true, "arrow_right").With(b => b.MinHeight = Sizes.CompactControl));
+            sp.Children.Add(Btn("Sign in", () => SignIn(x, d, command), true, "arrow_right").With(b =>
+            {
+                b.MinHeight = Sizes.CompactControl;
+                ToolTip.SetTip(b, SignInTip(d, command));
+            }));
         }
 
         if (updated != null)
