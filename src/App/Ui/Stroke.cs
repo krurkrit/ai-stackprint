@@ -14,5 +14,4 @@ internal static class Stroke
     internal const double Thin = 1;     // borders, dividers
     internal const double Medium = 2;   // rings, chart lines, focus marks
     internal const double Indicator = 3;   // the selected side menu entry's pill (Fluent selection indicator)
-    internal const double Outline = 1.5;   // the ring in the surface color around a dot of the sub-agent graph
 }

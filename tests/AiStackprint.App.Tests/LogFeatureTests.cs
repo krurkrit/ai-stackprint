@@ -105,6 +105,26 @@ public sealed class LogFeatureTests
     }
 
     [AvaloniaFact]
+    public void A_sub_agent_card_is_named_where_its_run_begins_and_its_bar_has_the_branch_color()
+    {
+        var log = new ReadableLog(WithAgents(), false, false);
+        var w = Ui.Show(log.Root);
+        w.Height = 1500;
+        Dispatcher.UIThread.RunJobs();
+
+        var texts = Ui.Texts(w);
+        Assert.Equal(1, texts.Count(t => t == "Agent 1"));   // three steps in a row: named once
+        Assert.Equal(3, texts.Count(t => t == "Agent 2"));   // its steps take turns with Agent 3's
+        var bars = w.GetVisualDescendants().OfType<Border>().Where(b => b.BorderThickness.Left > 0 && b.Margin.Left > 0 && b.BorderThickness.Top == 0).ToList();
+        Assert.Equal(3, bars.Select(b => (b.BorderBrush as Avalonia.Media.ISolidColorBrush)?.Color).Distinct().Count());
+        var png = Path.Combine(Path.GetTempPath(), "stackprint-agent-cards.png");
+#pragma warning disable CS0618 // Save(path) writes a PNG (as the screenshot tests do)
+        w.CaptureRenderedFrame()?.Save(png);
+#pragma warning restore CS0618
+        w.Close();
+    }
+
+    [AvaloniaFact]
     public void A_click_on_a_line_opens_the_full_step_in_a_popup()
     {
         var session = new ClaudeSessionParser().Parse(Lines(
@@ -278,10 +298,33 @@ public sealed class LogFeatureTests
         Assert.Equal(ReadableLog.FirstCards, cells());   // 120 steps, only the last 20 are built
         var scroll = w.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Extent.Height > s.Viewport.Height);
         var first = log.Steps[log.Steps.Count - ReadableLog.FirstCards];   // the first step built
-        scroll.Offset = new Avalonia.Vector(0, 0);   // scrolled up to the top
+        double BuiltTop() => scroll.Extent.Height - scroll.Viewport.Height - (scroll.Content as StackPanel)!.Children.OfType<Panel>().Sum(p => p.Bounds.Height) / 2;
+        scroll.Offset = new Avalonia.Vector(0, BuiltTop());   // scrolled up to the first step built
         Dispatcher.UIThread.RunJobs();
         Assert.True(cells() > ReadableLog.FirstCards);   // the next earlier steps were built
         Assert.InRange(log.Steps.IndexOf(log.StepAtTop()!), log.Steps.IndexOf(first) - 3, log.Steps.IndexOf(first));   // and what was at the top is still at the top of the view (give or take a card or two: jumping to the top builds several batches in a row)
+        w.Close();
+    }
+
+    [AvaloniaFact]
+    public void Steps_not_built_keep_their_room_and_dragging_the_scrollbar_there_builds_them()
+    {
+        var steps = Enumerable.Range(1, 600).Select(i => Line(i % 60, i % 2 == 0 ? "user" : "assistant", "step " + i));
+        var log = new ReadableLog(new ClaudeSessionParser().Parse(Lines([.. steps])), true, true, null, null, new Paging(null, null));
+        var w = Ui.Show(log.Root);
+        Dispatcher.UIThread.RunJobs();
+        Dispatcher.UIThread.RunJobs();
+        var scroll = w.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Extent.Height > s.Viewport.Height);
+        var extent = scroll.Extent.Height;
+        Assert.True(extent > 500 * Heights.LogRow);   // room for all 600, not only the 60 built
+
+        scroll.Offset = new Avalonia.Vector(0, extent / 2);
+        Dispatcher.UIThread.RunJobs();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.InRange(log.Steps.IndexOf(log.StepAtTop()!), 250, 350);
+        Assert.InRange(scroll.Extent.Height, extent * 0.9, extent * 1.1);
+        Assert.InRange(scroll.Offset.Y, extent * 0.4, extent * 0.6);   // the thumb stays where it was put
         w.Close();
     }
 
@@ -299,9 +342,9 @@ public sealed class LogFeatureTests
         Assert.Equal(600, log.Steps.Count);   // a part of a log keeps all its steps (no cap of 400)
         Assert.Equal(ReadableLog.FirstLines, Rows());   // but builds only the last ones
         var scroll = w.GetVisualDescendants().OfType<ScrollViewer>().First(s => s.Extent.Height > s.Viewport.Height);
-        for (var i = 0; i < 40 && asked == 0; i++)
+        for (var i = 0; i < 200 && asked == 0; i++)
         {
-            scroll.Offset = new Avalonia.Vector(0, 0);   // up, again and again
+            scroll.Offset = new Avalonia.Vector(0, Math.Max(0, scroll.Offset.Y - 400));   // up, again and again
             Dispatcher.UIThread.RunJobs();
         }
 

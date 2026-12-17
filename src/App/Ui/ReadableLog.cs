@@ -28,11 +28,12 @@ internal partial class ReadableLog
 
     /// <summary>
     /// Steps built when a file opens: cards are heavy (about 8 ms each), so 20; one-line rows are light, so 60. Earlier ones are built as you scroll up
-    /// (and by "Show earlier steps" or a search hit), so a long session opens fast.
+    /// (and by a search hit), so a long session opens fast. Scrolling builds a quarter as many at a time, so it does not stall.
     /// </summary>
     internal const int FirstCards = 20, FirstLines = 60;
     private int More => _compact || _lines ? FirstLines : FirstCards;
-    private const double NearTop = 600;   // scrolling up this close to the top builds the next earlier steps
+    private int Batch => More / 4;
+    private const double NearEdge = 1200;   // scrolling this close to the first or last built step builds the next ones
 
     private readonly StackPanel _list = new()
     {
@@ -42,9 +43,9 @@ internal partial class ReadableLog
     private int _lo, _hi;         // the steps built: Steps[_lo] to Steps[_hi - 1]
     private readonly bool _compact;
     private readonly StepContext? _marks;
+    private readonly bool _agentOnly;   // a sub-agent's own file: every step is the agent's, so none is marked as one
     private readonly SessionGraph? _graph;   // the graph column beside the steps: sub-agent branches, or just the main line (null for text logs)
     private readonly int _headerCount;   // controls above the first step (summary, graph, notes)
-    private Button? _earlier;
     private readonly AgentsNav? _nav;
     private readonly TextBlock? _shownNote;   // "Showing the last 400 of …" (a part read around a place, cut to its steps)
 
@@ -72,6 +73,7 @@ internal partial class ReadableLog
         _lines = lines;
         var cap = paging != null ? int.MaxValue : lines ? MaxLines : MaxSteps;   // a window of the log holds all its steps: only those near the view are built
         Steps = s.Entries.Count > cap ? [.. s.Entries.TakeLast(cap)] : [.. s.Entries];
+        _agentOnly = Steps.TrueForAll(e => e.SubAgent);
         _graph = lines ? null : SessionGraph.Layout(Steps);   // only when a sub-agent branches off: a session with just the main agent has no graph
         if (lines || compact || _graph != null)
         {
@@ -121,7 +123,7 @@ internal partial class ReadableLog
         }
     }
 
-    /// <summary>Builds up to <paramref name="count"/> more steps before the ones built, and keeps a "Show earlier steps" button above them while some are left.</summary>
+    /// <summary>Builds up to <paramref name="count"/> more steps before the ones built, and keeps the room of the ones not built above them.</summary>
     private void BuildEarlier(int count)
     {
         var to = _lo;
@@ -160,16 +162,9 @@ internal partial class ReadableLog
                 step = WithUsage(step, e.Usage);
             }
 
-            if (e.SubAgent)
+            if (e.SubAgent && _graph != null)
             {
-                step = new Border
-                {
-                    BorderThickness = new Thickness(Space.XXS, 0, 0, 0),
-                    Padding = new Thickness(Space.L, 0, 0, 0),
-                    Margin = new Thickness(Space.XXXL, 0, 0, 0),
-                    Child = step
-                }
-                    .Themed(Border.BorderBrushProperty, Accent);
+                step = AsAgentStep(step, i);
             }
         }
 
@@ -193,7 +188,7 @@ internal partial class ReadableLog
     }
 
     /// <summary>Builds the next earlier steps above the view without moving what is on screen (the content grows upward, so the offset grows with it).</summary>
-    private void BuildEarlierKeepingPlace() => KeepingPlace(() => BuildEarlier(More));
+    private void BuildEarlierKeepingPlace() => KeepingPlace(() => BuildEarlier(Batch));
 
     /// <summary>Changes the list (steps built above, dropped above or below) without moving what is on screen: a step in view stays where it was.</summary>
     private void KeepingPlace(Action change)

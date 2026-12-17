@@ -12,6 +12,7 @@ namespace AiStackprint.Ui;
 internal static class Heights
 {
     internal const double LogRow = 30;       // one line of a conversation (and where the graph's dot sits)
+    internal const double LogCardEstimate = 90;   // a conversation card not built yet: only for the scrollbar
     internal const double Chart = 240;       // a line chart inside a card (the limit pace chart)
     internal const double List = 260;        // a short list inside a card
     internal const double ViewerS = 320;     // command output, small editors

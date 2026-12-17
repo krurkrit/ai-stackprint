@@ -142,7 +142,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `Ctx`
   - `DashboardView` (+ `.Loading`: the first-scan page: title, buttons and one loading block; `.Plugins`: what plugins add, top keywords; `.Tiles`: bars, recent items, tiles; `.Toolkit`: the "Apps" chart in its card; `FlowChart` (+ `.Layout`: the three columns and the ribbons between them; `.Paint`: drawing; `.Fade`: the fade at a ribbon's kind end, one upright gradient per ribbon): its ribbon chart, apps → kinds → levels (hover a ribbon or a kind, tip, click opens that kind's list for that app or at that level); `.Categories`: installed apps by category; `DotBurst`: its round dot chart; `LimitsView.Today`: the Usage card's number cells (they make up six with the apps); `RadarChart`: six-axis radar for the Models comparison)
   - `UsageView.Heat` ("Where it went": cost per project per day as a heatmap; a cell lists that day's sessions, a row opens one in the log viewer)
-  - `SessionDots` ("Every session" on the Logs page: a dot per session by weekday, by minutes in use or tokens; `LogsView.Sessions` is its card)
+  - `SessionDots` ("Every session" on the Logs page: a dot per session by weekday, by minutes in use or tokens, sized by tokens; `LogsView.Sessions` is its card)
   - `ReadingsCard` (Usage page and Usage › app of Cursor, Gemini CLI, Copilot: the highest percent of the limits seen each day, from the saved limit readings)
   - `WorkHours` ("When you work" on the Usage page: seven small smooth hour-of-day lines, one per weekday, on one scale)
   - `DayBars` (per-day stacked bars shared by the Usage card and page, with a value axis and grid lines from `AxisScale`)
@@ -214,6 +214,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `ReadableLog`:
     - `.Window`: only the steps near the view are built, far ones dropped, the edges of a part
     - `.Scroll`: building on scroll, asking for the part before or after, keeping the top step in place
+    - `.Spacers`: the room of the steps not built (scrollbar), and building at a place it was dragged to
     - `.Reveal`: going to a step and tinting it
     - `.Summary`: header, step and message cards
     - `.Bookmark`: the popup's Bookmark and note controls

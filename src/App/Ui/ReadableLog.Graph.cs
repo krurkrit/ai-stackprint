@@ -5,6 +5,7 @@ using AiStackprint.Services;
 
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.VisualTree;
 
 using static AiStackprint.Ui.W;
 
@@ -31,7 +32,7 @@ internal partial class ReadableLog
                 row.RowDefinitions[1].Height = new GridLength(on ? Space.M : 0);
             }
         };
-        var cell = new AgentGraphCell(graph.Rows[index], graph.Lanes, e.IsError ? "error" : e.Role, null, _compact ? Heights.LogRow / 2 : Sizes.GraphNodeY, () => _marks?.Get(e) != null);
+        var cell = new AgentGraphCell(graph.Rows[index], graph.Lanes, e.IsError ? "error" : e.Role, null, NodeY(e), () => _marks?.Get(e) != null);
         _marks?.Watch(e, cell.InvalidateVisual);
         // The graph passes clicks through; the lines run unbroken from the first step to the last
         cell.IsHitTestVisible = false;
@@ -39,6 +40,40 @@ internal partial class ReadableLog
         Grid.SetRowSpan(cell, _compact ? 1 : 2);
         row.Children.Add(cell);
         return row;
+    }
+
+    /// <summary>A sub-agent's card, indented with a bar in the color of its branch, and the agent's name where a run of its steps begins.</summary>
+    private Border AsAgentStep(Control step, int i)
+    {
+        var agent = _graph!.Rows[i].Owner.Agent;
+        var key = AgentKey(agent);
+        if (i == 0 || _graph.Rows[i - 1].Owner.Agent != agent)
+        {
+            step = new StackPanel { Spacing = Space.XS, Children = { Txt(_graph.Agents[agent].Split(" · ")[0], TextSize.Caption, true, key), step } };
+        }
+
+        return new Border
+        {
+            BorderThickness = new Thickness(Space.XXS, 0, 0, 0),
+            Padding = new Thickness(Space.L, 0, 0, 0),
+            Margin = new Thickness(Space.XXXL, 0, 0, 0),
+            Child = step
+        }.Themed(Border.BorderBrushProperty, key);
+    }
+
+    /// <summary>The middle of the first line of a step's card (a row of the compact view has one line); a fixed place while the step is hidden.</summary>
+    private Func<Visual, double> NodeY(LogEntry e)
+    {
+        if (_compact)
+        {
+            return _ => Heights.LogRow / 2;
+        }
+
+        var card = _controls[e];
+        return cell => card.GetVisualDescendants().OfType<TextBlock>().FirstOrDefault(t => t.IsEffectivelyVisible && t.Bounds.Height > 0) is { } line
+            && line.TranslatePoint(new Point(0, line.Bounds.Height / 2), cell) is { } middle
+            ? middle.Y
+            : Sizes.GraphNodeY;
     }
 
     private readonly Dictionary<LogEntry, Action<bool>> _showStep = [];

@@ -20,22 +20,18 @@ internal partial class ReadableLog
     private readonly Paging? _paging;
     private bool _asked;                      // the next part has been asked for: once per view
     private Button? _pageUp, _pageDown;       // at the top and bottom of the part: read the part before or after it
-    private readonly Dictionary<LogEntry, Control> _slots = [];   // what each built step put in the list (its holder, with a chip or divider above)
+    private readonly Dictionary<LogEntry, Control> _slots = [];   // what each built step put in the list (its holder, with a divider above)
 
     /// <summary>Steps built at most: the ones far from the view are dropped.</summary>
     private int MaxBuilt => More * 5;
 
-    /// <summary>Step <paramref name="i"/> in the list: its holder, with a Sub-agent chip or a file divider above it where they change.</summary>
+    /// <summary>Step <paramref name="i"/> in the list: its holder, with a file divider above it where the file changes.</summary>
     private Control Built(int i)
     {
         var e = Steps[i];
         var holder = Holder(e, i);
         Control? above = null;
-        if (e.SubAgent && (i == 0 || !Steps[i - 1].SubAgent) && _graph == null)   // with the graph, the lines run on and the agent is named on hover
-        {
-            above = Chip("Sub-agent", Accent).With(c => c.Margin = new Thickness(Space.XXXL, Space.S, 0, 0));
-        }
-        else if (_lines && i > 0 && !string.Equals(Steps[i - 1].Source, e.Source, StringComparison.OrdinalIgnoreCase))
+        if (_lines && i > 0 && !string.Equals(Steps[i - 1].Source, e.Source, StringComparison.OrdinalIgnoreCase))
         {
             above = Txt($"{FileName(Steps[i - 1].Source)} ends · {FileName(e.Source)} starts", TextSize.Caption, false, Muted).With(t =>
             {
@@ -88,6 +84,7 @@ internal partial class ReadableLog
             var e = Steps[i];
             if (_slots.Remove(e, out var slot))
             {
+                Remember(e, slot);
                 _list.Children.Remove(slot);
             }
 
@@ -102,19 +99,34 @@ internal partial class ReadableLog
         }
     }
 
-    /// <summary>Builds the steps around step <paramref name="i"/> instead of the ones built (going to a step far from the view).</summary>
+    /// <summary>Builds the steps around step <paramref name="i"/> instead of the ones built and puts it at the top (going to a step far from the view).</summary>
     private void BuildAround(int i)
     {
-        RemoveEdges();
-        Unbuild(_lo, _hi);
-        _lo = _hi = i;
-        BuildLater(More);
-        BuildEarlier(More);
+        var changing = _changing;
+        _changing = true;   // or the old offset, far from the new steps, would read as a drag of the scrollbar
+        try
+        {
+            RemoveEdges();
+            Unbuild(_lo, _hi);
+            _lo = _hi = i;
+            BuildLater(More);
+            BuildEarlier(More);
+            _scroll.UpdateLayout();
+            if (_slots.TryGetValue(Steps[i], out var slot) && slot.TranslatePoint(default, _list) is { } place)
+            {
+                _scroll.Offset = new Vector(_scroll.Offset.X, place.Y);
+                _scroll.UpdateLayout();
+            }
+        }
+        finally
+        {
+            _changing = changing;
+        }
     }
 
     private void RemoveEdges()
     {
-        foreach (var b in new[] { _earlier, _pageUp, _pageDown })
+        foreach (var b in new Control?[] { _above, _below, _pageUp, _pageDown })
         {
             if (b != null)
             {
@@ -122,17 +134,16 @@ internal partial class ReadableLog
             }
         }
 
-        _earlier = _pageUp = _pageDown = null;
+        _pageUp = _pageDown = null;
     }
 
-    /// <summary>Above the steps: "Show earlier steps" while some of this part are not built, else the button for the part before; below: the button for the part after.</summary>
+    /// <summary>Above and below the steps: the room of those not built, else the button for the part before or after this one.</summary>
     private void AddEdges()
     {
+        SizeSpacers();
         if (_lo > 0)
         {
-            _earlier = Btn($"Show {Math.Min(More, _lo)} earlier steps ({_lo} not shown)", () => BuildEarlier(More));
-            _earlier.HorizontalAlignment = HorizontalAlignment.Center;
-            _list.Children.Insert(_headerCount, _earlier);
+            _list.Children.Insert(_headerCount, _above);
         }
         else if (_paging?.Earlier is { } earlier && Steps.Count > 0)
         {
@@ -140,7 +151,11 @@ internal partial class ReadableLog
             _list.Children.Insert(_headerCount, _pageUp);
         }
 
-        if (_hi == Steps.Count && _paging?.Later is { } later && Steps.Count > 0)
+        if (_hi < Steps.Count)
+        {
+            _list.Children.Add(_below);
+        }
+        else if (_paging?.Later is { } later && Steps.Count > 0)
         {
             _pageDown = PageButton(_paging.LaterLabel ?? "Show the later part of the file", "chevron_down", later);
             _list.Children.Add(_pageDown);

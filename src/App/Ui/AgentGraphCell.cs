@@ -18,10 +18,10 @@ internal sealed class AgentGraphCell : Control
     private readonly GraphRow _row;
     private readonly string _kind;
     private readonly int _lanes;
-    private readonly double _nodeY;   // where the step's dot sits: the middle of its line
+    private readonly Func<Visual, double> _nodeY;   // where the step's dot sits: the middle of its first line, known once laid out
     private readonly Func<bool> _marked;   // the step is bookmarked
 
-    public AgentGraphCell(GraphRow row, int lanes, string kind, string? tip, double nodeY, Func<bool> marked)
+    public AgentGraphCell(GraphRow row, int lanes, string kind, string? tip, Func<Visual, double> nodeY, Func<bool> marked)
     {
         _marked = marked;
         _nodeY = nodeY;
@@ -49,7 +49,7 @@ internal sealed class AgentGraphCell : Control
     public override void Render(DrawingContext context)
     {
         var h = Bounds.Height;
-        var y = _nodeY;
+        var y = _nodeY(this);
         using (context.PushOpacity(BackgroundOpacity))
         {
             context.FillRectangle(Brush(W.SideKey), new Rect(Bounds.Size));   // the side menu's background, half see-through, so the steps' row lines show under it
@@ -65,12 +65,12 @@ internal sealed class AgentGraphCell : Control
 
         foreach (var b in _row.Forks)
         {
-            Curve(context, new Pen(Brush(AgentKey(b.Agent)), Stroke.Medium), new Point(X(0), y), new Point(X(b.Lane), h));   // leaves the main line, goes down
+            Branch(context, new Pen(Brush(AgentKey(b.Agent)), Stroke.Medium), new Point(X(0), y), X(b.Lane), h);   // leaves the main line, goes down
         }
 
         foreach (var b in _row.Joins)
         {
-            Curve(context, new Pen(Brush(AgentKey(b.Agent)), Stroke.Medium), new Point(X(b.Lane), 0), new Point(X(0), y));   // comes back to the main line
+            Branch(context, new Pen(Brush(AgentKey(b.Agent)), Stroke.Medium), new Point(X(0), y), X(b.Lane), 0);   // comes back to the main line
         }
 
         var owner = _row.Owner;
@@ -83,20 +83,28 @@ internal sealed class AgentGraphCell : Control
             context.DrawEllipse(null, new Pen(Brush(W.Accent), Stroke.Medium), pos, r + Stroke.Medium * 2, r + Stroke.Medium * 2);
         }
 
-        context.DrawEllipse(fill, new Pen(Brush(W.Surface), Stroke.Outline), pos, r, r);
+        context.DrawEllipse(fill, null, pos, r, r);
     }
 
     /// <summary>How much of the side menu's color shows behind the graph.</summary>
     internal const double BackgroundOpacity = 0.5;
 
-    /// <summary>An S from one point to another: it leaves straight down along the first lane and arrives straight down into the second.</summary>
-    private static void Curve(DrawingContext context, IPen pen, Point from, Point to)
+    /// <summary>
+    /// A branch between a dot on the main line and another lane, as git graphs draw it: it leaves the dot level, turns in a short bend and runs
+    /// straight up or down the lane to the row's <paramref name="end"/>.
+    /// </summary>
+    private static void Branch(DrawingContext context, IPen pen, Point dot, double lane, double end)
     {
+        var up = end < dot.Y ? -1 : 1;
+        var bend = Math.Min(Sizes.GraphBend, Math.Abs(end - dot.Y));
+        var turn = dot.Y + up * bend;
+        var flat = Math.Min(lane - dot.X, 2 * Widths.GraphLane) * 0.6;   // a far lane: level for most of the way, then the bend
         var g = new StreamGeometry();
         using (var c = g.Open())
         {
-            c.BeginFigure(from, false);
-            c.CubicBezierTo(new Point(from.X, to.Y), new Point(to.X, from.Y), to);
+            c.BeginFigure(dot, false);
+            c.CubicBezierTo(new Point(lane - flat, dot.Y), new Point(lane, turn - up * bend * 0.8), new Point(lane, turn));
+            c.LineTo(new Point(lane, end));
             c.EndFigure(false);
         }
 

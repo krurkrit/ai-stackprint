@@ -16,7 +16,7 @@ internal partial class ReadableLog
     /// </summary>
     public bool Append(Session s, IReadOnlyList<LogEntry> added)
     {
-        if (_lines || _graph != null || Steps.Count == 0 || added.Any(e => e.SubAgent) || (_paging == null && Steps.Count + added.Count > 2 * MaxSteps))
+        if (_lines || _graph != null || Steps.Count == 0 || (!_agentOnly && added.Any(e => e.SubAgent)) || (_paging == null && Steps.Count + added.Count > 2 * MaxSteps))
         {
             return false;
         }

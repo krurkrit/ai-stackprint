@@ -36,9 +36,14 @@ internal partial class ReadableLog
 
     private void ScrolledBy(double delta)
     {
+        if (delta != 0 && JumpedPastBuilt())
+        {
+            delta = 0;   // the steps there are built now; the parts before and after are asked for on the next scroll
+        }
+
         if (delta < 0)
         {
-            if (_scroll.Offset.Y < NearTop && _lo > 0)
+            if (_lo > 0 && BuiltRange() is { } built && _scroll.Offset.Y - built.Top < NearEdge)
             {
                 BuildEarlierKeepingPlace();
             }
@@ -50,9 +55,9 @@ internal partial class ReadableLog
         }
         else if (delta > 0)
         {
-            if (_scroll.Extent.Height - _scroll.Offset.Y - _scroll.Viewport.Height < NearTop && _hi < Steps.Count)
+            if (_hi < Steps.Count && BuiltRange() is { } built && built.Bottom - _scroll.Offset.Y - _scroll.Viewport.Height < NearEdge)
             {
-                BuildLater(More);
+                BuildLater(Batch);
             }
 
             if (_paging?.Later is { } later && IndexAt(1) is var bottom && bottom >= 0 && bottom >= Steps.Count - Steps.Count / 4 - 1)

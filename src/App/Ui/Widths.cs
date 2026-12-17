@@ -13,7 +13,7 @@ internal static class Widths
 {
     internal const double LogTime = 64;      // time column of a conversation line
     internal const double LogWho = 130;      // who column of a conversation line
-    internal const double GraphLane = 22;    // one lane of the sub-agent graph
+    internal const double GraphLane = 15;    // one lane of the sub-agent graph
     internal const double DialogS = 380;
     internal const double DialogM = 520;
     internal const double DialogL = 640;

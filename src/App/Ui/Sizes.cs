@@ -12,8 +12,9 @@ namespace AiStackprint.Ui;
 internal static class Sizes
 {
     internal const double Dot = 8;           // legend and status dots
-    internal const double GraphNodeY = 16;   // where a card's dot sits: level with its first line
+    internal const double GraphNodeY = 16;   // where the dot of a hidden step sits (a shown card: the middle of its first line)
     internal const double GraphNode = 4;     // radius of a step's dot in the sub-agent graph (your prompts and errors: one more)
+    internal const double GraphBend = 14;    // how far above or below its dot a branch line turns toward the main line
     internal const double RadioDot = 8;      // the dot inside a selected radio button (the control default, 12, is large and bright in a 20 px ring)
     internal const double Bar = 10;          // bar charts and progress bars
     internal const double BarThin = 8;       // progress bars inside dense rows

@@ -10,7 +10,7 @@ public sealed record SessionGraph(GraphRow[] Rows, int Lanes, string[] Agents)
     /// <summary>
     /// Lays the steps out like <c>git log --graph</c>: the main session is a line; each sub-agent branches off the main step before its first step and
     /// rejoins at the first main step after its last one. Agents that run at the same time get lanes side by side; a lane is used again once its agent has rejoined.
-    /// Null when no step is a sub-agent's. Without agent ids, each unbroken run of sub-agent steps is one agent.
+    /// Null when no step is a sub-agent's, or all are (a sub-agent's own file: there is no main line to branch from). Without agent ids, each unbroken run of sub-agent steps is one agent.
     /// </summary>
     public static SessionGraph? Layout(IReadOnlyList<LogEntry> steps)
     {
@@ -41,7 +41,7 @@ public sealed record SessionGraph(GraphRow[] Rows, int Lanes, string[] Agents)
             prevSub = e.SubAgent;
         }
 
-        if (groups.Count == 0)
+        if (groups.Count == 0 || Array.TrueForAll(keys, k => k != null))
         {
             return null;
         }

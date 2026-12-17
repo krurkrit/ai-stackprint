@@ -21,6 +21,12 @@ public sealed class SessionGraphTests
     }
 
     [Fact]
+    public void A_sub_agents_own_file_has_no_graph()
+    {
+        Assert.Null(SessionGraph.Layout([Sub("a1"), Sub("a1")]));
+    }
+
+    [Fact]
     public void An_agent_branches_off_the_step_before_and_rejoins_at_the_step_after()
     {
         var g = SessionGraph.Layout([Step(), Step(), Sub("a"), Sub("a"), Sub("a"), Step(), Step()])!;
