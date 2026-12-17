@@ -28,9 +28,9 @@ internal static class Icons
     public static string ForCategory(string category) => category switch
     {
         "agent" => "bot",
-        "orchestrator" => "flow",
+        "orchestrator" => "orchestrator",
         "editor" => "code",
-        "runtime" => "server",
+        "runtime" => "runtime",
         "shared" => "people",
         "chat" => "chat",
         _ => "wrench"
