@@ -52,7 +52,11 @@ internal class McpView(Ctx x)
     public Control Build()
     {
         var head = Head();
-        head.Children.Add(H1("Servers"));
+        head.Children.Add(PageIntro.Titled("Servers", "About servers",
+            ("MCP", "An MCP server gives the model tools: a program an app starts with your rights, or a URL it connects to."),
+            ("LSP", "An LSP server gives the agent code intelligence. Most come from plugins."),
+            ("Read only", "Listed from every app's config files, at every level. Servers are never started or asked for their tools."),
+            ("Secrets", "Secret values are hidden; only where they are is shown.")));
         _box ??= SearchBox("Search name, app, command, plugin or file").With(b => b.Text = _query).OnPause(t =>
         {
             _query = t.Trim();

@@ -78,6 +78,13 @@ internal static class AppearanceSection
             grid.Children.Add(l);
             grid.Children.Add(v);
         }
+        void Wide(Control c)   // a switch row, laid out like every switch in Settings (TraySettings.Switch), across both columns
+        {
+            grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
+            Grid.SetRow(c, grid.RowDefinitions.Count - 1);
+            Grid.SetColumnSpan(c, 2);
+            grid.Children.Add(c);
+        }
         void Group(string name)
         {
             Add("", new Panel());
@@ -105,9 +112,7 @@ internal static class AppearanceSection
         }
 
         Group("Logs");
-        var lines = new ToggleSwitch { IsChecked = st.LogLineNumbers };
-        lines.IsCheckedChanged += (_, _) => Change(() => st.LogLineNumbers = lines.IsChecked == true);
-        Add("Line numbers", Stated(lines, "Shown", "Hidden"), "Logs only; the config editor always shows them");
+        Wide(TraySettings.Switch("Line numbers in logs", st.LogLineNumbers, on => Change(() => st.LogLineNumbers = on), "The config editor always shows them."));
         Add("New log lines", SizeBox(Math.Max(1, st.FadeSeconds), 1, 60, n =>
         {
             st.FadeSeconds = (int)n;
@@ -115,13 +120,11 @@ internal static class AppearanceSection
         }), "How long new items stay highlighted (1–60 seconds).");
 
         Group("Motion");
-        var motion = new ToggleSwitch { IsChecked = st.Animations };
-        motion.IsCheckedChanged += (_, _) =>
+        Wide(TraySettings.Switch("Animations", st.Animations, on =>
         {
-            st.Animations = Motion.Enabled = motion.IsChecked == true;
+            st.Animations = Motion.Enabled = on;
             SettingsStore.Save(st);
-        };
-        Add("Animations", Stated(motion, "On", "Off"), "Smooth transitions. Off shows changes at once.");
+        }, "Smooth transitions. Off shows changes at once."));
 
         var preview = new Border
         {
@@ -132,7 +135,7 @@ internal static class AppearanceSection
                 Spacing = Space.S,
                 Children =
         {
-            Title("Claude Code", TextSize.Page), Txt("Skills that apply in this project, with their level and source.", TextSize.Body),
+            Txt("Preview", TextSize.Caption, false, Muted), Title("Claude Code", TextSize.Page), Txt("Skills that apply in this project, with their level and source.", TextSize.Body),
             Txt("Emphasis text · format-code · Project level", TextSize.Body, true), Txt("Muted detail text", TextSize.Caption, false, Muted)
         }
             }
@@ -199,17 +202,6 @@ internal static class AppearanceSection
             }
         };
         return tabs;
-    }
-
-    /// <summary>A switch with its state as text beside it, on the same middle line as the note after it (the switch's own text sits lower).</summary>
-    private static Control Stated(ToggleSwitch sw, string on, string off)
-    {
-        sw.OnContent = sw.OffContent = null;
-        sw.MinWidth = 0;
-        sw.VerticalAlignment = VerticalAlignment.Center;
-        var state = Txt(sw.IsChecked == true ? on : off, TextSize.Body).With(t => t.VerticalAlignment = VerticalAlignment.Center);
-        sw.IsCheckedChanged += (_, _) => state.Text = sw.IsChecked == true ? on : off;
-        return Row(sw, state);
     }
 
     private const string NotInstalled = " (not installed)";

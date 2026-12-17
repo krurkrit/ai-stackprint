@@ -152,7 +152,7 @@ internal partial class AppDetailView(Ctx x)
         var manage = d.PluginCommands != null;
         var rows = plugins.Select(p => new TableRow(
         [
-            Table.NameDesc(p.Name, p.Description == "" ? p.Path : p.Description, true), LevelCell(p), Txt(p.Version ?? "", TextSize.Small),
+            Table.NameDesc(p.Name, p.Description == "" ? p.Path : p.Description, true), LevelCell(p), p.Version is { Length: > 0 } v ? Txt(v, TextSize.Small) : Txt("–", TextSize.Small, false, Muted),
             Txt(items.Count(i => i.Plugin == p.Name && i.Kind == "Skill").ToString()),
             Row(IconBtn("copy", "Copy path", () => Toast.Copy(x.Owner, p.Path)), manage ? IconBtn("delete", "Remove plugin", () => AppActions.RemovePlugin(x, d, p)) : new Panel())
         ], () => x.Open(p)));

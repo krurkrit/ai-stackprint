@@ -154,7 +154,7 @@ internal partial class UsageCard
             Child = new StackPanel
             {
                 Spacing = Space.XXS,
-                Children = { Title(value, TextSize.Title), Txt(label, TextSize.Caption, false, Muted) }
+                Children = { Title(value, TextSize.Title).With(t => Quiet(t, value)), Txt(label, TextSize.Caption, false, Muted) }
             }
         }
             .Themed(Border.BackgroundProperty, Subtle);

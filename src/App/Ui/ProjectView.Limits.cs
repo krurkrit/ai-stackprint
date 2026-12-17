@@ -38,7 +38,7 @@ internal partial class ProjectView
 
         if (uses.Count == 0)
         {
-            lines.Children.Add(Txt("No instruction files with a documented limit load at launch here.", TextSize.Small, false, Muted));
+            lines.Children.Add(Txt("No instruction file here counts against a known size limit.", TextSize.Small, false, Muted));
         }
 
         return Section("brain_circuit", "Instructions", lines, open);

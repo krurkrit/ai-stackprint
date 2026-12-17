@@ -50,7 +50,7 @@ internal static partial class DashboardView
         var right = new StackPanel
         {
             Spacing = Space.XL,
-            Children = { Section("people", "Plugins and skills by author", ByAuthor(x)), Recent(x) }
+            Children = { Section("people", PluginsFirst(x) ? "Plugins and skills by author" : "Skills and plugins by author", ByAuthor(x)), Recent(x) }
         };
         Grid.SetColumn(right, 1);
         charts.Children.Add(left);
@@ -95,6 +95,9 @@ internal static partial class DashboardView
     /// Top authors of skills and plugins (stacked: skills, plugins), the rest as "Other". The author is the plugin manifest's author, the skill's author or
     /// metadata.author, else the plugin's marketplace; skills with none are "Local" (yours) or the app's name when they ship with it.
     /// </summary>
+    /// <summary>More plugins than skills: plugins come first in the title, the legend and color 1 (the bigger part leads).</summary>
+    private static bool PluginsFirst(Ctx x) => x.S.Items.Count(i => i.Kind == "Plugin") > x.S.Items.Count(i => i.Kind == "Skill");
+
     private static Control ByAuthor(Ctx x)
     {
         var items = x.S.Items.Where(i => i.Kind is "Skill" or "Plugin").ToList();
@@ -112,8 +115,8 @@ internal static partial class DashboardView
         }
 
         var max = top.Max(t => t.Skills + t.Plugins);
-        // Skills or plugins, whichever is more, comes first in color 1
-        var pluginsFirst = top.Sum(t => t.Plugins) > top.Sum(t => t.Skills);
+        // Skills or plugins, whichever is more, comes first in color 1, as in the title
+        var pluginsFirst = PluginsFirst(x);
         string skillKey = ChartKey(pluginsFirst ? 2 : 1), pluginKey = ChartKey(pluginsFirst ? 1 : 2);
         var sp = new StackPanel { Spacing = Space.M };
         foreach (var (name, skills, plugins, other) in top)

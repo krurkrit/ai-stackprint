@@ -52,7 +52,10 @@ internal partial class AppsView(Ctx x)
             Btn("Add app", x.AddApp, true, "add"));
         DockPanel.SetDock(btns, Dock.Right);
         head.Children.Add(btns);
-        head.Children.Add(H1("Apps"));
+        head.Children.Add(PageIntro.Titled("Apps", "About apps",
+            ("Found", "An app is found from its documented install folders and config files. Nothing is run."),
+            ("Status", "Installed: its files are here. Not found: none of its documented places exist on this computer."),
+            ("Your own", "Add app saves an app of your own in apps.json; the others come with AI Stackprint.")));
         return x.S.ShadowedApps.Count == 0
             ? Page(head, bar, Card(_table.Free()))
             : Page(head, NowBuiltIn(), bar, Card(_table.Free()));
@@ -159,7 +162,7 @@ internal partial class AppsView(Ctx x)
     private string Key(Models.AppInfo a) => (ByCat ? a.Category : "") + "|" + (ByStat ? (a.Installed ? "0" : "1") : "");
     private IEnumerable<string> Keys(IEnumerable<Models.AppInfo> apps) => apps.Select(Key).Distinct();
 
-    private static TextBlock Shown(int n, bool installed) => Txt(n == 0 && !installed ? "-" : n.ToString(), TextSize.Body, false, n == 0 ? Muted : Text);   // a zero is quiet, so the numbers that are there stand out
+    private static TextBlock Shown(int n, bool installed) => Txt(n == 0 && !installed ? "–" : n.ToString(), TextSize.Body, false, n == 0 ? Muted : Text);   // a zero is quiet, so the numbers that are there stand out
 
     /// <summary>A category as a name: "agent" → "Agent"; short words that are abbreviations in capitals ("cli" → "CLI", "ide" → "IDE").</summary>
     public static string Cap(string s) => s.Length == 0 ? s : _upper.Contains(s) ? s.ToUpperInvariant() : char.ToUpperInvariant(s[0]) + s[1..];

@@ -109,6 +109,7 @@ internal partial class ModelsView
 
         side.Children.Add(Txt("Price assumes 3 input tokens per output token. Score is the best run. Pale points are below the line. Click to open.",
             TextSize.Caption, false, Muted).With(t => (t.MaxWidth, t.HorizontalAlignment) = (Widths.LabelL * 1.5, Avalonia.Layout.HorizontalAlignment.Left)));
+        side.Children.Add(Btn("Data: Artificial Analysis", () => BenchmarksSection.Open(x, BenchmarkUpdate.Site), false, "open"));
         return new StackPanel
         {
             Orientation = Avalonia.Layout.Orientation.Horizontal,

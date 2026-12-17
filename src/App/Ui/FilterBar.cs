@@ -160,15 +160,7 @@ internal sealed partial class FilterBar<T>
         {
             _groupHost.IsVisible = _groupOffered.Count > 0;
             _groupHost.Content = _groupOffered.Count == 0 ? null : W.Row(Txt("Group by", TextSize.Small, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center),
-                Toggles(_groupOffered, g.On, v =>
-                {
-                    if (!g.On.Remove(v))
-                    {
-                        g.On.Add(v);
-                    }
-
-                    _changed();
-                }));
+                GroupChoice(g.On));
         }
 
         Summarize();

@@ -111,7 +111,7 @@ internal static partial class Dialogs
         var error = Txt("", TextSize.Small, false, ErrorKey).With(t => t.IsVisible = false);
         var intro = row == null
             ? "A model the model data does not have, such as a cloud or local one. Prices are USD per 1M tokens; an empty value is unknown."
-            : $"{row.Key} ({row.Provider}). Prices are USD per 1M tokens. A value you change is saved in models.json and used instead of the model data's; set it back, or empty it, to use the data again.";
+            : $"{row.Key} ({ModelsView.ProviderName(row.Provider)}). Prices are USD per 1M tokens. A value you change is saved in models.json and used instead of the model data's; set it back, or empty it, to use the data again.";
         var save = Btn("Save", () =>
         {
             var why = edits.Save(row?.Key ?? key.Text ?? "", boxes.ToDictionary(b => b.Key, b => b.Value()));

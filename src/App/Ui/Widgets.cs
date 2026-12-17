@@ -163,6 +163,17 @@ internal static partial class W
                 NumberStyle(t, s);
             });
 
+    /// <summary>A count of zero in the muted color, so the numbers that are there stand out; returns the text block.</summary>
+    public static TextBlock Quiet(TextBlock t, string value)
+    {
+        if (value == "0")
+        {
+            t.Themed(TextBlock.ForegroundProperty, Muted);
+        }
+
+        return t;
+    }
+
     public static TextBlock Mono(string s, double size = TextSize.Small) => Txt(s, size).With(t => t.FontFamily = Theme.Mono);
 
     /// <summary>Set by the main window: navigation for clickable breadcrumb parts.</summary>

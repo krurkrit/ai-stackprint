@@ -84,7 +84,7 @@ public sealed partial class PagesTests
     private static (WeakReference Page, WeakReference Box) FirstVisit(Window w, LibraryView skills)
     {
         var page = Show(w, skills.Build());   // no filter menu is opened: the headless mouse, shared by the tests, can keep pointing into a closed menu's list
-        Ui.Click(Ui.Button(w, "Invoked by"));   // Group by Invoked by
+        w.GetVisualDescendants().OfType<CheckBox>().First(c => c.Content as string == "Invoked by").IsChecked = true;   // Group by Invoked by (one grouping: a check box)
         Settle();
         SearchBox(w).Text = "review";   // kept for the next visit (headless timers do not run, so it searches when the page is built again)
         Settle();

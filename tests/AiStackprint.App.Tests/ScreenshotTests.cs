@@ -89,6 +89,7 @@ public sealed partial class ScreenshotTests : IDisposable
     {
         var project = Directory.CreateDirectory(Path.Combine(_tmp, "demo-project")).FullName;
         File.WriteAllText(Path.Combine(project, "AGENTS.md"), "# Rules\nUse tabs.\n");
+        File.WriteAllText(Path.Combine(project, "CLAUDE.md"), "# Claude\nSee @AGENTS.md\n");
         var s = new AppState
         {
             Defs =
@@ -97,7 +98,8 @@ public sealed partial class ScreenshotTests : IDisposable
                 {
                     Id = "claude-code",
                     Name = "Claude Code",
-                    Category = "agent"
+                    Category = "agent",
+                    Context = "claude"   // reads CLAUDE.md, as the real definition does
                 },
                 new AppDefinition
                 {
@@ -129,6 +131,7 @@ public sealed partial class ScreenshotTests : IDisposable
                     App = "claude-code",
                     Plugin = "git-helper"
                 },
+                new Item("Config", "settings.json", "settings", "Claude Code", "User", "/u/.claude/settings.json") { App = "claude-code" },   // the file the hooks and permissions come from
             ],
             Mcp = [new McpServer("fs-server", "npx -y fs@1.0.0", "/u/.claude.json", null, false)
             {
@@ -138,7 +141,7 @@ public sealed partial class ScreenshotTests : IDisposable
             Hooks = [new Hook("Stop", null, "echo done", "command", "/u/.claude/settings.json") { Apps = ["claude-code"] }],
             Permissions = [new Permission("Allow", "Bash(*)", "/u/.claude/settings.json") { Apps = ["claude-code"], Note = "Any shell command runs without asking.", Risk = Permissions.Warning }, new Permission("Deny", "Read(~/.ssh/**)", "/u/.claude/settings.json") { Apps = ["claude-code"] }],
         };
-        s.Health = [new HealthIssue("Skills", "review", "claude-code", new Finding("No description.", true), s.Items[1])];
+        s.Health = [new HealthIssue("Skills", "review", "claude-code", new Finding("No description: the agent cannot tell when to use it.", true), s.Items[1])];
         s.ProjectHealth = [];
         s.Projects.Add(project);
         return s;
@@ -157,6 +160,7 @@ public sealed partial class ScreenshotTests : IDisposable
     public void Every_page_in_light_and_dark()
     {
         Assert.SkipUnless(_out != null, "Set STACKPRINT_SHOTS to a folder to write screenshots.");
+        using var home = new FakeHome();   // the project page reads instruction files from the home folder too
         var s = State();
         var x = Context(s);
         var pages = new (string Name, Func<Control> Build, double Height)[]
@@ -190,7 +194,6 @@ public sealed partial class ScreenshotTests : IDisposable
                 s.State.ProjectTab = "Overview";
                 return page;
             }, 900),
-            ("project-apps", () => ((Control)Dialogs.ProjectAppsChoice(s.Projects[0], true, ProjectApps.Offered(s.Apps, s.Settings.ProjectApps.ToHashSet()), s.Settings.ProjectApps.ToHashSet(), _ => { }).Content!).Free(), 500),
             ("settings", () => new SettingsView(x).Build(), 2600),
         };
         foreach (var theme in _themes)
@@ -202,6 +205,12 @@ public sealed partial class ScreenshotTests : IDisposable
                 Shot(w, $"page-{name}-{theme.ToLowerInvariant()}");
                 w.Close();
             }
+
+            var apps = Dialogs.ProjectAppsChoice(s.Projects[0], true, ProjectApps.Offered(s.Apps, s.Settings.ProjectApps.ToHashSet()), s.Settings.ProjectApps.ToHashSet(), _ => { });
+            apps.Show();   // as the dialog opens, at its own size
+            Settle();
+            Shot(apps, $"page-project-apps-{theme.ToLowerInvariant()}");
+            apps.Close();
         }
     }
 

@@ -31,7 +31,7 @@ internal partial class ItemBrowser
             return Txt($"{u.Installed} → {u.Latest}", TextSize.Small, false, SuccessKey).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
         }
 
-        return Txt(i.Version ?? "", TextSize.Small).With(t =>
+        return (i.Version is { Length: > 0 } v ? Txt(v, TextSize.Small) : Txt("–", TextSize.Small, false, Muted)).With(t =>   // "–" like every empty value
         {
             if (u is { Status: UpdateStatus.Unknown })
             {

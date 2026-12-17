@@ -167,9 +167,10 @@ internal static partial class W
         return t;
     }
 
-    public static Control Chip(string s, string? dotKey = null)
+    /// <param name="quiet">The chip counts zero: its text is muted, like every zero count.</param>
+    public static Control Chip(string s, string? dotKey = null, bool quiet = false)
     {
-        Control body = dotKey == null ? Txt(s, TextSize.Caption, true) : WithDot(Dot(dotKey), s, TextSize.Caption, true);
+        Control body = dotKey == null ? Txt(s, TextSize.Caption, true, quiet ? Muted : Text) : WithDot(Dot(dotKey), s, TextSize.Caption, true);
         return new Border
         {
             CornerRadius = new CornerRadius(Radius.Pill),

@@ -55,7 +55,7 @@ internal partial class ContextSection(Ctx x)
             .Select(d => new AppDefinitionRef(d.Id, d.Name, d.Logo, d.Category)).ToList();
         if (apps.Count == 0)
         {
-            return Section("brain_circuit", "Loaded into context", Txt("None of this project's AI apps has instruction files AI Stackprint knows how to read.", TextSize.Small, false, Muted));
+            return Section("brain_circuit", "Loaded into context", Txt(NoFormat(chosen), TextSize.Small, false, Muted));
         }
 
         string start = _start!, home = PathUtil.Home;
@@ -157,6 +157,20 @@ internal partial class ContextSection(Ctx x)
         model != null && ModelCatalog.Info(model)?.ContextWindow is > 0 and var window
             ? $" · {100.0 * tokens / window:0.#}% of {model}'s {UsageCard.Fmt(window)} window"
             : "";
+
+    /// <summary>Why the section is empty: no app is chosen, the chosen ones are hidden, or none of the shown ones has an instruction-file format AI Stackprint reads.</summary>
+    private string NoFormat(IReadOnlySet<string> chosen)
+    {
+        var shown = chosen.Where(id => x.ShownApps.Any(a => a.Id == id)).Select(x.AppName).Order(StringComparer.OrdinalIgnoreCase).ToList();
+        if (chosen.Count == 0)
+        {
+            return "No AI apps are chosen for this project. Use Change under the title.";
+        }
+
+        return shown.Count == 0
+            ? "This project's AI apps are hidden in Settings › App visibility."
+            : $"AI Stackprint does not know which instruction files {string.Join(", ", shown)} load{(shown.Count == 1 ? "s" : "")}, so it cannot show what goes into context.";
+    }
 
     private static string Label(LoadWhen w) => w switch
     {

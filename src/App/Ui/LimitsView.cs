@@ -77,7 +77,7 @@ internal static partial class LimitsView
         {
             // Say why no limits show, and which apps would
             var known = x.S.Defs.Where(Has).Select(d => d.Name).Order(StringComparer.OrdinalIgnoreCase).ToList();
-            var why = known.Count == 0 ? "No app found here shows its plan and limits."
+            var why = known.Count == 0 ? "None of your apps reports its plan and limits."
                 : $"No limits here. Supported: {string.Join(", ", known)}.";
             numbers.ForEach(Place);
             var note = Txt(why, TextSize.Small, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
