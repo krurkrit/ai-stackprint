@@ -3,6 +3,8 @@
 
 using System.Text;
 
+using AiStackprint.Models;
+
 namespace AiStackprint.Services;
 
 /// <summary>A file <see cref="SetupSync"/> will write: where, and the whole new text.</summary>
@@ -32,6 +34,18 @@ public static class SetupSync
         }
 
         return string.Join('\n', lines);
+    }
+
+    /// <summary>The app's own User instruction file, whether it exists or not; null when it has none (a rules folder does not count).</summary>
+    public static string? InstructionsFile(AppDefinition d) => d.Configs
+        .Where(c => c.Kind == "instructions" && c.Level == "User" && Path.HasExtension(c.Path) && PathUtil.OsMatches(c.Os))
+        .Select(c => PathUtil.Expand(c.Path)).FirstOrDefault();
+
+    /// <summary>Copies a file to a place where there is none (an <see cref="IOException"/> when there is one): nothing is replaced.</summary>
+    public static void Create(string source, string file)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+        File.Copy(source, file, false);
     }
 
     /// <summary>The text as the file had it: the line ending and the final newline of <paramref name="original"/> kept.</summary>

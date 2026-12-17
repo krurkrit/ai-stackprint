@@ -50,6 +50,22 @@ public sealed class SetupCompareTests : IDisposable
         Assert.Equal(["SKILL.md", "docs/notes.md", "run.py"], SkillManager.Files(folder).Order(StringComparer.Ordinal));
     }
 
+    [Fact]
+    public void An_instruction_file_is_created_and_never_replaced()
+    {
+        var source = Path.Combine(_dir, "CLAUDE.md");
+        File.WriteAllText(source, "rules");
+        var target = Path.Combine(_dir, "other", "AGENTS.md");
+
+        SetupSync.Create(source, target);
+
+        Assert.Equal("rules", File.ReadAllText(target));
+        File.WriteAllText(source, "new rules");
+        Assert.Throws<IOException>(() => SetupSync.Create(source, target));
+        Assert.Equal("rules", File.ReadAllText(target));
+        Assert.EndsWith("AGENTS.md", SetupSync.InstructionsFile(App("x")));
+    }
+
     private static Item At(Item skill, DateTime edited)
     {
         File.SetLastWriteTimeUtc(skill.Path, edited);

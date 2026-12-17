@@ -80,4 +80,29 @@ public sealed class SetupSyncViewTests : IDisposable
 
         Assert.Contains("Copy to B", Ui.Texts(w));
     }
+
+    [AvaloniaFact]
+    public void The_compare_page_offers_to_copy_the_instruction_file_to_the_app_that_lacks_it()
+    {
+        var ctx = Context();
+        var dir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());   // not the real home folder
+        Directory.CreateDirectory(dir);
+        var mine = Path.Combine(dir, "a.md");
+        File.WriteAllText(mine, "rules");
+        ctx.S.Defs[0].Configs = [new ConfigFile { Kind = "instructions", Level = "User", Path = mine }];
+        ctx.S.Defs[1].Configs = [new ConfigFile { Kind = "instructions", Level = "User", Path = Path.Combine(dir, "b.md") }];
+        ctx.S.Items.Add(new Item("Config", "a.md", "Instructions", "a", "User", mine) { App = "a" });
+
+        try
+        {
+            var w = Ui.Show(new SetupDiffView(ctx).Build("Instructions|Global instructions|b"));
+            Ui.WaitUntil(() => Ui.Texts(w).Contains("B has no instruction file."), 15000);
+
+            Assert.Contains("Copy to B", Ui.Texts(w));
+        }
+        finally
+        {
+            Directory.Delete(dir, true);
+        }
+    }
 }
