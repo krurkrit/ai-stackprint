@@ -31,6 +31,7 @@ public static class ImportLabels
         ["alertHours"] = "Alerts active hours",
         ["alertRules"] = "Alert rules",
         ["checkUpdates"] = "Check for updates",
+        ["autoUpdate"] = "Update automatically",
         ["checkItemUpdates"] = "Check apps, plugins and skills for updates",
         ["updateHosts"] = "Hosts allowed for update checks",
         ["benchmarksEnabled"] = "Benchmarks",

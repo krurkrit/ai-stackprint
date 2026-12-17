@@ -81,4 +81,22 @@ public class UpdateCheckTests
         Assert.True(UpdateCheck.Due(now.AddHours(-24), now));
         Assert.True(UpdateCheck.Due(now.AddDays(2), now));   // clock moved back
     }
+
+    [Theory]
+    [InlineData(false, true, null, UpdateCheck.Step.Notice)]
+    [InlineData(false, true, "1.4.0", UpdateCheck.Step.None)]      // put off with Later
+    [InlineData(false, false, null, UpdateCheck.Step.Notice)]      // a portable copy: the notice links to the release page
+    [InlineData(true, true, null, UpdateCheck.Step.Download)]
+    [InlineData(true, true, "1.4.0", UpdateCheck.Step.Download)]   // Update automatically wins over Later
+    [InlineData(true, true, "1.3.0", UpdateCheck.Step.Download)]
+    [InlineData(true, false, null, UpdateCheck.Step.Notice)]       // cannot install itself: never downloads
+    [InlineData(true, false, "1.4.0", UpdateCheck.Step.None)]
+    public void A_newer_release_is_downloaded_only_with_update_automatically_on_an_installed_copy(bool auto, bool canInstall, string? dismissed, UpdateCheck.Step expected)
+    {
+        var newer = new UpdateCheck.Release(new Version(1, 4, 0), Page + "v1.4.0");
+        Assert.Equal(expected, UpdateCheck.Next(newer, auto, canInstall, dismissed));
+    }
+
+    [Fact]
+    public void Nothing_newer_does_nothing() => Assert.Equal(UpdateCheck.Step.None, UpdateCheck.Next(null, true, true, null));
 }

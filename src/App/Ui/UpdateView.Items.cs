@@ -82,7 +82,7 @@ internal static partial class UpdateView
                 Title("Apps and plugins", TextSize.Body),
                 Txt("AI Stackprint asks each source below, once a day, for the latest version of the apps it finds here. Claude Code plugins are checked against the marketplace copy on this computer: no network, and only as new as Claude Code's last marketplace refresh. " +
                     "It reads installed versions from files and never runs an app to ask. " +
-                    "Updates are never installed by themselves: Update on the Apps page asks first and shows the command.", TextSize.Small, false, Muted),
+                    "Apps, plugins and skills are never updated by themselves: Update on the Apps page asks first and shows the command.", TextSize.Small, false, Muted),
                 daily,
                 hosts,
                 Row(Btn("Check now", () => CheckNow(x), false, "arrow_sync").With(b => b.IsEnabled = st.CheckItemUpdates), Txt(last, TextSize.Small, false, Muted)),

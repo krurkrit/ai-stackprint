@@ -3,19 +3,18 @@
 
 using AiStackprint.Services;
 
-using Velopack;
-using Velopack.Sources;
-
 namespace AiStackprint.Ui;
 
 /// <summary>
-/// Installs a newer version of this app through Velopack, only after the user confirmed. Works for an installed copy (the Setup.exe, .pkg);
-/// a portable copy, an AppImage or a build run from source has no installer to update, so <see cref="CanInstall"/> is false and the notice only links to the release page.
-/// Asks GitHub only (release list, then the package); nothing about the user is sent. The package is checked by Velopack against the release's own file list.
+/// Installs a newer version of this app, only after Update now or Update (or with Update automatically on, after the daily check). Works for an installed copy
+/// (the Setup.exe, .pkg); a portable copy, an AppImage or a build run from source has no installer to update, so <see cref="CanInstall"/> is false and the notice
+/// only links to the release page. Asks GitHub only (release list, then the package); nothing about the user is sent. A downloaded package is installed by
+/// Restart, or when the app quits (<see cref="ApplyOnQuit"/>); the app never restarts on its own.
 /// </summary>
 internal static class SelfUpdate
 {
-    private static Velopack.UpdateManager? _manager;
+    /// <summary>The installer behind this; tests give it a fake.</summary>
+    internal static IAppUpdater Updater { get; set; } = new VelopackUpdater();
 
     /// <summary>The project's GitHub page, where Velopack reads the release list and downloads the package.</summary>
     public static string Source => $"https://github.com/{UpdateCheck.Repo}";
@@ -23,32 +22,47 @@ internal static class SelfUpdate
     /// <summary>Test seam: a folder of Velopack packages (what <c>vpk pack</c> writes) to update from instead of GitHub. Set by the environment variable <c>AISTACKPRINT_UPDATE_SOURCE</c>; see docs/testing.md.</summary>
     public static string? LocalSource => Environment.GetEnvironmentVariable("AISTACKPRINT_UPDATE_SOURCE") is { Length: > 0 } d && Directory.Exists(d) ? d : null;
 
-    private static Velopack.UpdateManager Manager => _manager ??= new Velopack.UpdateManager(
-        LocalSource is { } dir ? new SimpleFileSource(new DirectoryInfo(dir)) : new GithubSource(Source, null, false));
-
     /// <summary>This copy was put in place by the installer, so it can replace itself.</summary>
-    public static bool CanInstall
+    public static bool CanInstall => Updater.CanInstall;
+
+    /// <summary>The version downloaded in this run and not installed yet; null when none.</summary>
+    public static Version? Downloaded { get; internal set; }
+
+    /// <summary>The newer package's version for this copy; null when there is none.</summary>
+    public static Task<Version?> FindAsync() => Updater.FindAsync();
+
+    /// <summary>Downloads the package <see cref="FindAsync"/> found, reporting 0-100. Nothing changes on disk until <see cref="Restart"/> or quitting.</summary>
+    public static async Task DownloadAsync(Version version, Action<int> progress, CancellationToken ct = default)
     {
-        get
-        {
-            try
-            {
-                return Manager.IsInstalled;
-            }
-            catch (Exception e) when (e is InvalidOperationException or IOException or NotSupportedException)
-            {
-                return false;
-            }
-        }
+        await Updater.DownloadAsync(progress, ct);
+        Downloaded = version;
     }
 
-    /// <summary>The newer package Velopack found for this copy; null when there is none.</summary>
-    public static Task<UpdateInfo?> FindAsync() => Manager.CheckForUpdatesAsync();
-
-    /// <summary>Downloads the package, reporting 0-100. Nothing changes on disk until <see cref="Restart"/>.</summary>
-    public static Task DownloadAsync(UpdateInfo info, Action<int> progress, CancellationToken ct = default) =>
-        Manager.DownloadUpdatesAsync(info, progress, ct);
-
     /// <summary>Closes the app, applies the downloaded package and starts the new version.</summary>
-    public static void Restart(UpdateInfo info) => Manager.ApplyUpdatesAndRestart(info.TargetFullRelease);
+    public static void Restart()
+    {
+        Downloaded = null;   // the updater is started here: not again when the app ends
+        Updater.Restart();
+    }
+
+    /// <summary>When the app ends (Program.Main, after the window's lifetime): installs a package downloaded in this run, without opening the app again.</summary>
+    public static void ApplyOnQuit()
+    {
+        if (Downloaded == null)
+        {
+            return;
+        }
+
+        Downloaded = null;
+        try
+        {
+            Updater.ApplyOnExit();
+        }
+#pragma warning disable S2221 // Velopack reports a missing updater as a plain System.Exception: quitting goes on, and Velopack applies the package at the next start
+        catch (Exception)
+#pragma warning restore S2221
+        {
+            // nothing to show: the window is gone
+        }
+    }
 }

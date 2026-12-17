@@ -33,6 +33,7 @@ Nothing in a test may read this machine's home folder, open a program or reach t
 | Cursor's database | `CursorLimits.DbOverride` | point it at a temp SQLite file |
 | Running a plugin's CLI | `PluginManager.Run` runs a program from PATH | run `dotnet --version` |
 | The whole window | `new MainWindow()` on a `FakeHome` | drive it: side menu buttons, Ctrl+K, F5, `Ui.ClickText` for a row |
+| Updating this app (Velopack) | `SelfUpdate.Updater` (an `IAppUpdater`; set `SelfUpdate.Downloaded = null` too) | a fake that can install, finds a version and records Download, Restart and ApplyOnExit (`AppUpdateTests`) |
 | The tray, widget and alerts | `new AppHost(IAppLifetime, args)` (a fake lifetime records Shutdown), `LoginItem.Current` (Run key, LaunchAgents, autostart), `Notifier.Current` (toasts and their HKCU entries), `LimitsService.Seed` (a reading as if a refresh returned it) | see `TrayWidgetTests`: the menu's commands run as clicks; `SingleInstance` on a pipe of its own name |
 
 Restore a replaced seam in `Dispose` (UI tests run one at a time).
@@ -40,7 +41,7 @@ Restore a replaced seam in `Dispose` (UI tests run one at a time).
 ## Trying Update now for real (by hand, not a test)
 `SelfUpdate` reads a local folder instead of GitHub when the environment variable `AISTACKPRINT_UPDATE_SOURCE` names a folder of Velopack packages; the notice then appears for any package there, without the GitHub check.
 1. `dotnet publish src/App -c Release -r win-x64 --self-contained -o <pub>`, then `vpk pack -u AiStackprintTest -v 0.90.0 -p <pub> -o <a> -e AiStackprint.exe -i src/App/Assets/app-icon.ico -r win-x64` and again with `-v 0.90.1 -o <b>`. A different pack id (`AiStackprintTest`) keeps your real install untouched.
-2. Run `<a>\AiStackprintTest-win-Setup.exe --silent`, quit what it starts, then start `%LOCALAPPDATA%\AiStackprintTest\current\AiStackprint.exe` with `AISTACKPRINT_UPDATE_SOURCE=<b>` set. Click Update now, then Restart; `current\sq.version` then says 0.90.1.
+2. Run `<a>\AiStackprintTest-win-Setup.exe --silent`, quit what it starts, then start `%LOCALAPPDATA%\AiStackprintTest\current\AiStackprint.exe` with `AISTACKPRINT_UPDATE_SOURCE=<b>` set. Click Update now, then Restart; `current\sq.version` then says 0.90.1. For install on quit: turn on Update automatically, start it again with the variable set, wait for "Ready, restart to finish", quit from the tray; the next start is 0.90.1.
 3. Hide `<b>\*-0.90.1-full.nupkg` before the click to see the "Could not update" card.
 4. Remove it again: delete `%LOCALAPPDATA%\AiStackprintTest` and the `AiStackprintTest` key under `HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall`.
 

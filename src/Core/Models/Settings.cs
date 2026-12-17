@@ -52,6 +52,8 @@ public class Settings
     /// <summary>What sends an alert; the defaults are in default/settings.json. Checked by <see cref="Services.AlertRules"/>.</summary>
     public List<AlertRule> AlertRules { get; set; } = [];
     public bool CheckUpdates { get; set; }
+    /// <summary>With <see cref="CheckUpdates"/>, a newer release is downloaded at once and installed on Restart or quit (<see cref="Services.UpdateCheck.Next"/>).</summary>
+    public bool AutoUpdate { get; set; }
     public bool CheckItemUpdates { get; set; }
     public List<string> UpdateHosts { get; set; } = [];
     public bool BenchmarksEnabled { get; set; }

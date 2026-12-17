@@ -30,7 +30,9 @@ internal static class Program
 
         Services.CrashLog.Install();   // a crash leaves its stack trace in crash.log
         Services.ScanSnapshot.Preload();   // the last scan, read while the window is built: the dashboard shows it at once
-        return AppBuilder.Configure<AiStackprintApp>().UsePlatformDetect().StartWithClassicDesktopLifetime(args);
+        var code = AppBuilder.Configure<AiStackprintApp>().UsePlatformDetect().StartWithClassicDesktopLifetime(args);
+        SelfUpdate.ApplyOnQuit();   // an update downloaded in this run installs now that the app has quit (any way it quit)
+        return code;
     }
 
     private static void Uninstall()

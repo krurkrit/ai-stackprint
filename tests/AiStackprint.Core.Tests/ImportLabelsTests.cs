@@ -12,6 +12,7 @@ public class ImportLabelsTests
     [Theory]
     [InlineData("theme", "Theme")]
     [InlineData("checkUpdates", "Check for updates")]
+    [InlineData("autoUpdate", "Update automatically")]
     [InlineData("logLineNumbers", "Log line numbers")]   // not listed: split into words
     [InlineData("usageArchiveDays", "Keep usage counts for (days)")]
     public void Settings_read_as_the_app_words_them(string key, string label) => Assert.Equal(label, ImportLabels.Setting(key));

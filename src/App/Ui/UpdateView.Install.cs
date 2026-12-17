@@ -16,9 +16,17 @@ internal static partial class UpdateView
     {
         try
         {
-            if (SelfUpdate.CanInstall && await SelfUpdate.FindAsync() is { } info)
+            if (SelfUpdate.CanInstall && await SelfUpdate.FindAsync() is { } v)
             {
-                Notice(x, new UpdateCheck.Release(new Version(info.TargetFullRelease.Version.Major, info.TargetFullRelease.Version.Minor, info.TargetFullRelease.Version.Patch), $"https://github.com/{UpdateCheck.Repo}/releases"));
+                var r = new UpdateCheck.Release(v, $"https://github.com/{UpdateCheck.Repo}/releases");
+                if (x.S.Settings.AutoUpdate)
+                {
+                    Update(x, r, true);
+                }
+                else
+                {
+                    Notice(x, r);
+                }
             }
         }
         catch (Exception e) when (e is IOException or InvalidOperationException)
@@ -56,15 +64,36 @@ internal static partial class UpdateView
         }, !canInstall, "open");
         var later = Btn("Later", () => Dismiss(x, r));
         body.Content = Card(Head("arrow_sync", $"AI Stackprint {r.Version} is available", Accent),
-            canInstall ? Row(Btn("Update now", () => Fire.Forget(InstallAsync(x, r, body)), true, "arrow_sync"), release, later) : Row(release, later));
+            canInstall ? Row(Btn("Update now", () => Fire.Forget(InstallAsync(x, r, body, false)), true, "arrow_sync"), release, later) : Row(release, later));
     }
 
-    /// <summary>Update now: download with progress, then the Ready card. Nothing is replaced before Restart. Later while downloading stops the download and shows this notice again at the next start.</summary>
-    private static async Task InstallAsync(Ctx x, UpdateCheck.Release r, ContentControl body)
+    /// <summary>
+    /// Update now, Update, or Update automatically (<paramref name="auto"/>: "Updating AI Stackprint to …"): download with progress, then the Ready card.
+    /// Nothing is replaced before Restart or quitting. Later while downloading stops the download; the next check offers it again.
+    /// </summary>
+    private static async Task InstallAsync(Ctx x, UpdateCheck.Release r, ContentControl body, bool auto)
+    {
+        if (_downloading)
+        {
+            return;
+        }
+
+        _downloading = true;
+        try
+        {
+            await DownloadAsync(x, r, body, auto);
+        }
+        finally
+        {
+            _downloading = false;
+        }
+    }
+
+    private static async Task DownloadAsync(Ctx x, UpdateCheck.Release r, ContentControl body, bool auto)
     {
         using var cts = new CancellationTokenSource();
         var percent = Txt("Downloading… 0%", TextSize.Small, false, Muted);
-        body.Content = Card(Head("arrow_sync", $"AI Stackprint {r.Version} is available", Accent),
+        body.Content = Card(Head("arrow_sync", auto ? $"Updating AI Stackprint to {r.Version}…" : $"AI Stackprint {r.Version} is available", Accent),
             Row(Busy.Loading("", 14), percent),
             Row(Btn("Release page", () => Open(x, r), false, "open"), Btn("Later", () =>
             {
@@ -73,15 +102,14 @@ internal static partial class UpdateView
             })));
         try
         {
-            var info = await SelfUpdate.FindAsync();
-            if (info == null)
+            if (await SelfUpdate.FindAsync() is not { } version)
             {
-                Failed(x, r, body, "No update package was found for this copy.");
+                Failed(x, r, body, "No update package was found for this copy.", auto);
                 return;
             }
 
-            await SelfUpdate.DownloadAsync(info, p => Avalonia.Threading.Dispatcher.UIThread.Post(() => percent.Text = $"Downloading… {p}%"), cts.Token);
-            ReadyCard(r, body, info);
+            await SelfUpdate.DownloadAsync(version, p => Avalonia.Threading.Dispatcher.UIThread.Post(() => percent.Text = $"Downloading… {p}%"), cts.Token);
+            ReadyCard(x, r with { Version = version }, body);
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
         {
@@ -91,18 +119,23 @@ internal static partial class UpdateView
         catch (Exception e)
 #pragma warning restore S2221
         {
-            Failed(x, r, body, e.Message);
+            Failed(x, r, body, e.Message, auto);
         }
     }
 
-    /// <summary>Downloaded. Restart closes the app, applies it and opens the new version. Later keeps the download and shows this notice again at the next start.</summary>
-    private static void ReadyCard(UpdateCheck.Release r, ContentControl body, Velopack.UpdateInfo info) =>
-        body.Content = Card(Head("arrow_sync", $"Ready to install {r.Version}", SuccessMark),
-            Txt("The app closes and opens again. Your settings and data stay.", TextSize.Small, false, Muted),
-            Row(Btn("Restart", () => SelfUpdate.Restart(info), true, "arrow_sync"), Btn("Later", () => Toast.Unpin(_notice))));
+    /// <summary>Downloaded. Restart closes the app, applies it and opens the new version. Later closes the card: it installs when the app quits (or at the next start if the app could not finish).</summary>
+    private static void ReadyCard(Ctx x, UpdateCheck.Release r, ContentControl body) =>
+        body.Content = Card(Head("arrow_sync", "Ready, restart to finish", SuccessMark),
+            Txt($"AI Stackprint {r.Version} is downloaded. Restart now, or it installs when you quit the app. Your settings and data stay.", TextSize.Small, false, Muted)
+                .With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap),
+            Row(Btn("Restart", () =>
+            {
+                StateStore.Save(x.S.State);   // the app closes at once
+                SelfUpdate.Restart();
+            }, true, "arrow_sync"), Btn("Later", () => Toast.Unpin(_notice))));
 
-    private static void Failed(Ctx x, UpdateCheck.Release r, ContentControl body, string why) =>
+    private static void Failed(Ctx x, UpdateCheck.Release r, ContentControl body, string why, bool auto) =>
         body.Content = Card(Head("warning", "Could not update", WarningMark),
             Txt("The update could not be downloaded or read. Try again, or use the release page.", TextSize.Small, false, Muted).With(t => ToolTip.SetTip(t, why)),
-            Row(Btn("Retry", () => Fire.Forget(InstallAsync(x, r, body)), true, "arrow_sync"), Btn("Release page", () => Open(x, r), false, "open"), Btn("Later", () => Toast.Unpin(_notice))));
+            Row(Btn("Retry", () => Fire.Forget(InstallAsync(x, r, body, auto)), true, "arrow_sync"), Btn("Release page", () => Open(x, r), false, "open"), Btn("Later", () => Toast.Unpin(_notice))));
 }

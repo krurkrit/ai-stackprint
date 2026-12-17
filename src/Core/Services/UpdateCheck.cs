@@ -56,6 +56,27 @@ public static class UpdateCheck
     /// <summary>The release when it is newer than <paramref name="current"/>; otherwise null.</summary>
     public static Release? Newer(Release? latest, Version current) => latest != null && latest.Version > Normalize(current) ? latest : null;
 
+    /// <summary>What a check that found a newer release does next (<see cref="Next"/>).</summary>
+    public enum Step
+    {
+        /// <summary>Nothing new, or the user put this version off with Later.</summary>
+        None,
+        /// <summary>Show the notice with Update now (installed copies) or the release page.</summary>
+        Notice,
+        /// <summary>Update automatically is on and this copy can install: download at once and show its progress.</summary>
+        Download
+    }
+
+    /// <summary>
+    /// After an automatic check: download when <paramref name="autoUpdate"/> is on and this copy can install itself (a version put off with Later is
+    /// still downloaded: the user asked to stay up to date), else the notice unless this version was put off (<paramref name="dismissed"/>).
+    /// </summary>
+    public static Step Next(Release? newer, bool autoUpdate, bool canInstall, string? dismissed) =>
+        newer == null ? Step.None
+        : autoUpdate && canInstall ? Step.Download
+        : dismissed == newer.Version.ToString() ? Step.None
+        : Step.Notice;
+
     /// <summary>The latest release on GitHub. Throws <see cref="HttpRequestException"/> or <see cref="JsonException"/> when it cannot be read; null when there is none.</summary>
     public static async Task<Release?> LatestAsync(CancellationToken ct)
     {

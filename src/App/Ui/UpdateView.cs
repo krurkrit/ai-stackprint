@@ -25,10 +25,12 @@ internal static partial class UpdateView
             OnContent = "Check GitHub for updates and model data once a day",
             OffContent = "Check GitHub for updates and model data once a day"
         };
+        var auto = AutoSwitch(st);
         daily.IsCheckedChanged += (_, _) =>
         {
             st.CheckUpdates = daily.IsChecked == true;
             SettingsStore.Save(st);
+            TraySettings.Dim(auto, st.CheckUpdates);
             if (st.CheckUpdates)
             {
                 Startup(x);
@@ -41,8 +43,9 @@ internal static partial class UpdateView
             Children =
             {
                 Txt($"This is version {UpdateCheck.Label}. A check asks {UpdateCheck.Host} for the latest release of {UpdateCheck.Repo} and for its model data (sizes and prices of AI models); nothing about you or this computer is sent. " +
-                    "Off until you turn it on. A new version is downloaded from github.com only when you press Update now on the notice (installed copies), and installed only when you then press Restart; otherwise use the release page. The model data is saved for you alone.", TextSize.Small, false, Muted),
+                    "Off until you turn it on. A new version is downloaded from github.com only when you press Update (installed copies), or after the daily check with Update automatically on; it installs when you press Restart or quit the app, never on its own. Otherwise use the release page. The model data is saved for you alone.", TextSize.Small, false, Muted),
                 daily,
+                auto,
                 Row(Btn("Check now", () => CheckNow(x, result), false, "arrow_sync"), result),
                 ModelData(x),
                 ItemSettings(x)
@@ -83,9 +86,14 @@ internal static partial class UpdateView
         catch (Exception e) when (e is HttpRequestException or System.Text.Json.JsonException or OperationCanceledException) { return; }   // quiet; tried again next start
         x.S.State.UpdateCheckedUtc = DateTime.UtcNow;
         StateStore.Save(x.S.State);
-        if (newer != null && x.S.State.UpdateDismissed != newer.Version.ToString())
+        switch (UpdateCheck.Next(newer, st.AutoUpdate, SelfUpdate.CanInstall, x.S.State.UpdateDismissed))
         {
-            Notice(x, newer);
+            case UpdateCheck.Step.Download:
+                Update(x, newer!, true);
+                break;
+            case UpdateCheck.Step.Notice:
+                Notice(x, newer!);
+                break;
         }
     }
 
@@ -101,7 +109,9 @@ internal static partial class UpdateView
             x.S.State.UpdateCheckedUtc = DateTime.UtcNow;
             StateStore.Save(x.S.State);
             result.Content = newer != null
-                ? Row(Txt($"{newer.Version} is available.", TextSize.Small), Btn("Release page", () => Open(x, newer), true, "open"))
+                ? Row(Txt($"{newer.Version} is available.", TextSize.Small), SelfUpdate.CanInstall
+                    ? Row(Btn("Update", () => Update(x, newer, false), true, "arrow_sync"), Btn("Release page", () => Open(x, newer), false, "open"))
+                    : Btn("Release page", () => Open(x, newer), true, "open"))
                 : Txt(latest == null ? "No release has been published yet." : $"You have the latest version ({UpdateCheck.Label}).", TextSize.Small, false, Muted);
         }
         catch (Exception e) when (e is HttpRequestException or System.Text.Json.JsonException or OperationCanceledException)
@@ -113,7 +123,10 @@ internal static partial class UpdateView
     }
 
     /// <summary>Stays at the bottom right until Release page or Later. The card changes with the state (<see cref="Available"/>, downloading, ready, failed), see UpdateView.Install.cs.</summary>
-    private static void Notice(Ctx x, UpdateCheck.Release r)
+    private static void Notice(Ctx x, UpdateCheck.Release r) => Available(x, r, Pin());
+
+    /// <summary>A new empty notice card at the bottom right, in place of the one shown.</summary>
+    private static ContentControl Pin()
     {
         Toast.Unpin(_notice);
         var body = new ContentControl();
@@ -126,8 +139,8 @@ internal static partial class UpdateView
             MaxWidth = Widths.DialogM,   // a long error line wraps inside the card; three buttons fit
             Child = body
         }.Themed(Border.BackgroundProperty, Surface).Themed(Border.BorderBrushProperty, BorderKey);
-        Available(x, r, body);
         Toast.Pin(_notice);
+        return body;
     }
 
     /// <summary>Opens the release page in the browser; <see cref="UpdateCheck.Parse"/> only accepts pages of this project.</summary>
