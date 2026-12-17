@@ -42,7 +42,10 @@ internal sealed partial class SetupSyncView
         g.Children.Add(c);
     }
 
-    /// <summary>One kind: the name and what differs down the left, a column per app headed by its logo, and the row's action at the right.</summary>
+    /// <summary>
+    /// One kind: the name and what differs down the left, then a column per app headed by its logo. App columns have one width in every grid
+    /// (Instructions, Skills, MCP servers), however many apps a kind has; the room left over stays empty at the right.
+    /// </summary>
     private Control Table(IReadOnlyList<SetupRow> rows, IReadOnlyList<string> columns)
     {
         var g = new Grid { RowSpacing = Space.S };
@@ -50,8 +53,10 @@ internal sealed partial class SetupSyncView
         g.ColumnDefinitions.Add(new ColumnDefinition(Sizes.SyncStatus, GridUnitType.Pixel));
         foreach (var _ in columns)
         {
-            g.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star) { MinWidth = Sizes.SyncCell });
+            g.ColumnDefinitions.Add(new ColumnDefinition(Sizes.SyncCell, GridUnitType.Pixel));
         }
+
+        g.ColumnDefinitions.Add(new ColumnDefinition(1, GridUnitType.Star));
 
         g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
         for (var c = 0; c < columns.Count; c++)

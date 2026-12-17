@@ -80,6 +80,7 @@ Decisions agreed with the owner. Read before UI work. Rules in `AGENTS.md` win o
 
 ## Agents sync
 - Own page after Hooks (side menu "Agents sync"). A grid per kind (instruction file, Skills, MCP servers), a column per installed app that can have that kind; cells say "same", "differs" (with a dot) or "missing"; "Only rows that differ" is on at first; a level drop-down (User or a project); a toggle per app hides its column. On the compare page a skill the clicked app lacks has a "Copy to <app>" button: a confirm lists the files, a new folder is created, nothing is replaced (User level; mockup `docs/mockups/agents-sync-copy.png`). Codex's copy goes to `~/.agents/skills`, which it reads.
+- App columns have one width in every grid (Instructions, Skills, MCP servers), however many apps a kind has; the room left over stays empty at the right (2026-12-17; before, a kind with few apps had wide columns).
 - Mockup: `docs/mockups/setup-sync.html`.
 
 ## Hooks
