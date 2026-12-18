@@ -29,7 +29,7 @@ public sealed class UpdateSettingsTests
         var (w, _) = Open();
         var texts = Ui.Texts(w);
 
-        Assert.Contains("Check apps and plugins for newer versions once a day", w.GetVisualDescendants().OfType<ToggleSwitch>().Select(t => t.OnContent as string));
+        Assert.Contains(w.GetVisualDescendants().OfType<DockPanel>(), d => d.Children.OfType<ToggleSwitch>().Any() && Ui.Texts(d).Contains("Check apps and plugins for newer versions once a day"));
         Assert.Contains(NpmUpdates.RegistryHost, texts);                       // the host the first source asks
         Assert.Contains(texts, t => t.StartsWith("Apps installed from npm", StringComparison.Ordinal));
         Assert.Contains("Not checked yet", texts);

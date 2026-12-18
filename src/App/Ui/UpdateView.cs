@@ -22,8 +22,6 @@ internal static partial class UpdateView
         var daily = new ToggleSwitch
         {
             IsChecked = st.CheckUpdates,
-            OnContent = "Check GitHub for updates and model data once a day",
-            OffContent = "Check GitHub for updates and model data once a day"
         };
         var auto = AutoSwitch(st);
         daily.IsCheckedChanged += (_, _) =>
@@ -44,7 +42,7 @@ internal static partial class UpdateView
             {
                 Txt($"This is version {UpdateCheck.Label}. A check asks {UpdateCheck.Host} for the latest release of {UpdateCheck.Repo} and for its model data (sizes and prices of AI models); nothing about you or this computer is sent. " +
                     "Off until you turn it on. A new version is downloaded from github.com only when you press Update (installed copies), or after the daily check with Update automatically on; it installs when you press Restart or quit the app, never on its own. Otherwise use the release page. The model data is saved for you alone.", TextSize.Small, false, Muted),
-                daily,
+                TraySettings.Labeled(daily, "Check GitHub for updates and model data once a day"),
                 auto,
                 Row(Btn("Check now", () => CheckNow(x, result), false, "arrow_sync"), result),
                 ModelData(x),

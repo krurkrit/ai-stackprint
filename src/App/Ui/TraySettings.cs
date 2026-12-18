@@ -16,7 +16,7 @@ namespace AiStackprint.Ui;
 /// The tray switches (<see cref="Tray"/>: Settings › Tray and the tray menu's Settings) and the widget's own settings (<see cref="Widget"/>: its
 /// gear pop-up). Each change is saved at once and then applied by the callback.
 /// </summary>
-internal static class TraySettings
+internal static partial class TraySettings
 {
     /// <summary>The widget's app and window switches show this many lines, then scroll.</summary>
     public const int WidgetLines = 10;
@@ -288,39 +288,9 @@ internal static class TraySettings
         }
     }
 
-    /// <summary>Greys out <paramref name="c"/> and stops its input while what it depends on is off (<paramref name="on"/> false).</summary>
-    public static void Dim(Control c, bool on)
-    {
-        c.IsEnabled = on;
-        c.Opacity = on ? 1 : Sizes.Dimmed;   // labels are text blocks, which a disabled parent does not grey
-    }
-
     /// <summary>A check box in the widget's text size.</summary>
     private static CheckBox Box(string label, bool on, Action<bool> set) => Check(label, on, set).With(c => c.FontSize = Size(TextSize.Small));
 
     private static TextBlock Label(string text, bool top) =>
         Txt(text, TextSize.Caption, false, Muted).With(t => t.Margin = new Thickness(0, top ? Space.S : 0, 0, 0));
-
-    /// <summary>
-    /// A switch and then its label, and under the label what it does (<paramref name="note"/>), so the two read as one. The switch is on the left like every
-    /// other switch in Settings (it was at the far right, away from its label on a wide page).
-    /// </summary>
-    public static Control Switch(string label, bool on, Action<bool> set, string? note = null)
-    {
-        var sw = new ToggleSwitch { IsChecked = on, OnContent = null, OffContent = null, MinWidth = 0, VerticalAlignment = VerticalAlignment.Center };
-        sw.IsCheckedChanged += (_, _) => set(sw.IsChecked == true);
-        var d = new DockPanel();
-        DockPanel.SetDock(sw, Dock.Left);
-        sw.Margin = new Thickness(0, 0, Space.M, 0);
-        d.Children.Add(sw);
-        var text = new StackPanel { Spacing = Space.XXS, VerticalAlignment = VerticalAlignment.Center };
-        text.Children.Add(Txt(label, TextSize.Body));
-        if (note != null)
-        {
-            text.Children.Add(Txt(note, TextSize.Caption, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
-        }
-
-        d.Children.Add(text);
-        return d;
-    }
 }

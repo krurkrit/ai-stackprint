@@ -54,8 +54,6 @@ internal static class BenchmarksSection
         var on = new ToggleSwitch
         {
             IsChecked = st.BenchmarksEnabled,
-            OnContent = "Download benchmark scores once a day",
-            OffContent = "Download benchmark scores once a day"
         };
         on.IsCheckedChanged += (_, _) =>
         {
@@ -82,7 +80,7 @@ internal static class BenchmarksSection
                 Txt($"Compares models on the Models page, using Artificial Analysis ({BenchmarkUpdate.Host}). Needs a free key. Off until you add one. " +
                 "Downloads once a day at most and sends only the key, only to that host. The key stays on this computer and is never logged or exported; only its last 4 characters are shown.", TextSize.Small, false, Muted),
                 Row(Btn("Artificial Analysis", () => Open(x, BenchmarkUpdate.Site + "/data-api"), false, "open"), Txt("Get a free key from your account there.", TextSize.Small, false, Muted)),
-                on,
+                TraySettings.Labeled(on, "Download benchmark scores once a day"),
                 keyRow,
                 Txt(saved ? $"Key saved: {Masked(x.S.State.BenchmarkKey!)}" : "No key saved.", TextSize.Small, false, Muted),
                 Row(Btn("Refresh now", async () =>

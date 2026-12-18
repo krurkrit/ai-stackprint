@@ -57,8 +57,6 @@ internal class SettingsView(Ctx x)
         var notInstalled = new ToggleSwitch
         {
             IsChecked = st.HideNotInstalled,
-            OnContent = "Hide apps that are not installed",
-            OffContent = "Hide apps that are not installed"
         };
         notInstalled.IsCheckedChanged += (_, _) => Save(() => st.HideNotInstalled = notInstalled.IsChecked == true);
 
@@ -91,7 +89,7 @@ internal class SettingsView(Ctx x)
             Spacing = Space.L,
             Children = {
             Txt("Hidden apps are skipped when scanning and left out of the dashboard, lists and projects. Saved to " + SettingsStore.File, TextSize.Small, false, Muted),
-            notInstalled, table }
+            TraySettings.Labeled(notInstalled, "Hide apps that are not installed"), table }
         });
     }
 

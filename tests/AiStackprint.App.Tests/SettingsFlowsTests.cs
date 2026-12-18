@@ -64,7 +64,8 @@ public sealed class SettingsFlowsTests : IDisposable
     }
 
     private static ToggleSwitch Toggle(Window w, string content) =>
-        w.GetVisualDescendants().OfType<ToggleSwitch>().First(t => t.Content as string == content || t.GetVisualDescendants().OfType<TextBlock>().Any(x => x.Text == content));
+        w.GetVisualDescendants().OfType<ToggleSwitch>().FirstOrDefault(t => t.Content as string == content || t.GetVisualDescendants().OfType<TextBlock>().Any(x => x.Text == content))
+        ?? w.GetVisualDescendants().OfType<DockPanel>().Where(d => d.Children.OfType<ToggleSwitch>().Any() && Ui.Texts(d).Contains(content)).Select(d => d.Children.OfType<ToggleSwitch>().First()).First();   // the label beside the switch
 
     [AvaloniaFact]
     public void The_update_model_data_and_benchmark_checks_report_what_the_network_said()
