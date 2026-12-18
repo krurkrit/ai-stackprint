@@ -1,6 +1,6 @@
 # Plan: update checks and updates for apps, plugins and skills (later)
 
-Not started. Replaces the plugin-only plan. The interface is designed first (mockups in `docs/mockups/`, then `decisions.md`), then each source is built on its own. Delete this file when the last phase is merged.
+Phases 1–4 built (interface, core, apps from npm, Claude Code plugins); phases 5 and 6 not started. Replaces the plugin-only plan. The interface is designed first (mockups in `docs/mockups/`, then `decisions.md`), then each source is built on its own. Delete this file when the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 

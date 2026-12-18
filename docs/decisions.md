@@ -89,7 +89,7 @@ Decisions agreed with the owner. Read before UI work. Rules in `AGENTS.md` win o
 ## Permissions
 - A Permissions page in the menu after Hooks: what each agent may do without asking, from its settings at every level, read-only (mockup `docs/mockups/permissions.png`). Totals on top; filters are drop-down check lists (App, Level, Project, Kind, Risk), not pills; one card per app with the risk mark, kind, rule and a one-line note, level and file. "Open in Health" goes to Health, which keeps its own config findings.
 
-## Updates (planned: `docs/plan-updates.md`, mockup `docs/mockups/updates.png`)
+## Updates (phases 1–4 built; the rest planned in `docs/plan-updates.md`, mockup `docs/mockups/updates.png`)
 - One switch in Settings › Updates ("Check apps, plugins and skills for updates once a day") plus a switch per source host, each with a consent dialog that names the host and the packages asked about; nothing about the user or the computer is sent. Last check, number of updates and Check now are shown there.
 - A changed version reads `1.2.0 → 1.3.0` (new one in the success color) on Apps, Plugins and Skills rows, in the Version column; an Updates filter menu (Update available, Up to date, Cannot check) is a drop-down check list; the page tool bar has "Checked today 09:12" and Check now. A source that cannot be checked says why ("from a local folder", "no source recorded").
 - The Dashboard gets an Updates tile like the others: the count, a bar and legend by Apps, Plugins and Skills; a click opens the list.
