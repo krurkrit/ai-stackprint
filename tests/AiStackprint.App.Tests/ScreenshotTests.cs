@@ -292,7 +292,7 @@ public sealed partial class ScreenshotTests : IDisposable
                 var pop = Open(new Border { Padding = new Thickness(Space.XL), Child = content, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top }.Themed(Border.BackgroundProperty, W.Surface), 360, 200);   // as wide as a pop-up: its content
                 Shot(pop, $"chart-colors-{mode}-slot-{theme.ToLowerInvariant()}");   // a generated color's pop-up
                 pop.Close();
-                pop = Open(new Border { Padding = new Thickness(Space.XL), Child = picker }.Themed(Border.BackgroundProperty, W.Surface), 700, 560);
+                pop = Open(new Border { Child = picker, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top }, 760, 660);   // the pop-up's own dialog card, with its shadow
                 Shot(pop, $"chart-colors-{mode}-picker-{theme.ToLowerInvariant()}");   // a palette color's picker, its code box on top, the preview beside it
                 var tabs = picker.GetVisualDescendants().OfType<TabControl>().First();
                 tabs.SelectedIndex = tabs.ItemCount - 1;

@@ -17,7 +17,7 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// The OKLCH hue wheel of Appearance › Chart colors: a ring of every hue (at one lightness and chroma), 0° at the top and turning clockwise,
-/// and each chart slot as a numbered dot at its own hue with a line from the middle; slot 1, the color the generated ones start from, has a
+/// and each chart slot as a numbered dot at its own hue with a line from the middle (every line alike); slot 1, the color the generated ones start from, has a
 /// ring round it. Generated colors in later rounds sit further in (a ramp's, which share a hue, step inward one by one as small dots, every second one to the other side of the ray, so none covers another), and a round of a
 /// phase-shifted loop or hue step is joined up, so the rounds' shapes show. Each dot is a button: <c>details</c> makes what its pop-up shows
 /// (the slot's code; "Add to palette" for one past it).
@@ -111,9 +111,9 @@ internal static class HueWheel
             {
                 StartPoint = new Point(Box / 2, Box / 2),
                 EndPoint = points[i],
-                StrokeThickness = i == 0 ? Stroke.Medium : Stroke.Thin,
-                Opacity = i == 0 ? Strong : Faint,
-                StrokeDashArray = i == 0 ? null : new AvaloniaList<double> { Dash, Gap },
+                StrokeThickness = Stroke.Thin,
+                Opacity = Faint,
+                StrokeDashArray = [Dash, Gap],   // every slot's line alike: slot 1 is marked by its ring only
                 IsHitTestVisible = false
             }.Themed(Shape.StrokeProperty, Text));
         }

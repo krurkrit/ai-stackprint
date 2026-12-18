@@ -136,7 +136,7 @@ public sealed class ChartPaletteSettingsTests
             Assert.Contains("Colors per round", Ui.Texts(w));
             var third = Slots(w).OfType<Button>().First(s => ((string)ToolTip.GetTip(s)!).StartsWith("Slot 11 ·", StringComparison.Ordinal));   // the light theme's, listed first
             var color = ((string)ToolTip.GetTip(third)!)[^7..];
-            var codes = ((StackPanel)((Flyout)third.Flyout!).Content!).GetLogicalDescendants().ToList();
+            var codes = ((Control)((Flyout)third.Flyout!).Content!).GetLogicalDescendants().ToList();
             Assert.Contains(codes.OfType<SelectableTextBlock>(), t => t.Text == color);   // [color] #RRGGBB: the code selectable, no copy button
             Assert.DoesNotContain(codes.OfType<TextBlock>(), t => t.Text?.StartsWith("Slot", StringComparison.Ordinal) == true);   // the slot is in the tooltip
             Assert.DoesNotContain(codes.OfType<TextBlock>(), t => t.Text?.StartsWith("oklch(", StringComparison.Ordinal) == true);

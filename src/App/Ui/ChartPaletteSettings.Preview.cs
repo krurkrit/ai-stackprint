@@ -17,20 +17,35 @@ namespace AiStackprint.Ui;
 /// <summary>The preview beside a palette color's picker: what the palette and the colors after it would be with the color being picked.</summary>
 internal static partial class ChartPaletteSettings
 {
-    /// <summary>The class of a palette color's pop-up: wider than Fluent's pop-ups, for the picker and the preview side by side.</summary>
-    public const string PickerPresenter = "palette-picker";
-
     /// <summary>
-    /// The picker (code box, picker, buttons) and its preview side by side, in a pop-up wide enough for both.
+    /// The picker (code box and picker) and its preview side by side, and under both the action (Remove, or Add for +) at the right end,
+    /// in a dialog card with its shadow, like an ⓘ pop-up (<see cref="InfoFlyout"/>).
     /// </summary>
-    private static Flyout PickerFlyout(Control picker, Control preview)
+    private static Flyout PickerFlyout(Control picker, Control preview, Button action)
     {
-        var g = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,Auto"), ColumnSpacing = Space.XXL };
+        var g = new Grid
+        {
+            ColumnDefinitions = new ColumnDefinitions("Auto,Auto"),
+            RowDefinitions = new RowDefinitions("Auto,Auto"),
+            ColumnSpacing = Space.XXL,
+            RowSpacing = Space.XL
+        };
         Grid.SetColumn(preview, 1);
+        action.HorizontalAlignment = HorizontalAlignment.Right;   // buttons sit at the right end of the pop-up
+        Grid.SetRow(action, 1);
+        Grid.SetColumnSpan(action, 2);
         g.Children.Add(picker);
         g.Children.Add(preview);
-        var flyout = new Flyout { Content = g };
-        flyout.FlyoutPresenterClasses.Add(PickerPresenter);
+        g.Children.Add(action);
+        var flyout = new Flyout
+        {
+            Content = Dialogs.Card(g),
+            Placement = PlacementMode.BottomEdgeAlignedLeft,
+            // the card has room around it for its shadow: moved by that room, the card itself sits just below the swatch and level with it
+            HorizontalOffset = -Sizes.ShadowRoom,
+            VerticalOffset = Space.XS - Sizes.ShadowRoom
+        };
+        flyout.FlyoutPresenterClasses.Add(InfoFlyout.PresenterClass);   // no fill, border or padding of its own: only the card shows
         return flyout;
     }
 

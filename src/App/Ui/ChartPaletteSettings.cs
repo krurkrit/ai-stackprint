@@ -108,7 +108,7 @@ internal static partial class ChartPaletteSettings
                 saved = true;
                 Save(st, dark, change, colors.Select((old, n) => n == at ? c : old));
             });
-            flyout = PickerFlyout(new StackPanel { Spacing = Space.M, Children = { code, view, remove } }, Preview(st, colors, at, colors[at], view));
+            flyout = PickerFlyout(new StackPanel { Spacing = Space.M, Children = { code, view } }, Preview(st, colors, at, colors[at], view), remove);
             PickerEscape.Add(flyout, view);   // Esc: back to the color it had, nothing saved
             flyout.Closed += (_, _) =>
             {
@@ -138,12 +138,9 @@ internal static partial class ChartPaletteSettings
             Flyout = PickerFlyout(new StackPanel
             {
                 Spacing = Space.M,
-                Children =
-                {
-                    CodeBox(add, c => Save(st, dark, change, [.. colors, c])), add,
-                    Btn("Add", () => Save(st, dark, change, [.. colors, Color.FromRgb(add.Color.R, add.Color.G, add.Color.B)]), true, "add")
-                }
-            }, Preview(st, colors, colors.Count, null, add))
+                Children = { CodeBox(add, c => Save(st, dark, change, [.. colors, c])), add }
+            }, Preview(st, colors, colors.Count, null, add),
+                Btn("Add", () => Save(st, dark, change, [.. colors, Color.FromRgb(add.Color.R, add.Color.G, add.Color.B)]), true, "add"))
         };
         PickerEscape.Add((Flyout)plus.Flyout, add);
         ToolTip.SetTip(plus, "Add a color");
