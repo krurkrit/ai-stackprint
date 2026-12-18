@@ -302,11 +302,14 @@ public sealed class ChartPaletteSettingsTests
         try
         {
             var w = Ui.Show(ChartPaletteSettings.Build(st, change => change()));
+            Assert.NotNull(w.CaptureRenderedFrame());   // hit testing reads the drawn frame: without one, in a long run, every click can land on nothing
             Assert.All(Dots(w), d =>
             {
                 var middle = d.TranslatePoint(new Point(d.Bounds.Width / 2, d.Bounds.Height / 2), w)!.Value;
-                var hit = (w.InputHitTest(middle) as Visual)?.FindAncestorOfType<Button>(includeSelf: true);
-                Assert.Equal(ToolTip.GetTip(d), hit == null ? null : ToolTip.GetTip(hit));   // no dot covers another's middle
+                var top = w.InputHitTest(middle) as Visual;
+                var hit = top?.FindAncestorOfType<Button>(includeSelf: true);
+                Assert.True(Equals(ToolTip.GetTip(d), hit == null ? null : ToolTip.GetTip(hit)),   // no dot covers another's middle
+                    $"{ToolTip.GetTip(d)}: a click at its middle lands on {(hit == null ? top?.GetType().Name ?? "nothing" : ToolTip.GetTip(hit))}");
             });
         }
         finally
@@ -322,6 +325,7 @@ public sealed class ChartPaletteSettingsTests
         var st = SettingsStore.Defaults();
         Theme.Appearance(Application.Current!, st);
         var w = Ui.Show(ChartPaletteSettings.Build(st, change => change()));
+        Assert.NotNull(w.CaptureRenderedFrame());   // the pointer finds what it is over in the drawn frame
         var swatch = (Button)Slots(w).First(s => ((string)ToolTip.GetTip(s)!).StartsWith("Slot 9 ·", StringComparison.Ordinal));
         w.MouseMove(swatch.TranslatePoint(new Point(swatch.Bounds.Width / 2, swatch.Bounds.Height / 2), w)!.Value);
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
