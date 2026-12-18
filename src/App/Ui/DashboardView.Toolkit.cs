@@ -45,7 +45,7 @@ internal static partial class DashboardView
                 Txt(": " + string.Join(", ", flow.Levels.Select(l => l.Name)), TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center),
             }
         };
-        var key = new StackPanel { Spacing = Space.XXS, VerticalAlignment = VerticalAlignment.Center, Children = { levels, kinds } };   // top right, the levels first
+        var key = new StackPanel { Spacing = Space.XXS, VerticalAlignment = VerticalAlignment.Center, Children = { kinds, levels } };   // top right, the kinds first, the levels under them
         var chart = new FlowChart(flow, r => Open(x, flow, r), p => Open(x, p.Kind, p.Level), k => Open(x, k, null));
         chart.Enter("toolkit:" + string.Join(",", flow.Ribbons.Select(r => $"{r.AppIndex}{r.Kind}{r.Count}")));   // sweeps in app by app, the numbers count up
         return Section("apps", "Apps", chart, key);
