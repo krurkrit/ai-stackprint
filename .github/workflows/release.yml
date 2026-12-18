@@ -14,7 +14,7 @@ jobs:
   notes:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # all commits and tags, to find the previous release
       # The commits since the previous v* tag, grouped as cliff.toml says
@@ -24,7 +24,7 @@ jobs:
           args: --latest --strip all
         env:
           OUTPUT: release-notes.md
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-notes
           path: release-notes.md
@@ -38,10 +38,10 @@ jobs:
           - { os: windows-latest, rid: win-x64, channel: win }
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # MinVer needs the tags and history to work out the version
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
       - name: Version is the tag
@@ -58,13 +58,13 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install librsvg
       - run: dotnet tool install -g vpk --version 1.2.161
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release-notes
       - name: Pack
         shell: pwsh
         run: ./build/pack.ps1 -Runtime ${{ matrix.rid }} -ReleaseNotes release-notes.md
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: releases-${{ matrix.channel }}
           path: Releases/
@@ -75,15 +75,15 @@ jobs:
     permissions:
       contents: write   # create the release and upload its files
     steps:
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.x'
       - run: dotnet tool install -g vpk --version 1.2.161
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: releases-*
           path: packs
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release-notes
       # One release, one channel per platform; uploaded one after another so they merge instead of racing

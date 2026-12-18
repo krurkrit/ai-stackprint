@@ -33,7 +33,7 @@ jobs:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
       CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0   # MinVer reads the tags
 
@@ -48,7 +48,7 @@ jobs:
             echo "No new commits in the last 24 hours: coverage not run." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         if: steps.changed.outputs.run == 'true'
         with:
           global-json-file: global.json
@@ -101,7 +101,7 @@ jobs:
           project-token: ${{ secrets.CODACY_PROJECT_TOKEN }}
           coverage-reports: artifacts/coverage/Cobertura.xml
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.changed.outputs.run == 'true' && always()
         with:
           name: coverage-report
