@@ -93,7 +93,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
     {
         var actions = Row(Btn("Add skill", () => AppActions.AddSkillPickApp(x, project), true, "add"),
             Btn("Open folder", () => PathUtil.OpenFolder(project), false, "folder_open"),
-            Btn("Remove from list", () => removeProject(project), false, "dismiss"));   // outline, not the danger fill: it asks first and only drops the folder from the list
+            DangerBtn("Remove from list", () => removeProject(project), "delete"));   // asks first; only drops the folder from the list
         actions.VerticalAlignment = VerticalAlignment.Top;
         var title = new StackPanel
         {

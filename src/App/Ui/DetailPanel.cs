@@ -100,7 +100,7 @@ internal partial class DetailPanel(Ctx x)
         var actions = Row(IconBtn("folder_open", "Open folder", () => PathUtil.OpenFolder(It.Path)), IconBtn("copy", "Copy path", () => Toast.Copy(x.Owner, It.Path)));
         if (RemoveAction() is { } remove)
         {
-            ((StackPanel)actions).Children.Add(IconBtn("delete", It.Kind == "Plugin" ? "Remove plugin" : "Remove skill", remove, ErrorKey));
+            ((StackPanel)actions).Children.Add(IconBtn("delete", It.Kind == "Plugin" ? "Remove plugin" : "Remove skill", remove));
         }
 
         ((StackPanel)actions).Children.Add(IconBtn("dismiss", "Close (Esc)", () => _close()));

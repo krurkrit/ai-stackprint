@@ -55,7 +55,7 @@ internal static class UsageArchiveSection
                 TraySettings.Labeled(on, "Keep usage counts"),
                 Row(Txt("Keep for", TextSize.Small, true), keep, Txt("Older days are deleted. The limit readings follow it at the next start.", TextSize.Small, false, Muted)),
                 saved,
-                archive == null ? new Panel() : Row(Btn("Open folder", () => OpenFolder(archive), false, "folder_open"), Btn("Clear the archive…", () => Clear(x, Saved), false, "delete")),
+                archive == null ? new Panel() : Row(Btn("Open folder", () => OpenFolder(archive), false, "folder_open"), DangerBtn("Clear the archive…", () => Clear(x, Saved), "delete")),
                 Txt("Included in Settings › Export and import (tick “Usage archive”); an import never replaces a day you have more of.", TextSize.Caption, false, Muted)
             }
         });

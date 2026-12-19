@@ -77,7 +77,7 @@ internal static partial class LimitsView
 
     private static async Task RemoveAccount(Ctx x, AppDefinition d)
     {
-        if (!await Dialogs.Confirm(x.Owner, $"Remove {d.Name}", $"Stops showing this account. {d.AccountFolder} and its sign-in stay as they are.", "Remove"))
+        if (!await Dialogs.Confirm(x.Owner, $"Remove {d.Name}", $"Stops showing this account. {d.AccountFolder} and its sign-in stay as they are.", "Remove", danger: true))
         {
             return;
         }

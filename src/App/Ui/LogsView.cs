@@ -136,7 +136,7 @@ internal partial class LogsView(Ctx x)
             }
 
             // Follow first, then one Delete menu (four buttons did not fit on a line); each choice still asks before anything moves to the Recycle Bin
-            var del = Btn("Delete…", () => { }, false, "delete");
+            var del = DangerBtn("Delete…", () => { }, "delete");
             var menu = new MenuFlyout();
             void Choice(string text, Func<List<LogFile>> files)
             {

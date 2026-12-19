@@ -217,7 +217,7 @@ Built in `W` (`Widgets*.cs`); use these instead of building the same thing again
 - A cell with long text (a command) shows at most 3 lines with an ellipsis, the whole text in its tooltip.
 - A count of zero is shown in the muted color: in tables, stat tiles (`W.Quiet`) and chips (`W.Chip(…, quiet: true)`).
 - Page ⓘ (`PageIntro.Titled`): every list page has an ⓘ right after its title that says what the page lists, where it comes from and what it may change (Apps, Plugins, Skills, Commands, Agents, Servers, Hooks, Permissions, Health, Models, Agents sync, 2026-12-17). An ⓘ after the search explains only the search (`SearchHelp`).
-- A destructive action in a page header that asks first and is undone easily (Remove from list) is an outline button at the end of the row, not the danger fill: the danger fill is for the confirm button of a dialog.
+- Every remove or delete button shows the danger color and asks first in a confirm whose button is the danger fill (2026-12-19): a text button is `W.DangerBtn` (Remove from list, Remove app, Delete…, Clear the archive…); an icon button with the `delete` icon is danger red at rest and on a red fill under the pointer (`W.IconBtn`). Removing a row or a condition inside a dialog that saves only on Save (Add app's paths, an alert rule's conditions) is danger red too but asks nothing: Cancel undoes it.
 
 ### Fluent UI 2
 

@@ -38,10 +38,16 @@ internal static partial class W
     public static Button DangerBtn(string text, Action a, string? icon = null) =>
         DangerHover(Btn(text, a, false, icon).Themed(Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty, ErrorFill).Themed(Avalonia.Controls.Primitives.TemplatedControl.ForegroundProperty, OnError), solid: true);
 
-    /// <summary>Small transparent icon-only button with a tooltip. A delete button (or one made with <paramref name="danger"/>, such as a clear or close button) turns the danger red under the pointer.</summary>
+    /// <summary>Small transparent icon-only button with a tooltip. A delete button (or one made with <paramref name="danger"/>, such as a clear or close button) turns the danger red under the pointer;
+    /// a delete button's icon is danger red at rest too (every remove or delete button shows the danger color, and asks first in a confirm).</summary>
     public static Button IconBtn(string icon, string tip, Action a, string key = Muted, bool danger = false)
     {
-        danger |= icon == "delete";
+        if (icon == "delete")
+        {
+            danger = true;
+            key = ErrorKey;
+        }
+
         // A danger button's icon takes the button's foreground, so the red hover can change it; the others color the icon itself
         var glyph = danger ? Icon(icon, IconSize.S) : Icon(icon, IconSize.S).Themed(TextElement.ForegroundProperty, key);
         var b = new Button

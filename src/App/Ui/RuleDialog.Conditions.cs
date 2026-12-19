@@ -67,7 +67,7 @@ internal sealed partial class RuleDialog
     private Border GroupBox(AlertNode g, AlertNode parent, int depth)
     {
         var head = new DockPanel();
-        var tail = Row(Mark(g), IconBtn("dismiss", "Remove the group", () => Change(() => parent.Items.Remove(g)), danger: true));
+        var tail = Row(Mark(g), IconBtn("dismiss", "Remove the group", () => Change(() => parent.Items.Remove(g)), ErrorKey, danger: true));
         DockPanel.SetDock(tail, Dock.Right);
         head.Children.Add(tail);
         head.Children.Add(Txt(g.All != null ? "Group · all of these" : "Group · any of these", TextSize.Caption, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
@@ -102,7 +102,7 @@ internal sealed partial class RuleDialog
             fields.Children.Add(Row(Txt("for", TextSize.Small, false, Muted), mins, Txt("min", TextSize.Small, false, Muted)));
         }
 
-        var tail = Row(Mark(n), Options(n, g, depth), IconBtn("dismiss", "Remove the condition", () => Change(() => g.Items.Remove(n)), danger: true));
+        var tail = Row(Mark(n), Options(n, g, depth), IconBtn("dismiss", "Remove the condition", () => Change(() => g.Items.Remove(n)), ErrorKey, danger: true));
         tail.VerticalAlignment = VerticalAlignment.Top;
         var line = new DockPanel();
         DockPanel.SetDock(tail, Dock.Right);

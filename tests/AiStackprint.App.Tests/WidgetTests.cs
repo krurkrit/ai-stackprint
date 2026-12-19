@@ -14,6 +14,19 @@ namespace AiStackprint.App.Tests;
 public class WidgetTests
 {
     [AvaloniaFact]
+    public void A_delete_icon_button_is_danger_red_at_rest_and_others_are_not()
+    {
+        var delete = W.IconBtn("delete", "Remove skill", () => { });
+        var copy = W.IconBtn("copy", "Copy path", () => { });
+        Ui.Show(new StackPanel { Children = { delete, copy } });
+
+        Assert.True(delete.TryFindResource(W.ErrorKey, delete.ActualThemeVariant, out var red));
+        Assert.Equal(((Avalonia.Media.ISolidColorBrush)red!).Color, ((Avalonia.Media.ISolidColorBrush)delete.Foreground!).Color);
+        var muted = (Avalonia.Media.ISolidColorBrush)Avalonia.Controls.Documents.TextElement.GetForeground((Control)copy.Content!)!;   // the others color the icon itself
+        Assert.NotEqual(((Avalonia.Media.ISolidColorBrush)red).Color, muted.Color);
+    }
+
+    [AvaloniaFact]
     public void Checks_never_uncheck_the_last_box()
     {
         var off = new HashSet<string>();

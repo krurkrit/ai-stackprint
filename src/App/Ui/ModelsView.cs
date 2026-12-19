@@ -221,7 +221,7 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
     private async Task ResetAsync(ModelRow r)
     {
         var what = r.Added ? $"Remove {r.Key} from your models?" : $"Drop your changes to {r.Key} ({string.Join(", ", r.Changed.Select(ModelCatalog.Label))}) and use the model data's values?";
-        if (await Dialogs.Confirm(x.Owner, r.Added ? "Remove model" : "Reset model", what, r.Added ? "Remove" : "Reset"))
+        if (await Dialogs.Confirm(x.Owner, r.Added ? "Remove model" : "Reset model", what, r.Added ? "Remove" : "Reset", danger: r.Added))
         {
             if (_edits.Reset(r.Key, null) is { } why)
             {
