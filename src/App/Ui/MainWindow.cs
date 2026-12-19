@@ -85,6 +85,11 @@ internal partial class MainWindow : Window
             BrowseLevel = BrowseLevel,
             BrowseUpdates = BrowseUpdates,
             BrowseHistory = BrowseHistory,
+            ShowKeys = () =>
+            {
+                _permissions!.ShowKeys();   // made below, before any click
+                Go("Permissions");
+            },
             RedrawUpdates = RedrawUpdates,
             OpenSession = OpenSession,
             Limits = host?.Limits ?? new LimitsService(() => _s.Settings),

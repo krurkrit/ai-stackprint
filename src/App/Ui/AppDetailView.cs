@@ -40,7 +40,13 @@ internal partial class AppDetailView(Ctx x)
 
         var info = x.Info(appId);
         var items = x.S.Items.Where(i => i.App == appId).ToList();
-        return Page(Header(d, info, parent), Configs(d, items), Plugins(d, items), Skills(d, items));
+        var page = Page(Header(d, info, parent), Configs(d, items), Plugins(d, items), Skills(d, items));
+        if (Keys(d) is { } keys && page.Content is Panel panel)
+        {
+            panel.Children.Insert(2, keys);   // after the config files: where the app gets its credentials
+        }
+
+        return page;
     }
 
     public static string LevelLabel(Item i) => i.Level is "Project" or "Local" && i.Project != null ? $"{i.Level} · {Ctx.ProjectName(i.Project)}" : i.Level;

@@ -36,6 +36,10 @@ internal class Ctx(AppState s, Window owner, Action<string> go, Action rescan)
     public Action<string> BrowseUpdates { get; init; } = _ => { };
     /// <summary>Opens History showing only one kind of change (its Change label: "Agents sync").</summary>
     public Action<string> BrowseHistory { get; init; } = _ => { };
+    /// <summary>Opens the Permissions page on its Keys and sign-in tab.</summary>
+    public Action ShowKeys { get; init; } = () => { };
+    /// <summary>Reads Keys and sign-in; tests pass one with a made-up environment and home.</summary>
+    public Func<KeyScan> Keys { get; init; } = KeyScan.ForThisComputer;
     /// <summary>Draws the Dashboard's Updates card again, alone, when the Dashboard shows; false when it does not (the caller redraws its own page).</summary>
     public Func<bool> RedrawUpdates { get; init; } = () => false;
     /// <summary>Opens a session of an app (its log file) in the log viewer on the Logs page.</summary>

@@ -6,6 +6,20 @@
     {
       "id": "claude-code", "update": {"npm": "@anthropic-ai/claude-code", "versions": "~/.local/share/claude/versions", "command": ["claude", "update"]}, "context": "claude", "limits": "claude", "name": "Claude Code", "category": "agent", "logo": "claudecode",
       "detect": ["~/.claude"],
+      "keys": [
+        {"how": "subscription", "label": "Claude subscription", "kind": "file", "path": "~/.claude/.credentials.json", "os": "windows"},
+        {"how": "subscription", "label": "Claude subscription", "kind": "file", "path": "~/.claude/.credentials.json", "os": "linux"},
+        {"how": "store", "label": "Claude subscription", "kind": "store", "os": "macos", "missing": "Kept in the macOS Keychain: not opened."},
+        {"how": "subscription", "label": "Long-lived token", "kind": "env", "names": ["CLAUDE_CODE_OAUTH_TOKEN"]},
+        {"how": "key", "label": "API key", "kind": "env", "names": ["ANTHROPIC_API_KEY"], "overrides": "Claude Code uses this key instead of the subscription once you approve it, and always with -p (its docs)."},
+        {"how": "key", "label": "API key", "kind": "json", "path": "~/.claude/settings.json", "names": ["env.ANTHROPIC_API_KEY"], "overrides": "Claude Code uses this key instead of the subscription once you approve it, and always with -p (its docs)."},
+        {"how": "key", "label": "Gateway token", "kind": "env", "names": ["ANTHROPIC_AUTH_TOKEN"], "overrides": "Claude Code uses this token instead of the subscription (its docs)."},
+        {"how": "key", "label": "Gateway token", "kind": "json", "path": "~/.claude/settings.json", "names": ["env.ANTHROPIC_AUTH_TOKEN"], "overrides": "Claude Code uses this token instead of the subscription (its docs)."},
+        {"how": "key", "label": "Key helper script", "kind": "json", "path": "~/.claude/settings.json", "names": ["apiKeyHelper"], "secret": false},
+        {"how": "cloud", "label": "Bedrock (AWS)", "kind": "env", "names": ["CLAUDE_CODE_USE_BEDROCK"], "secret": false},
+        {"how": "cloud", "label": "Vertex AI (Google Cloud)", "kind": "env", "names": ["CLAUDE_CODE_USE_VERTEX"], "secret": false},
+        {"how": "cloud", "label": "Microsoft Foundry", "kind": "env", "names": ["CLAUDE_CODE_USE_FOUNDRY"], "secret": false}
+      ],
       "skills": [
         {"path": "~/.claude/skills", "level": "User"},
         {"path": "%ProgramData%/ClaudeCode/.claude/skills", "level": "System", "os": "windows", "label": "Managed"},
@@ -50,6 +64,9 @@
     {
       "id": "opencode", "update": {"npm": "opencode-ai", "command": ["opencode", "upgrade"]}, "context": "opencode", "name": "OpenCode", "category": "agent", "logo": "opencode",
       "detect": ["~/.config/opencode", "~/.opencode"],
+      "keys": [
+        {"how": "store", "label": "Provider keys", "kind": "store", "missing": "Kept by OpenCode (/connect); where is not documented: not read."}
+      ],
       "skills": [
         {"path": "~/.config/opencode/skill", "level": "User"},
         {"path": "~/.config/opencode/skills", "level": "User"},
@@ -95,6 +112,9 @@
     {
       "id": "codex-cli", "update": {"npm": "@openai/codex"}, "context": "codex", "limits": "codex", "name": "Codex CLI", "category": "agent", "logo": "codex",
       "detect": ["~/.codex"],
+      "keys": [
+        {"how": "subscription", "label": "Codex sign-in", "kind": "file", "path": "~/.codex/auth.json", "missing": "No auth.json: Codex may keep its sign-in in the OS credential store (cli_auth_credentials_store)."}
+      ],
       "sharedSkills": "~/.agents/skills",
       "skills": [
         {"path": "~/.codex/skills/.system", "level": "User", "label": "SYSTEM (bundled)", "bundled": true},
@@ -122,6 +142,9 @@
     {
       "id": "cursor", "context": "cursor", "limits": "cursor", "name": "Cursor", "category": "editor", "logo": "cursor",
       "detect": ["~/.cursor"],
+      "keys": [
+        {"how": "store", "label": "Inside the app", "kind": "store", "missing": "Kept in Cursor's own storage: not read."}
+      ],
       "skills": [
         {"path": "~/.cursor/skills", "level": "User", "label": "Global"},
         {"path": ".cursor/skills", "level": "Project", "label": "Workspace"}
@@ -154,6 +177,13 @@
     {
       "id": "gemini-cli", "update": {"npm": "@google/gemini-cli"}, "context": "gemini", "limits": "gemini", "name": "Gemini CLI", "category": "agent", "logo": "geminicli",
       "detect": ["~/.gemini"],
+      "keys": [
+        {"how": "subscription", "label": "Google sign-in", "kind": "file", "path": "~/.gemini/oauth_creds.json", "missing": "No sign-in file: newer versions may keep it in the keychain.", "notes": "Its docs say only that the sign-in is cached locally; the file name is best-effort."},
+        {"how": "key", "label": "Gemini API key", "kind": "env", "names": ["GEMINI_API_KEY"]},
+        {"how": "key", "label": "Gemini API key", "kind": "dotenv", "path": "~/.gemini/.env", "names": ["GEMINI_API_KEY"]},
+        {"how": "cloud", "label": "Vertex AI (Google Cloud)", "kind": "env", "names": ["GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS"]},
+        {"how": "cloud", "label": "Vertex AI (Google Cloud)", "kind": "dotenv", "path": "~/.gemini/.env", "names": ["GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS"]}
+      ],
       "skills": [
         {"path": "~/.gemini/skills", "level": "User"},
         {"path": ".gemini/skills", "level": "Project"}
@@ -206,6 +236,9 @@
     {
       "id": "windsurf", "context": "windsurf", "name": "Windsurf", "category": "editor", "logo": "windsurf",
       "detect": ["~/.codeium/windsurf"],
+      "keys": [
+        {"how": "store", "label": "Inside the app", "kind": "store", "missing": "Kept in Windsurf's own storage: not read."}
+      ],
       "skills": [
         {"path": "~/.codeium/windsurf/skills", "level": "User", "label": "Global"},
         {"path": ".windsurf/skills", "level": "Project", "label": "Workspace"}
@@ -281,6 +314,9 @@
     {
       "id": "goose", "name": "Goose", "category": "agent", "logo": "goose",
       "detect": ["~/.config/goose", "%APPDATA%/Block/goose"],
+      "keys": [
+        {"how": "store", "label": "Provider keys", "kind": "store", "missing": "Kept in the system keyring by goose configure: not opened."}
+      ],
       "skills": [
         {"path": "~/.config/goose/skills", "level": "User"},
         {"path": ".goose/skills", "level": "Project"}
@@ -511,6 +547,11 @@
     {
       "id": "aider", "name": "Aider", "category": "agent", "logo": "aider",
       "detect": ["~/.aider"],
+      "keys": [
+        {"how": "key", "label": "API keys", "kind": "env", "names": ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY"]},
+        {"how": "key", "label": "API keys", "kind": "dotenv", "path": "~/.env", "names": ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY"]},
+        {"how": "key", "label": "API keys", "kind": "yaml", "path": "~/.aider.conf.yml", "names": ["anthropic-api-key", "openai-api-key", "api-key"]}
+      ],
       "configs": [
         {"path": "~/.aider.conf.yml", "level": "User", "kind": "settings", "label": "Home"},
         {"path": ".aider.conf.yml", "level": "Project", "kind": "settings", "label": "Git root"},

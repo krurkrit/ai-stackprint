@@ -14,9 +14,9 @@ namespace AiStackprint.Ui;
 /// <summary>
 /// Permissions page: what each agent may do without asking (<see cref="Permissions"/>, read with each scan): modes, allow / ask / deny rules, sandbox settings
 /// and the hooks that guard tool calls, at every level. Totals on top, the tool bar (<see cref="FilterBar{T}"/>: search, App, Level, Project, Kind, Risk),
-/// then one card per app. Read-only: a row opens its file.
+/// then one card per app. Read-only: a row opens its file. A second tab, Keys and sign-in, is in <c>PermissionsView.Keys.cs</c>.
 /// </summary>
-internal class PermissionsView(Ctx x)
+internal partial class PermissionsView(Ctx x)
 {
     private string _query = "";
     private readonly HashSet<string> _offApps = [], _offLevels = [], _offProjects = [], _offKinds = [], _offRisks = [];
@@ -30,6 +30,7 @@ internal class PermissionsView(Ctx x)
         _body = new();
         _box = null;
         _bar?.Leave();
+        LeaveKeys();
     }
 
     private FilterBar<Permission> Bar()
@@ -71,7 +72,33 @@ internal class PermissionsView(Ctx x)
         });
         var bar = Bar().Build(_box);
         Fill();
-        return Page(head, Totals(all), bar, _body.Free());
+        var rules = new StackPanel { Spacing = Space.L, Children = { Totals(all), bar, _body.Free() } };
+        var keys = new ContentControl();
+        if (_tab == Keys)
+        {
+            keys.Content = KeysPage();   // read only when the tab is open; opening it later reads it then
+        }
+
+        var tabs = new TabControl
+        {
+            ItemsSource = new[] { new TabItem { Header = "Rules", Content = rules }, new TabItem { Header = "Keys and sign-in", Content = keys } },
+            SelectedIndex = _tab == Keys ? 1 : 0,
+            Padding = new Thickness(0, Space.L, 0, 0)   // the panes share the page's left and right edges
+        };
+        tabs.SelectionChanged += (_, e) =>
+        {
+            if (e.Source != tabs)
+            {
+                return;   // a list inside a tab said it
+            }
+
+            _tab = tabs.SelectedIndex == 1 ? Keys : Rules;
+            if (_tab == Keys && keys.Content == null)
+            {
+                keys.Content = KeysPage();
+            }
+        };
+        return Page(head, tabs);
     }
 
     private static Control Totals(List<Permission> all)

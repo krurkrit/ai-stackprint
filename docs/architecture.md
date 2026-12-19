@@ -47,6 +47,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `Hooks.Antigravity` (Antigravity CLI's hooks.json)
   - `Hooks` (every hook in settings and hook files and plugins: one JSON parser for Claude Code, Gemini, Cursor and Copilot; `.Kiro`: Kiro hook files, best effort)
   - `Permissions` (what each agent may do without asking, from settings files and guarding hooks) + `.Formats` (the JSON and TOML shapes)
+  - `KeyScan` (Keys and sign-in: where each app's credentials are set, from its `keys` in apps.json, never the value; the environment lookup and home are passed in) + `.Files` (JSON property paths, .env and YAML lines, shell profiles); models `KeySource` (one documented place), `KeyFinding` (a name, file, line and kind of place: no value), `KeyRow` (one way an app signs in and its Now)
   - `HookScript` (the script a hook runs)
   - `ItemAuthor` (who made a skill or plugin)
   - `ItemSearch` + `SearchQuery` (skill and plugin search: words, fields, ranking, highlights)
@@ -168,7 +169,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `OklchTab` (an OKLCH tab added to a color picker after its own: L, C and H sliders and boxes, what a screen cannot show striped; `.Track`: a slider, its colors drawn only when shown)
   - `PickerEscape` (Esc in a color picker's pop-up: closes it and puts the color back, so nothing is saved)
 
-  - `PermissionsView` (Permissions page)
+  - `PermissionsView` (Permissions page; `.Keys`: its Keys and sign-in tab), `KeysTable` (the Keys and sign-in rows, shared by that tab and the app page's card, `AppDetailView.Keys`)
   - `Icons`
   - `InfoFlyout` (an ⓘ pop-up's content)
   - `PageIntro` (a page's explanation: one line plus an ⓘ with a short paragraph per topic; Health, Servers, Hooks, Permissions, Models)
@@ -356,6 +357,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
 - Read with each scan from every settings file (any level, any project) by the keys it has, not by app: `permissions` (Claude Code, Cursor CLI: `allow` / `ask` / `deny`, `defaultMode`, `disableBypassPermissionsMode`) and the `sandbox` block; `permission` (OpenCode: `"allow"` for all, tool → action, or tool → { pattern → action }); `tools.allowed` / `exclude` / `autoAccept` / `approvalMode`, `general.defaultApprovalMode`, `security.disableYoloMode` and the older top-level `allowedTools`, `excludeTools`, `autoAccept` (Gemini CLI, Qwen Code); `agent.always_allow_tool_actions` (Zed); Codex `config.toml` (`approval_policy`, `sandbox_mode` at the top or in `[profiles.*]`, `[sandbox_workspace_write] network_access`). Gemini, Qwen, OpenCode and Zed are best effort.
 - Guarding hooks come from the scan's hooks (`Hooks`): events that run before a tool or a permission prompt and can block it (`PreToolUse`, `PermissionRequest`, `BeforeTool`, `beforeShellExecution`, `beforeMCPExecution`, `beforeReadFile`, `preToolUse`).
 - Kind: Mode, Allow, Ask, Deny, Sandbox, Hook. Risk: Warning (anything runs without asking: bypass or YOLO mode, an unrestricted shell allow rule, `approval_policy = "never"`, `danger-full-access`, Zed's always-allow; a hook with a missing script), Information (some things run without asking: accept-edits, auto-accept, sandboxed shell auto-allowed, network in the sandbox), None. Rules are masked like servers (`ConfigJson.Mask`).
+- Keys and sign-in (a second tab, `PermissionsView.Keys`, and a card on each app's page, `AppDetailView.Keys`; rows from `KeyScan` through `Ctx.Keys`, which tests replace): per app, how it signs in, where (a Windows user or system variable or this app's environment, an export line in `.zshrc`, `.bashrc`, `.bash_profile`, `.profile` or a PowerShell profile, a settings, .env or YAML file, a sign-in file), and Now (Signed in, Set, Set twice, Plain text, Not read, Not set). A value is looked at only to tell a key written in a file from a reference (`$VAR`, `{env:…}`), and never kept: `KeyFinding` has no member for it, and a test sets a sentinel in every kind of place and checks it appears nowhere. Read when the tab or card opens, not with the scan, and never exported.
 - Page: totals (apps that run something without asking, allow rules, deny rules, guarding hooks), the tool bar (search, App, Level, Project, Kind, Risk: drop-down check lists), then one card per app: risk mark, kind, rule with its note, level, file, open.
 
 ## History (`Settings:History`, `HistoryView`)

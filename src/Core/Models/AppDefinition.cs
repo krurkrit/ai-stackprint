@@ -27,6 +27,7 @@ public class AppDefinition
     public string? Context { get; set; }                       // IContextRule id: what the app loads into context in a project (claude, codex, gemini, copilot, cursor)
     public string? Limits { get; set; }                        // ILimitProvider id: live plan and usage limits from the app's saved sign-in
     public AppUpdate? Update { get; set; }                     // how to check the app for a newer version and update it (npm package, versions folder, command)
+    public List<KeySource> Keys { get; set; } = [];       // where the app takes credentials from (Keys and sign-in): never read for the value
     public string? Notes { get; set; }
     [JsonIgnore] public AppOrigin Origin { get; set; }
     /// <summary>For another account of an app (<see cref="Services.LimitAccounts"/>): that app's id, and the account's config folder.</summary>
