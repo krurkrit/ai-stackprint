@@ -92,7 +92,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           for c in win; do
-            vpk upload github -o "packs/releases-$c" -c "$c" --repoUrl "${{ github.server_url }}/${{ github.repository }}" \
+            d="packs/releases-$c"
+            [ -d "$d" ] || d=packs   # download-artifact v5+ puts a pattern's only match straight into packs/, more than one each in its own folder
+            vpk upload github -o "$d" -c "$c" --repoUrl "${{ github.server_url }}/${{ github.repository }}" \
               --token "$GH_TOKEN" --tag "${{ github.ref_name }}" --releaseName "AI Stackprint ${{ github.ref_name }}" --merge --publish
           done
       - name: Release notes
