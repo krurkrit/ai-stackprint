@@ -1,0 +1,110 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>History: what AI Stackprint changed, with Restore</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. Plan: docs/plan-permissions-providers.md phase 5 (own-change history). Agreed 2026-12-19 (decisions.md › History).
+// Today only Agents sync backups (sync-…, a manifest) and imports (the app's own files) record enough to put back: config saves (backups/configs/<time>/<name>),
+// removed skills (backups/skills/<time>/<name>) and skill updates (update-<time>/<name>) keep the name only, not where it came from or a stamp of what was written.
+// So each change writes a small record from now on (paths, times, sizes, stamps; never contents); older backup folders are listed read-only.
+
+P.history = '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>';
+P.reset = '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>';
+P.folder = '<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
+P.trash = '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>';
+P.gear = '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>';
+P.sync = '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 12a8 8 0 0 1-14 5.3L4 15"/><path d="M20 4v5h-5M4 20v-5h5"/>';
+P.down2 = '<path d="M12 4v12M6 11l6 6 6-6M5 20h14"/>';
+P.board = '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>';
+P.doc = '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>';
+P.steth = '<path d="M6 3v6a5 5 0 0 0 10 0V3"/><circle cx="18" cy="16" r="2"/><path d="M11 14v2a5 5 0 0 0 5 5h0a2 2 0 0 0 2-2v-1"/>';
+
+const muted = (t, s, size = 13) => `<span style="font-size:${size}px;color:${t.muted}">${s}</span>`;
+const kinds = { config: ["gear", "Saved config"], update: ["down2", "Updated skill"], restore: ["reset", "Restored"], sync: ["sync", "Agents sync"], trash: ["trash", "Logs to Trash"],
+  plugin: ["puzzle", "Removed plugin"], skill: ["sparkle", "Removed skill"], import: ["arrow", "Imported"] };
+const change = (t, k) => `<span style="display:inline-flex;gap:7px;align-items:center;font-size:13px">${ic(kinds[k][0], 15, t.muted)}${kinds[k][1]}</span>`;
+const what = (t, name, detail) => `<span style="display:grid;gap:1px"><span style="font-weight:600;font-size:14px">${name}</span>${muted(t, detail, 12)}</span>`;
+// Now: ok = can be put back; warn = refused, with the reason; plain = nothing to put back (no backup)
+const now = (t, s, kind) => `<span style="font-size:12px;color:${kind === "warn" ? t.warnT : t.muted}">${kind === "warn" ? ic("warn", 13, t.warnI) + " " : ""}${s}</span>`;
+const restore = (t, on) => on === null ? "<span></span>" : `<span style="display:inline-flex;gap:6px;align-items:center;justify-content:flex-end"><span style="opacity:${on ? 1 : .45}">${btn(t, "Restore…", false, "reset")}</span><span style="color:${t.muted};display:inline-flex;padding:4px">${ic("folder", 15)}</span></span>`;   // no backup: no folder to open
+const COLS = "46px 122px 100px 1fr 172px 124px";
+const head = t => `<div style="display:grid;grid-template-columns:${COLS};gap:12px;padding:0 8px 6px;font-size:12px;font-weight:600;color:${t.muted}"><span>When</span><span>Change</span><span>App</span><span>What</span><span>Now</span><span></span></div>`;
+const row = (t, when, k, app, item, detail, nowText, nowKind, can, sel) => `<div style="display:grid;grid-template-columns:${COLS};gap:12px;align-items:center;padding:9px 8px;border-top:1px solid ${t.line};${sel ? `background:${t.tile};border-radius:6px` : ""}">
+  <span style="font-size:13px">${when}</span>${change(t, k)}<span style="font-size:13px;font-weight:600">${app}</span>${what(t, item, detail)}${now(t, nowText, nowKind)}${restore(t, can)}</div>`;
+
+function nav(t) {
+  const item = (icon, s, on) => `<div style="display:flex;gap:10px;align-items:center;padding:7px 10px;border-radius:6px;font-size:13px;${on ? `background:${t.tile};color:${t.acc};font-weight:600` : ""}">${ic(icon, 15, on ? t.acc : t.muted)}${s}</div>`;
+  return `<div style="width:150px;flex:none;display:grid;gap:2px;align-content:start;padding-top:6px">${item("board", "Dashboard")}${muted(t, "&nbsp;&nbsp;&nbsp;…", 12)}${item("doc", "Logs")}${item("steth", "Health")}${item("history", "History", true)}</div>`;
+}
+
+function listPage(t) {
+  const tools = `<div style="display:flex;gap:8px;align-items:center"><span class="input" style="flex:1;border-color:${t.line};background:${t.card};padding:7px 12px;font-size:13px;color:${t.muted};display:flex;gap:8px;align-items:center">${ic("search", 14)}Search item, app or file</span>${drop(t, "Change", "")}${drop(t, "App", "")}${drop(t, "Now", "")}</div>`;
+  const today = card(t, "history", "Today · 4", "", head(t) +
+    row(t, "14:32", "config", "Claude Code", "settings.json", "cleanupPeriodDays set to 90 (Health › Set to 90 days)", "Unchanged since", "", true, true) +
+    row(t, "11:05", "update", "Claude Code", "pdf-tools", "git pull --ff-only: a1b2c3d → e4f5a6b", "Changed since: edited 12:40", "warn", false) +
+    row(t, "10:31", "restore", "Codex", "review", "Put back Codex's copy from 10:20", "Unchanged since", "", true) +
+    row(t, "10:20", "sync", "Codex", "review", "Replaced Codex's copy with Claude Code's (version A)", "Restored 10:31", "", false));
+  const yesterday = card(t, "history", "Yesterday · 3", "", head(t) +
+    row(t, "16:48", "trash", "Claude Code", "23 files · 41 MB", "Sessions older than 60 days", "In the Recycle Bin: restore them there", "", null) +
+    row(t, "16:02", "plugin", "Claude Code", "git-helper@mk", "claude plugin uninstall git-helper@mk --scope user", "No backup: its own CLI made the change", "", null) +
+    row(t, "09:15", "skill", "Gemini CLI", "old-notes", "Moved to the backups folder", "Its place is still empty", "", true));
+  const older = card(t, "folder", "Older backups · 3", muted(t, "kept before this list existed", 12),
+    `<div style="font-size:13px;color:${t.muted};padding:0 8px 8px">Where each came from was not recorded, so they cannot be restored from here. Open the folder to copy one back yourself.</div>` +
+    [["2 Dec 08:14", "configs", "settings.json"], ["30 Nov 17:40", "skills", "draft-skill"], ["10 Dec 21:03", "update", "notes"]].map(([w, k, n]) =>
+      `<div style="display:grid;grid-template-columns:110px 90px 1fr auto;gap:12px;align-items:center;padding:8px;border-top:1px solid ${t.line};font-size:13px"><span>${w}</span>${muted(t, k)}<span style="font-weight:600">${n}</span>${btn(t, "Open folder", false, "folder")}</div>`).join(""));
+  return `<div style="background:${t.bg};border:1px solid ${t.line};border-radius:10px;padding:16px;display:flex;gap:16px">${nav(t)}
+    <div style="flex:1;display:grid;gap:12px;min-width:0">
+      <div style="display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700">History ${ic("info", 15, t.muted)}</div>${tools}
+      <div style="display:flex;gap:14px;font-size:12px"><b>Shown: 8</b><span style="color:${t.muted}">Backups take 48 MB in ~/.ai-stackprint/backups</span><span style="color:${t.link}">Open folder</span></div>
+      ${today}${yesterday}${older}</div></div>`;
+}
+
+function details(t) {
+  const line = (k, v) => `<div style="display:grid;grid-template-columns:96px 1fr;gap:10px;font-size:13px"><span style="color:${t.muted}">${k}</span><span>${v}</span></div>`;
+  return `<div style="width:420px;border:1px solid ${t.line};border-radius:10px;background:${t.card};padding:16px;display:grid;gap:10px">
+    <div style="font-size:16px;font-weight:700">settings.json</div>
+    ${line("Change", "Saved config: cleanupPeriodDays set to 90, from Health › Set to 90 days")}
+    ${line("When", "19 Dec 2026, 14:32")}${line("App", "Claude Code")}
+    ${line("File", mono("~/.claude/settings.json"))}
+    ${line("Backup", mono("~/.ai-stackprint/backups/configs/20261219-143207-118/settings.json"))}
+    ${line("Now", "Unchanged since the change")}
+    <div style="display:flex;gap:8px;margin-top:4px">${btn(t, "Restore…", false, "reset")}${btn(t, "Open backup folder", false, "folder")}${btn(t, "Show file")}</div></div>`;
+}
+
+function confirm(t) {
+  return dialog(t, "Restore settings.json in Claude Code?", `<div style="font-size:13px;display:grid;gap:10px">
+    <div>Puts back the copy from 19 Dec 14:32, from before Set to 90 days. What is there now goes to the backups folder first, so this can be undone the same way.</div>
+    <div style="border:1px solid ${t.line};border-radius:8px;padding:8px 10px;display:grid;gap:4px">${mono("~/.claude/settings.json")}${muted(t, "← " + "backups/configs/20261219-143207-118/settings.json", 12)}</div></div>`,
+    btn(t, "Cancel") + btn(t, "Restore", true), 560);
+}
+
+function refused(t) {
+  const r = (state, why, button) => `<div style="display:grid;grid-template-columns:250px 1fr 110px;gap:14px;align-items:center;padding:9px 4px;border-top:1px solid ${t.line};font-size:13px">${state}<span style="color:${t.muted}">${why}</span><span>${button}</span></div>`;
+  const off = `<span style="opacity:.45">${btn(t, "Restore…", false, "reset")}</span>`;
+  return `<div style="border:1px solid ${t.line};border-radius:10px;background:${t.card};padding:6px 12px">
+    ${r(now(t, "Changed since: edited 12:40", "warn"), "Putting the backup back would lose what changed since. The tip says so; open the backup folder to compare.", off)}
+    ${r(now(t, "Removed since", "warn"), "The file or folder is gone, so there is nothing to put the copy over.", off)}
+    ${r(now(t, "Its backup is missing", "warn"), "The backup folder was deleted or moved.", off)}
+    ${r(now(t, "A skill named old-notes is there now", "warn"), "A removed skill goes back only while its place is empty.", off)}
+    ${r(now(t, "Restored 10:31"), "A backup is put back once; the restore is its own row, so it can be undone.", off)}
+    ${r(now(t, "In the Recycle Bin: restore them there"), "Logs moved to the Recycle Bin or Trash: the system restores them, not this app.", muted(t, "no button", 12))}
+    ${r(now(t, "No backup: its own CLI made the change"), "Plugin installs, removals and updates, and app updates, run the tool's own command; the row shows it.", muted(t, "no button", 12))}</div>`;
+}
+
+function empty(t) {
+  return `<div style="border:1px solid ${t.line};border-radius:10px;background:${t.card};padding:16px;display:flex;gap:10px;align-items:flex-start;font-size:13px;max-width:640px">${ic("info", 16, t.muted)}
+    <span>Nothing yet. Each time AI Stackprint changes one of your files (removes a skill, saves a config, moves logs to the Trash, updates a skill, syncs agents or imports), it is listed here with its backup and Restore.</span></div>`;
+}
+
+function syncButton(t) {
+  return `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="font-size:13px;font-weight:600">Agents sync tool bar:</span>${btn(t, "Backups", false, "history")}
+    <span style="color:${t.muted}">${ic("arrow", 16)}</span><span style="font-size:13px">opens History with</span>${drop(t, "Change:", "Agents sync")}</div>`;
+}
+
+page(t => cap(t, `${t.name} · 1. History, in the side menu under Health (new)`) + listPage(t) +
+  cap(t, "Newest first, a card per day. Only what AI Stackprint itself changed; other apps' changes are on Logs and in the Dashboard's Changes card. The selected row's details open on the right, as on the Skills page (2).") +
+  cap(t, `${t.name} · 2. A row's details`) + details(t) +
+  cap(t, `${t.name} · 3. Restore asks first`) + confirm(t) +
+  cap(t, "Every restore runs in the class that made the change (ConfigEditor, SkillManager, SetupSync, UpdateManager, DataImport), with a backup of what is there now first.") +
+  cap(t, `${t.name} · 4. When Restore is off, the Now column says why`) + refused(t) +
+  cap(t, `${t.name} · 5. Nothing yet`) + empty(t) +
+  cap(t, `${t.name} · 6. Agents sync's Backups button`) + syncButton(t) +
+  cap(t, "Instead of its own dialog (agreed and built today), the button opens this page filtered to Agents sync. The record holds paths, times, sizes and stamps, never contents; this computer only, never exported."), 1240);
+</script></body></html>
