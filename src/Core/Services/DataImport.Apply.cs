@@ -12,8 +12,9 @@ namespace AiStackprint.Services;
 public static partial class DataImport
 {
     /// <summary>
-    /// Writes <paramref name="plan"/>: each file it changes is copied to <c>backups/import-&lt;time&gt;/</c> first. <paramref name="moved"/> gives a new folder for a
-    /// missing project (one not in it is skipped). Returns the backup folder, or null when nothing was written.
+    /// Writes <paramref name="plan"/>: each file it changes is copied to <c>backups/import-&lt;time&gt;/</c> first, and the change is recorded there (History can put
+    /// settings, models, apps and projects back; usage days stay). <paramref name="moved"/> gives a new folder for a missing project (one not in it is skipped).
+    /// Returns the backup folder, or null when nothing was written.
     /// </summary>
     public static string? Apply(ImportPlan plan, DataFiles f, IReadOnlyDictionary<string, string> moved, DateTime now, JsonObject? modelSource)
     {
@@ -23,13 +24,17 @@ public static partial class DataImport
             return null;
         }
 
-        var backup = Path.Combine(f.Backups, $"import-{now:yyyyMMdd-HHmmss}");
-        Directory.CreateDirectory(backup);
-        foreach (var (part, file) in new[] { (DataParts.Settings, f.Settings), (DataParts.Models, f.Models), (DataParts.Apps, f.Apps), (DataParts.Projects, f.Projects) })
+        var backup = ChangeBackups.NewFolder(f.Backups, ChangeKind.Import, now);
+        var files = new[] { (DataParts.Settings, f.Settings), (DataParts.Models, f.Models), (DataParts.Apps, f.Apps), (DataParts.Projects, f.Projects) }
+            .Where(p => parts.HasFlag(p.Item1)).Select(p => p.Item2).ToList();
+        var copies = new Dictionary<string, string?>();
+        foreach (var file in files)
         {
-            if (parts.HasFlag(part) && File.Exists(file))
+            copies[file] = null;
+            if (File.Exists(file))
             {
                 File.Copy(file, Path.Combine(backup, Path.GetFileName(file)), true);
+                copies[file] = Path.GetFileName(file);
             }
         }
 
@@ -116,6 +121,10 @@ public static partial class DataImport
             ProjectStore.Save(list, f.Projects, f.Home);
         }
 
+        var item = string.Join(", ", new[] { (DataParts.Settings, "settings"), (DataParts.Models, "models"), (DataParts.Apps, "apps"), (DataParts.Projects, "projects"), (DataParts.Usage, "usage") }
+            .Where(p => parts.HasFlag(p.Item1)).Select(p => p.Item2));
+        var note = new ChangeNote("AI Stackprint", item, plan.From is { } from ? $"From {from}" : "From an export");
+        ChangeBackups.Record(backup, ChangeKind.Import, note, now, [.. files.Select(file => new ChangeEntry(file, copies[file], ChangeBackups.Stamp(file)))]);
         return backup;
     }
 

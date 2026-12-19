@@ -57,11 +57,11 @@ public sealed class SetupCompareTests : IDisposable
         File.WriteAllText(source, "rules");
         var target = Path.Combine(_dir, "other", "AGENTS.md");
 
-        SetupSync.Create(source, target);
+        SetupSync.Create(source, target, new ChangeNote("Codex", "AGENTS.md", "test"), Path.Combine(_dir, "backups"));
 
         Assert.Equal("rules", File.ReadAllText(target));
         File.WriteAllText(source, "new rules");
-        Assert.Throws<IOException>(() => SetupSync.Create(source, target));
+        Assert.Throws<IOException>(() => SetupSync.Create(source, target, new ChangeNote("Codex", "AGENTS.md", "test"), Path.Combine(_dir, "backups")));
         Assert.Equal("rules", File.ReadAllText(target));
         Assert.EndsWith("AGENTS.md", SetupSync.InstructionsFile(App("x")));
     }

@@ -45,12 +45,19 @@ public static class UpdateManager
             var n => $"{n} files have your own changes."
         };
 
-    /// <summary>Copies a skill folder (hidden files too) to <paramref name="backups"/>/update-&lt;time&gt;/&lt;name&gt; before an update; returns the copy.</summary>
-    public static string Backup(string folder, string backups, DateTime? now = null)
+    /// <summary>Copies a skill folder (hidden files too) into a new <c>skill-update-…</c> folder in <paramref name="backups"/> before an update; returns that folder.</summary>
+    public static string Backup(string folder, string backups, DateTime when)
     {
-        var dest = Path.Combine(backups, "update-" + (now ?? DateTime.Now).ToString("yyyyMMdd-HHmmss-fff", System.Globalization.CultureInfo.InvariantCulture), Path.GetFileName(folder.TrimEnd('/', '\\')));
-        SkillManager.CopyDir(folder, dest);
-        return dest;
+        var change = ChangeBackups.NewFolder(backups, ChangeKind.SkillUpdate, when);
+        ChangeBackups.Keep(folder.TrimEnd('/', '\\'), change, 1);
+        return change;
+    }
+
+    /// <summary>Records the update in the folder <see cref="Backup"/> made, with what the skill folder holds now (after git, whatever it said), so History can put the old one back.</summary>
+    public static bool Record(string change, string folder, ChangeNote note, IReadOnlyList<string> command, DateTime when)
+    {
+        var path = folder.TrimEnd('/', '\\');
+        return ChangeBackups.Record(change, ChangeKind.SkillUpdate, note, when, [new ChangeEntry(path, "1/" + Path.GetFileName(path), ChangeBackups.Stamp(path), true)], command);
     }
 
     /// <summary>The command as shown in the confirm dialog.</summary>

@@ -185,6 +185,11 @@ internal static partial class UpdateView
             x.S.UpdatingApps.Remove(d.Id);   // the spinner ends with the command, not with the dialog
         }
 
+        if (code == 0)
+        {
+            AppActions.Note(ChangeKind.AppUpdate, d, $"{item.Installed} → {item.Latest}", command);
+        }
+
         x.Rescan();   // the installed version changed on disk
         await Dialogs.Message(x.Owner, code == 0 ? $"{d.Name} updated" : $"Update of {d.Name} failed" + (code > 0 ? $" (exit {code})" : ""), output, mono: true);
         await CheckItems(x, x.S.Updates);
@@ -221,6 +226,11 @@ internal static partial class UpdateView
         try
         {
             var (code, output) = await UpdateManager.Run(command);
+            if (code == 0)
+            {
+                AppActions.Note(ChangeKind.PluginUpdate, d, $"{plugin.Name} {item.Installed} → {item.Latest}", command);
+            }
+
             await Dialogs.Message(x.Owner, code == 0 ? $"{plugin.Name} updated" : $"Update of {plugin.Name} failed (exit {code})", output, mono: true);
         }
         catch (Exception e) when (e is FileNotFoundException or System.ComponentModel.Win32Exception or InvalidOperationException)

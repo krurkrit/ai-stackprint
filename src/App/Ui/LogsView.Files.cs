@@ -121,6 +121,13 @@ internal partial class LogsView
 
         var (moved, failed) = LogTrash.Delete(files.Select(f => f.Path), _files);
         _checked.ExceptWith(moved);
+        if (moved.Count > 0)
+        {
+            var gone = files.Where(f => moved.Contains(f.Path)).ToList();
+            var names = string.Join(", ", gone.Take(3).Select(f => Path.GetFileName(f.Path))) + (gone.Count > 3 ? $" and {gone.Count - 3} more" : "");
+            ChangeBackups.Note(DataFolder.Backups, ChangeKind.Trash, new ChangeNote(_app == null ? "" : x.AppName(_app), $"{ReadableLog.Plural(gone.Count, "file")} · {LogViewer.Size(gone.Sum(f => f.Size))}", names), DateTime.Now);
+        }
+
         if (failed.Count > 0)
         {
             await Dialogs.Message(x.Owner, "Some files were not deleted", string.Join("\n", failed.Select(f => $"{Path.GetFileName(f.Path)}: {f.Reason}")));

@@ -11,8 +11,6 @@ namespace AiStackprint.Services;
 /// </summary>
 public static class SkillManager
 {
-    public static string BackupRoot => DataFolder.SkillBackups;
-
     /// <summary>Folder that receives new skills for an app at a level, or null when the app has no folder-style skills root there.</summary>
     public static string? TargetRoot(AppDefinition d, string level, string? project)
     {
@@ -32,8 +30,11 @@ public static class SkillManager
         static bool Fits(SkillSource r) => r.Layout == "skill-folders" && !r.Bundled && PathUtil.OsMatches(r.Os);
     }
 
-    /// <summary>Copies <paramref name="source"/> (a folder containing SKILL.md) to targetRoot/name. Returns the new folder.</summary>
-    public static string Install(string source, string targetRoot)
+    /// <summary>
+    /// Copies <paramref name="source"/> (a folder containing SKILL.md) to targetRoot/name and records it (<paramref name="kind"/>: <see cref="ChangeKind.SkillAdd"/>,
+    /// or <see cref="ChangeKind.Sync"/> for an Agents sync copy), so History can remove it again. Returns the new folder.
+    /// </summary>
+    public static string Install(string source, string targetRoot, ChangeNote note, string kind = ChangeKind.SkillAdd, string? backups = null)
     {
         if (!File.Exists(Path.Combine(source, "SKILL.md")))
         {
@@ -47,6 +48,7 @@ public static class SkillManager
         }
 
         CopyDir(source, dest);
+        ChangeBackups.Note(backups ?? DataFolder.Backups, kind, note, DateTime.Now, [new ChangeEntry(dest, null, ChangeBackups.Stamp(dest), true)]);
         return dest;
     }
 
@@ -63,8 +65,11 @@ public static class SkillManager
         skill.Bundled ? "This skill ships with the app itself." :
         skill.Level == "System" ? "System-level skills are managed by an administrator." : null;
 
-    /// <summary>Moves the skill (its folder, or the .md file for flat layouts) to BackupRoot/timestamp/. Returns the backup path.</summary>
-    public static string Remove(Item skill, string? backupRoot)
+    /// <summary>
+    /// Moves the skill (its folder, or the .md file for flat layouts) into a new <c>skill-remove-…</c> folder in <paramref name="backups"/> (default: the app's
+    /// backups folder) and records it, so History can put it back. Returns where it is now.
+    /// </summary>
+    public static string Remove(Item skill, ChangeNote note, string? backups = null)
     {
         if (CannotRemove(skill) is { } why)
         {
@@ -73,7 +78,9 @@ public static class SkillManager
 
         var folder = Path.GetFileName(skill.Path).Equals("SKILL.md", StringComparison.OrdinalIgnoreCase);
         var src = folder ? Path.GetDirectoryName(skill.Path)! : skill.Path;
-        var dest = Path.Combine(backupRoot ?? BackupRoot, DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"), Path.GetFileName(src));
+        var when = DateTime.Now;
+        var change = ChangeBackups.NewFolder(backups ?? DataFolder.Backups, ChangeKind.SkillRemove, when);
+        var dest = Path.Combine(change, "1", Path.GetFileName(src));
         Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
         if (folder)
         {
@@ -84,10 +91,9 @@ public static class SkillManager
             File.Move(src, dest);
         }
 
+        ChangeBackups.Record(change, ChangeKind.SkillRemove, note, when, [new ChangeEntry(src, "1/" + Path.GetFileName(src), null, folder)]);
         return dest;
     }
-
-    public static string Remove(Item skill) => Remove(skill, null);
 
     private static void MoveDir(string src, string dest)
     {

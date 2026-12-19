@@ -9,22 +9,25 @@ using System.Text.Json;
 namespace AiStackprint.Services;
 
 /// <summary>
-/// The backups Agents sync makes before it writes (<see cref="SetupSync.Write"/>, <see cref="SetupSync.Replace"/>): each <c>backups/sync-…</c> folder holds the old
-/// copies and a manifest. <see cref="Restore"/> puts one back after copying what is there now to a new backup, so a restore is undone the same way; it is refused
-/// when a copy changed since the write.
+/// What AI Stackprint changed, and the backups it kept: each change has a folder <c>backups/&lt;kind&gt;-yyyyMMdd-HHmmss</c> with the copies of what was there
+/// before and a record (<see cref="ChangeRecord"/>, <c>change.json</c>). <see cref="Restore"/> puts one back after copying what is there now to a new folder, so a
+/// restore is undone the same way; it is refused when what was written changed since. Records hold paths, times, sizes and stamps, never contents.
 /// </summary>
-public static class SyncBackups
+public static partial class ChangeBackups
 {
-    public const string Manifest = "sync.json";
+    public const string Manifest = "change.json";
+
+    /// <summary>The record of Agents sync backups made before History existed (read, and updated when restored, as it is).</summary>
+    public const string OldManifest = "sync.json";
     private const int MaxFiles = 500;
     private const long MaxHashed = 4L << 20;
     private static readonly JsonSerializerOptions _json = new() { WriteIndented = true };
     private static readonly EnumerationOptions _all = new() { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = true };
 
-    /// <summary>A new, empty <c>sync-yyyyMMdd-HHmmss</c> folder under <paramref name="backups"/> (with -2, -3 … when that second is taken).</summary>
-    public static string NewFolder(string backups, DateTime when)
+    /// <summary>A new, empty <c>&lt;kind&gt;-yyyyMMdd-HHmmss</c> folder under <paramref name="backups"/> (with -2, -3 … when that second is taken).</summary>
+    public static string NewFolder(string backups, string kind, DateTime when)
     {
-        var name = "sync-" + when.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+        var name = kind + "-" + when.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
         var folder = Path.Combine(backups, name);
         var n = 1;
         while (Directory.Exists(folder))
@@ -36,34 +39,49 @@ public static class SyncBackups
         return folder;
     }
 
-    public static void Save(SyncBackup backup) => File.WriteAllText(Path.Combine(backup.Folder, Manifest), JsonSerializer.Serialize(backup, _json), new UTF8Encoding(false));
-
-    /// <summary>Every backup with a manifest, newest first. A folder whose manifest cannot be read is left out.</summary>
-    public static IReadOnlyList<SyncBackup> List(string backups)
+    /// <summary>Writes the record in its folder (into <see cref="OldManifest"/> when that is the one the folder has).</summary>
+    public static void Save(ChangeRecord record)
     {
-        var found = new List<SyncBackup>();
-        if (!Directory.Exists(backups))
+        var file = Path.Combine(record.Folder, Manifest);
+        if (!File.Exists(file) && File.Exists(Path.Combine(record.Folder, OldManifest)))
         {
-            return found;
+            file = Path.Combine(record.Folder, OldManifest);
         }
 
-        foreach (var dir in Directory.EnumerateDirectories(backups, "sync-*"))
-        {
-            try
-            {
-                var file = Path.Combine(dir, Manifest);
-                if (File.Exists(file) && JsonSerializer.Deserialize<SyncBackup>(File.ReadAllText(file)) is { Entries: not null } b)
-                {
-                    found.Add(b with { Folder = dir });
-                }
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
-            {
-                // a broken manifest: that backup is not offered, its files stay where they are
-            }
-        }
+        File.WriteAllText(file, JsonSerializer.Serialize(record, _json), new UTF8Encoding(false));
+    }
 
-        return [.. found.OrderByDescending(b => b.When)];
+    /// <summary>
+    /// Writes the record of a change into <paramref name="folder"/>, which holds its copies (see <see cref="Keep"/>). False when it could not be written: the change
+    /// stands, and its copies stay in the folder (listed with the older backups).
+    /// </summary>
+    public static bool Record(string folder, string kind, ChangeNote note, DateTime when, IReadOnlyList<ChangeEntry> entries, IReadOnlyList<string>? command = null)
+    {
+        try
+        {
+            Save(new ChangeRecord(when, note.App, note.Item, note.What, entries) { Kind = kind, Command = command, Folder = folder });
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// Writes the record of a change that kept no copy in a new folder: a file or skill created (<paramref name="entries"/> with no copy: a restore removes it), or a
+    /// tool's own command run, or files moved to the Recycle Bin (no entries: nothing to restore). False when it could not be written; the change stands.
+    /// </summary>
+    public static bool Note(string backups, string kind, ChangeNote note, DateTime when, IReadOnlyList<ChangeEntry>? entries = null, IReadOnlyList<string>? command = null)
+    {
+        try
+        {
+            return Record(NewFolder(backups, kind, when), kind, note, when, entries ?? [], command);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     /// <summary>
@@ -96,70 +114,6 @@ public static class SyncBackups
     {
         var info = new FileInfo(file);
         return content && info.Length <= MaxHashed ? Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file))) : $"{info.Length}@{info.LastWriteTimeUtc.Ticks}";
-    }
-
-    /// <summary>Why <paramref name="backup"/> cannot be restored ("Changed since: edited 17 Dec 11:02"), or null when it can.</summary>
-    public static string? Why(SyncBackup backup)
-    {
-        if (backup.Restored is { } done)
-        {
-            return $"Restored {Time(done)}";
-        }
-
-        foreach (var e in backup.Entries)
-        {
-            if (e.Copy != null && !File.Exists(Path.Combine(backup.Folder, e.Copy)) && !Directory.Exists(Path.Combine(backup.Folder, e.Copy)))
-            {
-                return "Its copy is missing from the backup folder";
-            }
-
-            if (Stamp(e.Path) != e.After)
-            {
-                return e.After != null && !File.Exists(e.Path) && !Directory.Exists(e.Path) ? $"Removed since: {e.Path}" : $"Changed since: edited {Time(Edited(e.Path))}";
-            }
-        }
-
-        return null;
-    }
-
-    /// <summary>
-    /// Puts <paramref name="backup"/> back: what is there now goes to a new backup first (returned), then each old copy replaces it, and a path that held nothing
-    /// before is removed. Refused (an <see cref="IOException"/>) when <see cref="Why"/> gives a reason.
-    /// </summary>
-    public static string Restore(SyncBackup backup, string backups, Func<DateTime>? now = null)
-    {
-        if (Why(backup) is { } why)
-        {
-            throw new IOException(why + ". Nothing was restored.");
-        }
-
-        var when = now?.Invoke() ?? DateTime.Now;
-        var undo = NewFolder(backups, when);
-        var entries = new List<SyncBackupEntry>();
-        var n = 0;
-        foreach (var e in backup.Entries)
-        {
-            var copy = Keep(e.Path, undo, ++n);
-            if (e.Copy == null)
-            {
-                Delete(e.Path);
-            }
-            else if (e.IsFolder)
-            {
-                PutFolder(Path.Combine(backup.Folder, e.Copy), e.Path);
-            }
-            else
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(e.Path)!);
-                File.Copy(Path.Combine(backup.Folder, e.Copy), e.Path, true);
-            }
-
-            entries.Add(new SyncBackupEntry(e.Path, copy, Stamp(e.Path), e.IsFolder));
-        }
-
-        Save(new SyncBackup(when, backup.Apps, backup.Item, $"Before the restore of {Time(backup.When)}", entries) { Folder = undo });
-        Save(backup with { Restored = when });
-        return undo;
     }
 
     /// <summary>Copies what is at <paramref name="path"/> into <paramref name="folder"/>/<paramref name="n"/>/; returns the copy's relative path, or null when nothing is there.</summary>
@@ -225,6 +179,8 @@ public static class SyncBackups
             Directory.Delete(path, true);
         }
     }
+
+    private static bool Exists(string path) => File.Exists(path) || Directory.Exists(path);
 
     private static DateTime Edited(string path) => Directory.Exists(path)
         ? Directory.EnumerateFiles(path, "*", _all).Select(File.GetLastWriteTime).DefaultIfEmpty(Directory.GetLastWriteTime(path)).Max()

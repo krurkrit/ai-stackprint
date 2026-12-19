@@ -5,7 +5,7 @@ namespace AiStackprint.Services;
 
 /// <summary>
 /// The app's own files, in <c>~/.ai-stackprint</c> on every OS: your settings and lists at the top, <c>cache/</c> (scan cache, last scan),
-/// <c>logs/</c> (crash and perf logs) and <c>backups/</c> (<c>configs/</c> before a save, <c>skills/</c> removed skills).
+/// <c>logs/</c> (crash and perf logs) and <c>backups/</c> (a folder per change, see <see cref="ChangeBackups"/>; <c>configs/</c> and <c>skills/</c> from before records).
 /// <see cref="Prepare"/> moves the files of older versions (%APPDATA%/AiStackprint, or ~/.config on macOS and Linux; AiProfiler before that).
 /// </summary>
 public static class DataFolder
@@ -16,6 +16,7 @@ public static class DataFolder
     public static string Cache => Path.Combine(Root, "cache");
     public static string Logs => Path.Combine(Root, "logs");
     public static string Backups => Path.Combine(Root, "backups");
+    /// <summary>Where config backups went before each change had its own folder (still listed as older backups).</summary>
     public static string ConfigBackups => Path.Combine(Backups, "configs");
     public static string SkillBackups => Path.Combine(Backups, "skills");
 

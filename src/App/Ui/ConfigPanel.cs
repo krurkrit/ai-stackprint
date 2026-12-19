@@ -16,6 +16,7 @@ internal class ConfigPanel : StackPanel
 {
     private readonly Ctx _x;
     private readonly string _path;
+    private readonly string _app;
     private readonly CodeView? _code;
     private readonly StackPanel _bar = new()
     {
@@ -30,10 +31,12 @@ internal class ConfigPanel : StackPanel
     private ConfigEditor.Stamp? _stamp;
     private string _original = "";
 
-    public ConfigPanel(Ctx x, string path)
+    /// <param name="app">The app whose file it is, as shown (kept in the change's record).</param>
+    public ConfigPanel(Ctx x, string path, string app)
     {
         _x = x;
         _path = path;
+        _app = app;
         Spacing = Space.M;
         if (Directory.Exists(path))
         {
@@ -122,14 +125,14 @@ internal class ConfigPanel : StackPanel
             return;
         }
         if (!await Dialogs.Confirm(_x.Owner, $"Save {Path.GetFileName(_path)}?",
-                $"Writes {_path}.\nThe current file is copied to {ConfigEditor.BackupRoot} first.", "Save"))
+                $"Writes {_path}.\nThe current file is copied to {DataFolder.Backups} first; History can put it back.", "Save"))
         {
             return;
         }
 
         try
         {
-            var backup = ConfigEditor.Save(_path, _code.Text, _stamp!);
+            var backup = ConfigEditor.Save(_path, _code.Text, _stamp!, new ChangeNote(_app, Path.GetFileName(_path), "Saved in the editor"));
             (_original, _stamp) = ConfigEditor.Read(_path);
             _code.ReadOnly = true;
             _status.Text = "Saved · backup kept";

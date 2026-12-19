@@ -129,6 +129,26 @@ public sealed class DataTransferTests : IDisposable
     }
 
     [Fact]
+    public void An_import_is_recorded_and_its_restore_puts_your_files_back_but_not_usage()
+    {
+        var (there, _) = Filled();
+        var here = Files("here");
+        var s = SettingsStore.Defaults();
+        s.SetSize(13);
+        SettingsStore.Save(s, here.Settings);
+        var before = File.ReadAllText(here.Settings);
+
+        var backup = DataImport.Apply(Plan(Export(there), here) with { From = "export.json" }, here, new Dictionary<string, string>(), _now, _models)!;
+        var r = Assert.Single(ChangeBackups.List(here.Backups));
+        Assert.Equal((ChangeKind.Import, backup, "From export.json"), (r.Kind, r.Folder, r.What));
+        Assert.Contains("settings", r.Item);
+        Assert.DoesNotContain(r.Entries, e => e.Path.StartsWith(here.Usage!, StringComparison.Ordinal));
+
+        ChangeBackups.Restore(r, here.Backups);
+        Assert.Equal(before, File.ReadAllText(here.Settings));
+    }
+
+    [Fact]
     public void All_values_keep_only_what_differs_here_and_a_missing_project_can_be_located()
     {
         var (there, _) = Filled();

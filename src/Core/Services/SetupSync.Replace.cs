@@ -5,7 +5,7 @@ using AiStackprint.Models;
 
 namespace AiStackprint.Services;
 
-/// <summary>Replacing a whole skill folder with another app's copy, after the folder is copied to <c>backups/sync-…</c> (<see cref="SyncBackups"/>).</summary>
+/// <summary>Replacing a whole skill folder with another app's copy, after the folder is copied to <c>backups/sync-…</c> (<see cref="ChangeBackups"/>).</summary>
 public static partial class SetupSync
 {
     /// <summary>
@@ -67,7 +67,7 @@ public static partial class SetupSync
     /// <summary>
     /// Makes <paramref name="app"/>'s skill folder <paramref name="target"/> a copy of <paramref name="source"/>: the old folder (hidden files too) is copied to a new
     /// backup first, and files only in the old one are removed. Refused when <see cref="CannotReplace"/> gives a reason, or (a <see cref="SyncConflictException"/>)
-    /// when it no longer matches <paramref name="seen"/>, its <see cref="SyncBackups.Stamp"/> when the page showed it (null: not checked). Returns the backup folder.
+    /// when it no longer matches <paramref name="seen"/>, its <see cref="ChangeBackups.Stamp"/> when the page showed it (null: not checked). Returns the backup folder.
     /// </summary>
     public static string Replace(string source, string target, AppDefinition app, string? seen, string backups, string item, Func<DateTime>? now = null)
     {
@@ -81,27 +81,27 @@ public static partial class SetupSync
             throw new InvalidOperationException(why);
         }
 
-        if (seen != null && SyncBackups.Stamp(target) != seen)
+        if (seen != null && ChangeBackups.Stamp(target) != seen)
         {
             throw new SyncConflictException($"{target} changed on disk after this page opened. Nothing was replaced.");
         }
 
         var when = now?.Invoke() ?? DateTime.Now;
         var what = "Skill · " + Summary(ReplaceFiles(target, source));
-        var folder = SyncBackups.NewFolder(backups, when);
-        var copy = SyncBackups.Keep(target, folder, 1);
+        var folder = ChangeBackups.NewFolder(backups, ChangeKind.Sync, when);
+        var copy = ChangeBackups.Keep(target, folder, 1);
         try
         {
-            SyncBackups.PutFolder(source, target);
+            ChangeBackups.PutFolder(source, target);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            throw new IOException($"The new copy could not be put in place: {e.Message} The old folder is in {folder}: Backups on the Agents sync page puts it back.", e);
+            throw new IOException($"The new copy could not be put in place: {e.Message} The old folder is in {folder}: History puts it back.", e);
         }
         finally
         {
             // saved even when the swap failed half way, so Restore can put the old folder back
-            SyncBackups.Save(new SyncBackup(when, app.Name, item, what, [new SyncBackupEntry(target, copy, SyncBackups.Stamp(target), true)]) { Folder = folder });
+            ChangeBackups.Save(new ChangeRecord(when, app.Name, item, what, [new ChangeEntry(target, copy, ChangeBackups.Stamp(target), true)]) { Kind = ChangeKind.Sync, Folder = folder });
         }
 
         return folder;

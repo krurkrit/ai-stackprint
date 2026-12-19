@@ -177,8 +177,8 @@ public sealed class GitSkillUpdatesTests : IDisposable
 
         Assert.Equal(UpdateStatus.UpToDate, Assert.Single(await new GitSkillUpdates().CheckAsync(Context(gh, skill), TestContext.Current.CancellationToken)).Status);
         Assert.Equal(["git", "-C", folder, "pull", "--ff-only"], UpdateManager.GitCommand(folder));
-        var copy = UpdateManager.Backup(folder, Path.Combine(_dir, "backups"), new DateTime(2026, 12, 19, 9, 12, 0, DateTimeKind.Local));
-        Assert.True(File.Exists(Path.Combine(copy, ".git", "HEAD")));
-        Assert.EndsWith(Path.Combine("update-20261219-091200-000", "deploy"), copy);
+        var change = UpdateManager.Backup(folder, Path.Combine(_dir, "backups"), new DateTime(2026, 12, 19, 9, 12, 0, DateTimeKind.Local));
+        Assert.True(File.Exists(Path.Combine(change, "1", "deploy", ".git", "HEAD")));
+        Assert.EndsWith("skill-update-20261219-091200", change);
     }
 }

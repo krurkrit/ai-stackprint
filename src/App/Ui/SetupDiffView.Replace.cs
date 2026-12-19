@@ -16,9 +16,9 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal sealed partial class SetupDiffView
 {
-    private string? _seen;   // the clicked app's skill folder as this page showed it (SyncBackups.Stamp): a replace is refused when it holds something else
+    private string? _seen;   // the clicked app's skill folder as this page showed it (ChangeBackups.Stamp): a replace is refused when it holds something else
     private bool _stale;   // it changed on disk since: Replace waits for a reload
-    private SyncBackup? _replaced;   // the backup of the replace just made, for Restore on the bar
+    private ChangeRecord? _replaced;   // the backup of the replace just made, for Restore on the bar
     private string? _replacedTitle;
 
     private Control? ReplaceOffer(SetupRow row)
@@ -47,7 +47,7 @@ internal sealed partial class SetupDiffView
             return _stale ? Offer(title, why, button, Btn("Reload", Reload, false, "arrow_sync")) : Offer(title, why, button);
         }
 
-        _seen ??= SyncBackups.Stamp(target);
+        _seen ??= ChangeBackups.Stamp(target);
         return Offer(title, $"Replace all of {target} with version {letter}: {SetupSync.Summary(SetupSync.ReplaceFiles(target, source))}.", button);
     }
 
@@ -88,7 +88,7 @@ internal sealed partial class SetupDiffView
         try
         {
             var folder = SetupSync.Replace(source, target, def, _seen, DataFolder.Backups, name);
-            _replaced = SyncBackups.List(DataFolder.Backups).FirstOrDefault(b => b.Folder == folder);
+            _replaced = ChangeBackups.List(DataFolder.Backups).FirstOrDefault(b => b.Folder == folder);
             _replacedTitle = $"Replaced {app}'s copy with version {letter}.";
             _seen = null;
             x.Rescan();

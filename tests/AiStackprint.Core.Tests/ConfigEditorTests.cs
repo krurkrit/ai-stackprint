@@ -21,12 +21,14 @@ public sealed class ConfigEditorTests : IDisposable
         return f;
     }
 
+    private static readonly ChangeNote Note = new("App", "settings.json", "test");
+
     [Fact]
     public void Save_backs_up_original_then_writes()
     {
         var f = File("settings.json", "{ \"a\": 1 }");
         var (_, stamp) = ConfigEditor.Read(f);
-        var backup = ConfigEditor.Save(f, "{ \"a\": 2 }", stamp, Path.Combine(_tmp, "bak"));
+        var backup = ConfigEditor.Save(f, "{ \"a\": 2 }", stamp, Note, Path.Combine(_tmp, "bak"));
         Assert.Equal("{ \"a\": 2 }", System.IO.File.ReadAllText(f));
         Assert.Equal("{ \"a\": 1 }", System.IO.File.ReadAllText(backup));
     }
@@ -36,7 +38,7 @@ public sealed class ConfigEditorTests : IDisposable
     {
         var f = File("settings.json", "{}");
         var (_, stamp) = ConfigEditor.Read(f);
-        Assert.Throws<InvalidOperationException>(() => ConfigEditor.Save(f, "{ broken", stamp, _tmp));
+        Assert.Throws<InvalidOperationException>(() => ConfigEditor.Save(f, "{ broken", stamp, Note, _tmp));
         Assert.Equal("{}", System.IO.File.ReadAllText(f));
     }
 
@@ -55,7 +57,7 @@ public sealed class ConfigEditorTests : IDisposable
         var (_, stamp) = ConfigEditor.Read(f);
         System.IO.File.WriteAllText(f, "changed elsewhere");
         System.IO.File.SetLastWriteTimeUtc(f, stamp.Modified.AddSeconds(5));
-        Assert.Throws<FileChangedException>(() => ConfigEditor.Save(f, "mine", stamp, _tmp));
+        Assert.Throws<FileChangedException>(() => ConfigEditor.Save(f, "mine", stamp, Note, _tmp));
         Assert.Equal("changed elsewhere", System.IO.File.ReadAllText(f));
     }
 
@@ -64,11 +66,11 @@ public sealed class ConfigEditorTests : IDisposable
     {
         var withBom = File("a.md", "x", bom: true);
         var (_, s1) = ConfigEditor.Read(withBom);
-        ConfigEditor.Save(withBom, "y", s1, _tmp);
+        ConfigEditor.Save(withBom, "y", s1, Note, _tmp);
         Assert.Equal(new byte[] { 0xEF, 0xBB, 0xBF, (byte)'y' }, System.IO.File.ReadAllBytes(withBom));
         var noBom = File("b.md", "x");
         var (_, s2) = ConfigEditor.Read(noBom);
-        ConfigEditor.Save(noBom, "y", s2, _tmp);
+        ConfigEditor.Save(noBom, "y", s2, Note, _tmp);
         Assert.Equal([(byte)'y'], System.IO.File.ReadAllBytes(noBom));
     }
 }

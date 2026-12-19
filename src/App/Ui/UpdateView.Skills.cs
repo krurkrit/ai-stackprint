@@ -30,16 +30,28 @@ internal static partial class UpdateView
 
         Toast.Show($"Updating {skill.Name}…", "arrow_sync", 6);
         string title, output;
+        var when = DateTime.Now;
+        string? change = null;
+        var what = "git pull --ff-only did not run";
         try
         {
-            var copy = await Task.Run(() => UpdateManager.Backup(folder, DataFolder.Backups));
+            change = await Task.Run(() => UpdateManager.Backup(folder, DataFolder.Backups, when));
             var (code, said) = await UpdateManager.Run(command);
+            what = code == 0 ? $"git pull --ff-only: {GitRepo.Short(item.Installed)} → {GitRepo.Short(item.Latest)}" : $"git pull --ff-only failed (exit {code})";
             title = code == 0 ? $"{skill.Name} updated" : $"Update of {skill.Name} failed" + (code > 0 ? $" (exit {code})" : "");
-            output = said + $"\n\nThe folder as it was: {copy}";
+            output = said + $"\n\nThe folder as it was: {change}\nHistory can put it back.";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException)
         {
             (title, output) = ($"Update of {skill.Name} failed", e.Message);
+        }
+        finally
+        {
+            if (change != null)
+            {
+                var (backup, note) = (change, new ChangeNote(x.AppName(skill.App), skill.Name, what));
+                await Task.Run(() => UpdateManager.Record(backup, folder, note, command, when));   // whatever git did: History shows what is there now
+            }
         }
 
         x.Rescan();   // the skill's files changed on disk

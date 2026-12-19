@@ -15,7 +15,7 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// "Backups" on the Agents sync page: what Agents sync replaced (its own <c>backups/sync-…</c> folders), newest first, and Restore for each
-/// (<see cref="SyncBackups.Restore"/>, after a confirm that lists what goes back). A copy that changed since, or one already restored, says why it cannot.
+/// (<see cref="ChangeBackups.Restore"/>, after a confirm that lists what goes back). A copy that changed since, or one already restored, says why it cannot.
 /// </summary>
 internal static class SyncBackupsDialog
 {
@@ -26,9 +26,9 @@ internal static class SyncBackupsDialog
     internal static Window Build(Ctx x)
     {
         var body = new ContentControl();
-        void Fill() => Busy.Into(body, "Reading the backups…", _ => SyncBackups.List(DataFolder.Backups).Select(b => (b, SyncBackups.Why(b))).ToList(),
+        void Fill() => Busy.Into(body, "Reading the backups…", _ => ChangeBackups.List(DataFolder.Backups).Where(b => b.Kind == ChangeKind.Sync).Select(b => (b, ChangeBackups.Why(b))).ToList(),
             list => Table(list, b => Fire.Forget(RestoreThen(b))));
-        async Task RestoreThen(SyncBackup b)
+        async Task RestoreThen(ChangeRecord b)
         {
             if (await RestoreAsync(x, b))
             {
@@ -43,7 +43,7 @@ internal static class SyncBackupsDialog
         return w;
     }
 
-    private static Control Table(IReadOnlyList<(SyncBackup Backup, string? Why)> backups, Action<SyncBackup> restore)
+    private static Control Table(IReadOnlyList<(ChangeRecord Backup, string? Why)> backups, Action<ChangeRecord> restore)
     {
         var note = Txt($"Backups stay in {DataFolder.Backups} until you delete them there. Copies made by \"Copy to\" have none: remove them on the Skills page.", TextSize.Small, false, Muted)
             .With(t => t.TextWrapping = TextWrapping.Wrap);
@@ -84,9 +84,9 @@ internal static class SyncBackupsDialog
     }
 
     /// <summary>Asks, then puts <paramref name="b"/> back; true when it was restored (the app has rescanned).</summary>
-    public static async Task<bool> RestoreAsync(Ctx x, SyncBackup b)
+    public static async Task<bool> RestoreAsync(Ctx x, ChangeRecord b)
     {
-        if (SyncBackups.Why(b) is { } why)
+        if (ChangeBackups.Why(b) is { } why)
         {
             await Dialogs.Message(x.Owner, "Not restored", why + ".");
             return false;
@@ -103,7 +103,7 @@ internal static class SyncBackupsDialog
 
         try
         {
-            SyncBackups.Restore(b, DataFolder.Backups);
+            ChangeBackups.Restore(b, DataFolder.Backups);
             x.Rescan();
             return true;
         }
@@ -113,7 +113,7 @@ internal static class SyncBackupsDialog
             return false;
         }
 
-        IEnumerable<string> Lines(SyncBackupEntry e)
+        IEnumerable<string> Lines(ChangeEntry e)
         {
             if (e.Copy == null)
             {

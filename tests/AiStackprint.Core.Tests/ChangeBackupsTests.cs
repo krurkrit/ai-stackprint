@@ -8,15 +8,15 @@ using Xunit;
 
 namespace AiStackprint.Core.Tests;
 
-/// <summary>Agents sync: replacing a whole skill backs it up first, and a backup is put back once, refused when the copy changed since.</summary>
-public sealed class SyncBackupsTests : IDisposable
+/// <summary>Agents sync: replacing a whole skill backs it up first, and a change is put back once, refused when the copy changed since.</summary>
+public sealed class ChangeBackupsTests : IDisposable
 {
     private readonly string _dir = Directory.CreateTempSubdirectory("sync-backups-").FullName;
     private static readonly DateTime _first = new(2026, 12, 19, 9, 12, 0, DateTimeKind.Local), _later = new(2026, 12, 19, 10, 0, 0, DateTimeKind.Local);
 
     public void Dispose()
     {
-        SyncBackups.Delete(_dir);   // read-only files too
+        ChangeBackups.Delete(_dir);   // read-only files too
     }
 
     private string Backups => Path.Combine(_dir, "backups");
@@ -41,7 +41,7 @@ public sealed class SyncBackupsTests : IDisposable
     {
         var target = Skill("codex", ("SKILL.md", "old"), ("old-checklist.md", "x"), ("run.py", "same"));
         var source = Skill("claude", ("SKILL.md", "new"), ("notes.md", "y"), ("run.py", "same"));
-        var seen = SyncBackups.Stamp(target);
+        var seen = ChangeBackups.Stamp(target);
 
         Assert.Equal("1 changed, 1 added, 1 removed", SetupSync.Summary(SetupSync.ReplaceFiles(target, source)));
         var folder = SetupSync.Replace(source, target, Def("codex"), seen, Backups, "code-review", () => _first);
@@ -51,9 +51,9 @@ public sealed class SyncBackupsTests : IDisposable
         Assert.False(File.Exists(Path.Combine(target, "old-checklist.md")));
         Assert.Equal("x", File.ReadAllText(Path.Combine(folder, "1", "code-review", "old-checklist.md")));
         Assert.False(Directory.Exists(Path.Combine(_dir, "codex", ".code-review.new")));   // the copy made beside it was swapped in
-        var backup = Assert.Single(SyncBackups.List(Backups));
+        var backup = Assert.Single(ChangeBackups.List(Backups));
         Assert.Equal(("Codex CLI", "code-review", "Skill · 1 changed, 1 added, 1 removed"), (backup.Apps, backup.Item, backup.What));
-        Assert.Null(SyncBackups.Why(backup));
+        Assert.Null(ChangeBackups.Why(backup));
     }
 
     [Fact]
@@ -63,19 +63,19 @@ public sealed class SyncBackupsTests : IDisposable
         var source = Skill("claude", ("SKILL.md", "new"), ("notes.md", "y"));
         SetupSync.Replace(source, target, Def("codex"), null, Backups, "code-review", () => _first);
 
-        var undo = SyncBackups.Restore(SyncBackups.List(Backups)[0], Backups, () => _later);
+        var undo = ChangeBackups.Restore(ChangeBackups.List(Backups)[0], Backups, () => _later);
 
         Assert.Equal("old", File.ReadAllText(Path.Combine(target, "SKILL.md")));
         Assert.True(File.Exists(Path.Combine(target, "old-checklist.md")));
         Assert.False(File.Exists(Path.Combine(target, "notes.md")));
-        var list = SyncBackups.List(Backups);
+        var list = ChangeBackups.List(Backups);
         Assert.Equal(2, list.Count);
         Assert.Equal(undo, list[0].Folder);   // newest first: the copy taken before the restore
-        Assert.StartsWith("Before the restore of", list[0].What);
-        Assert.Null(SyncBackups.Why(list[0]));
-        Assert.StartsWith("Restored ", SyncBackups.Why(list[1]));   // once only
+        Assert.Equal((ChangeKind.Restore, $"Put back the copy from {_first.ToString("d MMM HH:mm", System.Globalization.CultureInfo.CurrentCulture)}"), (list[0].Kind, list[0].What));
+        Assert.Null(ChangeBackups.Why(list[0]));
+        Assert.StartsWith("Restored ", ChangeBackups.Why(list[1]));   // once only
 
-        SyncBackups.Restore(list[0], Backups, () => _later.AddMinutes(1));
+        ChangeBackups.Restore(list[0], Backups, () => _later.AddMinutes(1));
         Assert.Equal("new", File.ReadAllText(Path.Combine(target, "SKILL.md")));
     }
 
@@ -84,18 +84,18 @@ public sealed class SyncBackupsTests : IDisposable
     {
         var target = Skill("codex", ("SKILL.md", "old"));
         var source = Skill("claude", ("SKILL.md", "new"));
-        var seen = SyncBackups.Stamp(target);
+        var seen = ChangeBackups.Stamp(target);
         File.WriteAllText(Path.Combine(target, "SKILL.md"), "edited by hand");
 
         Assert.Throws<SyncConflictException>(() => SetupSync.Replace(source, target, Def("codex"), seen, Backups, "code-review"));
         Assert.Equal("edited by hand", File.ReadAllText(Path.Combine(target, "SKILL.md")));
-        Assert.Empty(SyncBackups.List(Backups));
+        Assert.Empty(ChangeBackups.List(Backups));
 
         SetupSync.Replace(source, target, Def("codex"), null, Backups, "code-review", () => _first);
         File.WriteAllText(Path.Combine(target, "SKILL.md"), "edited again");
-        var backup = Assert.Single(SyncBackups.List(Backups));
-        Assert.StartsWith("Changed since: edited", SyncBackups.Why(backup));
-        Assert.Throws<IOException>(() => SyncBackups.Restore(backup, Backups));
+        var backup = Assert.Single(ChangeBackups.List(Backups));
+        Assert.StartsWith("Changed since: edited", ChangeBackups.Why(backup));
+        Assert.Throws<IOException>(() => ChangeBackups.Restore(backup, Backups));
         Assert.Equal("edited again", File.ReadAllText(Path.Combine(target, "SKILL.md")));
     }
 
@@ -155,19 +155,19 @@ public sealed class SyncBackupsTests : IDisposable
         var again = SetupSync.Write([new SetupWrite(file, "newer", "new")], Backups, () => _first, "Gemini CLI", "Global instructions", "Instruction file · saved");
 
         Assert.NotEqual(folder, again);   // the same second: a folder of its own
-        var older = SyncBackups.List(Backups).Single(b => b.Folder == folder);
-        Assert.StartsWith("Changed since", SyncBackups.Why(older));
-        SyncBackups.Restore(SyncBackups.List(Backups).Single(b => b.Folder == again), Backups, () => _later);
+        var older = ChangeBackups.List(Backups).Single(b => b.Folder == folder);
+        Assert.StartsWith("Changed since", ChangeBackups.Why(older));
+        ChangeBackups.Restore(ChangeBackups.List(Backups).Single(b => b.Folder == again), Backups, () => _later);
         Assert.Equal("new", File.ReadAllText(file));
     }
 
     [Fact]
     public void A_broken_manifest_is_left_out()
     {
-        var folder = SyncBackups.NewFolder(Backups, _first);
-        File.WriteAllText(Path.Combine(folder, SyncBackups.Manifest), "{ not json");
+        var folder = ChangeBackups.NewFolder(Backups, ChangeKind.Sync, _first);
+        File.WriteAllText(Path.Combine(folder, ChangeBackups.Manifest), "{ not json");
 
-        Assert.Empty(SyncBackups.List(Backups));
-        Assert.Empty(SyncBackups.List(Path.Combine(_dir, "none")));
+        Assert.Empty(ChangeBackups.List(Backups));
+        Assert.Empty(ChangeBackups.List(Path.Combine(_dir, "none")));
     }
 }

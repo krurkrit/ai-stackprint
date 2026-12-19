@@ -96,7 +96,7 @@ internal static class AppActions
 
         await Try(x, "Add skill", () =>
         {
-            var dest = SkillManager.Install(src, targets[a.Choice].Root);
+            var dest = SkillManager.Install(src, targets[a.Choice].Root, new ChangeNote(d.Name, Path.GetFileName(src.TrimEnd('/', '\\')), "Copied from " + src));
             return $"Added to {dest}";
         });
     }
@@ -111,12 +111,12 @@ internal static class AppActions
             return;
         }
         if (!await Dialogs.Confirm(x.Owner, $"Remove {skill.Name}?",
-                $"The skill is moved out of {skill.Source} into a backup folder you can restore from:\n{SkillManager.BackupRoot}", "Remove", true))
+                $"The skill is moved out of {skill.Source} into the backups folder; History can put it back:\n{DataFolder.Backups}", "Remove", true))
         {
             return;
         }
 
-        await Try(x, "Remove skill", () => $"Moved to {SkillManager.Remove(skill)}");
+        await Try(x, "Remove skill", () => $"Moved to {SkillManager.Remove(skill, new ChangeNote(x.AppName(skill.App), skill.Name, "Moved to the backups folder"))}");
     }
 
     public static void AddPlugin(Ctx x, AppDefinition d) => Fire.Forget(AddPluginAsync(x, d));
@@ -137,7 +137,8 @@ internal static class AppActions
         }
 
         var (_, scope, project) = scopes[a.Choice];
-        await Run(x, "Install plugin", () => PluginManager.Install(d, a.Text, scope, project));
+        await Run(x, "Install plugin", () => PluginManager.Install(d, a.Text, scope, project),
+            () => Note(ChangeKind.PluginInstall, d, a.Text, PluginManager.Build(d.PluginCommands.Install, a.Text, scope)));
     }
 
     public static void RemovePlugin(Ctx x, AppDefinition d, Item plugin) => Fire.Forget(RemovePluginAsync(x, d, plugin));
@@ -157,7 +158,7 @@ internal static class AppActions
             return;
         }
 
-        await Run(x, "Remove plugin", () => PluginManager.Remove(d, plugin));
+        await Run(x, "Remove plugin", () => PluginManager.Remove(d, plugin), () => Note(ChangeKind.PluginRemove, d, plugin.Name, cmd));
     }
 
     public static void RemoveApp(Ctx x, AppDefinition d) => Fire.Forget(RemoveAppAsync(x, d));
@@ -214,11 +215,21 @@ internal static class AppActions
         x.Rescan();
     }
 
-    private static async Task Run(Ctx x, string title, Func<Task<(int Code, string Output)>> act)
+    /// <summary>Records a change made by an app's own command, for the History page (no backup: nothing to restore).</summary>
+    internal static void Note(string kind, AppDefinition d, string item, IReadOnlyList<string> command) =>
+        ChangeBackups.Note(DataFolder.Backups, kind, new ChangeNote(d.Name, item, string.Join(' ', command)), DateTime.Now, command: command);
+
+    /// <summary>Runs an app's own command and shows what it said; <paramref name="done"/> runs when it succeeded.</summary>
+    private static async Task Run(Ctx x, string title, Func<Task<(int Code, string Output)>> act, Action done)
     {
         try
         {
             var (code, output) = await act();
+            if (code == 0)
+            {
+                done();
+            }
+
             await Dialogs.Message(x.Owner, code == 0 ? title : $"{title} failed (exit {code})", output, mono: true);
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or FileNotFoundException or System.ComponentModel.Win32Exception)

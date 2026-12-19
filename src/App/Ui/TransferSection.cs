@@ -74,7 +74,7 @@ internal static class TransferSection
         ImportPlan plan;
         try
         {
-            plan = DataImport.Plan(await File.ReadAllTextAsync(path), DataFiles.Mine);
+            plan = DataImport.Plan(await File.ReadAllTextAsync(path), DataFiles.Mine) with { From = Path.GetFileName(path) };
         }
         catch (ImportRefusedException e)
         {

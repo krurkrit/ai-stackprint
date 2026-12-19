@@ -10,7 +10,6 @@ namespace AiStackprint.Services;
 public static class ConfigEditor
 {
     internal const long MaxEditBytes = 2 * 1024 * 1024;
-    public static string BackupRoot => DataFolder.ConfigBackups;
 
     public record Stamp(DateTime Modified, long Length);
 
@@ -22,7 +21,7 @@ public static class ConfigEditor
 
     public static bool CanEdit(string path) => File.Exists(path) && new FileInfo(path).Length <= MaxEditBytes;
 
-    /// <summary>File text plus the stamp to pass back to <see cref="Save(string, string, Stamp, string)"/>.</summary>
+    /// <summary>File text plus the stamp to pass back to <see cref="Save(string, string, Stamp, ChangeNote, string)"/>.</summary>
     public static (string Text, Stamp Stamp) Read(string path)
     {
         var stamp = StampOf(path);
@@ -51,8 +50,11 @@ public static class ConfigEditor
         catch (JsonException e) { return $"Invalid JSON: {e.Message}"; }
     }
 
-    /// <summary>Validates, checks the file is unchanged since <paramref name="opened"/>, copies the original to BackupRoot/timestamp/, then writes. Returns the backup path.</summary>
-    public static string Save(string path, string text, Stamp opened, string? backupRoot)
+    /// <summary>
+    /// Validates, checks the file is unchanged since <paramref name="opened"/>, copies the original to a new <c>config-…</c> folder in <paramref name="backups"/>
+    /// (default: the app's backups folder), writes, and records the change there for History. Returns the copy's path.
+    /// </summary>
+    public static string Save(string path, string text, Stamp opened, ChangeNote note, string? backups = null)
     {
         if (Validate(path, text) is { } error)
         {
@@ -64,17 +66,16 @@ public static class ConfigEditor
             throw new FileChangedException(path);
         }
 
-        var backup = Path.Combine(backupRoot ?? BackupRoot, DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"), Path.GetFileName(path));
-        Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
-        File.Copy(path, backup);
+        var when = DateTime.Now;
+        var folder = ChangeBackups.NewFolder(backups ?? DataFolder.Backups, ChangeKind.Config, when);
+        var copy = ChangeBackups.Keep(path, folder, 1)!;
         File.WriteAllText(path, text, new UTF8Encoding(HasBom(path)));   // keep the original's BOM choice
-        return backup;
+        ChangeBackups.Record(folder, ChangeKind.Config, note, when, [new ChangeEntry(path, copy, ChangeBackups.Stamp(path))]);
+        return Path.Combine(folder, copy.Replace('/', Path.DirectorySeparatorChar));
     }
 
-    public static string Save(string path, string text, Stamp opened) => Save(path, text, opened, null);
-
-    /// <summary>Writes a new file (and its folder); refuses when it exists. Returns nothing to back up.</summary>
-    public static void Create(string path, string text)
+    /// <summary>Writes a new file (and its folder); refuses when it exists. Nothing is backed up; the record lets History remove it again.</summary>
+    public static void Create(string path, string text, ChangeNote note, string? backups = null)
     {
         if (File.Exists(path))
         {
@@ -83,8 +84,12 @@ public static class ConfigEditor
 
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         using var fs = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None);   // CreateNew: never overwrites, even if it appeared a moment ago
-        using var w = new StreamWriter(fs, new UTF8Encoding(false));
-        w.Write(text);
+        using (var w = new StreamWriter(fs, new UTF8Encoding(false)))
+        {
+            w.Write(text);
+        }
+
+        ChangeBackups.Note(backups ?? DataFolder.Backups, ChangeKind.Config, note, DateTime.Now, [new ChangeEntry(path, null, ChangeBackups.Stamp(path))]);
     }
 
     private static bool HasBom(string path)

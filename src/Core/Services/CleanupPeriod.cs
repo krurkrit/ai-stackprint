@@ -117,13 +117,14 @@ public static class CleanupPeriod
     public static string? Apply(Change c)
     {
         var target = Target.ToString(CultureInfo.InvariantCulture);
+        var note = new ChangeNote("Claude Code", Path.GetFileName(c.Path), $"{Key} set to {target} (Health › Set to 90 days)");
         if (c.Text == null)
         {
-            ConfigEditor.Create(c.Path, $"{{\n  \"{Key}\": {target}\n}}\n");
+            ConfigEditor.Create(c.Path, $"{{\n  \"{Key}\": {target}\n}}\n", note);
             return null;
         }
 
-        return ConfigEditor.Save(c.Path, JsonTextEdit.SetTopLevel(c.Text, Key, target), c.Stamp!);
+        return ConfigEditor.Save(c.Path, JsonTextEdit.SetTopLevel(c.Text, Key, target), c.Stamp!, note);
     }
 
     /// <summary>"1 day", "30 days".</summary>

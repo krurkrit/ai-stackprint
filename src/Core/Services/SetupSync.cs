@@ -41,11 +41,12 @@ public static partial class SetupSync
         .Where(c => c.Kind == "instructions" && c.Level == "User" && Path.HasExtension(c.Path) && PathUtil.OsMatches(c.Os))
         .Select(c => PathUtil.Expand(c.Path)).FirstOrDefault();
 
-    /// <summary>Copies a file to a place where there is none (an <see cref="IOException"/> when there is one): nothing is replaced.</summary>
-    public static void Create(string source, string file)
+    /// <summary>Copies a file to a place where there is none (an <see cref="IOException"/> when there is one): nothing is replaced. Recorded, so History can remove it again.</summary>
+    public static void Create(string source, string file, ChangeNote note, string backups)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         File.Copy(source, file, false);
+        ChangeBackups.Note(backups, ChangeKind.Sync, note, DateTime.Now, [new ChangeEntry(file, null, ChangeBackups.Stamp(file))]);
     }
 
     /// <summary>The text as the file had it: the line ending and the final newline of <paramref name="original"/> kept.</summary>
@@ -57,7 +58,7 @@ public static partial class SetupSync
     }
 
     /// <summary>
-    /// Writes each file after backing the old one up under <paramref name="backups"/>/sync-&lt;stamp&gt;/, with a manifest that <see cref="SyncBackups.Restore"/> reads
+    /// Writes each file after backing the old one up under <paramref name="backups"/>/sync-&lt;stamp&gt;/, with a record that <see cref="ChangeBackups.Restore"/> reads
     /// (<paramref name="apps"/>, <paramref name="item"/> and <paramref name="what"/> say what was written). Returns the backup folder.
     /// </summary>
     public static string Write(IReadOnlyList<SetupWrite> writes, string backups, Func<DateTime>? now = null, string apps = "", string item = "", string what = "")
@@ -68,18 +69,18 @@ public static partial class SetupSync
         }
 
         var when = now?.Invoke() ?? DateTime.Now;
-        var folder = SyncBackups.NewFolder(backups, when);
-        var entries = new List<SyncBackupEntry>();
+        var folder = ChangeBackups.NewFolder(backups, ChangeKind.Sync, when);
+        var entries = new List<ChangeEntry>();
         var n = 0;
         foreach (var w in writes)
         {
-            var copy = SyncBackups.Keep(w.File, folder, ++n);
+            var copy = ChangeBackups.Keep(w.File, folder, ++n);
             Directory.CreateDirectory(Path.GetDirectoryName(w.File)!);
             File.WriteAllText(w.File, w.Text, new UTF8Encoding(false));
-            entries.Add(new SyncBackupEntry(w.File, copy, SyncBackups.Stamp(w.File)));
+            entries.Add(new ChangeEntry(w.File, copy, ChangeBackups.Stamp(w.File)));
         }
 
-        SyncBackups.Save(new SyncBackup(when, apps, item, what, entries) { Folder = folder });
+        ChangeBackups.Save(new ChangeRecord(when, apps, item, what, entries) { Kind = ChangeKind.Sync, Folder = folder });
         return folder;
     }
 }

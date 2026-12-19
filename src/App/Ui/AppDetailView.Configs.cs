@@ -80,7 +80,7 @@ internal partial class AppDetailView
         Fill();
         if (_preview != null && cfg.Any(i => i.Path == _preview))
         {
-            body.Children.Add(new ConfigPanel(x, _preview));
+            body.Children.Add(new ConfigPanel(x, _preview, x.AppName(cfg.First(i => i.Path == _preview).App)));
         }
 
         return Section("document", "Instructions & settings", body);

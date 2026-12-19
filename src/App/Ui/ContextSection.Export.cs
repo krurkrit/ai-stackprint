@@ -38,11 +38,11 @@ internal partial class ContextSection
         {
             if (exists)
             {
-                ConfigEditor.Save(path, text, stamp!);
+                ConfigEditor.Save(path, text, stamp!, Note(project, sources.Count));
             }
             else
             {
-                ConfigEditor.Create(path, text);
+                ConfigEditor.Create(path, text, Note(project, sources.Count));
             }
 
             Toast.Show("AGENTS.md saved", "info");
@@ -53,4 +53,7 @@ internal partial class ContextSection
             Toast.Show(e is FileChangedException ? "AGENTS.md changed after the preview opened: nothing was written. Try again." : "Could not write AGENTS.md: " + e.Message, "warning", 8);
         }
     }
+
+    /// <summary>What the History page says about the export.</summary>
+    private static ChangeNote Note(string project, int files) => new(Ctx.ProjectName(project), "AGENTS.md", $"Export to AGENTS.md, from {ReadableLog.Plural(files, "file")}");
 }

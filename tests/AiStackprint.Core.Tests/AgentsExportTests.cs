@@ -54,22 +54,24 @@ public sealed class AgentsExportTests : IDisposable
         Assert.Null(AgentsExport.Build(_tmp, [Report()], DateTime.Today).Text);
     }
 
+    private static readonly ChangeNote Note = new ChangeNote("App", "AGENTS.md", "test");
+
     [Fact]
     public void Create_refuses_an_existing_file_and_replace_backs_up_and_refuses_after_an_outside_change()
     {
         var file = Path.Combine(_tmp, "out", "AGENTS.md");
-        ConfigEditor.Create(file, "one");
+        var backups = Path.Combine(_tmp, "backups");
+        ConfigEditor.Create(file, "one", Note, backups);
         Assert.Equal("one", File.ReadAllText(file));
-        Assert.Throws<IOException>(() => ConfigEditor.Create(file, "two"));
+        Assert.Throws<IOException>(() => ConfigEditor.Create(file, "two", Note, backups));
 
         var stamp = ConfigEditor.StampOf(file);
-        var backups = Path.Combine(_tmp, "backups");
-        var backup = ConfigEditor.Save(file, "three", stamp, backups);
+        var backup = ConfigEditor.Save(file, "three", stamp, Note, backups);
         Assert.Equal("one", File.ReadAllText(backup));
         Assert.Equal("three", File.ReadAllText(file));
 
         File.WriteAllText(file, "changed outside, longer");
-        Assert.Throws<FileChangedException>(() => ConfigEditor.Save(file, "four", stamp, backups));
+        Assert.Throws<FileChangedException>(() => ConfigEditor.Save(file, "four", stamp, Note, backups));
         Assert.Equal("changed outside, longer", File.ReadAllText(file));
     }
 }
