@@ -198,7 +198,8 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
     - `.TitleBar`: custom title bar: menu toggle, name, back/forward, search in the middle, theme switch; F11 full screen
     - `.Perf`: the `--perf` run, see Performance
     - `.PerfLogs`: its largest-session steps and peak memory
-    - `.Route`: the nav buttons, page routing, opening an item
+    - `.Route`: page routing, opening an item, the side menu's list
+    - `.Menu`: side menu entries (icon and label open, a square icon collapsed), section lines, the list's scrolling (no scroll bar when collapsed)
     - `.Scan`: the scan; a start shows the last scan at once and checks it after (`ScanSnapshot`)
     - `.Watch`: scans again when files the scan reads change (`ScanWatcher`), only while the window shows
     - `.Settings`: the side menu while Settings is open: Back to app, subpages, About

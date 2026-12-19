@@ -94,6 +94,30 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void The_collapsed_menu_has_square_entries_and_no_scroll_bar_over_them()
+    {
+        var w = Open();
+        w.Height = 500;   // short: the menu scrolls
+        Ui.Click(Tip(w, "Collapse menu"));
+        Dispatcher.UIThread.RunJobs();
+        w.UpdateLayout();
+
+        var entries = w.GetVisualDescendants().OfType<Button>().Where(b => Math.Abs(b.MinHeight - Sizes.NavItem) < 0.5 && b.IsEffectivelyVisible).ToList();
+        Assert.NotEmpty(entries);
+        Assert.All(entries, b => Assert.Equal(b.Bounds.Height, b.Bounds.Width, 0.5));
+        var list = entries.First(b => ToolTip.GetTip(b) as string == "Dashboard").FindAncestorOfType<ScrollViewer>()!;
+        Assert.Equal(ScrollBarVisibility.Hidden, list.VerticalScrollBarVisibility);
+        Assert.True(list.Extent.Height > list.Viewport.Height);   // it still scrolls, with the wheel
+
+        Ui.Click(Tip(w, "Expand menu"));
+        Dispatcher.UIThread.RunJobs();
+        w.UpdateLayout();
+        var open = w.GetVisualDescendants().OfType<Button>().First(b => Math.Abs(b.MinHeight - Sizes.NavItem) < 0.5 && b.IsEffectivelyVisible && b.FindAncestorOfType<ScrollViewer>() != null);
+        Assert.Equal(ScrollBarVisibility.Auto, open.FindAncestorOfType<ScrollViewer>()!.VerticalScrollBarVisibility);   // open: the bar shows, beside the entries
+        w.Close();
+    }
+
+    [AvaloniaFact]
     public void The_next_start_shows_the_last_scan_at_once_and_checks_it_after()
     {
         var first = Open();

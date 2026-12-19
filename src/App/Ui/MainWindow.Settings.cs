@@ -32,7 +32,7 @@ internal partial class MainWindow
         var dock = new DockPanel();
         DockPanel.SetDock(foot, Dock.Bottom);
         dock.Children.Add(foot);
-        dock.Children.Add(W.ScrollWithGutter(nav));
+        dock.Children.Add(NavScroll(nav));
         _side.Child = dock;
     }
 }

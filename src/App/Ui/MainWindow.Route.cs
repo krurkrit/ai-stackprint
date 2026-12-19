@@ -4,89 +4,11 @@
 using AiStackprint.Models;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Layout;
-using Avalonia.Media;
-using static AiStackprint.Ui.W;
 
 namespace AiStackprint.Ui;
 
 internal partial class MainWindow
 {
-    /// <summary>Sidebar row: icon + label when open, icon with tooltip when collapsed.</summary>
-    private Button NavBtn(string icon, string text, Action a, bool active = false)
-    {
-        var full = _navOpen;
-        var glyph = Icon(icon, IconSize.L);
-        var content = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = Space.L,
-            Margin = new Thickness(full ? Space.L : 0, 0),
-            HorizontalAlignment = full ? HorizontalAlignment.Left : HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            Children = { glyph }
-        };
-        if (full)
-        {
-            content.Children.Add(new TextBlock
-            {
-                Text = text,
-                VerticalAlignment = VerticalAlignment.Center,
-                TextTrimming = TextTrimming.CharacterEllipsis
-            });
-        }
-
-        var row = new Grid { Children = { content } };   // the pill sits at the row's left edge, outside the content's margin
-        var b = new Button
-        {
-            Content = row,
-            HorizontalAlignment = HorizontalAlignment.Stretch,
-            MinHeight = Sizes.NavItem,
-            Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0),
-            HorizontalContentAlignment = HorizontalAlignment.Stretch,
-            VerticalContentAlignment = VerticalAlignment.Stretch,
-            Padding = new Thickness(0),
-            FontWeight = MenuWeight,
-            FontSize = Size(TextSize.Body * MenuScale)
-        };
-        if (MenuFont != null)
-        {
-            b.FontFamily = MenuFont;
-        }
-
-        if (active)
-        {
-            // Fluent: the selection color behind the entry, accent text and icon, and an accent pill at the left
-            b.Themed(BackgroundProperty, Selected).Themed(ForegroundProperty, Accent);
-            row.Children.Add(new Border
-            {
-                Width = Stroke.Indicator,
-                Height = Sizes.NavIndicator,
-                CornerRadius = new CornerRadius(Radius.Pill),
-                HorizontalAlignment = HorizontalAlignment.Left,
-                VerticalAlignment = VerticalAlignment.Center
-            }.Themed(Border.BackgroundProperty, Accent));
-            b.CornerRadius = new CornerRadius(Radius.L);
-            Motion.Glide(b, "nav", text);   // the fill glides from the last page's item
-        }
-        HoverStyle(b);
-        if (!full)
-        {
-            ToolTip.SetTip(b, text);
-        }
-
-        b.Click += (_, _) => a();
-        return b;
-    }
-
-    /// <summary>Pointer over and pressed: the accent (Rescan) button's rest and hover colors (<see cref="AccentHover"/>).</summary>
-    private static void HoverStyle(Button b)
-    {
-        b.CornerRadius = new CornerRadius(Radius.L);
-        AccentHover(b);
-    }
-
     private Button Go(string icon, string text, string view) => NavBtn(icon, text, () => Go(view), _view == view || _view.StartsWith(view == "Apps" ? "App:" : view + ":"));
 
     /// <summary>Views: Dashboard, Apps, App:&lt;id&gt;, Usage:&lt;id&gt; (the same app page, opened from Usage), Plugin, Skill, Command, Agent, Mcp, Usage, Models, Models:&lt;name&gt;, Logs, Logs:&lt;id&gt;, Project:&lt;path&gt;, Health, Settings (opens Settings:&lt;page&gt;), About. Kept in the back/forward history.</summary>
@@ -203,14 +125,6 @@ internal partial class MainWindow
         }
     }
 
-    private Control Section(string title) => _navOpen
-        ? Txt(title, TextSize.Tiny, false, Muted).With(t => t.Margin = new Thickness(Space.L, Space.XL, 0, Space.XS))
-        : new Border
-        {
-            Height = Stroke.Thin,
-            Margin = new Thickness(Space.M, Space.L)
-        }.Themed(Border.BackgroundProperty, BorderKey);
-
     private void RefreshNav()
     {
         if (InSettings(_view))
@@ -253,7 +167,7 @@ internal partial class MainWindow
         var dock = new DockPanel();
         DockPanel.SetDock(foot, Dock.Bottom);
         dock.Children.Add(foot);
-        dock.Children.Add(ScrollWithGutter(nav));   // the scroll bar would lie over the menu items
+        dock.Children.Add(NavScroll(nav));
         _side.Child = dock;
     }
 }
