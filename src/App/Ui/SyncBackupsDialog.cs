@@ -26,7 +26,8 @@ internal static class SyncBackupsDialog
     internal static Window Build(Ctx x)
     {
         var body = new ContentControl();
-        void Fill() => body.Content = Table(SyncBackups.List(DataFolder.Backups), b => Fire.Forget(RestoreThen(b)));
+        void Fill() => Busy.Into(body, "Reading the backups…", _ => SyncBackups.List(DataFolder.Backups).Select(b => (b, SyncBackups.Why(b))).ToList(),
+            list => Table(list, b => Fire.Forget(RestoreThen(b))));
         async Task RestoreThen(SyncBackup b)
         {
             if (await RestoreAsync(x, b))
@@ -42,7 +43,7 @@ internal static class SyncBackupsDialog
         return w;
     }
 
-    private static Control Table(IReadOnlyList<SyncBackup> backups, Action<SyncBackup> restore)
+    private static Control Table(IReadOnlyList<(SyncBackup Backup, string? Why)> backups, Action<SyncBackup> restore)
     {
         var note = Txt($"Backups stay in {DataFolder.Backups} until you delete them there. Copies made by \"Copy to\" have none: remove them on the Skills page.", TextSize.Small, false, Muted)
             .With(t => t.TextWrapping = TextWrapping.Wrap);
@@ -60,10 +61,9 @@ internal static class SyncBackupsDialog
         }
 
         var row = 1;
-        foreach (var b in backups)
+        foreach (var (b, why) in backups)
         {
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-            var why = SyncBackups.Why(b);
             Put(grid, row, 0, Txt(b.When.ToString("d MMM HH:mm", CultureInfo.CurrentCulture), TextSize.Body));
             Put(grid, row, 1, Txt(b.Apps, TextSize.Body));
             Put(grid, row, 2, new StackPanel { Children = { Txt(b.Item, TextSize.Body, true), Txt(b.What, TextSize.Small, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap) } });

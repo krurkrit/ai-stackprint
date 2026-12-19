@@ -30,7 +30,7 @@ public sealed class SetupSyncViewTests : IDisposable
 
     private Ctx Context()
     {
-        static AppDefinition App(string id) => new() { Id = id, Name = id.ToUpperInvariant(), Skills = [new SkillSource { Level = "User", Path = "~/x" }] };
+        AppDefinition App(string id) => new() { Id = id, Name = id.ToUpperInvariant(), Skills = [new SkillSource { Level = "User", Path = Path.Combine(_dir, id) }] };
         var s = new AppState
         {
             Defs = [App("a"), App("b")],
@@ -122,7 +122,7 @@ public sealed class SetupSyncViewTests : IDisposable
         using var home = new FakeHome();
         var target = Path.GetDirectoryName(Skill("x", "lint", "old").Path)!;
         var source = Path.GetDirectoryName(Skill("y", "lint", "new").Path)!;
-        SetupSync.Replace(source, target, null, DataFolder.Backups, "A", "lint");
+        SetupSync.Replace(source, target, new AppDefinition { Id = "x", Name = "A", Skills = [new SkillSource { Level = "User", Path = Path.Combine(_dir, "x") }] }, null, DataFolder.Backups, "lint");
         var file = Path.Combine(_dir, "GEMINI.md");
         File.WriteAllText(file, "old");
         SetupSync.Write([new SetupWrite(file, "new")], DataFolder.Backups, null, "Gemini CLI", "Global instructions", "Instruction file · changes saved");
@@ -130,7 +130,7 @@ public sealed class SetupSyncViewTests : IDisposable
 
         var w = SyncBackupsDialog.Build(Context());
         w.Show();
-        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("Unchanged since"), 15000);   // read under Busy
 
         var texts = Ui.Texts(w);
         Assert.Contains("lint", texts);

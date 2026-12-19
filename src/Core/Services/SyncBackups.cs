@@ -16,6 +16,8 @@ namespace AiStackprint.Services;
 public static class SyncBackups
 {
     public const string Manifest = "sync.json";
+    private const int MaxFiles = 500;
+    private const long MaxHashed = 4L << 20;
     private static readonly JsonSerializerOptions _json = new() { WriteIndented = true };
     private static readonly EnumerationOptions _all = new() { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = true };
 
@@ -64,12 +66,15 @@ public static class SyncBackups
         return [.. found.OrderByDescending(b => b.When)];
     }
 
-    /// <summary>A file's or folder's fingerprint (every file's path and content; linked folders skipped); null when it is not there.</summary>
+    /// <summary>
+    /// A file's or folder's fingerprint (every file's path and content, hidden files too, linked folders skipped); null when it is not there. Past the first
+    /// <see cref="MaxFiles"/> files, or for a file over <see cref="MaxHashed"/>, its size and write time stand in for its content.
+    /// </summary>
     public static string? Stamp(string path)
     {
         if (File.Exists(path))
         {
-            return Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
+            return Hash(path, true);
         }
 
         if (!Directory.Exists(path))
@@ -78,12 +83,19 @@ public static class SyncBackups
         }
 
         var sb = new StringBuilder();
+        var n = 0;
         foreach (var f in Directory.EnumerateFiles(path, "*", _all).Select(f => (Rel: Path.GetRelativePath(path, f).Replace('\\', '/'), Full: f)).OrderBy(f => f.Rel, StringComparer.Ordinal))
         {
-            sb.Append(f.Rel).Append(':').Append(Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(f.Full)))).Append('\n');
+            sb.Append(f.Rel).Append(':').Append(Hash(f.Full, ++n <= MaxFiles)).Append('\n');
         }
 
         return Fingerprint.Text(sb.ToString());
+    }
+
+    private static string Hash(string file, bool content)
+    {
+        var info = new FileInfo(file);
+        return content && info.Length <= MaxHashed ? Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file))) : $"{info.Length}@{info.LastWriteTimeUtc.Ticks}";
     }
 
     /// <summary>Why <paramref name="backup"/> cannot be restored ("Changed since: edited 17 Dec 11:02"), or null when it can.</summary>
@@ -171,15 +183,25 @@ public static class SyncBackups
         return rel;
     }
 
-    /// <summary>Makes <paramref name="target"/> a copy of <paramref name="source"/>: copied beside it first (a hidden folder), then swapped in.</summary>
+    /// <summary>
+    /// Makes <paramref name="target"/> a copy of <paramref name="source"/>: copied beside it first (a hidden folder), then swapped in by renaming (the old one is
+    /// renamed out of the way, then removed), so the name is free at once and the skill is missing only between two renames.
+    /// </summary>
     internal static void PutFolder(string source, string target)
     {
         var parent = Path.GetDirectoryName(target)!;
         var next = Path.Combine(parent, "." + Path.GetFileName(target) + ".new");
+        var old = Path.Combine(parent, "." + Path.GetFileName(target) + ".old");
         Delete(next);
+        Delete(old);
         SkillManager.CopyDir(source, next);
-        Delete(target);
+        if (Directory.Exists(target))
+        {
+            Directory.Move(target, old);
+        }
+
         Directory.Move(next, target);
+        Delete(old);
     }
 
     /// <summary>Removes a file or a folder, read-only files too (git keeps its objects read-only).</summary>

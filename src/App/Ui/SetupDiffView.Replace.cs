@@ -1,6 +1,7 @@
 // Copyright (c) AI Stackprint contributors.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+using AiStackprint.Models;
 using AiStackprint.Services;
 
 using Avalonia.Controls;
@@ -33,8 +34,13 @@ internal sealed partial class SetupDiffView
         var app = x.AppName(_app);
         var letter = (char)('A' + from);
         var title = app + (row.Versions[cell.Version].Edited < row.Versions[from].Edited ? " has an older copy." : " has a different copy.");
-        var why = SetupSync.CannotReplace(target) ?? (_stale ? "It changed on disk after this page opened. Reload to compare again." : null);
-        var button = Btn($"Replace {app}'s copy…", () => Fire.Forget(ReplaceAsync(row.Name, app, source, target, letter)), true);
+        if (x.S.Def(_app) is not { } def)
+        {
+            return null;
+        }
+
+        var why = SetupSync.CannotReplace(target, def) ?? (_stale ? "It changed on disk after this page opened. Reload to compare again." : null);
+        var button = Btn($"Replace {app}'s copy…", () => Fire.Forget(ReplaceAsync(row.Name, def, source, target, letter)), true);
         button.IsEnabled = why == null;
         if (why != null)
         {
@@ -64,8 +70,9 @@ internal sealed partial class SetupDiffView
         }
     }
 
-    private async Task ReplaceAsync(string name, string app, string source, string target, char letter)
+    private async Task ReplaceAsync(string name, AppDefinition def, string source, string target, char letter)
     {
+        var app = def.Name;
         var files = SetupSync.ReplaceFiles(target, source);
         var lines = string.Join("\n", files.Take(Listed).Select(f => $"• {f.Name}  {(f.State == SetupFileState.Changed ? "replaced" : f.State == SetupFileState.OnlyRight ? "added" : "removed (kept in the backup)")}"));
         var more = files.Count > Listed ? $"\nand {files.Count - Listed} more" : "";
@@ -80,18 +87,24 @@ internal sealed partial class SetupDiffView
 
         try
         {
-            var folder = SetupSync.Replace(source, target, _seen, DataFolder.Backups, app, name);
+            var folder = SetupSync.Replace(source, target, def, _seen, DataFolder.Backups, name);
             _replaced = SyncBackups.List(DataFolder.Backups).FirstOrDefault(b => b.Folder == folder);
             _replacedTitle = $"Replaced {app}'s copy with version {letter}.";
             _seen = null;
             x.Rescan();
             x.Go("Setup:" + _key);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        catch (SyncConflictException e)
         {
-            _stale = _seen != null && SyncBackups.Stamp(target) != _seen;
+            _stale = true;
             await Dialogs.Message(x.Owner, "Not replaced", e.Message);
             _body.Content = Compose();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            await Dialogs.Message(x.Owner, "Not replaced", e.Message, warn: true);
+            x.Rescan();
+            x.Go("Setup:" + _key);
         }
     }
 
