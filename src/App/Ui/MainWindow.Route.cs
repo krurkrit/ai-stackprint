@@ -149,7 +149,7 @@ internal partial class MainWindow
         nav.Children.Add(Go("document_text", "Logs", "Logs"));
         nav.Children.Add(Go("stethoscope", "Health", "Health"));
         nav.Children.Add(Section("PROJECTS"));
-        foreach (var p in _s.Projects)
+        foreach (var p in Ctx.ByName(_s.Projects))
         {
             nav.Children.Add(ProjectRow(p));
         }

@@ -113,7 +113,7 @@ internal class CommandPalette(Ctx x, Panel layer, Action<string> go)
             e.Add(new("document_text", d.Name + " logs", "Logs", () => go("Logs:" + d.Id)));
         }
 
-        foreach (var p in x.S.Projects)
+        foreach (var p in Ctx.ByName(x.S.Projects))
         {
             e.Add(new("folder", Ctx.ProjectName(p), "Project · " + p, () => go("Project:" + p)));
         }

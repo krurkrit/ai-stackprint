@@ -20,7 +20,7 @@ internal static class AppActions
             t.Add(($"User level  ({u})", u));
         }
 
-        foreach (var p in x.S.Projects)
+        foreach (var p in Ctx.ByName(x.S.Projects))
         {
             if (SkillManager.TargetRoot(d, "Project", p) is { } r)
             {
@@ -124,7 +124,7 @@ internal static class AppActions
     private static async Task AddPluginAsync(Ctx x, AppDefinition d)
     {
         var scopes = new List<(string Label, string Scope, string? Project)> { ("User (all projects)", "user", null) };
-        foreach (var p in x.S.Projects)
+        foreach (var p in Ctx.ByName(x.S.Projects))
         {
             scopes.Add(($"Project: {Ctx.ProjectName(p)} (shared with the repo)", "project", p));
         }

@@ -70,4 +70,9 @@ internal class Ctx(AppState s, Window owner, Action<string> go, Action rescan)
     public string AppName(string id) => S.Def(id)?.Name ?? id;
 
     public static string ProjectName(string path) => Path.GetFileName(path.TrimEnd('/', '\\'));
+
+    /// <summary>Project folders as the user sees them listed (side menu, Ctrl+K, a project to pick): A to Z by name, case ignored, then by path.
+    /// The saved list keeps the order they were added.</summary>
+    public static IEnumerable<string> ByName(IEnumerable<string> projects) =>
+        projects.OrderBy(ProjectName, StringComparer.CurrentCultureIgnoreCase).ThenBy(p => p, StringComparer.OrdinalIgnoreCase);
 }

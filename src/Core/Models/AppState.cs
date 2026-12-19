@@ -8,7 +8,7 @@ public class AppState
     public List<AppDefinition> Defs { get; set; } = [];
     public Settings Settings { get; set; } = Services.SettingsStore.Defaults();
     public UiState State { get; set; } = new();
-    public List<string> Projects { get; } = [];                                    // in the order added; saved in projects.json
+    public List<string> Projects { get; } = [];                                    // in the order added; saved in projects.json (shown A to Z: Ctx.ByName)
     public Dictionary<string, DateTime> ProjectAdded { get; } = [];              // when each was added (UTC), kept when one is relocated
     public Dictionary<string, List<string>> ProjectApps { get; } = [];           // the AI apps each project uses (app ids); none: Settings.ProjectApps (see Services.ProjectApps)
     public List<Item> Items { get; set; } = [];
