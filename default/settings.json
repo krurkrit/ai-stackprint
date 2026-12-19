@@ -67,6 +67,7 @@
   // fullIn (minutes to 100 % at the rise of the last 30 min), fullBeforeReset (hours between full at the recent pace and the reset; 0 = lasts), forecastAtReset (% used at the reset, recent pace),
   // elapsed (% of the window passed, or "unit": "h"), untilReset (hours), fullAtShortPace (hours between full if every short window is used in full and the reset; 0 = not full before it).
   // "event": "spend" (no default rule): "amount" in US dollars of estimated cost per "window": "day" | "month"; "app": "*" is all apps together
+  // "event": "signIn" (no default rule): an app's provider refused its saved sign-in; once until the next good reading
   // The four default rules (their ids pick their texts): short window nearly full, runs out early, usage left, limit resets
   "alertRules": [
     { "id": "short", "on": true, "name": "Short window nearly full", "app": "*", "once": "short",
