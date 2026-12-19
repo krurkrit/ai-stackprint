@@ -5,6 +5,7 @@ using AiStackprint.Models;
 using AiStackprint.Services;
 
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Layout;
 
@@ -24,6 +25,7 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
     public static bool Supports(AppDefinition d) => UsageStats.Supports(d);
 
     private readonly ContentControl _body = new();
+    private readonly ContentControl _account = new();   // the Account drop-down in the header, only with two or more accounts
     private CancellationTokenSource? _cts;
     private UsageResult? _last;
     private UsageLive? _live;
@@ -40,7 +42,7 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
             Refresh();
         });
         Switch();
-        var card = Section("data_pie", "Usage", _body, range);
+        var card = Section("data_pie", "Usage", _body, _account, range);
         card.DetachedFromVisualTree += (_, _) =>
         {
             _cts?.Cancel();
@@ -118,21 +120,26 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
             return;
         }
 
+        _body.Content = Show(_last);
         if (_accounts.Count < 2)
         {
-            _body.Content = Show(_last);
+            _account.Content = null;
             return;
         }
-        var pills = Pills(_accounts.Select(a => (a, a)).Prepend(("All accounts", "")), _accounts.Contains(prefs.Account) ? prefs.Account : "", v =>
+
+        string[] names = ["All accounts", .. _accounts];
+        var pick = AlertHoursPick.Pick(names, Math.Max(0, _accounts.IndexOf(prefs.Account) + 1), i =>
         {
-            prefs.Account = v;
-            Refresh();
+            var account = i == 0 ? "" : _accounts[i - 1];
+            if (account != prefs.Account)
+            {
+                prefs.Account = account;
+                Refresh();
+            }
         });
-        _body.Content = new StackPanel
-        {
-            Spacing = Space.XL,
-            Children = { Row(Txt("Account", TextSize.Small, false, Muted), pills), Show(_last) }
-        };
+        ToolTip.SetTip(pick, "Account");
+        AutomationProperties.SetName(pick, "Account");
+        _account.Content = pick;
     }
 
     private Control Show(UsageResult r)

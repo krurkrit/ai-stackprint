@@ -39,12 +39,10 @@ public sealed class PageHeadTests
     }
 
     [AvaloniaFact]
-    public void The_page_title_sits_at_the_same_height_with_a_button_with_pills_or_with_nothing_at_the_right()
+    public void The_page_title_sits_at_the_same_height_with_a_button_or_with_nothing_at_the_right()
     {
         var withButton = TitleY(W.Btn("Add", () => { }, true, "add"));
-        var withPills = TitleY(W.Pills([("All 3", ""), ("Some 1", "s")], "", _ => { }));
         var withNothing = TitleY(new Panel());
-        Assert.InRange(withPills - withButton, -1, 1);
         Assert.InRange(withNothing - withButton, -1, 1);
     }
 

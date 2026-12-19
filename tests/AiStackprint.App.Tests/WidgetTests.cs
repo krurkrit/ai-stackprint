@@ -63,19 +63,6 @@ public class WidgetTests
     }
 
     [AvaloniaFact]
-    public void Pills_mark_the_current_choice_and_report_a_click()
-    {
-        string? picked = null;
-        var root = W.Pills([("7 days", "7"), ("30 days", "30"), ("All", "0")], "30", v => picked = v);
-        Ui.Show(root);
-
-        Assert.Contains("accent", Ui.Button(root, "30 days").Classes);
-        Assert.DoesNotContain("accent", Ui.Button(root, "All").Classes);
-        Ui.Click(Ui.Button(root, "All"));
-        Assert.Equal("0", picked);
-    }
-
-    [AvaloniaFact]
     public void Short_toasts_do_not_push_out_a_pinned_card()
     {
         var host = new StackPanel();

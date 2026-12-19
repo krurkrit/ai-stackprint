@@ -89,39 +89,6 @@ internal static partial class W
         return b;
     }
 
-    /// <summary>Pill-shaped filter buttons; the selected one uses the accent style.</summary>
-    public static Control Pills(IEnumerable<(string label, string value)> opts, string current, Action<string> pick)
-    {
-        // Spacing on the panel, not a margin on each button: one line is exactly 32 px, so a label beside it lines up
-        var wrap = new WrapPanel
-        {
-            ItemSpacing = Space.S,
-            LineSpacing = Space.S
-        };
-        foreach (var (label, value) in opts)
-        {
-            // Even padding with the text centered: Fluent's button padding is 1 px larger at the bottom, which put the label above the middle
-            var b = new Button
-            {
-                Content = label,
-                MinHeight = Sizes.CompactControl,
-                CornerRadius = new CornerRadius(Sizes.PillCorner),
-                Padding = new Thickness(Space.L, 0),
-                VerticalContentAlignment = VerticalAlignment.Center
-            };
-            if (value == current)
-            {
-                b.Classes.Add("accent");
-            }
-
-            b.Themed(Button.BorderBrushProperty, value == current ? Accent : BorderKey);   // a solid line: the theme's own border is a gradient that reads as uneven on a pill
-
-            b.Click += (_, _) => pick(value);
-            wrap.Children.Add(b);
-        }
-        return wrap;
-    }
-
     public static Control Row(params Control[] c)
     {
         var sp = new StackPanel

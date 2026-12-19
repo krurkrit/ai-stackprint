@@ -508,7 +508,7 @@ Settings › Appearance: font family (installed fonts), base size 12–18, body 
 - The sidebar collapses to an icon rail (toggle at the top); collapsed items show tooltips.
 
 ## Usage card (app detail page)
-- `UsageCard` appears for apps whose session logs have a usage parser (`ILogParser.Usage`: Claude Code, Codex; `ILogParser.UsageFile` for a database: OpenCode). It shows tokens by type (input, output, cache write, cache read), an estimated cost, a per-day chart (tokens or cost, last 90 days at most), and totals by model and by project, for 7 days / 30 days / all.
+- `UsageCard` appears for apps whose session logs have a usage parser (`ILogParser.Usage`: Claude Code, Codex; `ILogParser.UsageFile` for a database: OpenCode). It shows tokens by type (input, output, cache write, cache read), an estimated cost, a per-day chart (tokens or cost, last 90 days at most), and totals by model and by project, for 7 days / 30 days / all. With logs of two or more accounts (`LogSource.Account`), an Account drop-down in its header (beside the day switch) shows one account or all.
 - `UsageStats` reads each file once (newest 8 MB, streamed as UTF-8 lines) into small per-day buckets plus its last 8 days of events, cached by path + size + time; the card's totals and `Live` share that one read. Only lines that can carry usage are parsed as JSON (Claude Code: lines with `"usage"`; Codex: session_meta, turn_context, token_count). Claude Code replies that are written on several lines are counted once (message id + request id). Codex totals are running counters, so each event is the difference from the one before.
 - OpenCode (`OpenCodeUsage`, read-only SQLite): one event per assistant message in `message`, and one per session in `session_v2` (newer versions keep no per-message tokens). Its output excludes reasoning, so reasoning is added to output. Its own `cost` is used when above 0 (0 also means "no price in OpenCode"), else the model data.
 - Cost: `ModelCatalog` (see Model data).
@@ -529,5 +529,5 @@ Settings › Appearance: font family (installed fonts), base size 12–18, body 
 - Who can invoke a skill is a list (`Item.Invokers`: Agent and/or User from SKILL.md front matter), shown as "Agent only", "User only" or "Agent and User" in the filter, table and group headings.
 - Apps page: category check boxes (plural labels, counts follow the search), kept while the app runs.
 - Rule: one value per item (level, category) → check boxes; a combination per item (invoked by) → one choice. Filter rows use `FilterRow` (fixed-width label column).
-- Alignment: `Row()` centers its children vertically; `Pills()` spaces with the panel (one line is 32 px); `SearchBox()` centers text and icon.
+- Alignment: `Row()` centers its children vertically; `SearchBox()` centers text and icon.
 - Dots beside text (`WithDot`: level, chips, legends) are an inline of the TextBlock standing on the baseline, so they line up with the letters.
