@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Health: Claude Code's cleanupPeriodDays</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. Plan: docs/plan-usage-archive.md phase 5; agreed first in decisions.md › Usage archive (drawn in usage-archive.png as a free card,
+// before the Health page became a table per area). Facts from Claude Code's docs (settings reference, claude-directory): default 30, minimum 1, 0 fails validation;
+// it also deletes file history, plans, shell snapshots and other session data; managed settings win over the user's file. Not agreed; nothing is built.
+
+P.gear = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
+
+const muted = (t, s, size = 13) => `<span style="font-size:${size}px;color:${t.muted}">${s}</span>`;
+const appCell = t => `<span style="display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px"><span style="display:inline-flex;width:24px;height:24px;border-radius:6px;background:${t.soft};align-items:center;justify-content:center;color:${t.muted}">${ic("bot", 14)}</span>Claude Code</span>`;
+const sev = (t, warn) => warn ? ic("warn", 16, t.warnI) : ic("info", 16, t.muted);
+
+// a Health table row: severity | Name | App | Finding | its button (only this finding has one)
+function row(t, warn, name, finding, button) {
+  return `<div style="display:grid;grid-template-columns:24px 1fr 1.25fr 3.4fr auto;gap:14px;align-items:center;padding:10px 8px;border-top:1px solid ${t.line}">
+    <span>${sev(t, warn)}</span><span style="font-weight:600;font-size:14px">${name}</span>${appCell(t)}<span style="font-size:13px">${finding}</span><span>${button ?? ""}</span></div>`;
+}
+const head = t => `<div style="display:grid;grid-template-columns:24px 1fr 1.25fr 3.4fr auto;gap:14px;padding:0 8px 6px;font-size:12px;font-weight:600;color:${t.muted}"><span></span><span>Name</span><span>App</span><span>Finding</span><span></span></div>`;
+const set90 = t => btn(t, "Set to 90 days");
+const notSet = "Claude Code deletes its session files after 30 days (<span class=\"mono\">cleanupPeriodDays</span> is not set), so Usage keeps only the counts of older days.";
+
+function healthPage(t, withRow) {
+  const search = `<div style="display:flex;gap:10px;align-items:center"><span class="input" style="flex:1;border-color:${t.line};background:${t.card};padding:7px 12px;font-size:13px;color:${t.muted};display:flex;gap:8px;align-items:center">${ic("search", 14)}Search name, app or finding</span>${ic("refresh", 14, t.muted)}</div>`;
+  const config = withRow ? card(t, "gear", "Config files · 1", "", head(t) + row(t, false, "settings.json", notSet, set90(t))) : "";
+  const skills = card(t, "sparkle", "Skills · 1", "", head(t) + row(t, true, "review", "No description: the agent cannot tell when to use it."));
+  return `<div style="background:${t.bg};border:1px solid ${t.line};border-radius:10px;padding:16px;display:grid;gap:12px">
+    <div style="display:flex;align-items:center;gap:8px;font-size:22px;font-weight:700">Health ${ic("info", 15, t.muted)}</div>${search}
+    <div style="font-size:12px;font-weight:600">Shown: ${withRow ? 2 : 1}</div>${config}${skills}</div>`;
+}
+
+function confirm(t) {
+  return dialog(t, "Keep Claude Code's files for 90 days?", `<div style="font-size:13px;display:grid;gap:10px">
+    <div>Adds <span class="mono" style="background:${t.add};padding:1px 4px;border-radius:3px">"cleanupPeriodDays": 90</span> to <span class="mono">~/.claude/settings.json</span>.</div>
+    <div style="color:${t.muted}">Claude Code then keeps its session files and what goes with them (file history, plans, shell snapshots) for 90 days instead of 30. They take 1.2 GB now; 90 days may take about 3 times as much.</div>
+    <div style="color:${t.muted}">The file is copied to the backups folder first, and the change is refused if the file changed since it was read.</div></div>`,
+    btn(t, "Cancel") + btn(t, "Save", true), 560);
+}
+
+function states(t) {
+  const one = (title, finding, button, note) => `<div>${muted(t, title)}<div style="border:1px solid ${t.line};border-radius:10px;background:${t.card};padding:4px 12px 4px">${row(t, false, "settings.json", finding, button).replace("border-top", "border-top-color:transparent;border-top")}</div>${note ? `<div style="margin-top:4px">${muted(t, note, 12)}</div>` : ""}</div>`;
+  return `<div style="display:grid;gap:12px">
+    ${one("Set lower in the file (14)", "Claude Code deletes its session files after 14 days (<span class=\"mono\">cleanupPeriodDays</span>: 14), so Usage keeps only the counts of older days.", set90(t), "The confirm says: Changes cleanupPeriodDays from 14 to 90.")}
+    ${one("Set by your organization's managed settings", "Your organization's managed settings make Claude Code delete its session files after 30 days, so Usage keeps only the counts of older days.", "", "No button: managed settings win over your file, so changing it would do nothing.")}
+    ${one("No settings.json yet", notSet, set90(t), "The confirm says: Creates ~/.claude/settings.json with \"cleanupPeriodDays\": 90.")}
+    <div>${muted(t, "Set to 90 or more, or Claude Code not found")}<div style="border:1px dashed ${t.line};border-radius:10px;padding:14px 16px;font-size:13px;color:${t.muted}">No row.</div></div>
+    <div><div>${muted(t, "After Save")}</div><div style="display:inline-flex;gap:8px;align-items:center;border:1px solid ${t.line};border-radius:8px;background:${t.card};padding:8px 12px;font-size:13px">${ic("okc", 15, t.okI)}Claude Code keeps its files for 90 days · backup kept</div><div style="margin-top:4px">${muted(t, "A toast; the row goes away at once (the file is read again).", 12)}</div></div></div>`;
+}
+
+page(t => cap(t, `${t.name} · 1. Health: a row in Config files (new)`) +
+  `<div style="display:grid;grid-template-columns:1fr;gap:12px">${healthPage(t, true)}</div>` +
+  cap(t, "A guideline (the info sign), not a warning: nothing is broken, and every Claude Code install starts at the default. Only this row has a button. A click elsewhere on the row opens Claude Code's page, where settings.json is listed, as for the other config findings. 0 is never offered: Claude Code rejects it (its minimum is 1).") +
+  cap(t, `${t.name} · 2. Set to 90 days asks first`) + confirm(t) +
+  cap(t, "The size is what Claude Code's session files take now. Saved like any config file: a backup first, refused if the file changed on disk.") +
+  cap(t, `${t.name} · 3. Other states`) + states(t), 1000);
+</script></body></html>
