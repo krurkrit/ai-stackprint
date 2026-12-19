@@ -1,0 +1,87 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Update checks for skills</title><script src="kit.js"></script></head><body><script>
+// Phase 5 of docs/plan-updates.md: skills from a plugin, from a git clone and from a skills tool. Sample data; the skills tool, its lock file and its command are to verify.
+const from = (t, a, b) => `<span class="mono" style="color:${t.muted}">${a}</span> <span style="color:${t.muted}">${ic("arrow", 12)}</span> <b class="mono" style="color:${t.okT}">${b}</b>`;
+const disabled = (t, s, icon) => `<span style="opacity:.45">${btn(t, s, false, icon)}</span>`;
+const scrim = (t, inner) => `<div style="background:${t.scrim};border-radius:12px;padding:28px;display:flex;justify-content:center;gap:16px;align-items:flex-start">${inner}</div>`;
+
+function toolbar(t, open) {
+  return `<div style="display:flex;gap:8px;align-items:center;position:relative;margin-bottom:12px">
+    <span class="input" style="border-color:${t.line};background:${t.card};width:240px;color:${t.muted}">${ic("search", 14)}Search skills</span>
+    ${drop(t, "App", "All")}${drop(t, "Level", "All")}
+    <span style="position:relative">${drop(t, "Updates", "All", open)}${open ? menu(t, [[true, "Select all"], ["", "-"], [true, "Update available", 3], [true, "Up to date", 9], [true, "Cannot check", 6]]) : ""}</span>
+    <span style="margin-left:auto;display:flex;gap:10px;align-items:center" class="sm"><span style="color:${t.muted}">Checked today 09:12</span>${btn(t, "Check now", false, "refresh")}</span></div>`;
+}
+
+function skills(t) {
+  const row = (name, desc, app, source, ver, status, action) => `<tr>
+    <td style="border-color:${t.line}"><div style="font-weight:500;white-space:nowrap">${name}</div><div class="sm" style="color:${t.muted}">${desc}</div></td>
+    <td style="border-color:${t.line};white-space:nowrap">${app}</td>
+    <td style="border-color:${t.line}" class="sm">${source}</td>
+    <td style="border-color:${t.line};white-space:nowrap">${status === "new" ? from(t, ver[0], ver[1]) : `<span class="mono" style="color:${status === "ok" ? t.text : t.muted}">${ver[0] || "–"}</span>`}</td>
+    <td style="border-color:${t.line}" class="sm">${status === "ok" ? `<span style="color:${t.muted}">Up to date</span>` : status === "none" ? `<span style="color:${t.muted}">${ver[1]}</span>` : status === "warn" ? `<span style="color:${t.warnT}">${ver[1]}</span>` : ""}</td>
+    <td style="border-color:${t.line}" class="r">${action || ""}</td></tr>`;
+  return cap(t, `${t.name} · 1. Skills page: a Source column says where each skill came from; the Version column and Updates filter work as on Plugins`) + card(t, "sparkle", "Skills", "", `${toolbar(t, true)}
+    <table style="margin-top:150px"><tr style="color:${t.muted}"><th>Skill</th><th>App</th><th>Source</th><th>Version</th><th>Update</th><th></th></tr>
+    ${row("deploy", "Ship to staging", "Claude Code", `git clone · <span class="mono">github.com/acme/skills</span> · main`, ["a1b2c3d", "e4f5a6b"], "new", btn(t, "Update", false, "up"))}
+    ${row("pdf", "Read and fill PDFs", "Claude Code", `plugin <b>document-skills</b> 1.4.0`, ["1.4.0", "1.5.0"], "new", btn(t, "Update the plugin", false, "up"))}
+    ${row("frontend-design", "Design web pages", "Codex CLI", `skills tool · <span class="mono">acme/agent-skills</span>`, ["0.3.1", "0.4.0"], "new", btn(t, "Update", false, "up"))}
+    ${row("code-review", "Review a diff", "Claude Code", `git clone · <span class="mono">github.com/acme/skills</span> · main`, ["a1b2c3d", "a1b2c3d"], "ok")}
+    ${row("notes", "House rules", "Cursor", `git clone · <span class="mono">github.com/me/notes</span> · main`, ["77c0e1f", "Cannot update: 2 files have your own changes"], "warn", disabled(t, "Update", "up"))}
+    ${row("triage", "Sort issues", "Gemini CLI", `git clone · <span class="mono">git.example.org/team/skills</span>`, ["9f3e2d1", "Cannot check: only GitHub remotes are asked"], "none")}
+    ${row("my-checklist", "Written here", "Claude Code", `<span style="color:${t.muted}">none recorded</span>`, ["", "Cannot check: no source recorded"], "none")}
+    </table>
+    <p class="sm" style="color:${t.muted};margin:10px 0 0">A skill from a plugin follows the plugin: its row offers the plugin's update, which updates all its skills. Installed versions are read from files (<span class="mono">.git</span>, the plugin list, the tool's lock file); no git command runs to check.</p>`);
+}
+
+function detail(t) {
+  const line = (k, v) => `<div style="display:grid;grid-template-columns:110px 1fr;gap:10px;padding:5px 0;border-top:1px solid ${t.line}"><span class="sm" style="color:${t.muted}">${k}</span><span>${v}</span></div>`;
+  return cap(t, `${t.name} · 2. The skill's detail panel: where it came from and what the check found`) + card(t, "sparkle", "deploy", btn(t, "Update", false, "up"), `
+    ${line("Source", `git clone of <span class="mono">github.com/acme/skills</span>, branch main`)}
+    ${line("Folder", `<span class="mono">~/.claude/skills/deploy</span>`)}
+    ${line("Installed", `<span class="mono">a1b2c3d</span> · 3 Dec`)}
+    ${line("Latest", `<b class="mono" style="color:${t.okT}">e4f5a6b</b> · the head of main, asked today 09:12`)}
+    ${line("Your changes", "none: the folder matches its commit")}`);
+}
+
+function dialogs(t) {
+  const git = dialog(t, "Update skill deploy", `
+    <p style="margin:0 0 8px">Pulls <b class="mono">a1b2c3d</b> to <b class="mono">e4f5a6b</b> from github.com/acme/skills, in the skill's own folder, with no shell:</p>
+    <div class="diff" style="border-color:${t.line}"><div class="dl" style="background:${t.soft}">git -C ~/.claude/skills/deploy pull --ff-only</div></div>
+    <p class="sm" style="color:${t.muted};margin:10px 0 0">The folder is copied to the backups folder first. A pull that is not a fast-forward, or a folder with your own changes, is refused.</p>
+    <p class="sm" style="color:${t.muted};margin:4px 0 0">A skill can contain scripts that the app may run. Update only from a source you trust.</p>`,
+    btn(t, "Cancel", false) + btn(t, "Update", true, "up"), 470);
+  const plugin = dialog(t, "Update plugin document-skills", `
+    <p style="margin:0 0 8px">The skill pdf comes from this plugin. Updating it changes <b>1.4.0</b> to <b>1.5.0</b> and updates its 4 skills: pdf, docx, xlsx, pptx.</p>
+    <div class="diff" style="border-color:${t.line}"><div class="dl" style="background:${t.soft}">claude plugin update document-skills</div></div>
+    <p class="sm" style="color:${t.muted};margin:10px 0 0">Claude Code needs a restart to use the new version.</p>`,
+    btn(t, "Cancel", false) + btn(t, "Update", true, "up"), 470);
+  return cap(t, `${t.name} · 3. Confirm dialogs show the command: a git clone, and a skill that comes from a plugin`) + scrim(t, git + plugin);
+}
+
+function settings(t) {
+  const host = (h, what, on) => `<tr><td style="border-color:${t.line}" class="mono">${h}</td><td style="border-color:${t.line}" class="sm">${what}</td><td style="border-color:${t.line}" class="r">${sw(t, on)}</td></tr>`;
+  const card1 = card(t, "refresh", "Updates", "", `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">${sw(t, true)}<span>Check apps, plugins and skills for updates once a day</span></div>
+    <table><tr style="color:${t.muted}"><th>Source</th><th>Used for</th><th class="r">On</th></tr>
+    ${host("registry.npmjs.org", "Apps installed from npm; skills installed by a skills tool from npm", true)}
+    ${host("api.github.com", `Skills cloned from GitHub <span style="color:${t.okT}">· new</span>`, false)}
+    <tr><td style="border-color:${t.line};color:${t.muted}" colspan="3" class="sm">Plugins of Claude Code, and the skills they bring, are checked against the copy on this computer: no network.</td></tr></table>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:12px" class="sm"><span style="color:${t.muted}">Last check: today 09:12 · 3 sources · 5 updates</span>${btn(t, "Check now", false, "refresh")}</div>`);
+  const consent = dialog(t, "Check api.github.com?", `
+    <p style="margin:0 0 8px">AI Stackprint will ask <span class="mono">api.github.com</span> once a day for the newest commit of these repositories, the ones your skills were cloned from:</p>
+    <p class="mono" style="margin:0 0 8px;color:${t.muted}">acme/skills (main) · me/notes (main)</p>
+    <p class="sm" style="color:${t.muted};margin:0">Each request names one repository and branch. No sign-in is used and nothing about you or this computer is sent. GitHub allows 60 such requests an hour; a check uses one per repository.</p>`,
+    btn(t, "Cancel", false) + btn(t, "Allow", true), 520);
+  return cap(t, `${t.name} · 4. Settings › Updates › Apps: one more host, and its consent dialog names the repositories`) + card1 + cap(t, "Turning on the host opens") + consent;
+}
+
+function updatesTile(t) {
+  const seg = (c, n, l) => `<span style="display:inline-flex;align-items:center;gap:6px" class="sm"><i style="width:8px;height:8px;border-radius:4px;background:${c}"></i>${l} ${n}</span>`;
+  return cap(t, `${t.name} · 5. Dashboard Updates tile: Skills now counted (a skill from a plugin counts once, as the plugin)`) + `<div style="width:300px">` + card(t, "refresh", "Updates", "", `<div style="font-size:30px;font-weight:600;text-align:right">6</div>
+    <div style="display:flex;height:8px;border-radius:2px;overflow:hidden;margin:8px 0"><i style="flex:2;background:${t.acc}"></i><i style="flex:2;background:${t.okI}"></i><i style="flex:2;background:${t.warnI}"></i></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap">${seg(t.acc, 2, "Apps")}${seg(t.okI, 2, "Plugins")}${seg(t.warnI, 2, "Skills")}</div>`) + `</div>`;
+}
+
+page(t => cap(t, `${t.name} · update checks for skills · sample data`) + skills(t) + detail(t) + dialogs(t) + settings(t) + updatesTile(t), 1000);
+</script></body></html>

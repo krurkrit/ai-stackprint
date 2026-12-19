@@ -1,0 +1,84 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Agents sync: replace a whole skill, and Restore</title><script src="kit.js"></script></head><body><script>
+// The rest of phase 2 of docs/plan-setup-sync.md: replacing a whole skill in one step, and putting a replaced copy back. Sample data; not decided.
+const crumb = (t, s) => `<div style="font-size:22px;font-weight:600"><span style="color:${t.link};font-weight:500">Agents sync</span><span style="color:${t.muted};margin:0 8px">›</span>${s}</div>`;
+const pick = (t, side, s) => `<span class="input" style="border-color:${t.line};background:${t.card};flex:1;display:block"><span class="sm" style="color:${t.muted};display:block">${side}</span>${s} ${ic("down", 13, t.muted)}</span>`;
+const fileRow = (t, name, what, kind, on) => {
+  const c = kind === "-" ? t.errT : kind === "+" ? t.okT : t.warnT;
+  return `<div style="display:flex;gap:10px;padding:4px 12px;${on ? `background:${t.soft}` : ""}"><span class="mono">${name}</span><span class="sm" style="color:${c}">${what}</span></div>`;
+};
+const offer = (t, title, sub, right, border) => `<div style="display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid ${t.line};${border ? `border-left:4px solid ${border};` : ""}border-radius:10px;padding:10px 14px;margin-top:12px">
+  <div><div style="font-weight:600">${title}</div><div class="sm" style="color:${t.muted};margin-top:2px">${sub}</div></div><div style="display:flex;gap:8px">${right}</div></div>`;
+const disabled = (t, s, icon) => `<span style="opacity:.45">${btn(t, s, false, icon)}</span>`;
+const scrim = (t, inner) => `<div style="background:${t.scrim};border-radius:12px;padding:28px;display:flex;justify-content:center;gap:16px;align-items:flex-start">${inner}</div>`;
+const list = (t, head, rows) => `<div style="margin:10px 0 0"><div class="sm" style="color:${t.muted};margin-bottom:4px">${head}</div><div class="diff" style="border-color:${t.line}">${rows.map(([k, s]) =>
+  `<div class="dl" style="background:${k === "-" ? t.del : k === "+" ? t.add : "transparent"}"><b style="color:${k === "-" ? t.errT : k === "+" ? t.okT : t.warnT}">${k}</b>${s}</div>`).join("")}</div></div>`;
+
+function compare(t) {
+  return cap(t, `${t.name} · 1. Compare page, both sides have the skill and it differs: besides the per-change arrows, one button replaces the whole folder`) +
+    `<div>${crumb(t, "code-review")}<div class="sm" style="color:${t.muted};margin:4px 0 0">Skills · 4 apps have it, in 2 versions · Codex CLI against the most common copy</div></div>` +
+    card(t, "sparkle", "code-review", btn(t, "Swap sides", false, "refresh"), `
+    <div style="display:flex;gap:12px">${pick(t, "Left", "B · Codex CLI · edited 2 Dec")}${pick(t, "Right", "A · Claude Code, Cursor, Qwen Code · edited 8 Dec")}</div>
+    ${offer(t, "Codex CLI has an older copy.", "Replace all of ~/.agents/skills/code-review with version A: 2 files change, 1 is added, 1 is removed.", btn(t, "Replace Codex CLI's copy…", true))}
+    <div style="margin-top:12px;border:1px solid ${t.line};border-radius:8px;padding:4px 0">
+      ${fileRow(t, "SKILL.md", "changed", "~", true)}${fileRow(t, "run.py", "changed", "~")}${fileRow(t, "notes.md", "only on the right", "+")}${fileRow(t, "old-checklist.md", "only on the left", "-")}</div>
+    ${diff(t, "SKILL.md · left B (Codex CLI) · right A", [["", "# Code review"], ["", ""], ["-", "Review the diff for bugs."], ["+", "Review the diff for bugs and missing tests."], ["+", "Read notes.md for the house rules."]])}
+    <p class="sm" style="color:${t.muted};margin:10px 0 0">An arrow copies one change; Save changes writes them. Replace copies every file at once. Either way the old files go to the backups folder first.</p>`);
+}
+
+function confirm(t) {
+  const d = dialog(t, "Replace code-review in Codex CLI?", `
+    <p style="margin:0">Codex CLI's copy becomes version A (from Claude Code). Its folder is copied to the backups folder first, so Restore can put it back.</p>
+    ${list(t, "~/.agents/skills/code-review", [["~", "SKILL.md          replaced"], ["~", "run.py            replaced"], ["+", "notes.md          added"], ["-", "old-checklist.md  removed (kept in the backup)"]])}
+    <p class="sm" style="color:${t.muted};margin:10px 0 0">Backup: <span class="mono">~/.ai-stackprint/backups/sync-2026-12-19-0912/codex-cli/code-review</span></p>
+    <p class="sm" style="color:${t.muted};margin:4px 0 0">This is the Shared agents folder: Amp and other apps that read it get version A too.</p>
+    <p class="sm" style="color:${t.muted};margin:4px 0 0">A skill can contain scripts that the app may run. Replace only with a copy you trust.</p>`,
+    btn(t, "Cancel", false) + btn(t, "Replace", true), 560);
+  return cap(t, `${t.name} · 2. Confirm: every file that is replaced, added or removed, and where the backup goes`) + scrim(t, d);
+}
+
+function after(t) {
+  return cap(t, `${t.name} · 3. After: the page is rescanned and the bar offers Restore at once`) + card(t, "sparkle", "code-review", "",
+    `<div class="sm" style="color:${t.muted};margin-top:-6px">Skills · 4 apps have it, in 1 version</div>` +
+    offer(t, "Replaced Codex CLI's copy with version A.", "4 files · backup in backups/sync-2026-12-19-0912", btn(t, "Restore", false, "refresh") + btn(t, "Back to Agents sync", false), t.okI));
+}
+
+function backups(t) {
+  const row = (when, app, item, what, state) => `<tr>
+    <td style="border-color:${t.line};white-space:nowrap">${when}</td>
+    <td style="border-color:${t.line};white-space:nowrap">${app}</td>
+    <td style="border-color:${t.line}"><div style="font-weight:500">${item}</div><div class="sm" style="color:${t.muted}">${what}</div></td>
+    <td style="border-color:${t.line}" class="sm">${state === "ok" ? `<span style="color:${t.muted}">Unchanged since</span>` : state === "gone" ? `<span style="color:${t.muted}">Restored 18 Dec 17:40</span>` : `<span style="color:${t.warnT}">Changed since: edited 17 Dec 11:02</span>`}</td>
+    <td style="border-color:${t.line}" class="r">${state === "ok" ? btn(t, "Restore…", false, "refresh") : disabled(t, "Restore…", "refresh")}</td></tr>`;
+  const toolbar = `<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+    <span class="input" style="border-color:${t.line};background:${t.card};width:240px;color:${t.muted}">${ic("search", 14)}Search skills and files</span>
+    ${drop(t, "Compare with", "Most common copy")}${drop(t, "Apps", "All")}
+    <span style="margin-left:auto">${btn(t, "Backups (3)", false, "layers")}</span></div>`;
+  return cap(t, `${t.name} · 4. Agents sync tool bar: "Backups" opens the list of what Agents sync replaced (only its own sync-… folders)`) + card(t, "layers", "Agents sync", "", toolbar +
+    `<div class="sm" style="color:${t.muted}">Instructions · Skills · MCP servers grids as today…</div>`) +
+    cap(t, "Backups dialog: newest first; a copy that changed on disk after the replace cannot be restored over, the reason says why") + scrim(t, dialog(t, "Agents sync backups", `
+    <table><tr style="color:${t.muted}"><th>When</th><th>App</th><th>Item</th><th>Now</th><th></th></tr>
+    ${row("19 Dec 09:12", "Codex CLI", "code-review", "Skill · 4 files replaced, added or removed", "ok")}
+    ${row("17 Dec 10:30", "Gemini CLI", "GEMINI.md", "Instruction file · 2 changes saved", "changed")}
+    ${row("16 Dec 08:05", "Cursor", "deploy", "Skill · whole folder replaced", "gone")}</table>
+    <p class="sm" style="color:${t.muted};margin:12px 0 0">Backups stay in ~/.ai-stackprint/backups until you delete them there. Copies made by "Copy to" have none: remove them on the Skills page.</p>`,
+    btn(t, "Open the backups folder", false) + btn(t, "Close", true), 760));
+}
+
+function restore(t) {
+  const d = dialog(t, "Restore code-review in Codex CLI?", `
+    <p style="margin:0">Puts back Codex CLI's copy from 19 Dec 09:12 (version B). The copy there now goes to the backups folder first, so this can be undone the same way.</p>
+    ${list(t, "~/.agents/skills/code-review", [["~", "SKILL.md          back to the old text"], ["~", "run.py            back to the old text"], ["-", "notes.md          removed (kept in the new backup)"], ["+", "old-checklist.md  back"]])}`,
+    btn(t, "Cancel", false) + btn(t, "Restore", true, "refresh"), 560);
+  return cap(t, `${t.name} · 5. Restore confirm: the same file list, the other way`) + scrim(t, d);
+}
+
+function refused(t) {
+  return cap(t, `${t.name} · 6. Cannot replace: the button stays, disabled, with the reason`) + card(t, "sparkle", "deploy", "",
+    offer(t, "Cline has a different copy.", "It changed on disk after this page opened. Reload to compare again.", disabled(t, "Replace Cline's copy…") + btn(t, "Reload", false, "refresh")) +
+    offer(t, "Windsurf has a different copy.", "Its folder is a link to ~/work/skills/deploy, so it is left alone.", disabled(t, "Replace Windsurf's copy…")) +
+    offer(t, "Claude Code has a different copy.", "It comes from the plugin git-helper: update the plugin instead.", disabled(t, "Replace Claude Code's copy…")));
+}
+
+page(t => cap(t, `${t.name} · Agents sync, replace and restore · sample data`) + compare(t) + confirm(t) + after(t) + backups(t) + restore(t) + refused(t), 1000);
+</script></body></html>
