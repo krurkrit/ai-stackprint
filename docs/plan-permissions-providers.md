@@ -1,6 +1,6 @@
 # Plan: permissions, providers, tags and own-change history (later)
 
-Phases 1 (Permissions) and 5 (History of the app's own changes, `docs/mockups/change-history.png`, `decisions.md` › History) are built; phase 3 (keys and sign-in) is built (`docs/mockups/api-keys.png`, `decisions.md` › Keys and sign-in); the rest is not started. Nothing here is decided yet: each page is designed first (mockups in `docs/mockups/`, then `decisions.md`), then built. Delete this file when the last phase is merged.
+Phases 1 (Permissions) and 5 (History of the app's own changes, `docs/mockups/change-history.png`, `decisions.md` › History) are built; phase 3 (keys and sign-in) is built (`docs/mockups/api-keys.png`, `decisions.md` › Keys and sign-in); phase 4 (tags) is agreed (`docs/mockups/tags.png`, `decisions.md` › Tags); the rest is not started. Nothing here is decided yet: each page is designed first (mockups in `docs/mockups/`, then `decisions.md`), then built. Delete this file when the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 

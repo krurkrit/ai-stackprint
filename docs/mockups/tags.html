@@ -1,0 +1,90 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Tags: your own labels on skills, plugins, servers and projects</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. Phase 4 of docs/plan-permissions-providers.md (Tags). Not decided.
+// Tags are the user's own words, saved in ~/.ai-stackprint/tags.json (by item identity, found again after a rescan with ItemBrowser.Same),
+// exported and imported with Projects. Nothing in the apps' own files changes. No colors: a tag is a small outlined label, not a button.
+P.tag = '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>';
+P.plus = '<path d="M12 5v14M5 12h14"/>';
+P.doc = '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/>';
+P.folder = '<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>';
+P.trash = '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>';
+
+const label = (t, s) => `<span style="display:inline-flex;align-items:center;font-size:11px;line-height:16px;padding:0 6px;border:1px solid ${t.line};border-radius:4px;color:${t.muted};white-space:nowrap">${s}</span>`;
+const labelX = (t, s) => `<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;line-height:20px;padding:0 4px 0 8px;border:1px solid ${t.line};border-radius:4px;white-space:nowrap">${s}<span style="display:inline-flex;color:${t.muted}">${ic("x", 12)}</span></span>`;
+const muted = (t, s, size = 12) => `<span style="font-size:${size}px;color:${t.muted}">${s}</span>`;
+
+function skillsPage(t) {
+  const tagMenu = `<div class="dlg" style="position:absolute;top:38px;right:0;width:230px;padding:6px;background:${t.card};border-color:${t.line};z-index:2;font-size:13px">
+    ${[[true, "Select all"], ["", "-"], [true, "work", 9], [true, "keep", 6], [false, "experimental", 3], [true, "review later", 2], ["", "-"], [true, "No tag", 31]]
+      .map(([on, s, n]) => s === "-" ? `<div style="border-top:1px solid ${t.line};margin:4px 0"></div>` :
+        `<div style="display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px">${box(t, on)}<span>${s}</span><span class="sm" style="margin-left:auto;color:${t.muted}">${n ?? ""}</span></div>`).join("")}</div>`;
+  const tools = `<div style="display:flex;gap:8px;align-items:center;position:relative">
+    <span class="input" style="flex:1;border-color:${t.line};background:${t.card};padding:7px 12px;font-size:13px;color:${t.muted}">${ic("search", 14)}Search skills, tags or files</span>
+    ${drop(t, "App", "All")}${drop(t, "Level", "All")}${drop(t, "Project", "All")}<span style="position:relative">${drop(t, "Tag", "3 of 4", true)}${tagMenu}</span></div>`;
+  const rows = [
+    ["pdf-tools", ["work", "keep"], "User", "Claude Code", "Agent, You", false],
+    ["release-notes", ["work"], "Project · ai-stackprint", "Claude Code", "You", true],
+    ["frontend-design", ["keep"], "User", "Claude Code, Codex CLI", "Agent", false],
+    ["db-migrate", ["work", "review later"], "Project · billing", "Codex CLI", "Agent, You", false],
+    ["changelog", [], "User", "Gemini CLI", "Agent", false],
+    ["web-research", [], "User", "Claude Code", "Agent, You", false],
+    ["api-client", ["experimental"], "User", "Codex CLI", "Agent", false],
+    ["test-writer", ["work"], "Project · billing", "Claude Code", "Agent, You", false],
+    ["sql-tips", [], "User", "Gemini CLI", "Agent", false],
+    ["docs-style", ["keep"], "Local · ai-stackprint", "Claude Code", "You", false],
+  ];
+  const head = `<tr>${["Skill", "Level", "App", "Invoked by"].map(h => `<th style="color:${t.muted}">${h}</th>`).join("")}</tr>`;
+  const body = rows.map(([n, tags, lvl, app, inv, sel]) => `<tr style="${sel ? `background:${t.soft}` : ""}">
+    <td style="border-color:${t.line}"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><b style="font-size:13px;font-weight:600">${n}</b>${tags.map(g => label(t, g)).join("")}</div></td>
+    <td style="border-color:${t.line};font-size:13px">${lvl}</td><td style="border-color:${t.line};font-size:13px">${app}</td><td style="border-color:${t.line};font-size:13px">${inv}</td></tr>`).join("");
+  return `<div style="display:flex;align-items:center;gap:10px"><span style="font-size:24px;font-weight:600">Skills</span></div>
+    ${tools}
+    <div class="sm" style="color:${t.muted}"><b>Tag:</b> work, keep, review later, No tag &nbsp;&nbsp;<b>Shown:</b> 40</div>
+    <div style="position:relative">${card(t, "sparkle", "Skills · 40", "", `<table>${head}${body}</table>`)}
+      ${contextMenu(t)}</div>`;
+}
+
+function contextMenu(t) {
+  const item = (s, extra = "") => `<div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:6px">${s}${extra}</div>`;
+  const sub = `<div class="dlg" style="position:absolute;left:206px;top:70px;width:200px;padding:6px;background:${t.card};border-color:${t.line};font-size:13px">
+    ${[[true, "work"], [false, "keep"], [false, "experimental"], [false, "review later"]].map(([on, s]) => item(`${box(t, on)}<span>${s}</span>`)).join("")}
+    <div style="border-top:1px solid ${t.line};margin:4px 0"></div>${item(`${ic("plus", 14, t.muted)}<span>New tag…</span>`)}</div>`;
+  return `<div class="dlg" style="position:absolute;left:170px;top:290px;width:210px;padding:6px;background:${t.card};border-color:${t.line};font-size:13px;z-index:3">
+    ${item(`${ic("doc", 14, t.muted)}<span>Open file</span>`)}${item(`${ic("folder", 14, t.muted)}<span>Open folder</span>`)}
+    <div style="border-top:1px solid ${t.line};margin:4px 0"></div>
+    <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:6px;background:${t.soft}">${ic("tag", 14, t.muted)}<span>Tags</span><span style="margin-left:auto;color:${t.muted}">›</span></div>
+    ${sub}</div>`;
+}
+
+function detail(t) {
+  const sugg = `<div class="dlg" style="padding:6px;background:${t.card};border-color:${t.line};font-size:13px;margin-top:4px">
+    ${["review later", "keep"].map(s => `<div style="padding:6px 10px;border-radius:6px">${s}</div>`).join("")}
+    <div style="padding:6px 10px;border-radius:6px;background:${t.soft}">Add new tag "<b>re</b>lease"</div></div>`;
+  const body = `<div style="display:grid;gap:12px">
+    <div style="display:grid;gap:6px">${muted(t, "Tags")}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${labelX(t, "work")}</div>
+      <span class="input" style="border-color:${t.acc};background:${t.card};padding:6px 10px;font-size:13px">re<span style="border-left:1.5px solid ${t.text};height:14px;margin-left:1px"></span></span>
+      ${sugg}
+      ${muted(t, "Your own labels, saved in AI Stackprint only: the skill's files do not change.", 11)}</div>
+    <div style="border-top:1px solid ${t.line};padding-top:10px;display:grid;gap:4px">${muted(t, "Path")}${mono("~/code/ai-stackprint/.claude/skills/release-notes/SKILL.md")}</div></div>`;
+  return `<div style="font-size:13px;font-weight:600">Detail panel of a skill</div>${card(t, "sparkle", "release-notes", "", body)}`;
+}
+
+function manage(t) {
+  const row = (name, n) => `<tr><td style="border-color:${t.line}">${label(t, name)}</td><td style="border-color:${t.line};font-size:13px">${n}</td>
+    <td style="border-color:${t.line};text-align:right"><span style="display:inline-flex;gap:10px;color:${t.muted}">${ic("pen", 15)}<span style="color:${t.errT}">${ic("trash", 15, t.errT)}</span></span></td></tr>`;
+  const body = `<table><tr><th style="color:${t.muted}">Tag</th><th style="color:${t.muted}">Used on</th><th></th></tr>
+    ${row("work", "9 skills, 2 plugins, 1 project")}${row("keep", "6 skills")}${row("experimental", "2 skills, 1 server")}${row("review later", "2 skills")}</table>`;
+  return `<div style="font-size:13px;font-weight:600">Settings › Tags</div>${card(t, "tag", "Tags · 4", "", body)}
+    ${cap(t, "Rename changes it everywhere; Delete (red, asks first) takes it off every item. Tags travel with Export and import.")}`;
+}
+
+page(t => `
+  <div style="font-size:20px;font-weight:600">Tags</div>
+  <div style="display:grid;grid-template-columns:1fr 420px;gap:24px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:12px">${skillsPage(t)}
+      ${cap(t, "Same on Plugins, Servers and projects: tags after the name, a Tag filter menu (with No tag), search finds a tag. Right-click a row: Tags › check or add.")}</div>
+    <div style="display:flex;flex-direction:column;gap:12px">${detail(t)}${manage(t)}</div>
+  </div>
+`, 1500);
+</script></body></html>

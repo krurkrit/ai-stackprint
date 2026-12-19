@@ -110,6 +110,12 @@ Decisions agreed with the owner. Read before UI work. Rules in `AGENTS.md` win o
 - Only documented places are read. Not documented, so named and "Not read": Claude Code's macOS Keychain entry, Goose's keyring, where OpenCode's /connect keeps keys, Cursor's and Windsurf's own storage. Codex's `auth.json` fields are not documented, so it shows Signed in only, and a missing file says it may be in the OS credential store. Gemini CLI's sign-in file name is best-effort (`notes`). Differences from the mockup: OpenCode's `auth.json` and Aider's Bedrock row are left out (not documented); the "Every app" button on the app card opens the tab.
 - Each app's sources are data in `apps.json` (no per-app code), from its docs; a source without documentation gets a `notes` field.
 
+## Tags (agreed 2026-12-20, mockup `docs/mockups/tags.png`; `docs/plan-permissions-providers.md` phase 4)
+- Your own labels on skills, plugins, servers and projects, saved only in AI Stackprint (`~/.ai-stackprint/tags.json`): the items' own files never change. Found again after a rescan (skills and plugins with `ItemBrowser.Same`), exported and imported with the rest of your data.
+- On each list a tag is a small outlined label after the name: square corners, no color, not a button. A Tag filter menu (each tag with its count, then No tag) beside the other filters; search finds a tag by name.
+- Add or remove from both places: right-click a row › Tags (tick a tag, or New tag…), and the detail panel's Tags (each with ×, a box that suggests your tags and offers "Add new tag …").
+- Settings › Tags lists every tag with what it is used on; Rename changes it everywhere, Delete (red, asks first) takes it off every item.
+
 ## Updates (phases 1–4 built; the rest planned in `docs/plan-updates.md`, mockup `docs/mockups/updates.png`)
 - One switch in Settings › Updates ("Check apps, plugins and skills for updates once a day") plus a switch per source host, each with a consent dialog that names the host and the packages asked about; nothing about the user or the computer is sent. Last check, number of updates and Check now are shown there.
 - A changed version reads `1.2.0 → 1.3.0` (new one in the success color) on Apps, Plugins and Skills rows, in the Version column; an Updates filter menu (Update available, Up to date, Cannot check) is a drop-down check list; the page tool bar has "Checked today 09:12" and Check now. A source that cannot be checked says why ("from a local folder", "no source recorded").
