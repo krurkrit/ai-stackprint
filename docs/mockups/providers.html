@@ -1,0 +1,97 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Providers: which apps use which provider, and which models</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. Phase 2 of docs/plan-permissions-providers.md (Providers). Not decided.
+// Read-only, no network. A model's maker comes from the model data (ModelCatalog: the longest key a name contains, as Usage prices it).
+// The route ("through") comes from each app's settings: base URL keys and variables (ANTHROPIC_BASE_URL, OPENAI_BASE_URL,
+// CLAUDE_CODE_USE_BEDROCK / _VERTEX), a model prefix (bedrock/, vertex_ai/, openrouter/, ollama/) and the Keys and sign-in rows.
+// A base URL is shown as its host only (never a path or query). Per-app keys are best-effort and to be checked on real installs.
+
+P.layers = '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>';
+P.cloud = '<path d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/>';
+P.chip = '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>';
+P.user = '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
+P.key = '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>';
+P.q = '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h0"/>';
+
+const muted = (t, s, size = 12) => `<span style="font-size:${size}px;color:${t.muted}">${s}</span>`;
+const sq = c => `<i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${c};margin-right:8px;flex:none"></i>`;
+const lbl = (t, s) => `<span style="font-size:11px;padding:1px 6px;border:1px solid ${t.line};border-radius:4px;color:${t.muted};white-space:nowrap">${s}</span>`;
+const bar = (t, pct, c) => `<span style="display:inline-block;width:90px;height:6px;border-radius:3px;background:${t.line};vertical-align:middle"><i style="display:block;height:6px;width:${pct}%;border-radius:3px;background:${c}"></i></span>`;
+
+// provider color index into a small categorical set, like Models › Value
+const PC = t => { const d = t.name === "Dark"; return { anthropic: d ? "#d4a27f" : "#b7733f", openai: d ? "#8fd3b6" : "#2f8f6a", gemini: d ? "#9fb7ff" : "#3a62d6", local: d ? "#c9b3ff" : "#7a55c7" }; };
+
+// [provider, color key, apps [name, how, through], models [name, where seen, tokens 30 d, pct], cost]
+function data(t) {
+  return [
+    ["Anthropic", "anthropic",
+      [["Claude Code", "user", "Claude subscription", "direct"], ["Aider", "cloud", "AWS profile", "through Bedrock"], ["OpenCode", "key", "API key", "direct"]],
+      [["claude-sonnet-4-5", "logs, Claude Code settings", "41.2 M", 100], ["claude-opus-4-1", "logs", "6.8 M", 17], ["claude-haiku-4-5", "OpenCode config", "—", 0]],
+      "$182.40"],
+    ["OpenAI", "openai",
+      [["Codex CLI", "user", "ChatGPT sign-in", "direct"], ["OpenCode", "key", "API key", "through openrouter.ai"]],
+      [["gpt-5-codex", "logs, ~/.codex/config.toml", "18.5 M", 45], ["gpt-5-mini", "OpenCode config", "—", 0]],
+      "$64.10"],
+    ["Google", "gemini",
+      [["Gemini CLI", "key", "API key", "direct"]],
+      [["gemini-2.5-pro", "~/.gemini/settings.json", "—", 0]],
+      "no logs read"],
+    ["Local", "local",
+      [["Goose", "chip", "no key", "localhost:11434 (Ollama)"]],
+      [["qwen3-coder:30b", "Goose config", "—", 0]],
+      "free"],
+  ];
+}
+
+function providerCard(t, [name, key, apps, models, cost]) {
+  const c = PC(t)[key];
+  const appRows = apps.map(([a, icon, how, through]) => `<div style="display:grid;grid-template-columns:120px 170px 1fr;gap:10px;align-items:center;font-size:13px">
+      <span style="font-weight:600">${a}</span><span style="display:inline-flex;gap:6px;align-items:center">${ic(icon, 14, t.muted)}${how}</span>
+      <span>${through === "direct" ? muted(t, "direct", 12) : lbl(t, through)}</span></div>`).join("");
+  const modelRows = models.map(([m, where, tok, pct]) => `<div style="display:grid;grid-template-columns:150px 1fr 100px 60px;gap:10px;align-items:center;font-size:13px">
+      ${mono(m)}${muted(t, where)}<span>${pct ? bar(t, pct, c) : ""}</span><span style="text-align:right;font-size:12px">${tok}</span></div>`).join("");
+  const title = `<span style="display:inline-flex;align-items:center">${sq(c)}${name}</span>`;
+  return card(t, "layers", title, muted(t, `30 days · ${cost}`), `<div style="display:grid;gap:12px">
+    <div style="display:grid;gap:8px">${muted(t, "APPS", 11)}${appRows}</div>
+    <div style="display:grid;gap:8px;border-top:1px solid ${t.line};padding-top:10px">${muted(t, "MODELS SEEN · TOKENS, 30 DAYS", 11)}${modelRows}</div></div>`);
+}
+
+function providersTab(t) {
+  const tabs = `<div style="display:flex;gap:18px;border-bottom:1px solid ${t.line};font-size:14px">${["Catalog", "Compare", "Value", "Providers"].map(s =>
+    `<span style="padding:6px 2px;${s === "Providers" ? `border-bottom:2px solid ${t.acc};font-weight:600` : `color:${t.muted}`}">${s}</span>`).join("")}</div>`;
+  const tools = `<div style="display:flex;gap:8px;align-items:center"><span class="input" style="flex:1;border-color:${t.line};background:${t.card};padding:7px 12px;font-size:13px;color:${t.muted}">${ic("search", 14)}Search provider, app or model</span>${drop(t, "App", "All")}${drop(t, "Through", "All")}</div>`;
+  const unknown = card(t, "q", "Not matched · 1", "", `<div style="display:grid;grid-template-columns:150px 1fr;gap:10px;font-size:13px">${mono("my-finetune-v2")}${muted(t, "Aider config: no provider in the model data. Add it on Catalog to give it one.")}</div>`);
+  return `<div style="display:flex;align-items:center;gap:10px"><span style="font-size:24px;font-weight:600">Models</span></div>
+    ${tabs}
+    ${muted(t, "Which apps use which provider, from the model names in config files and logs and each app's base URL. Nothing is sent.", 13)}
+    ${tools}
+    ${data(t).map(d => providerCard(t, d)).join("")}
+    ${unknown}`;
+}
+
+function filters(t) {
+  const m = menu(t, [[false, "All"], [true, "Anthropic", "3 apps"], [false, "OpenAI", "2 apps"], [false, "Google", "1 app"], [false, "Local", "1 app"], [false, "-"], [false, "Not matched", "1"]]);
+  return `<div style="font-size:13px;font-weight:600">Provider filter on Apps and Usage</div>
+    <div style="position:relative;height:290px"><div style="display:flex;gap:8px;align-items:center">${drop(t, "Level", "All")}<span style="position:relative">${drop(t, "Provider", "Anthropic", true)}${m}</span></div></div>`;
+}
+
+function appCard(t) {
+  const c = PC(t);
+  const body = `<div style="display:grid;gap:8px;font-size:13px">
+    <div style="display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center"><span style="display:inline-flex;align-items:center">${sq(c.anthropic)}Anthropic</span><span>${mono("claude-sonnet-4-5")} · ${mono("claude-opus-4-1")}</span></div>
+    <div style="display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:center"><span>Through</span><span>direct ${muted(t, "· no base URL set")}</span></div>
+    <div style="display:flex;gap:8px;margin-top:4px">${btn(t, "Providers of every app", false, "arrow")}</div></div>`;
+  return `<div style="font-size:13px;font-weight:600">On Claude Code's page</div>${card(t, "layers", "Provider", "", body)}`;
+}
+
+page(t => `
+  <div style="font-size:20px;font-weight:600">Providers</div>
+  <div style="display:grid;grid-template-columns:1fr 440px;gap:24px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:12px">${providersTab(t)}</div>
+    <div style="display:flex;flex-direction:column;gap:12px">${filters(t)}${appCard(t)}
+      ${cap(t, "A fourth tab on Models, no new side menu entry. Provider colors are the ones Models › Value already uses.")}
+      ${cap(t, "Maker from the model data; \"through\" from the app's settings: a base URL (host only), Bedrock or Vertex switches, a model prefix such as openrouter/ or ollama/.")}
+      ${cap(t, "Tokens and cost come from logs already read for Usage; a model seen only in a config file shows —.")}</div>
+  </div>
+`, 1500);
+</script></body></html>
