@@ -25,8 +25,7 @@ Find the doc for the task here, then read only the section you need: search its 
 | `plan-updates.md` | plan, phases 1–4 done (interface, core, apps from npm, Claude Code plugins): skills and the other kinds of install next |
 | `plan-alert-rules.md` | plan, phases 1–3 done (rules with AND / OR groups, active hours, Settings › Alerts and the rule editor): "Alert me…" on the limits card next |
 | `plan-team-limits.md` | plan, not started: a team shares limit readings (not quota or tokens) and hands tasks over |
-| `plan-usage-archive.md` | plan, phases 1–4 done (the archive, Claude Code and Codex, readings history for Cursor, Gemini CLI and Copilot): the Health hint for `cleanupPeriodDays` next |
-| `history/` | finished plans (settings and models; tray, widget and alerts, with what is left to verify by hand). Reference only: the docs above hold what is true now |
+| `history/` | finished plans (settings and models; tray, widget and alerts, with what is left to verify by hand; the usage archive, with the idea it left). Reference only: the docs above hold what is true now |
 | `mockups/` | the agreed tray, widget and alert mockups (PNG, with the HTML they were drawn from) |
 
 Keep these in step with the code: a new or renamed file updates the file map in `architecture.md`; a new page, route or column kind also `feature-map.md` and `conventions.md`, in the same change.

@@ -24,6 +24,7 @@ internal static class Cols
     public static Col Source() => new("Source", "2*", Min: 120);
     public static Col Action() => new("", Px(Widths.ColAction), true);
     public static Col Actions() => new("", Px(Widths.ColActions), true);
+    public static Col Button() => new("", Px(Widths.ColButton), true);
 
     /// <summary>Whether <paramref name="c"/> holds icon buttons: its cell is packed to the right edge with no gap, so the row's right padding equals its left.</summary>
     public static bool IsButtons(Col c) => c.Head == "" && (c.Width == Action().Width || c.Width == Actions().Width);

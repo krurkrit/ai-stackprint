@@ -1,6 +1,6 @@
 # Plan: usage kept by the app (usage archive)
 
-Written 2026-11-28; decided and mocked up 2026-12-03 (`docs/mockups/usage-archive.png`, `decisions.md` › Usage archive). Phases 1 to 4 are built, with the Settings card, the limit readings' retention, export/import, Every session on the Logs page and the readings cards for Cursor, Gemini CLI and Copilot; phase 5 (the Health hint) is not. Delete this file when the last phase is merged.
+Built: phases 1 to 5 are in the code (the Health hint for `cleanupPeriodDays` on 2026-12-19, `docs/mockups/health-cleanup-period.png`). What stays true is now in `decisions.md` › Usage archive and `architecture.md` (Usage archive; Health › Claude Code's `cleanupPeriodDays`); read those, not this file, for a change. Phase 6 (usage of API-key accounts from the providers' usage APIs) was not built and stays an idea. Written 2026-11-28; decided and mocked up 2026-12-03.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 
@@ -54,14 +54,14 @@ Everything for Claude Code and Codex together is **under 1 MB for 90 days** (abo
 ## To verify before building
 - OpenCode: whether its database holds token counts per reply.
 - What Cursor's `usage-summary`, Copilot's `copilot_internal/user` and Gemini's quota answers hold besides percents (counts, plan allowance).
-- Claude Code: that `cleanupPeriodDays` is still the setting name and how `0` behaves (reports differ).
+- Claude Code: that `cleanupPeriodDays` is still the setting name and how `0` behaves (reports differ). Verified 2026-12-19 in Claude Code's settings reference: still the name, a whole number, at least 1; `0` fails validation.
 
 ## Phases (order to be confirmed)
 1. **Decide and mock up (done):** the archived-days note, the readings view for Cursor, Gemini and Copilot, the Health item, the setting.
 2. **Core store (done):** `UsageArchive` with day replace, retention and tests (append, replace, month files, a broken line skipped).
 3. **Claude Code and Codex (done):** write after each usage read; the Usage page and card merge logs and archive.
 4. **Readings history (done)** for Cursor, Gemini CLI and Copilot on the Usage page and on Usage › app (`ReadingsCard`, `LimitHistory.Daily`); `LimitHistory` retention follows the setting. The providers' answers carry percents only (`LimitWindow`), so the tip lists each limit's percent, not counts.
-5. **Health hint** for `cleanupPeriodDays`.
+5. **Health hint (done)** for `cleanupPeriodDays`: a guideline row in Config files with Set to 90 days (`CleanupPeriod`, `JsonTextEdit`, `HealthView.Fix`); a plain confirm instead of the diff dialog, and the row click instead of an "Open settings.json" button (see `decisions.md`).
 6. **Later, if wanted:** usage of API-key accounts from the provider's own usage API with the user's admin key (Anthropic, OpenAI), under the Benchmarks key rules (off until the key is saved, once a day, only that host). Endpoints to verify.
 
 ## Tests

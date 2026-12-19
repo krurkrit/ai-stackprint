@@ -26,9 +26,11 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `AppFolderProbe` (Add app: what a config folder holds, as rows of the apps.json lists, and the app built from the rows)
   - `Bookmarks` (steps you starred or wrote a note on in the log viewer; `state.json`, this machine only, never exported)
   - `ClaudeSettings` (permission rules and settings by level)
+  - `CleanupPeriod` (Claude Code's `cleanupPeriodDays`: the Health row while it keeps its session files under 90 days, and Set to 90 days)
   - `ConfigChecks` (user-level config files)
   - `ConfigEditor` (validated, backed-up saves of config files; `Create` for a new file)
   - `ConfigJson` (JSON with comments; secret-looking values detected and hidden)
+  - `JsonTextEdit` (sets one key in a JSON file's text and keeps the rest as written: comments, order, spacing, line endings)
   - `ConfigSummary` (what a config file holds: its servers and hooks, the models it names, permission rules, an ignore file's patterns)
   - `ContextHow` (how each app reads its instruction files, in short lines: only what its docs say)
   - `ContextBudget` + `ClaudeContext` (+`.Agents`: when it reads AGENTS.md), `CodexContext` (what each app loads into context per project; `ContextBudget.Folders`: instruction files in the folders below a start folder; `.More`: Gemini, Copilot, Cursor; `.Agents`: Windsurf, Kiro, Qwen Code, OpenCode)
@@ -156,7 +158,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `Fire` (runs work nobody awaits: no `async void`; a failure still reaches the crash handler)
   - `FontSetting` (+ `.Fields`: the reusable font setting row: parent, family, size, weight)
   - `HeaderHelp` (the ⓘ pop-ups of the Category, Invoked by and Event column headers; one short line per item)
-  - `HealthView`
+  - `HealthView` (+ `.Fix`: a row's fix button; today Claude Code's Set to 90 days, asked first in a plain confirm)
   - `HoldsCell` (a config file's "Holds" cell; servers and hooks link to their page)
   - `HookFlow` + `HookFlow.Parts` (the Event dialog: the hook events of one app as a lifecycle diagram, an app picker, a "yours" label on events the user has hooks for) and `HookFlows` (the data: each app's events, from its own docs)
   - `HooksView` (Hooks page)
@@ -364,6 +366,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - Offline: nothing is run or fetched, and no finding does not mean safe.
   - Results are cached per file by (path, size, modified time) and kept between runs in scan-cache.json (`ScanCache`, shared with the change fingerprints and skill checks: paths, sizes, times, rule ids, hashes and skill-check findings, never content), so a start reads only files that changed; a file with a line over 5,000 characters (minified) skips the text rules.
 - Config files (`ConfigChecks`, area "Config files"): your User and System settings and MCP files that are JSON (TOML and YAML are not checked; files the app rewrites on its own are skipped): invalid JSON, secrets in plain text (information), `bypassPermissions` and `Bash(*)`, hooks that run a missing script. Values are never shown.
+- Claude Code's `cleanupPeriodDays` (`CleanupPeriod`, area "Config files", a guideline): while Claude Code (found by the scan) keeps its session files under 90 days, a row says so and offers Set to 90 days (`HealthIssue.Fix`, a name the page maps to its button). The click reads `~/.claude/settings.json` again and measures the session logs off the UI thread, a plain confirm names the exact change and the size, then `JsonTextEdit` changes only that key (`ConfigEditor.Save`: backup first, refused if the file changed) or `ConfigEditor.Create` makes the file; a toast, and the row goes. A value in the managed settings wins: the row has no button. No row for a value that is not a whole number of at least 1 day. Project-level values and `CLAUDE_CONFIG_DIR` are not looked at.
 - Models (`ModelRetirement`, area "Models"): config files at any level (JSON and TOML) that pin a model retiring within a year: "Pins claude-sonnet-4-5, which retires 2026-11-30; use claude-sonnet-5-5. Source: …". Only the string values of keys whose name contains "model" are read; a provider prefix (`anthropic/`) is dropped and the longest model key the name contains is used (`ModelCatalog.InfoKey`). Retired or within `SoonDays` (90) is a warning, later is information.
 
 ## Update checks for apps, plugins and skills (`UpdateChecker`, `UpdateSources`, `Versions`)

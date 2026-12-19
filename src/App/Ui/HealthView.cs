@@ -12,9 +12,9 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// Checks of the last scan (see <see cref="Health"/>, <see cref="ProjectChecks"/>), one card per area, warnings first. The tool bar (<see cref="FilterBar{T}"/>)
-/// has the search and Severity, Area and App menus, like the other pages; a row opens the skill, plugin or project.
+/// has the search and Severity, Area and App menus, like the other pages; a row opens the skill, plugin or project, and a row with a fix has its button (<c>HealthView.Fix</c>).
 /// </summary>
-internal class HealthView(Ctx x)
+internal partial class HealthView(Ctx x)
 {
     private const string Warning = "Warning", Guideline = "Guideline", NoApp = "";
     private string _query = "";
@@ -56,7 +56,7 @@ internal class HealthView(Ctx x)
         head.Children.Add(PageIntro.Titled("Health", "What Health checks",
             ("What", "Read-only checks. A clean result does not guarantee safety."),
             ("Safety", "Findings to review in installed plugins and skills: hidden text, download-and-run commands, missing hook scripts."),
-            ("Config files", "Your user-level settings and MCP files."),
+            ("Config files", "Your user-level settings and MCP files, and how long Claude Code keeps its session files (cleanupPeriodDays)."),
             ("Models", "Config files that pin a model which retires within a year (a warning within 90 days), from the model data."),
             ("Skills", "Checked against the Agent Skills format (agentskills.io), Claude Code's skill-list budget and duplicate names."),
             ("Plugins", "Plugins that are missing or run programs."),
@@ -95,16 +95,24 @@ internal class HealthView(Ctx x)
         foreach (var g in shown.GroupBy(i => i.Area))
         {
             // Rows are made only near the screen (Table.Virtual): every finding shows at first, guidelines too, and an area can have hundreds
-            var rows = g.OrderByDescending(i => i.Finding.Warning).ThenBy(i => i.Subject, StringComparer.OrdinalIgnoreCase).Select(i => (Func<TableRow>)(() => new TableRow(
-            [
-                Icon(i.Finding.Warning ? "warning" : "info", IconSize.S).Themed(TextElement.ForegroundProperty, i.Finding.Warning ? WarningMark : Muted),
-                Txt(i.Subject, TextSize.Body, true), i.App == NoApp ? new Panel() : DetailPanel.AppLink(x, i.App, i.App), Txt(i.Finding.Text, TextSize.Small)
-            ], i.Item is { } it ? () => x.Open(it) : i.Project is { } p ? () => x.Go("Project:" + p) : null))).ToList();
+            var fixes = g.Any(i => i.Fix != null);   // a column for the fix buttons only on a card that has one (a fixed width, so the rows line up)
+            var rows = g.OrderByDescending(i => i.Finding.Warning).ThenBy(i => i.Subject, StringComparer.OrdinalIgnoreCase).Select(i => (Func<TableRow>)(() => IssueRow(i, fixes))).ToList();
+            Col[] cols = [new Col("", "24"), Cols.Name("Name", "1.4*"), Cols.App(), new Col("Finding", "4*"), .. fixes ? [Cols.Button()] : Array.Empty<Col>()];
             cards.Children.Add(Section(g.Key switch { "Skills" => "sparkle", "Projects" => "folder", "Safety" => "eye_off", "Config files" => "settings", "Models" => "brain_circuit", _ => "puzzle_piece" }, $"{g.Key} · {g.Count():N0}",
-                Table.Virtual([new Col("", "24"), Cols.Name("Name", "1.4*"), Cols.App(), new Col("Finding", "4*")], rows)));
+                Table.Virtual(cols, rows)));
         }
 
         _list.Content = cards;
+    }
+
+    private TableRow IssueRow(HealthIssue i, bool fixes)
+    {
+        Control[] cells =
+        [
+            Icon(i.Finding.Warning ? "warning" : "info", IconSize.S).Themed(TextElement.ForegroundProperty, i.Finding.Warning ? WarningMark : Muted),
+            Txt(i.Subject, TextSize.Body, true), i.App == NoApp ? new Panel() : DetailPanel.AppLink(x, i.App, i.App), Txt(i.Finding.Text, TextSize.Small)
+        ];
+        return new TableRow(fixes ? [.. cells, FixButton(i)] : cells, i.Item is { } it ? () => x.Open(it) : i.Project is { } p ? () => x.Go("Project:" + p) : null);
     }
 
     private string Text(HealthIssue i) => $"{i.Subject} {x.AppName(i.App)} {i.Area} {i.Finding.Text}";

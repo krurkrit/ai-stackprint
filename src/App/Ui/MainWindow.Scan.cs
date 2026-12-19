@@ -98,6 +98,8 @@ internal partial class MainWindow
             return (c, last);
         });   // the safety, skill and change results of the last run: only changed files are read again
         var items = r.Items;
+        var keepFound = r.Apps.Any(a => a.Id == CleanupPeriod.App && a.Installed);   // the Health row about how long Claude Code keeps its files
+        var archive = _s.Settings.UsageArchiveEnabled;
         var (changes, scan, differs, targets) = await Task.Run(async () =>
         {
             Say(DashboardView.Comparing);
@@ -121,7 +123,8 @@ internal partial class MainWindow
             var changes = Run("changes", () => ScanDiff.Update(items, ScanDiff.File, mcp, hooks));
             var health = Run("health", () => Health.Compute(items, claudeModel.GetAwaiter().GetResult()));
             var safety = Run("safety", () => SafetyScan.Check(items, PathUtil.Home, (done, total) => { if (done == 1 || done == total || done % 10 == 0) { Say(DashboardView.Safety(done, total)); } }));
-            var checks = Run("configs", () => ConfigChecks.ForHealth(items, PathUtil.Home).Concat(ModelRetirement.ForHealth(items, DateOnly.FromDateTime(DateTime.Today))).ToList());
+            var checks = Run("configs", () => ConfigChecks.ForHealth(items, PathUtil.Home).Concat(ModelRetirement.ForHealth(items, DateOnly.FromDateTime(DateTime.Today)))
+                .Concat(CleanupPeriod.ForHealth(defs, items, PathUtil.Home, keepFound, archive) is { } keep ? [keep] : []).ToList());
             await Task.WhenAll(changes, health, safety, checks).ConfigureAwait(false);
             steps.AddRange(timed);
             watch.Restart();

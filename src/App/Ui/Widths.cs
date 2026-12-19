@@ -45,6 +45,7 @@ internal static class Widths
     internal const double ColCount = 80;
     internal const double ColAction = 32;    // one icon button (16 icon + 2 × 8 padding), right-aligned: the row's right padding equals its left
     internal const double ColActions = 96;   // three icon buttons, no gap
+    internal const double ColButton = 132;   // one text button ("Set to 90 days" on a Health row), right-aligned
     internal const double Widget = 300;      // the usage widget, its settings pop-up and the alert pop-up
     internal const double WidgetBar = 120;   // shortest bar of a widget row: the widget is as wide as its longest line, and the bars take the rest
     internal const double WidgetLabel = 52;  // window name column of a widget row ("5-hour")
