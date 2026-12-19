@@ -17,10 +17,12 @@ public sealed class ItemSearch
 
     /// <param name="items">The items to search.</param>
     /// <param name="author">Who made each item (<see cref="ItemAuthor.For"/>); the item's own author when not given.</param>
-    public ItemSearch(IEnumerable<Item> items, Func<Item, string>? author)
+    /// <param name="tags">Your tags on an item (<see cref="Tags"/>), asked at each search: tags change while the list stays.</param>
+    public ItemSearch(IEnumerable<Item> items, Func<Item, string>? author, Func<Item, IReadOnlyList<string>>? tags = null)
     {
         author ??= i => i.Author ?? "";
-        _entries = items.Select(i => new Entry(i, author(i))).ToList();
+        tags ??= _ => [];
+        _entries = items.Select(i => new Entry(i, author(i), tags)).ToList();
     }
 
     public ItemSearch(IEnumerable<Item> items)
@@ -95,6 +97,11 @@ public sealed class ItemSearch
             return 25;
         }
 
+        if (e.Tags.Any(t => t.Contains(w, StringComparison.OrdinalIgnoreCase)))
+        {
+            return 30;   // your own word for it: above who made it
+        }
+
         if (e.Author.Contains(w, StringComparison.OrdinalIgnoreCase))
         {
             return 20;
@@ -122,7 +129,7 @@ public sealed class ItemSearch
             "name" => Has(e.Name),
             "desc" => Has(e.Desc),
             "author" => Has(e.Author),
-            "keyword" => e.Keywords.Any(Has),
+            "keyword" => e.Keywords.Any(Has) || e.Tags.Any(Has),   // tag:work finds a manifest keyword or one of your tags
             "path" => Has(e.Path),
             "has" => e.Item.Provides.Any(k => Has(k) || Has(PluginParts.Name(k))),
             _ => false
@@ -144,8 +151,9 @@ public sealed class ItemSearch
     }
 
     /// <summary>An item with the two texts that are worked out, not stored on it.</summary>
-    private sealed class Entry(Item item, string author)
+    private sealed class Entry(Item item, string author, Func<Item, IReadOnlyList<string>> tags)
     {
+        public IReadOnlyList<string> Tags => tags(Item);
         public Item Item { get; } = item;
         public string Name => Item.Name;
         public string Desc => Item.Description;

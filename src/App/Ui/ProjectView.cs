@@ -91,8 +91,10 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
 
     private DockPanel Head(string project)
     {
+        Button? tags = null;
+        tags = Btn("Tags", () => TagUi.ButtonMenu(x, Tags.ProjectKey(project), () => x.Go("Project:" + project)).Open(tags!), false, "tag");
         var actions = Row(Btn("Add skill", () => AppActions.AddSkillPickApp(x, project), true, "add"),
-            Btn("Open folder", () => PathUtil.OpenFolder(project), false, "folder_open"),
+            Btn("Open folder", () => PathUtil.OpenFolder(project), false, "folder_open"), tags,
             DangerBtn("Remove from list", () => removeProject(project), "delete"));   // asks first; only drops the folder from the list
         actions.VerticalAlignment = VerticalAlignment.Top;
         var title = new StackPanel
@@ -100,6 +102,10 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
             Spacing = Space.S,
             Children = { H1("Projects", null, Ctx.ProjectName(project)), Mono(project) }
         };
+        if (TagUi.Labels(Tags.Of(x.S.Tags, Tags.ProjectKey(project))) is { } labels)
+        {
+            title.Children.Add(labels);
+        }
         var head = new DockPanel();
         DockPanel.SetDock(actions, Dock.Right);
         head.Children.Add(actions);

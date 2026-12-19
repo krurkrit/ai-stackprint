@@ -56,6 +56,10 @@ public static class DataExport
 
                 return (JsonNode)n;
             })]);
+            if (f.Tags != null && TagStore.Load(f.Tags) is { Items.Count: > 0 } tags)
+            {
+                o["tags"] = Tags.ToExport(tags, f.Home);
+            }
         }
 
         if (parts.HasFlag(DataParts.Models))

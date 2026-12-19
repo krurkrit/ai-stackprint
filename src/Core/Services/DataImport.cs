@@ -118,6 +118,11 @@ public static partial class DataImport
             }
         }
 
+        if (f.Tags != null && data["tags"] is JsonObject tags && Tags.Merge(tags, f.Home, Tags.Copy(TagStore.Load(f.Tags))) is var n and > 0)
+        {
+            changes.Add(new(DataParts.Projects, "Tags", null, n == 1 ? "1 tag added" : $"{n} tags added"));
+        }
+
         if (data["usage"] is JsonObject usage && f.Usage != null)
         {
             var have = new UsageArchive(f.Usage);

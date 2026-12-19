@@ -69,6 +69,23 @@ internal static partial class Dialogs
         return w.ShowDialog(owner);
     }
 
+    /// <summary>Asks for one line of text (a new tag, a new name). Null on cancel or when left empty.</summary>
+    public static async Task<string?> Text(Window owner, string title, string intro, string initial, string ok)
+    {
+        Window? w = null;
+        var text = new TextBox { Text = initial };
+        var go = Btn(ok, () => { if (!string.IsNullOrWhiteSpace(text.Text)) { w!.Close(true); } }, true);
+        go.IsDefault = true;
+        w = Shell(title, new StackPanel { Spacing = Space.M, Children = { Txt(intro, TextSize.Small, false, Muted), text } },
+            Btn("Cancel", () => w!.Close(false)).With(b => b.IsCancel = true), go);
+        w.Opened += (_, _) =>
+        {
+            text.Focus();
+            text.SelectAll();
+        };
+        return await w.ShowDialog<bool>(owner) ? (text.Text ?? "").Trim() : null;
+    }
+
     /// <summary>Asks for an optional text value and one of <paramref name="choices"/>. Returns null on cancel.</summary>
     public static async Task<(string Text, int Choice)?> Ask(Window owner, string title, string intro, string? textLabel, string choiceLabel, string[] choices, string ok)
     {

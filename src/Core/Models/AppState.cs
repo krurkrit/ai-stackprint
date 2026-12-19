@@ -12,6 +12,7 @@ public class AppState
     public Dictionary<string, DateTime> ProjectAdded { get; } = [];              // when each was added (UTC), kept when one is relocated
     public Dictionary<string, List<string>> ProjectApps { get; } = [];           // the AI apps each project uses (app ids); none: Settings.ProjectApps (see Services.ProjectApps)
     public List<Item> Items { get; set; } = [];
+    public TagSet Tags { get; set; } = new();                                  // your own tags (tags.json): Services.Tags
     public List<AppInfo> Apps { get; set; } = [];
     public Services.ScanChanges Changes { get; set; } = new([], null);   // since the scan before this one (saved between runs)
     public bool Checking { get; set; }                                         // the start shows the last run's scan (ScanSnapshot) while a scan checks it: Changes is not known yet

@@ -46,6 +46,7 @@ internal sealed partial class AppHost
         _atLogin = args.Contains("--tray");
         S.Settings = SettingsStore.Load();   // first: it hands values older versions kept there to state.json
         S.State = StateStore.Load();
+        S.Tags = TagStore.Load();
         MainWindow.LoadProjects(S);
         S.Use(AppCatalog.Read());
         Theme.Appearance(Application.Current!, S.Settings);

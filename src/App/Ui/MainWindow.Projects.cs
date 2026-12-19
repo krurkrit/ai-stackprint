@@ -162,7 +162,21 @@ internal partial class MainWindow
     {
         if (Directory.Exists(p))
         {
-            return Go("folder", Ctx.ProjectName(p), "Project:" + p).With(b => ToolTip.SetTip(b, p));
+            return Go("folder", Ctx.ProjectName(p), "Project:" + p).With(b =>
+            {
+                ToolTip.SetTip(b, p);
+                b.ContextRequested += (_, e) =>
+                {
+                    TagUi.Menu(_x, Tags.ProjectKey(p), () =>
+                    {
+                        if (_view == "Project:" + p)
+                        {
+                            Go(_view);   // its page shows the tags
+                        }
+                    }).Open(b);
+                    e.Handled = true;
+                };
+            });
         }
 
         var row = NavBtn("folder", Ctx.ProjectName(p), () => RelocateProject(p)).Themed(Button.ForegroundProperty, Muted);

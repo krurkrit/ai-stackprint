@@ -100,12 +100,28 @@ internal partial class ItemBrowser
             _items.Count == 0 ? $"No {LibraryView.Title(_kind).ToLowerInvariant()} found." : "Nothing matches. Clear the search or filters.");
     }
 
+    /// <summary>Skills and plugins take your tags (commands and agents do not).</summary>
+    private bool Tagged => _kind is "Skill" or "Plugin";
+
+    // methods, not lambdas: a lambda here shares its closure with the page's controls, and the search index would keep the old page alive
+    private IReadOnlyList<string> TagsOf(Item i) => Tags.Of(_x.S.Tags, Tags.Key(i));
+
+    private IEnumerable<string> TagValues(Item i) => Tags.FilterValues(_x.S.Tags, Tags.Key(i));
+
+    /// <summary>A tag was added or removed: the list and the open panel show it.</summary>
+    private void TagsChanged()
+    {
+        Fill();
+        ShowPanel();
+    }
+
     /// <summary>The Skills page shows a Version column only while the update check is on: a skill has no version of its own.</summary>
     private bool ShowVersions => _x.S.Settings.CheckItemUpdates;
 
     private TableRow Row(Item i)
     {
-        List<Control> cells = [Table.NameDesc(i.Name, i.Description, marks: _query), DetailPanel.AppLink(_x, i.App, i.Source), AppDetailView.LevelCell(i)];
+        var name = Table.NameDesc(i.Name, i.Description, marks: _query);
+        List<Control> cells = [Tagged ? TagUi.WithTags(name, Tags.Of(_x.S.Tags, Tags.Key(i))) : name, DetailPanel.AppLink(_x, i.App, i.Source), AppDetailView.LevelCell(i)];
         if (_kind == "Plugin")
         {
             cells.Add(VersionCell(i));
@@ -122,7 +138,7 @@ internal partial class ItemBrowser
 
         cells.Add(PathCell(i.Path));
         cells.Add(Actions(i));
-        return new([.. cells], () => Pick(i), _sel != null && Same(i, _sel));
+        return new([.. cells], () => Pick(i), _sel != null && Same(i, _sel), Menu: Tagged ? () => TagUi.Menu(_x, Tags.Key(i), TagsChanged) : null);
     }
 
     /// <summary>Open folder and copy path at the left of the cell; remove (when allowed) at the right edge, so it always sits in the same place.</summary>

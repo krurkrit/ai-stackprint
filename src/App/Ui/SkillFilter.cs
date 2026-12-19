@@ -18,7 +18,7 @@ internal sealed class SkillFilter
 {
     private const string ByInvoked = "invoked", ByFrom = "from";
     private static readonly string[] _invokedValues = ["Agent only", "User only", "Agent and User"];
-    private readonly HashSet<string> _offApps = [], _offLevels = [], _offProjects = [], _offInvoked = [], _offFrom = [], _offUpdates = [];   // unchecked values; empty = all
+    private readonly HashSet<string> _offApps = [], _offLevels = [], _offProjects = [], _offInvoked = [], _offFrom = [], _offUpdates = [], _offTags = [];   // unchecked values; empty = all
     private readonly HashSet<string> _group = [], _collapsed = [];
     private readonly bool _skill;
 
@@ -28,7 +28,8 @@ internal sealed class SkillFilter
     /// <param name="changed">Re-runs the list.</param>
     /// <param name="clearSearch">Empties the search box and query (Reset).</param>
     /// <param name="updateStatus">A plugin's update status (Update available, Up to date, Cannot check, Not checked) for an Updates filter; null: none.</param>
-    public SkillFilter(string kind, Func<string, string>? appName, Func<string> search, Action changed, Action clearSearch, Func<Item, string>? updateStatus = null)
+    /// <param name="tags">An item's tags (or No tag) for a Tag filter; null: none.</param>
+    public SkillFilter(string kind, Func<string, string>? appName, Func<string> search, Action changed, Action clearSearch, Func<Item, string>? updateStatus = null, Func<Item, IEnumerable<string>>? tags = null)
     {
         _skill = kind == "Skill";
         Bar = new FilterBar<Item>(search, changed, () =>
@@ -43,6 +44,11 @@ internal sealed class SkillFilter
 
         Bar.Add("Level", _offLevels, i => [i.Level], order: vs => Levels.Order.Where(vs.Contains));   // highest priority first
         ProjectField.Add(Bar, _offProjects, i => i.Project);
+        if (tags != null)
+        {
+            Bar.Add("Tag", _offTags, tags, order: Tags.FilterOrder);
+        }
+
         if (updateStatus != null)
         {
             Bar.Add("Updates", _offUpdates, i => [updateStatus(i)], order: vs => UpdateStatus.All.Append(ItemBrowser.NotChecked).Where(vs.Contains));

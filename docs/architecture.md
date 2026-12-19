@@ -47,6 +47,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `Hooks.Antigravity` (Antigravity CLI's hooks.json)
   - `Hooks` (every hook in settings and hook files and plugins: one JSON parser for Claude Code, Gemini, Cursor and Copilot; `.Kiro`: Kiro hook files, best effort)
   - `Permissions` (what each agent may do without asking, from settings files and guarding hooks) + `.Formats` (the JSON and TOML shapes)
+  - `Tags` (your own tags: keys that find a skill, plugin, server or project again after a rescan, add, remove, rename with merge, delete, the Tag filter's values; `.Transfer`: export with `~` paths and merge on import), `TagStore` (`tags.json`); model `TagSet` (key → tags)
   - `KeyScan` (Keys and sign-in: where each app's credentials are set, from its `keys` in apps.json, never the value; the environment lookup and home are passed in) + `.Files` (JSON property paths, .env and YAML lines, shell profiles); models `KeySource` (one documented place), `KeyFinding` (a name, file, line and kind of place: no value), `KeyRow` (one way an app signs in and its Now)
   - `HookScript` (the script a hook runs)
   - `ItemAuthor` (who made a skill or plugin)
@@ -169,6 +170,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `OklchTab` (an OKLCH tab added to a color picker after its own: L, C and H sliders and boxes, what a screen cannot show striped; `.Track`: a slider, its colors drawn only when shown)
   - `PickerEscape` (Esc in a color picker's pop-up: closes it and puts the color back, so nothing is saved)
 
+  - `TagUi` (tag labels under a name, a row's right-click Tags › menu, the detail panel's Tags editor; saves each change), `TagsSection` (Settings › Tags: rename, delete)
   - `PermissionsView` (Permissions page; `.Keys`: its Keys and sign-in tab), `KeysTable` (the Keys and sign-in rows, shared by that tab and the app page's card, `AppDetailView.Keys`)
   - `Icons`
   - `InfoFlyout` (an ⓘ pop-up's content)

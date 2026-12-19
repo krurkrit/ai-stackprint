@@ -172,6 +172,15 @@ internal static partial class Table
             row.Keys(click);
         }
 
+        if (r.Menu is { } menu)
+        {
+            row.ContextRequested += (_, e) =>
+            {
+                menu().Open(row);   // made when asked: it shows the tags as they are now
+                e.Handled = true;
+            };
+        }
+
         if (r.Enter)
         {
             Motion.Enter(divider, Duration.Fast, -Space.XS);

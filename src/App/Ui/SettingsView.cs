@@ -23,6 +23,7 @@ internal class SettingsView(Ctx x)
         ("Export and import", "arrow_swap"),
         ("History", "history"),   // built by HistoryView (MainWindow routes Settings:History to it)
         ("Projects", "folder"),
+        ("Tags", "tag"),
         ("Tray", "tray"),
         ("Updates", "arrow_sync"),
         ("Usage archive", "archive"),
@@ -37,6 +38,7 @@ internal class SettingsView(Ctx x)
         "Benchmarks" => One(page, BenchmarksSection.Build(x)),
         "Export and import" => One(page, TransferSection.Build(x)),
         "Projects" => One(page, ProjectAppsSection.Build(x)),
+        "Tags" => One(page, TagsSection.Build(x)),
         "Tray" => One(page, LimitsView.TraySettingsPage(x)),
         "Usage limits" => One(page, LimitsView.Settings(x)),
         "Usage archive" => One(page, UsageArchiveSection.Build(x)),
@@ -48,7 +50,7 @@ internal class SettingsView(Ctx x)
     /// <summary>Every section on one page (tests and screenshots).</summary>
     public Control Build() =>
         Page(Head().With(h => h.Children.Add(H1("Settings"))), AppearanceSection.Build(x), LimitsView.Settings(x), LimitsView.TraySettingsPage(x), AlertsSection.Build(x), UsageArchiveSection.Build(x), UpdateView.Settings(x), BenchmarksSection.Build(x), TransferSection.Build(x),
-            ProjectAppsSection.Build(x), Visibility(), CreditsSection.Build(x));
+            ProjectAppsSection.Build(x), TagsSection.Build(x), Visibility(), CreditsSection.Build(x));
 
     private static Control One(string title, Control section) => Page(Head().With(h => h.Children.Add(H1(title))), section);
 

@@ -42,11 +42,12 @@ internal partial class ItemBrowser
         _x = ctx;
         _kind = kind;
         _panel = new DetailPanel(ctx);
+        _panel.TagsChanged = Fill;
         _filter = new SkillFilter(kind, ctx.AppName, () => _q, Fill, () =>
         {
             _q = "";
             _search.Text = "";
-        }, kind is "Plugin" or "Skill" ? UpdateStatusOf : null);
+        }, kind is "Plugin" or "Skill" ? UpdateStatusOf : null, kind is "Plugin" or "Skill" ? TagValues : null);
         _wait.Tick += (_, _) =>
         {
             _wait.Stop();
@@ -123,7 +124,7 @@ internal partial class ItemBrowser
     {
         _items = items;
         _repos.Clear();   // a rescan: an update may have moved a clone
-        _index = new ItemSearch(items.OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase), ItemAuthor.For(_x.S.Items));   // lower-case text made once per scan, not per key
+        _index = new ItemSearch(items.OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase), ItemAuthor.For(_x.S.Items), Tagged ? TagsOf : null);   // lower-case text made once per scan, not per key
         if (_sel != null)
         {
             _sel = items.FirstOrDefault(i => Same(i, _sel));   // the same item after a rescan (a new record), or gone

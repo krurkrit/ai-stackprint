@@ -26,6 +26,9 @@ internal partial class DetailPanel(Ctx x)
     private ContentControl _host = new();
     private Action _close = () => { };
 
+    /// <summary>A tag was added or removed here: the list redraws its rows (set once by the list that owns this panel).</summary>
+    public Action TagsChanged { get; set; } = () => { };
+
     /// <summary>The page was left: a new host and no callback into the old page, so nothing here keeps that page in memory.</summary>
     public void Leave()
     {
@@ -140,6 +143,15 @@ internal partial class DetailPanel(Ctx x)
         if (It.Description != "")
         {
             sp.Children.Add(Sel(It.Description, TextSize.Body));
+        }
+
+        if (It.Kind is "Skill" or "Plugin")
+        {
+            sp.Children.Add(TagUi.Editor(x, Tags.Key(It), () =>
+            {
+                Render();
+                TagsChanged();
+            }));
         }
 
         var kv = new Grid

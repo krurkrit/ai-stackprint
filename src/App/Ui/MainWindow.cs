@@ -66,6 +66,7 @@ internal partial class MainWindow : Window
         {
             _s.Settings = SettingsStore.Load();   // first: it hands values older versions kept there to state.json
             _s.State = StateStore.Load();
+            _s.Tags = TagStore.Load();
             LoadProjects();
         }
 

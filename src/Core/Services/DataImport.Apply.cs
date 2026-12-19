@@ -25,8 +25,8 @@ public static partial class DataImport
         }
 
         var backup = ChangeBackups.NewFolder(f.Backups, ChangeKind.Import, now);
-        var files = new[] { (DataParts.Settings, f.Settings), (DataParts.Models, f.Models), (DataParts.Apps, f.Apps), (DataParts.Projects, f.Projects) }
-            .Where(p => parts.HasFlag(p.Item1)).Select(p => p.Item2).ToList();
+        var files = new[] { (DataParts.Settings, f.Settings), (DataParts.Models, f.Models), (DataParts.Apps, f.Apps), (DataParts.Projects, f.Projects), (DataParts.Projects, f.Tags) }
+            .Where(p => parts.HasFlag(p.Item1) && p.Item2 != null).Select(p => p.Item2!).ToList();
         var copies = new Dictionary<string, string?>();
         foreach (var file in files)
         {
@@ -119,6 +119,15 @@ public static partial class DataImport
             }
 
             ProjectStore.Save(list, f.Projects, f.Home);
+        }
+
+        if (parts.HasFlag(DataParts.Projects) && f.Tags != null && data["tags"] is JsonObject tags)
+        {
+            var set = TagStore.Load(f.Tags);
+            if (Tags.Merge(tags, f.Home, set) > 0)
+            {
+                TagStore.Save(set, f.Tags);
+            }
         }
 
         var item = string.Join(", ", new[] { (DataParts.Settings, "settings"), (DataParts.Models, "models"), (DataParts.Apps, "apps"), (DataParts.Projects, "projects"), (DataParts.Usage, "usage") }

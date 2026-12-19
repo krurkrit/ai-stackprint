@@ -26,6 +26,7 @@ internal partial class MainWindow
         _s.ProjectAdded.Clear();
         _s.ProjectApps.Clear();
         LoadProjects();
+        _s.Tags = TagStore.Load();   // an import or its restore may have changed them
         _s.Use(AppCatalog.Read());
         Ui.Theme.Appearance(Application.Current!, _s.Settings);
         Scan();

@@ -190,6 +190,7 @@ Built in `W` (`Widgets*.cs`); use these instead of building the same thing again
 - **Inputs**: text, number and search boxes, drop-downs, check boxes and radio buttons share `Theme.InputHeight`; text sits in the middle and multi-line inputs keep equal gaps above the first and below the last line (`Theme.Inputs`). Text boxes, drop-downs (`ComboBox`, `FilterMenu`) and the date picker show the accent border under the pointer, with the same background and text; the Group by toggles are filled like a side menu item under the pointer, with its text color.
 - **Search** (`W.SearchBox`): search icon inside, one input tall. Filter after typing pauses (`.OnPause`, 150 ms), not on every key; mark matches on `HighlightKey` with `Table.Marked` (or `Table.NameDesc(..., marks:)`).
 - **Chips and status** (`W.Chip`, `W.Status`): `Caption` text, `Radius.Pill`.
+- **Tag labels** (`TagUi.Labels`): your own tags, under a row's name: `Caption` muted text in a 1 px `BorderKey` outline, `Radius.S` (square, unlike chips), padding `S` × `XXS`, `XS` apart; no fill and no color, and never a button. In the detail panel each has a small × (`IconBtn` with `XS` padding).
 - **Dots** (`W.Dot`, `W.DotText`): `Sizes.Dot`, sitting on the text baseline.
 - **Charts**: bars use `Sizes.Bar` and `Radius.S`; series colors are the chart palette (`W.ChartKey`, see Color above); status colors are never series.
 
