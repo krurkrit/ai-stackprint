@@ -27,7 +27,7 @@ internal partial class MainWindow
             nav.Children.Add(Go(icon, name, "Settings:" + name));
         }
 
-        var foot = new StackPanel { Margin = new Avalonia.Thickness(0, Space.L, 0, 0), Children = { Go("info", "About", "About") } };
+        var foot = new StackPanel { Margin = new Avalonia.Thickness(0, Space.L, Space.L, 0), Children = { Go("info", "About", "About") } };
         UpdateRescan();
         var dock = new DockPanel();
         DockPanel.SetDock(foot, Dock.Bottom);

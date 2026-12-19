@@ -159,7 +159,7 @@ internal partial class MainWindow
         var foot = new StackPanel
         {
             Spacing = Space.M,
-            Margin = new Thickness(0, Space.L, 0, 0)
+            Margin = new Thickness(0, Space.L, Space.L, 0)   // the menu has no right padding of its own
         };
         foot.Children.Add(Go("settings", "Settings", "Settings"));
         UpdateRescan();   // the title bar's button

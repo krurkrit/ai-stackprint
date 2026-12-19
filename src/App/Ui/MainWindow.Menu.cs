@@ -89,16 +89,13 @@ internal partial class MainWindow
         AccentHover(b);
     }
 
-    /// <summary>The menu's list. Open: room is kept beside it for the scroll bar, which would lie over the entries. Collapsed there is no room
-    /// beside the square icons, so the bar is hidden; the wheel, touch and keys still scroll it.</summary>
-    private ScrollViewer NavScroll(Control nav) => _navOpen
-        ? ScrollWithGutter(nav)
-        : new ScrollViewer
-        {
-            Content = nav,
-            HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
-            VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden
-        };
+    /// <summary>The menu's list. The menu has no right padding: the list keeps it inside (<see cref="Sizes.ScrollGutter"/>), so the scroll bar lies
+    /// in that strip at the menu's edge, never over an entry, open or collapsed, and the entries do not move when the list starts to scroll.</summary>
+    private static ScrollViewer NavScroll(Control nav)
+    {
+        nav.Margin = new Thickness(0, 0, Sizes.ScrollGutter, 0);
+        return new ScrollViewer { Content = nav, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
+    }
 
     private Control Section(string title) => _navOpen
         ? Txt(title, TextSize.Tiny, false, Muted).With(t => t.Margin = new Thickness(Space.L, Space.XL, 0, Space.XS))

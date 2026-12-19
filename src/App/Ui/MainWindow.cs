@@ -114,7 +114,7 @@ internal partial class MainWindow : Window
         {
             Width = OpenWidth,
             ClipToBounds = true,
-            Padding = new Thickness(Space.L, Space.L),
+            Padding = new Thickness(Space.L, Space.L, 0, Space.L),   // no right padding: the menu's list keeps it inside, where its scroll bar lies (MainWindow.Menu)
             BorderThickness = new Thickness(0, 0, Stroke.Thin, 0),   // a line between the side menu and the page
             Transitions = [new DoubleTransition
             {
