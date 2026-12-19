@@ -73,7 +73,15 @@ internal partial class HistoryView
         return cards;
     }
 
-    private static Border Note(string text) => Card(Row(Icon("info", IconSize.M).Themed(TextElement.ForegroundProperty, Muted), Txt(text, TextSize.Body).With(t => t.TextWrapping = TextWrapping.Wrap)));
+    /// <summary>A card with an info icon and a text that wraps (in a horizontal stack it would run past the card's edge).</summary>
+    private static Border Note(string text)
+    {
+        var icon = Icon("info", IconSize.M).Themed(TextElement.ForegroundProperty, Muted);
+        icon.Margin = new Avalonia.Thickness(0, 0, Space.M, 0);
+        icon.VerticalAlignment = VerticalAlignment.Top;
+        DockPanel.SetDock(icon, Dock.Left);
+        return Card(new DockPanel { Children = { icon, Txt(text, TextSize.Body).With(t => t.TextWrapping = TextWrapping.Wrap) } });
+    }
 
     private TableRow ChangeRow(Row r)
     {

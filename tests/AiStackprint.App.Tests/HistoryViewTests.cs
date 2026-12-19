@@ -84,6 +84,13 @@ public sealed class HistoryViewTests
         using var home = new FakeHome();
         var w = Ui.Show(new HistoryView(Context()).Build());
         Ui.WaitUntil(() => Ui.Texts(w).Any(t => t.StartsWith("Nothing yet.", StringComparison.Ordinal)), 15000);
+        w.Width = 700;   // narrower than the text on one line
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        w.UpdateLayout();
+
+        var text = w.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text?.StartsWith("Nothing yet.", StringComparison.Ordinal) == true);
+        var card = text.FindAncestorOfType<Border>()!;
+        Assert.True(Avalonia.VisualExtensions.TranslatePoint(text, new Avalonia.Point(text.Bounds.Width, 0), card)?.X <= card.Bounds.Width, "the text wraps inside its card");
     }
 
     [AvaloniaFact]
