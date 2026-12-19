@@ -29,7 +29,10 @@ internal partial class MainWindow
     private async Task StartAsync()
     {
         var projects = _s.Projects.Where(Directory.Exists).ToList();
+        var checkUpdates = _s.Settings.CheckItemUpdates;
+        var updates = Task.Run(() => checkUpdates ? UpdateChecker.Load() : UpdateReport.Empty);   // the Dashboard's Updates card shows the last check from its first draw
         var (last, lastProjects) = await Task.Run(() => (ScanSnapshot.Load(), ProjectHealthCache.Load(projects)));
+        _s.Updates = await updates;
         if (last == null)
         {
             await ScanAsync(ScanKind.Asked);

@@ -1,0 +1,159 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+using AiStackprint.Services;
+
+using Avalonia.Controls;
+using Avalonia.Media;
+using Avalonia.VisualTree;
+
+using static AiStackprint.Ui.W;
+
+namespace AiStackprint.Ui;
+
+/// <summary>
+/// The Updates card, while the daily check of apps, plugins and skills is on: a bar per kind with updates (a click opens its page showing only them), the first five
+/// (a click opens the app page, plugin or skill, where its Update button is), what cannot be checked and a source that failed; Check now in the header. A check
+/// that runs keeps the last result on screen with a small spinner (<see cref="UpdateView.CheckItems"/> draws this card again, alone).
+/// </summary>
+internal static partial class DashboardView
+{
+    internal const string UpdatesName = "dashboard-updates";
+    private const int FirstUpdates = 5;
+
+    private static Border? Updates(Ctx x)
+    {
+        if (!x.S.Settings.CheckItemUpdates)
+        {
+            return null;
+        }
+
+        var r = x.S.Updates;
+        var checking = x.S.CheckingUpdates;
+        var now = IconBtn("arrow_sync", "Check now", () => Fire.Forget(UpdateView.CheckItems(x, x.S.Updates)));
+        now.IsEnabled = !checking;
+        Avalonia.Automation.AutomationProperties.SetName(now, "Check now");
+        var note = Busy.Inline(checking, checking ? "Checking…" : r.CheckedUtc is { } t ? Checked(t) : "Not checked yet").With(n => n.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center);   // on the line of Check now
+        var body = new StackPanel { Spacing = Space.M };
+        var available = UpdateSummary.Of(r, UpdateStatus.Available);
+        if (r.CheckedUtc == null)
+        {
+            body.Children.Add(Txt("Check now asks the sources allowed in Settings › Updates for the latest versions.", TextSize.Small, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
+        }
+        else if (available.Count == 0)
+        {
+            body.Children.Add(Txt("Everything that can be checked is up to date.", TextSize.Small));
+        }
+        else
+        {
+            body.Children.Add(KindBars(x, available));
+            body.Children.Add(Table.Build([new Col("Name", "1.4*"), new Col("Kind", ".7*"), new Col("Version", "1*")], available.Take(FirstUpdates).Select(u => UpdateRow(x, u))));
+            if (UpdateSummary.More(available, FirstUpdates) is { } more)
+            {
+                body.Children.Add(Txt(more, TextSize.Caption, false, Muted));
+            }
+        }
+
+        var unknown = UpdateSummary.Of(r, UpdateStatus.Unknown);
+        if (UpdateSummary.CannotCheck(unknown) is { } cannot)
+        {
+            body.Children.Add(Txt(cannot, TextSize.Caption, false, Muted).With(c => ToolTip.SetTip(c, UpdateSummary.Why(unknown))));
+        }
+
+        foreach (var failed in r.Sources.Values.Where(s => !s.Ok))
+        {
+            body.Children.Add(Failed(failed.Message));
+        }
+
+        return Section("arrow_circle_up", "Updates", body, note, now).With(b => b.Name = UpdatesName);
+    }
+
+    /// <summary>A bar per kind with updates, colored by rank like the other bars; a click opens that page showing only them.</summary>
+    private static StackPanel KindBars(Ctx x, List<UpdateItem> available)
+    {
+        var kinds = UpdateSummary.ByKind(available);
+        var max = kinds.Max(k => k.Count);
+        var keys = RankKeys([.. kinds.Select(k => (double)k.Count)]);
+        var sp = new StackPanel { Spacing = Space.M };
+        foreach (var ((kind, n), key) in kinds.Zip(keys))
+        {
+            var page = kind + "s";
+            sp.Children.Add(Bar(Txt(page, TextSize.Small, true), [(n, key)], n, max, () => x.BrowseUpdates(kind), $"Open {page}, showing the {UpdateSummary.Count(kind, n)} with a newer version"));
+        }
+
+        return sp;
+    }
+
+    /// <summary>One update: its name, kind and "1.2.0 → 1.3.0" (a cloned skill's commits, shortened); a click opens where its Update button is.</summary>
+    private static TableRow UpdateRow(Ctx x, UpdateItem u)
+    {
+        string Short(string? v) => u.Kind == "Skill" ? GitRepo.Short(v) : v ?? "–";
+        return new TableRow(
+        [
+            Txt(u.Name, TextSize.Small, true).With(t => t.TextTrimming = TextTrimming.CharacterEllipsis),
+            Txt(u.Kind, TextSize.Small, false, Muted),
+            Txt($"{Short(u.Installed)} → {Short(u.Latest)}", TextSize.Small, false, SuccessKey).With(t => t.TextWrapping = TextWrapping.Wrap)
+        ], () => OpenUpdate(x, u));
+    }
+
+    /// <summary>The app's page, or the plugin or skill on its page with the panel showing it; nothing when the scan no longer has it.</summary>
+    private static void OpenUpdate(Ctx x, UpdateItem u)
+    {
+        if (u.Kind == "App")
+        {
+            x.Go("App:" + u.App);
+            return;
+        }
+
+        var item = x.S.Items.Where(i => u.Kind == "Plugin"
+                ? i.Kind == "Plugin" && i.App == u.App && MarketplaceUpdates.KeyOf(i.Name, i.Scope, i.Project) == u.Id
+                : i.Kind == "Skill" && i.Plugin == null && Path.GetDirectoryName(i.Path) == u.Id)   // a skill folder several apps read: the app the check named first
+            .OrderBy(i => i.App != u.App).FirstOrDefault();
+        if (item != null)
+        {
+            x.Open(item);
+        }
+    }
+
+    /// <summary>A source that could not be asked (its last result stays): the warning sign and what it said, wrapped.</summary>
+    private static Grid Failed(string message)
+    {
+        var line = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = Space.S };
+        line.Children.Add(Icon("warning", IconSize.XS).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark).With(i => i.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top));
+        line.Children.Add(Txt(message, TextSize.Caption, false, Muted).With(t =>
+        {
+            t.TextWrapping = TextWrapping.Wrap;
+            Grid.SetColumn(t, 1);
+        }));
+        return line;
+    }
+
+    /// <summary>"Checked today 09:12", "Checked yesterday 18:40", "Checked 2026-12-17 09:12".</summary>
+    private static string Checked(DateTime utc)
+    {
+        var at = utc.ToLocalTime();
+        var day = at.Date == DateTime.Today ? "today" : at.Date == DateTime.Today.AddDays(-1) ? "yesterday" : at.ToString("yyyy-MM-dd");
+        return $"Checked {day} {at:HH:mm}";
+    }
+
+    /// <summary>Draws the Updates card of a shown dashboard again, and nothing else (a check started or ended); false when the page has none to replace.</summary>
+    public static bool ShowUpdates(Control page, Ctx x)
+    {
+        if (page.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == UpdatesName) is not { Parent: Panel panel } old)
+        {
+            return false;
+        }
+
+        var at = panel.Children.IndexOf(old);
+        if (Updates(x) is { } card)
+        {
+            panel.Children[at] = card;
+        }
+        else
+        {
+            panel.Children.RemoveAt(at);
+        }
+
+        return true;
+    }
+}

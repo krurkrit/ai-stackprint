@@ -147,6 +147,23 @@ internal partial class MainWindow
         Go(kind);
     }
 
+    /// <summary>The Apps, Plugins or Skills page showing only what has a newer version (the Dashboard's Updates card).</summary>
+    private void BrowseUpdates(string kind)
+    {
+        if (kind == "App")
+        {
+            _apps.OnlyUpdates();
+            Go("Apps");
+            return;
+        }
+
+        Library(kind).OnlyUpdates();
+        Go(kind);
+    }
+
+    /// <summary>The Dashboard's Updates card drawn again, alone (an update check started or ended); false when the Dashboard does not show.</summary>
+    private bool RedrawUpdates() => _view == "Dashboard" && _body.Content is Control page && DashboardView.ShowUpdates(page, _x);
+
     private void OpenSession(string appId, string path)
     {
         _logs.Select(appId, path);

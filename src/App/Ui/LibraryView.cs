@@ -21,6 +21,9 @@ internal class LibraryView(Ctx x, string kind)
     public void Select(Item i) => _browser.Select(i);
     public void Filter(string? app, string? query, string? level = null) => _browser.Filter(app, query, level);
 
+    /// <summary>Shows only the rows with a newer version (the Dashboard's Updates card).</summary>
+    public void OnlyUpdates() => _browser.OnlyUpdates();
+
     public static bool Holds(string kind, Item i) => i.Kind == kind;
 
     /// <summary>The page title of a kind: Skills, Plugins, Commands, Agents.</summary>

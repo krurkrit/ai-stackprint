@@ -1,6 +1,6 @@
 # Plan: update checks and updates for apps, plugins and skills (later)
 
-Phases 1–4 built (interface, core, apps from npm, Claude Code plugins); phase 5 built for skills from plugins and git clones (2026-12-19), skills tools still to verify; phase 6 not started. Replaces the plugin-only plan. The interface is designed first (mockups in `docs/mockups/`, then `decisions.md`), then each source is built on its own. Delete this file when the last phase is merged.
+Phases 1–4 built (interface, core, apps from npm, Claude Code plugins); phase 5 built for skills from plugins and git clones (2026-12-19), skills tools still to verify; the Dashboard's Updates card built (2026-12-19); phase 6 not started. Replaces the plugin-only plan. The interface is designed first (mockups in `docs/mockups/`, then `decisions.md`), then each source is built on its own. Delete this file when the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 
@@ -10,7 +10,7 @@ Show which installed apps, plugins and skills have a newer version, and update t
 ## How it works (same pattern as `ModelDataUpdate`)
 - **Off until turned on**: Settings › Updates gets "Check apps, plugins and skills for updates" (one switch per source host, with a consent dialog naming the hosts), and Check now. Daily at most; the last check time is shown.
 - **Check** (`UpdateCheck`-style service per source, behind an `IUpdateSource` list like `ILimitProvider`): installed version (read from files, never by running the app) against the latest (registry, or a local marketplace copy that needs no network). Results go to `cache/updates.json`; the last good copy stays on any failure.
-- **Show**: an "Update available" mark (`1.2.0 → 1.3.0`) on Apps, Plugins and Skills rows and in the detail panel; an Updates filter menu; a Dashboard tile "N updates"; a tray alert only if alerts are on.
+- **Show**: an "Update available" mark (`1.2.0 → 1.3.0`) on Apps, Plugins and Skills rows and in the detail panel; an Updates filter menu; a Dashboard Updates card (a bar per kind, the first five); a tray alert only if alerts are on.
 - **Update** (only after a confirm dialog that shows the command): the app's own updater, run without a shell with whitelisted arguments, like `PluginManager`. Skills are backed up to `backups/` first. Never automatic.
 - The scanner stays read-only; data per app is in `default/apps.json` (an `update` block: source type, package id, update command), no per-app `if`.
 

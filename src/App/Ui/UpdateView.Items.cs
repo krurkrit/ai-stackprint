@@ -31,13 +31,33 @@ internal static partial class UpdateView
         }
     }
 
-    /// <summary>Runs the allowed sources now (the daily check, or Check now), keeps the report in the state and redraws the page.</summary>
+    /// <summary>
+    /// Runs the allowed sources now (the daily check, or Check now) and keeps the report in the state. On the Dashboard only its Updates card is drawn again: with a
+    /// spinner while the check runs, then with the result; any other page is redrawn when it is done. A check already running is not started again.
+    /// </summary>
     internal static async Task CheckItems(Ctx x, UpdateReport last)
     {
+        if (x.S.CheckingUpdates)
+        {
+            return;
+        }
+
         var hosts = x.S.Settings.UpdateHosts.ToHashSet(StringComparer.OrdinalIgnoreCase);
         var (defs, items) = (x.S.Defs, x.S.Items);
-        x.S.Updates = await Task.Run(() => UpdateChecker.RunAsync(hosts, defs, items, last, default));
-        x.Refresh();
+        x.S.CheckingUpdates = true;
+        x.RedrawUpdates();
+        try
+        {
+            x.S.Updates = await Task.Run(() => UpdateChecker.RunAsync(hosts, defs, items, last, default));
+        }
+        finally
+        {
+            x.S.CheckingUpdates = false;
+            if (!x.RedrawUpdates())   // also after an unexpected error: the spinner never stays
+            {
+                x.Refresh();
+            }
+        }
     }
 
     /// <summary>
@@ -84,7 +104,7 @@ internal static partial class UpdateView
                     "Apps, plugins and skills are never updated by themselves: Update asks first and shows the command.", TextSize.Small, false, Muted),
                 TraySettings.Labeled(daily, "Check apps, plugins and skills for newer versions once a day"),
                 hosts,
-                Row(Btn("Check now", () => CheckNow(x), false, "arrow_sync").With(b => b.IsEnabled = st.CheckItemUpdates), Txt(last, TextSize.Small, false, Muted)),
+                Row(Btn("Check now", () => CheckNow(x), false, "arrow_sync").With(b => b.IsEnabled = st.CheckItemUpdates && !x.S.CheckingUpdates), Txt(last, TextSize.Small, false, Muted)),
                 lines
             }
         };

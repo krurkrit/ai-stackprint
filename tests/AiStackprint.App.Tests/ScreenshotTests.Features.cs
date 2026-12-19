@@ -86,6 +86,31 @@ public sealed partial class ScreenshotTests
             Settle();
             Shot(import, $"feature-import-{t}");
             import.Close();
+
+            // The Dashboard's Updates card, while the update check is on
+            s.Settings.CheckItemUpdates = true;
+            s.Updates = SampleUpdates();
+            var dashboard = Open(DashboardView.Build(Context(s)), 1280, 1200);
+            Shot(dashboard, $"feature-dashboard-updates-{t}");
+            dashboard.Close();
         }
+    }
+
+    /// <summary>Two apps, four plugins and a cloned skill with a newer version, and two plugins that cannot be checked.</summary>
+    private static UpdateReport SampleUpdates()
+    {
+        static UpdateItem Plugin(string name, string? latest) =>
+            new("Plugin", name, name, "claude-code", "1.2.0", latest, latest == null ? UpdateStatus.Unknown : UpdateStatus.Available, latest == null ? "no marketplace of this name is set up" : null);
+        return new(DateTime.UtcNow, new()
+        {
+            ["npm"] = new(DateTime.UtcNow, true, "2 updates",
+            [
+                new("App", "@anthropic-ai/claude-code", "Claude Code", "claude-code", "2.0.14", "2.0.21", UpdateStatus.Available),
+                new("App", "@google/gemini-cli", "Gemini CLI", "gemini-cli", "0.8.2", "0.9.0", UpdateStatus.Available),
+            ]),
+            ["marketplace"] = new(DateTime.UtcNow, true, "4 updates",
+                [Plugin("git-helper@mk", "1.3.0"), Plugin("pdf-tools@mk", "2.2.0"), Plugin("review@mk", "0.4.0"), Plugin("lint@mk", "1.2.1"), Plugin("mine@local", null), Plugin("notes@local", null)]),
+            ["git"] = new(DateTime.UtcNow, true, "1 update", [new("Skill", "/s/deploy", "deploy", "claude-code", "a1b2c3d4e5f6", "e4f5a6b7c8d9", UpdateStatus.Available) { Changes = 0 }]),
+        });
     }
 }

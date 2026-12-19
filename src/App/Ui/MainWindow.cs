@@ -82,6 +82,8 @@ internal partial class MainWindow : Window
             Open = OpenItem,
             Browse = Browse,
             BrowseLevel = BrowseLevel,
+            BrowseUpdates = BrowseUpdates,
+            RedrawUpdates = RedrawUpdates,
             OpenSession = OpenSession,
             Limits = host?.Limits ?? new LimitsService(() => _s.Settings),
             Archive = host?.Archive ?? UsageArchive.Default(() => _s.Settings),

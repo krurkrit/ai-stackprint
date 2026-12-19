@@ -13,7 +13,7 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// Overview: tiles that open their page, live limits, skills and plugins by app and by author (a bar opens the list filtered to it),
-/// and what changed since the scan before. The full app list is on the Apps page.
+/// what has a newer version (while the update check is on) and what changed since the scan before. The full app list is on the Apps page.
 /// </summary>
 internal static partial class DashboardView
 {
@@ -47,11 +47,14 @@ internal static partial class DashboardView
             Spacing = Space.XL,
             Children = { Section("wrench_screwdriver", "What plugins add", PluginContents(x)), Section("sparkle", "Skills by app", ByApp(x, "Skill")) }
         };
-        var right = new StackPanel
+        var right = new StackPanel { Spacing = Space.XL };
+        if (Updates(x) is { } updates)
         {
-            Spacing = Space.XL,
-            Children = { Section("people", PluginsFirst(x) ? "Plugins and skills by author" : "Skills and plugins by author", ByAuthor(x)), Recent(x) }
-        };
+            right.Children.Add(updates);   // only while the daily check is on
+        }
+
+        right.Children.Add(Section("people", PluginsFirst(x) ? "Plugins and skills by author" : "Skills and plugins by author", ByAuthor(x)));
+        right.Children.Add(Recent(x));
         Grid.SetColumn(right, 1);
         charts.Children.Add(left);
         charts.Children.Add(right);

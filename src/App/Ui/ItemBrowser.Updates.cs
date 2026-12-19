@@ -60,6 +60,13 @@ internal partial class ItemBrowser
         return i.Kind == "Skill" && RepoOf(i) is { } repo ? _x.S.Updates.Find("Skill", i.App, repo.Folder) : null;
     }
 
+    /// <summary>Shows only the rows with a newer version (the Dashboard's Updates card); the search and the other filters are cleared.</summary>
+    public void OnlyUpdates()
+    {
+        Reset();
+        _filter.Bar.Only("Updates", UpdateStatus.Available);
+    }
+
     /// <summary>The filter value: its status, or Not checked.</summary>
     private string UpdateStatusOf(Item i) => UpdateOf(i)?.Status ?? NotChecked;
 
