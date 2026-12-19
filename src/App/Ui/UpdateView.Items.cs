@@ -77,11 +77,12 @@ internal static partial class UpdateView
             Spacing = Space.L,
             Children =
             {
-                Title("Apps and plugins", TextSize.Body),
+                Title("Apps, plugins and skills", TextSize.Body),
                 Txt("AI Stackprint asks each source below, once a day, for the latest version of the apps it finds here. Claude Code plugins are checked against the marketplace copy on this computer: no network, and only as new as Claude Code's last marketplace refresh. " +
+                    "A skill from a plugin follows its plugin; a skill cloned from GitHub is compared with its branch on GitHub. " +
                     "It reads installed versions from files and never runs an app to ask. " +
-                    "Apps, plugins and skills are never updated by themselves: Update on the Apps page asks first and shows the command.", TextSize.Small, false, Muted),
-                TraySettings.Labeled(daily, "Check apps and plugins for newer versions once a day"),
+                    "Apps, plugins and skills are never updated by themselves: Update asks first and shows the command.", TextSize.Small, false, Muted),
+                TraySettings.Labeled(daily, "Check apps, plugins and skills for newer versions once a day"),
                 hosts,
                 Row(Btn("Check now", () => CheckNow(x), false, "arrow_sync").With(b => b.IsEnabled = st.CheckItemUpdates), Txt(last, TextSize.Small, false, Muted)),
                 lines
@@ -105,10 +106,7 @@ internal static partial class UpdateView
         var allowed = st.UpdateHosts.Contains(host, StringComparer.OrdinalIgnoreCase);
         if (on.IsChecked == true && !allowed)
         {
-            var packages = string.Join(", ", x.S.Defs.Select(d => d.Update?.Npm).OfType<string>().Order());
-            var ok = await Dialogs.Confirm(x.Owner, $"Check {host}?",
-                $"Once a day, AI Stackprint will ask {host} for the latest version of these packages, one request each:\n\n{packages}\n\n" +
-                "Each request names a package. Nothing about you or this computer is sent. You can turn it off here at any time.", "Allow");
+            var ok = await Dialogs.Confirm(x.Owner, $"Check {host}?", Asked(x, host), "Allow");
             if (!ok)
             {
                 on.IsChecked = false;
@@ -191,8 +189,10 @@ internal static partial class UpdateView
             return;
         }
 
+        var skills = x.S.Items.Where(i => i.Kind == "Skill" && i.App == plugin.App && i.Plugin == plugin.Name).Select(i => i.Name).Distinct().Order().ToList();
+        var brings = skills.Count == 0 ? "" : $"It also updates the skills it brings: {string.Join(", ", skills)}.\n\n";
         if (!await Dialogs.Confirm(x.Owner, $"Update {plugin.Name}",
-                $"Changes {item.Installed} to {item.Latest}. {d.Name}'s own command runs with your rights, with no shell:\n\n{UpdateManager.Show(command)}\n\nRestart {d.Name} afterwards to use the new version.", "Update"))
+                $"Changes {item.Installed} to {item.Latest}. {d.Name}'s own command runs with your rights, with no shell:\n\n{UpdateManager.Show(command)}\n\n{brings}Restart {d.Name} afterwards to use the new version.", "Update"))
         {
             return;
         }

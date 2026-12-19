@@ -46,7 +46,7 @@ internal partial class ItemBrowser
         {
             _q = "";
             _search.Text = "";
-        }, kind == "Plugin" ? UpdateStatusOf : null);
+        }, kind is "Plugin" or "Skill" ? UpdateStatusOf : null);
         _wait.Tick += (_, _) =>
         {
             _wait.Stop();
@@ -122,6 +122,7 @@ internal partial class ItemBrowser
     public Control Build(IEnumerable<Control> top, List<Item> items)
     {
         _items = items;
+        _repos.Clear();   // a rescan: an update may have moved a clone
         _index = new ItemSearch(items.OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase), ItemAuthor.For(_x.S.Items));   // lower-case text made once per scan, not per key
         if (_sel != null)
         {

@@ -1,6 +1,6 @@
 # Plan: update checks and updates for apps, plugins and skills (later)
 
-Phases 1–4 built (interface, core, apps from npm, Claude Code plugins); phases 5 and 6 not started; phase 5's interface is agreed (2026-12-19, mockup `docs/mockups/updates-skills.png`, `decisions.md` › Updates). Replaces the plugin-only plan. The interface is designed first (mockups in `docs/mockups/`, then `decisions.md`), then each source is built on its own. Delete this file when the last phase is merged.
+Phases 1–4 built (interface, core, apps from npm, Claude Code plugins); phase 5 built for skills from plugins and git clones (2026-12-19), skills tools still to verify; phase 6 not started. Replaces the plugin-only plan. The interface is designed first (mockups in `docs/mockups/`, then `decisions.md`), then each source is built on its own. Delete this file when the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 
@@ -37,7 +37,7 @@ Show which installed apps, plugins and skills have a newer version, and update t
 2. **Core (done).** `IUpdateSource`, version comparison (semver where possible, else "different"), `cache/updates.json`, the daily schedule beside `ModelDataUpdate`.
 3. **Apps from npm (done)**, with the update command per app in `apps.json`. Found on a real install: Claude Code (native) keeps its versions in `~/.local/share/claude/versions`; Codex CLI's own installer records no version, so it says "Cannot check" unless it is an npm package; Gemini CLI is a global npm package.
 4. **Claude Code plugins (done, offline against the marketplace copy)**; VS Code-style extensions next, one app at a time, each verified on a real install. Found on a real install: a marketplace entry gives a `version`, or points at a plugin inside the marketplace (its own manifest has the version), or pins a git commit (`sha`, compared as a hash); an entry that pins nothing cannot be checked offline. Refreshing the marketplaces (`claude plugin marketplace update`) is left to Claude Code, which does it itself.
-5. **Skills** (interface agreed: `docs/mockups/updates-skills.png`): from plugins, from git clones, from skills tools.
+5. **Skills** (interface agreed: `docs/mockups/updates-skills.png`): from plugins and from git clones done (`GitSkillUpdates`, `ItemBrowser.Updates`); from skills tools next, once a tool's lock file and update command are verified on a real install.
 6. **The rest**: show the installed version and where it came from only.
 
 ## Tests

@@ -170,6 +170,10 @@ internal partial class DetailPanel(Ctx x)
         {
             Add("Invoked by", AppDetailView.InvokeCell(It));
             AddText("From", AppDetailView.From(It));
+            foreach (var (k, v) in SkillSource())
+            {
+                Add(k, v);
+            }
         }
         AddText("Plugin", It.Plugin);
         AddText("Scope", It.Kind == "Plugin" ? It.Scope : null);

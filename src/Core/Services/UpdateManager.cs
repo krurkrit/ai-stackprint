@@ -32,6 +32,27 @@ public static class UpdateManager
     public static List<string>? PluginCommand(AppDefinition d, string pluginId) =>
         d.PluginCommands is { Update.Count: > 0 } c ? PluginManager.Build(c.Update, pluginId, "user") : null;
 
+    /// <summary>The command that updates a skill cloned with git: a fast-forward pull in its own folder (refused by git when it is not one).</summary>
+    public static List<string> GitCommand(string folder) => ["git", "-C", folder, "pull", "--ff-only"];
+
+    /// <summary>Why a cloned skill cannot be updated now (your own changes, an unreadable index), or null when it can. Read fresh, not from the saved check.</summary>
+    public static string? CannotUpdate(string folder) => GitRepo.Read(folder) is not { } repo ? "The folder is no longer a git clone."
+        : GitIndex.Changes(repo) switch
+        {
+            null => "Its git index cannot be read, so your own changes cannot be told apart.",
+            0 => null,
+            1 => "1 file has your own changes.",
+            var n => $"{n} files have your own changes."
+        };
+
+    /// <summary>Copies a skill folder (hidden files too) to <paramref name="backups"/>/update-&lt;time&gt;/&lt;name&gt; before an update; returns the copy.</summary>
+    public static string Backup(string folder, string backups, DateTime? now = null)
+    {
+        var dest = Path.Combine(backups, "update-" + (now ?? DateTime.Now).ToString("yyyyMMdd-HHmmss-fff", System.Globalization.CultureInfo.InvariantCulture), Path.GetFileName(folder.TrimEnd('/', '\\')));
+        SkillManager.CopyDir(folder, dest);
+        return dest;
+    }
+
     /// <summary>The command as shown in the confirm dialog.</summary>
     public static string Show(IReadOnlyList<string> command) => string.Join(' ', command);
 

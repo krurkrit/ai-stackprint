@@ -29,8 +29,9 @@ public sealed class UpdateSettingsTests
         var (w, _) = Open();
         var texts = Ui.Texts(w);
 
-        Assert.Contains(w.GetVisualDescendants().OfType<DockPanel>(), d => d.Children.OfType<ToggleSwitch>().Any() && Ui.Texts(d).Contains("Check apps and plugins for newer versions once a day"));
+        Assert.Contains(w.GetVisualDescendants().OfType<DockPanel>(), d => d.Children.OfType<ToggleSwitch>().Any() && Ui.Texts(d).Contains("Check apps, plugins and skills for newer versions once a day"));
         Assert.Contains(NpmUpdates.RegistryHost, texts);                       // the host the first source asks
+        Assert.Contains(GitSkillUpdates.ApiHost, texts);                       // skills cloned from GitHub
         Assert.Contains(texts, t => t.StartsWith("Apps installed from npm", StringComparison.Ordinal));
         Assert.Contains("Not checked yet", texts);
         Assert.False(w.GetVisualDescendants().OfType<Button>().Last(b => Ui.Texts(b).Contains("Check now")).IsEnabled);   // the switch is off (the first is the release check)

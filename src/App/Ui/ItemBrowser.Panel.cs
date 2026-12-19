@@ -93,12 +93,15 @@ internal partial class ItemBrowser
         var cols = _kind switch
         {
             "Plugin" => new[] { Cols.Name("Plugin"), Cols.App(), Cols.Level(), Cols.Version(), Cols.Path(), Cols.Actions() },
-            "Skill" => [Cols.Name("Skill"), Cols.App(), Cols.Level(), Cols.Type("Invoked by", HeaderHelp.InvokedBy), Cols.Path(), Cols.Actions()],
+            "Skill" => [Cols.Name("Skill"), Cols.App(), Cols.Level(), Cols.Type("Invoked by", HeaderHelp.InvokedBy), Cols.Source(), .. ShowVersions ? [Cols.Version()] : Array.Empty<Col>(), Cols.Path(), Cols.Actions()],
             _ => [Cols.Name(_kind), Cols.App(), Cols.Level(), Cols.Path(), Cols.Actions()]   // Command, Agent
         };
         _table.Content = Table.Virtual(cols, _filter.RowMakers(shown, Row, cols.Length, Fill),
             _items.Count == 0 ? $"No {LibraryView.Title(_kind).ToLowerInvariant()} found." : "Nothing matches. Clear the search or filters.");
     }
+
+    /// <summary>The Skills page shows a Version column only while the update check is on: a skill has no version of its own.</summary>
+    private bool ShowVersions => _x.S.Settings.CheckItemUpdates;
 
     private TableRow Row(Item i)
     {
@@ -110,6 +113,11 @@ internal partial class ItemBrowser
         else if (_kind == "Skill")
         {
             cells.Add(AppDetailView.InvokeCell(i));
+            cells.Add(SourceCell(i));
+            if (ShowVersions)
+            {
+                cells.Add(VersionCell(i));
+            }
         }
 
         cells.Add(PathCell(i.Path));
