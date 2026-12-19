@@ -79,9 +79,9 @@ internal sealed partial class RuleDialog
 
         if (_r.Event == AlertRuleCheck.SignInEvent)
         {
-            var name = app == null ? "the app" : _x.AppName(app);
-            _signIn = SignInAlerts.Make(_r, app ?? "", app == null ? "Claude Code" : name, LimitState.Expired, "");
-            _previewHead.Text = $"If {name}'s saved sign-in expires";
+            var name = app == null ? "The app" : _x.AppName(app);
+            _signIn = SignInAlerts.Make(_r, app ?? "", name, "");
+            _previewHead.Text = app == null ? "If an app's provider refuses its saved sign-in" : $"If {name}'s provider refuses its saved sign-in";
             _toast.Children.Add(Txt(_signIn.Title, TextSize.Small, true));
             _toast.Children.Add(Txt(_signIn.Text, TextSize.Small).With(t => t.TextWrapping = TextWrapping.Wrap));
             _verdict.Text = $"Its button, {_signIn.Open}, opens the app's page with Sign in; the alert never runs the sign-in.";

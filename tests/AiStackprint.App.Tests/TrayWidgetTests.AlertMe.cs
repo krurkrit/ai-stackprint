@@ -60,9 +60,9 @@ public sealed partial class TrayWidgetTests
         var texts = VisibleTexts(d.Window);
 
         Assert.Contains("needs sign-in", d.Window.GetVisualDescendants().OfType<ComboBox>().SelectMany(c => c.ItemsSource as string[] ?? []));
-        Assert.Contains("If Codex CLI's saved sign-in expires", texts);
+        Assert.Contains("If Codex CLI's provider refuses its saved sign-in", texts);
         Assert.Contains("Codex CLI: sign in again", texts);
-        Assert.Contains("The saved sign-in for Codex CLI expired. Live limits are paused until you sign in.", texts);
+        Assert.Contains("Codex CLI no longer accepts the saved sign-in. Live limits are paused until you sign in.", texts);
         Assert.DoesNotContain("Once per", texts);
         Assert.Contains("Reads: When it needs sign-in again.", texts);
         Assert.True(Labeled(d.Window, "Save").IsEnabled);
@@ -73,7 +73,7 @@ public sealed partial class TrayWidgetTests
     [AvaloniaFact]
     public void A_sign_in_alert_has_an_Open_button_in_the_toast_and_the_popup()
     {
-        var a = SignInAlerts.Make(new AlertRule { Id = "si", Name = "", App = "*" }, "codex-cli", "Codex", LimitState.Expired, "k");
+        var a = SignInAlerts.Make(new AlertRule { Id = "si", Name = "", App = "*" }, "codex-cli", "Codex", "k");
 
         var xml = Notifier.WindowsToast.Xml(a);
         Assert.Contains("<action content=\"Open Codex\" activationType=\"protocol\" arguments=\"aistackprint:open/Usage:codex-cli\"/>", xml);

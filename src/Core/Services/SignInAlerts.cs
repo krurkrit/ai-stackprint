@@ -6,9 +6,10 @@ using AiStackprint.Models;
 namespace AiStackprint.Services;
 
 /// <summary>
-/// The "needs sign-in" alert rules (<see cref="AlertRuleCheck.SignInEvent"/>): after each reading, an app whose live limits stopped because the saved sign-in
-/// expired or was refused. Once per sign-in: the key stays while the sign-in is needed and goes with the next good reading. No sign-in found at all (it may be in
-/// the keychain) does not count. While a rule is muted (hours, pause) nothing is marked, so it sends when the mute ends if the sign-in is still needed.
+/// The "needs sign-in" alert rules (<see cref="AlertRuleCheck.SignInEvent"/>): after each reading, an app whose provider refused its saved sign-in
+/// (<see cref="LimitState.SignInAgain"/>). Once per sign-in: the key stays while the sign-in is needed and goes with the next good reading. An expired access
+/// token does not count (the app's own CLI renews it the next time it runs, so it shows after any idle night), nor does no sign-in found at all (it may be in
+/// the keychain). While a rule is muted (hours, pause) nothing is marked, so it sends when the mute ends if the sign-in is still needed.
 /// The text never names the account or holds the token.
 /// </summary>
 public static class SignInAlerts
@@ -16,7 +17,7 @@ public static class SignInAlerts
     public const string KeyPrefix = "signin|";
 
     /// <summary>The states that need a sign-in.</summary>
-    public static bool Needs(LimitState state) => state is LimitState.Expired or LimitState.SignInAgain;
+    public static bool Needs(LimitState state) => state == LimitState.SignInAgain;
 
     /// <param name="sent">The keys already sent (<see cref="UiState.AlertsSent"/>); gets the new ones and loses those of an app that read well again.</param>
     /// <param name="changed"><paramref name="sent"/> changed and should be saved.</param>
@@ -53,7 +54,7 @@ public static class SignInAlerts
             var key = $"{KeyPrefix}{rule.Id}|{appId}";
             if (!sent.TryGetValue(key, out var at))
             {
-                send.Add(Make(rule, appId, app, state, key));
+                send.Add(Make(rule, appId, app, key));
             }
             else if (nowUtc - at < TimeSpan.FromDays(1))
             {
@@ -67,10 +68,9 @@ public static class SignInAlerts
         return send;
     }
 
-    /// <summary>The alert a rule sends for an app in a state that needs a sign-in (the dialog's preview uses Expired).</summary>
-    public static Alert Make(AlertRule rule, string appId, string app, LimitState state, string key) =>
+    /// <summary>The alert a rule sends for an app whose saved sign-in was refused (also the dialog's preview).</summary>
+    public static Alert Make(AlertRule rule, string appId, string app, string key) =>
         new(AlertKind.Rule, key, appId, $"{app}: {(rule.Name.Length > 0 ? rule.Name : "sign in again")}",
-            (state == LimitState.SignInAgain ? $"{app} no longer accepts the saved sign-in." : $"The saved sign-in for {app} expired.") + " Live limits are paused until you sign in.",
-            true, rule.Note, !rule.Sound)
+            $"{app} no longer accepts the saved sign-in. Live limits are paused until you sign in.", true, rule.Note, !rule.Sound)
         { Open = "Open " + app };
 }

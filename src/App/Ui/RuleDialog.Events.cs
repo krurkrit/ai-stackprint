@@ -122,7 +122,7 @@ internal sealed partial class RuleDialog
         }
 
         var note = Txt((_r.Event == AlertRuleCheck.SignInEvent
-                ? "When live limits stop because the saved sign-in expired or the provider refused it; not when no sign-in was ever found. Once per sign-in: again only after a good reading. "
+                ? "When the provider refuses the saved sign-in, so live limits stop; not when the access token merely expired (the app renews it the next time it runs) or no sign-in was found. Once per sign-in: again only after a good reading. "
                 : "") + "An event stands alone: pick a measure instead to join conditions with AND / OR.", TextSize.Caption, false, Muted)
             .With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
         return Joined(Txt("When", TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center), new StackPanel { Spacing = Space.S, Children = { fields, note } });

@@ -28,33 +28,33 @@ public sealed class SignInAlertsTests
         SignInAlerts.Check(s, app, "Codex", state, _sent, null, _noon, utc ?? _utc, out _);
 
     [Fact]
-    public void An_expired_sign_in_alerts_once_until_a_good_reading()
+    public void A_refused_sign_in_alerts_once_until_a_good_reading()
     {
         var s = With();
 
-        var a = Assert.Single(Check(s, LimitState.Expired));
+        var a = Assert.Single(Check(s, LimitState.SignInAgain));
         Assert.Equal("Codex: sign in again", a.Title);
-        Assert.Equal("The saved sign-in for Codex expired. Live limits are paused until you sign in.", a.Text);
+        Assert.Equal("Codex no longer accepts the saved sign-in. Live limits are paused until you sign in.", a.Text);
         Assert.Equal(("codex-cli", "Open Codex", true), (a.AppId, a.Open, a.Pause));
-        Assert.Empty(Check(s, LimitState.Expired));
-        Assert.Empty(Check(s, LimitState.SignInAgain));          // the same sign-in
-        Assert.Empty(Check(s, LimitState.Expired, _utc.AddDays(3)));   // still needed: no reminder, the key is kept fresh
-        Assert.True(_sent.Values.Single() == _utc.AddDays(3));
+        Assert.Empty(Check(s, LimitState.SignInAgain));
+        Assert.Empty(Check(s, LimitState.SignInAgain, _utc.AddDays(3)));   // still needed: no reminder, the key is kept fresh
+        Assert.Equal(_utc.AddDays(3), _sent.Values.Single());
 
         Assert.Empty(Check(s, LimitState.Ok));
         Assert.Empty(_sent);
-        Assert.Equal("Codex no longer accepts the saved sign-in. Live limits are paused until you sign in.", Assert.Single(Check(s, LimitState.SignInAgain)).Text);
+        Assert.Single(Check(s, LimitState.SignInAgain));
     }
 
     [Fact]
-    public void No_sign_in_found_other_failures_and_other_apps_do_not_alert()
+    public void An_expired_token_no_sign_in_found_other_failures_and_other_apps_do_not_alert()
     {
         var s = With("claude-code");
 
-        Assert.Empty(Check(s, LimitState.Expired));                       // the rule is for Claude Code
+        Assert.Empty(Check(s, LimitState.SignInAgain));                    // the rule is for Claude Code
+        Assert.Empty(Check(s, LimitState.Expired, app: "claude-code"));    // the CLI renews it the next time it runs: after any idle night
         Assert.Empty(Check(s, LimitState.NoSignIn, app: "claude-code"));   // maybe in the keychain
         Assert.Empty(Check(s, LimitState.Offline, app: "claude-code"));
-        Assert.Single(Check(s, LimitState.Expired, app: "claude-code"));
+        Assert.Single(Check(s, LimitState.SignInAgain, app: "claude-code"));
     }
 
     [Fact]
@@ -65,13 +65,13 @@ public sealed class SignInAlertsTests
         s.AlertHours.From = "11:00";
         s.AlertHours.To = "13:00";
 
-        Assert.Empty(Check(s, LimitState.Expired));
+        Assert.Empty(Check(s, LimitState.SignInAgain));
         Assert.Empty(_sent);
         s.AlertHours.Mode = "always";
-        Assert.Single(Check(s, LimitState.Expired));
+        Assert.Single(Check(s, LimitState.SignInAgain));
 
         s.AlertsEnabled = false;
-        Assert.Empty(SignInAlerts.Check(s, "claude-code", "Claude Code", LimitState.Expired, _sent, null, _noon, _utc, out _));
+        Assert.Empty(SignInAlerts.Check(s, "claude-code", "Claude Code", LimitState.SignInAgain, _sent, null, _noon, _utc, out _));
     }
 
     [Fact]
