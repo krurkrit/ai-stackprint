@@ -63,7 +63,7 @@ internal sealed partial class SetupDiffView
 
     private async Task UndoAsync()
     {
-        if (_replaced is { } b && await SyncBackupsDialog.RestoreAsync(x, b))
+        if (_replaced is { } b && await ChangeRestore.AskAsync(x, b))
         {
             (_replaced, _seen) = (null, null);
             x.Go("Setup:" + _key);

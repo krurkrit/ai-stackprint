@@ -28,7 +28,7 @@ public sealed class SetupSyncViewTests : IDisposable
         return new Item("Skill", name, "", app, "User", file) { App = app };
     }
 
-    private Ctx Context()
+    private Ctx Context(Action<string>? history = null)
     {
         AppDefinition App(string id) => new() { Id = id, Name = id.ToUpperInvariant(), Skills = [new SkillSource { Level = "User", Path = Path.Combine(_dir, id) }] };
         var s = new AppState
@@ -37,7 +37,7 @@ public sealed class SetupSyncViewTests : IDisposable
             Apps = [new AppInfo("a", "A", "agent", null, true, null), new AppInfo("b", "B", "agent", null, true, null)],
             Items = [Skill("a", "deploy", "x"), Skill("a", "review", "old"), Skill("b", "review", "new"), Skill("a", "identical", "s"), Skill("b", "identical", "s")]
         };
-        return new Ctx(s, new Window(), _ => { }, () => { });
+        return new Ctx(s, new Window(), _ => { }, () => { }) { BrowseHistory = history ?? (_ => { }) };
     }
 
     [AvaloniaFact]
@@ -117,36 +117,14 @@ public sealed class SetupSyncViewTests : IDisposable
     }
 
     [AvaloniaFact]
-    public void The_backups_dialog_lists_what_was_replaced_and_says_when_it_cannot_be_restored()
+    public void The_backups_button_opens_history_showing_only_agents_sync()
     {
         using var home = new FakeHome();
-        var target = Path.GetDirectoryName(Skill("x", "lint", "old").Path)!;
-        var source = Path.GetDirectoryName(Skill("y", "lint", "new").Path)!;
-        SetupSync.Replace(source, target, new AppDefinition { Id = "x", Name = "A", Skills = [new SkillSource { Level = "User", Path = Path.Combine(_dir, "x") }] }, null, DataFolder.Backups, "lint");
-        var file = Path.Combine(_dir, "GEMINI.md");
-        File.WriteAllText(file, "old");
-        SetupSync.Write([new SetupWrite(file, "new")], DataFolder.Backups, null, "Gemini CLI", "Global instructions", "Instruction file · changes saved");
-        File.WriteAllText(file, "edited by hand");
-
-        var w = SyncBackupsDialog.Build(Context());
-        w.Show();
-        Ui.WaitUntil(() => Ui.Texts(w).Contains("Unchanged since"), 15000);   // read under Busy
-
-        var texts = Ui.Texts(w);
-        Assert.Contains("lint", texts);
-        Assert.Contains("Skill · 1 changed", texts);
-        Assert.Contains("Unchanged since", texts);
-        Assert.Contains(texts, t => t.StartsWith("Changed since: edited", StringComparison.Ordinal));
-        Assert.Equal(2, w.GetVisualDescendants().OfType<Button>().Count(b => b.Content is not string && Ui.Texts(b).Contains("Restore…")));
-    }
-
-    [AvaloniaFact]
-    public void The_agents_sync_tool_bar_counts_the_backups()
-    {
-        using var home = new FakeHome();
-        var w = Ui.Show(new SetupSyncView(Context()).Build());
+        string? shown = null;
+        var w = Ui.Show(new SetupSyncView(Context(c => shown = c)).Build());
         Ui.WaitUntil(() => Ui.Texts(w).Contains("Skills"), 15000);
 
-        Assert.Contains(Ui.Texts(w), t => t == "Backups (0)");
+        Ui.Click(w.GetVisualDescendants().OfType<Button>().First(b => Ui.Texts(b).Contains("Backups")));
+        Assert.Equal("Agents sync", shown);
     }
 }

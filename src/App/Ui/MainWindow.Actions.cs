@@ -75,6 +75,7 @@ internal partial class MainWindow
             "Command" => _commands.Build(),
             "Agent" => _agents.Build(),
             "Health" => _health.Build(),
+            "History" => _history.Build(),
             "Mcp" => _mcp.Build(),
             "Setup" => _setup.Build(),
             _ when _view.StartsWith("Setup:") => _setupDiff.Build(_view[6..]),
@@ -180,6 +181,9 @@ internal partial class MainWindow
                 break;
             case "Health":
                 _health.Leave();
+                break;
+            case "History":
+                _history.Leave();
                 break;
             case var v when v.StartsWith("Models"):
                 _models.Leave();

@@ -1,6 +1,6 @@
 # Plan: permissions, providers, tags and own-change history (later)
 
-Phase 1 (Permissions) is done; phase 5 (own-change history) agreed 2026-12-19 (`docs/mockups/change-history.png`, `decisions.md` › History); the rest is not started. Nothing here is decided yet: each page is designed first (mockups in `docs/mockups/`, then `decisions.md`), then built. Delete this file when the last phase is merged.
+Phases 1 (Permissions) and 5 (History of the app's own changes, `docs/mockups/change-history.png`, `decisions.md` › History) are built; the rest is not started. Nothing here is decided yet: each page is designed first (mockups in `docs/mockups/`, then `decisions.md`), then built. Delete this file when the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 
@@ -21,7 +21,7 @@ Already covered, not part of this plan: agents (Agents page), request log (Logs 
 2. **Providers.** Group apps and models by provider (Anthropic, OpenAI, Google, local runtimes such as Ollama): which apps use which provider, from the model names in config files and logs (`ModelCatalog.InfoKey`) and each app's base-URL settings. A provider filter on Apps, Models and Usage.
 3. **API keys (presence only).** Per app: whether a key is set, where (environment variable name, config file, keychain entry name), never the value. Read-only; Health already flags keys in plain text.
 4. **Tags.** Your own labels on skills, plugins, servers and projects, kept in `~/.ai-stackprint` (data, exported with Projects), a tag filter on each list. Found again after a rescan with `ItemBrowser.Same`.
-5. **Own-change history (audit).** A list of what AI Stackprint itself changed: skills removed, plugins changed, configs saved, logs moved to the Trash, imports, with time and backup path, from the managers that already make these changes (`SkillManager`, `PluginManager`, `ConfigEditor`, `LogTrash`, `DataImport`). Other apps' activity stays in Logs.
+5. **Own-change history (audit).** Built 2026-12-19 as the History page (see `decisions.md` › History and `architecture.md` › History). A list of what AI Stackprint itself changed: skills removed, plugins changed, configs saved, logs moved to the Trash, imports, with time and backup path, from the managers that already make these changes (`SkillManager`, `PluginManager`, `ConfigEditor`, `LogTrash`, `DataImport`). Other apps' activity stays in Logs.
 
 ## Not planned
 Users, teams and a request proxy: the app is single-user and offline. Team sharing of limits is its own plan (`plan-team-limits.md`).

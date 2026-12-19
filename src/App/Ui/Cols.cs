@@ -26,6 +26,9 @@ internal static class Cols
     public static Col Actions() => new("", Px(Widths.ColActions), true);
     public static Col Button() => new("", Px(Widths.ColButton), true);
 
+    /// <summary>A column of a fixed width from <see cref="Widths"/> (History's When and Change).</summary>
+    public static Col Fixed(string head, double width, bool right = false) => new(head, Px(width), right);
+
     /// <summary>Whether <paramref name="c"/> holds icon buttons: its cell is packed to the right edge with no gap, so the row's right padding equals its left.</summary>
     public static bool IsButtons(Col c) => c.Head == "" && (c.Width == Action().Width || c.Width == Actions().Width);
 }

@@ -160,6 +160,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `FontSetting` (+ `.Fields`: the reusable font setting row: parent, family, size, weight)
   - `HeaderHelp` (the ⓘ pop-ups of the Category, Invoked by and Event column headers; one short line per item)
   - `HealthView` (+ `.Fix`: a row's fix button; today Claude Code's Set to 90 days, asked first in a plain confirm)
+  - `HistoryView` (+ `.Rows`: History page: the app's own changes by day, why Restore is off, the older backups), `HistoryDetails` (a row's details dialog), `ChangeRestore` (Restore…'s confirm, then the restore and a rescan or reload)
   - `HoldsCell` (a config file's "Holds" cell; servers and hooks link to their page)
   - `HookFlow` + `HookFlow.Parts` (the Event dialog: the hook events of one app as a lifecycle diagram, an app picker, a "yours" label on events the user has hooks for) and `HookFlows` (the data: each app's events, from its own docs)
   - `HooksView` (Hooks page)
@@ -202,7 +203,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
     - `.Watch`: scans again when files the scan reads change (`ScanWatcher`), only while the window shows
     - `.Settings`: the side menu while Settings is open: Back to app, subpages, About
   - `McpView` (Servers page: MCP and LSP)
-  - `SetupSyncView` (+ `.Grid`: Agents sync page: "Compare with" reference, a grid per kind, a logo column per installed app, a dot per cell, a row action), `SetupDiffView`, `DiffConnector` (route `Setup:kind|name`: the two versions side by side, a curved band joins each change, arrows copy a change, Save writes after a confirm; `.Copy`: the "Copy to <app>" offer for a skill or instruction file the clicked app lacks; `.Replace`: "Replace <app>'s copy…" for a skill it holds in another version, and Restore after it), `SyncBackupsDialog` ("Backups (N)" on the Agents sync tool bar: the list and Restore)
+  - `SetupSyncView` (+ `.Grid`: Agents sync page: "Compare with" reference, a grid per kind, a logo column per installed app, a dot per cell, a row action), `SetupDiffView`, `DiffConnector` (route `Setup:kind|name`: the two versions side by side, a curved band joins each change, arrows copy a change, Save writes after a confirm; `.Copy`: the "Copy to <app>" offer for a skill or instruction file the clicked app lacks; `.Replace`: "Replace <app>'s copy…" for a skill it holds in another version, and Restore after it)" on the Agents sync tool bar: the list and Restore)
   - `MemoryTrim` (debounced GC after a page or the last code view closes)
   - `ModelsView.Benchmarks` (the Benchmarks radar of the Models page)
   - `ModelsView.Value` (the Value tab of the Models page: card, side lists, the models in your logs)
@@ -355,6 +356,10 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
 - Guarding hooks come from the scan's hooks (`Hooks`): events that run before a tool or a permission prompt and can block it (`PreToolUse`, `PermissionRequest`, `BeforeTool`, `beforeShellExecution`, `beforeMCPExecution`, `beforeReadFile`, `preToolUse`).
 - Kind: Mode, Allow, Ask, Deny, Sandbox, Hook. Risk: Warning (anything runs without asking: bypass or YOLO mode, an unrestricted shell allow rule, `approval_policy = "never"`, `danger-full-access`, Zed's always-allow; a hook with a missing script), Information (some things run without asking: accept-edits, auto-accept, sandboxed shell auto-allowed, network in the sandbox), None. Rules are masked like servers (`ConfigJson.Mask`).
 - Page: totals (apps that run something without asking, allow rules, deny rules, guarding hooks), the tool bar (search, App, Level, Project, Kind, Risk: drop-down check lists), then one card per app: risk mark, kind, rule with its note, level, file, open.
+
+## History (`History`, `HistoryView`)
+- What the app itself changed (`ChangeBackups.List`, see Backups under Agents sync), read with `ChangeBackups.Why`, `Older` and `Size` under `Busy` on each visit (it fingerprints what each change wrote). A card per day ("Today · 4"), newest first: When, Change (`HistoryView.Kind`: icon and label per `ChangeKind`), App, What (item and how), Now (why Restore is off, a warning when the file changed or the backup is gone), Restore… and the backup folder (none for a change with no backup). Search and Change, App and Now menus (`FilterBar`); "Older backups" (no record: date, kind, what it holds, Open folder) only with no filter on; the size of the backups folder with Open. A row opens `HistoryDetails`. Agents sync's Backups button opens the page showing only Agents sync (`Ctx.BrowseHistory`, `FilterBar.Only`).
+- `ChangeRestore.AskAsync`: the confirm lists each file going back (a skill folder file by file, `SetupFiles.Compare`), says an import's usage days stay, then `ChangeBackups.Restore`; a restore of the app's own data files (an import) reloads settings, apps and projects (`Ctx.Reload`) before anything saves over them, others rescan.
 
 ## Health (`Health`, `SkillCheck`)
 - Each SKILL.md against agentskills.io: front matter present and closed, name 1–64 lowercase/hyphens and same as its folder, description 1–1,024, compatibility ≤ 500, body under 500 lines, links broken or leaving the folder, references that link on further.

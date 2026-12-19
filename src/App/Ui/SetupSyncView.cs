@@ -81,17 +81,10 @@ internal sealed partial class SetupSyncView(Ctx x)
                 c.Opacity = reset.IsEnabled ? 1 : .35;
             }
         };
-        var backups = Btn($"Backups ({ChangeBackups.List(DataFolder.Backups).Count(b => b.Kind == ChangeKind.Sync)})", () => Fire.Forget(BackupsAsync()), false, "archive");
-        ToolTip.SetTip(backups, "What Agents sync replaced, and Restore");
+        var backups = Btn("Backups", () => x.BrowseHistory(HistoryView.Kind(ChangeKind.Sync).Label), false, "history");
+        ToolTip.SetTip(backups, "What Agents sync changed, and Restore, on the History page");
         var right = new WrapPanel { ItemSpacing = Space.M, LineSpacing = Space.M, HorizontalAlignment = HorizontalAlignment.Right, Children = { ReferencePicker(), AppFilter(), _chips.Free(), reset, backups } };
         return new ToolbarPanel { Children = { search, right } };
-    }
-
-    private async Task BackupsAsync()
-    {
-        await SyncBackupsDialog.Show(x);
-        _toolbar.Content = Toolbar();   // the count, after a restore
-        Redraw();
     }
 
     private bool AtStart => _query == "" && _reference == null && _off.Count == 0 && _status.SetEquals([nameof(SyncStatus.Differs), nameof(SyncStatus.Missing)]);

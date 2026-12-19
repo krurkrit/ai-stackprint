@@ -161,6 +161,13 @@ internal partial class MainWindow
         Go(kind);
     }
 
+    /// <summary>Opens History showing only one kind of change ("Agents sync").</summary>
+    private void BrowseHistory(string change)
+    {
+        _history.Only(change);
+        Go("History");
+    }
+
     /// <summary>The Dashboard's Updates card drawn again, alone (an update check started or ended); false when the Dashboard does not show.</summary>
     private bool RedrawUpdates() => _view == "Dashboard" && _body.Content is Control page && DashboardView.ShowUpdates(page, _x);
 
@@ -227,6 +234,7 @@ internal partial class MainWindow
         nav.Children.Add(Go("brain_circuit", "Models", "Models"));
         nav.Children.Add(Go("document_text", "Logs", "Logs"));
         nav.Children.Add(Go("stethoscope", "Health", "Health"));
+        nav.Children.Add(Go("history", "History", "History"));
         nav.Children.Add(Section("PROJECTS"));
         foreach (var p in _s.Projects)
         {

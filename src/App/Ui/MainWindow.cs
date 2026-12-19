@@ -26,6 +26,7 @@ internal partial class MainWindow : Window
     private readonly LibraryView _skills, _plugins, _commands, _agents;
     private readonly AppsView _apps;
     private readonly HealthView _health;
+    private readonly HistoryView _history;
     private readonly McpView _mcp;
     private readonly SetupSyncView _setup;
     private readonly SetupDiffView _setupDiff;
@@ -83,6 +84,7 @@ internal partial class MainWindow : Window
             Browse = Browse,
             BrowseLevel = BrowseLevel,
             BrowseUpdates = BrowseUpdates,
+            BrowseHistory = BrowseHistory,
             RedrawUpdates = RedrawUpdates,
             OpenSession = OpenSession,
             Limits = host?.Limits ?? new LimitsService(() => _s.Settings),
@@ -99,6 +101,7 @@ internal partial class MainWindow : Window
         _settings = new SettingsView(_x);
         _logs = new LogsView(_x);
         _health = new HealthView(_x);
+        _history = new HistoryView(_x);
         _mcp = new McpView(_x);
         _setup = new SetupSyncView(_x);
         _setupDiff = new SetupDiffView(_x);

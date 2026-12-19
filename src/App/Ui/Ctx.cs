@@ -34,6 +34,8 @@ internal class Ctx(AppState s, Window owner, Action<string> go, Action rescan)
     public Action<string, string> BrowseLevel { get; init; } = (_, _) => { };
     /// <summary>Opens the Apps, Plugins or Skills page showing only what has a newer version (kind: App, Plugin or Skill).</summary>
     public Action<string> BrowseUpdates { get; init; } = _ => { };
+    /// <summary>Opens History showing only one kind of change (its Change label: "Agents sync").</summary>
+    public Action<string> BrowseHistory { get; init; } = _ => { };
     /// <summary>Draws the Dashboard's Updates card again, alone, when the Dashboard shows; false when it does not (the caller redraws its own page).</summary>
     public Func<bool> RedrawUpdates { get; init; } = () => false;
     /// <summary>Opens a session of an app (its log file) in the log viewer on the Logs page.</summary>
