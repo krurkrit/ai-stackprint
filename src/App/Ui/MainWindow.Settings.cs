@@ -12,6 +12,9 @@ internal partial class MainWindow
 
     private static bool InSettings(string view) => view is "Settings" or "About" || view.StartsWith("Settings:");
 
+    /// <summary>Settings › History: the app's own changes, built by <see cref="HistoryView"/> rather than <see cref="SettingsView"/>.</summary>
+    private const string HistoryPage = "Settings:History";
+
     private string SettingsPage() => _view == "About" ? "About" : _view.StartsWith("Settings:") ? _view[9..] : _lastSetting;
 
     private void RefreshSettingsNav()

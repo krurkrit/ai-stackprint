@@ -96,7 +96,7 @@ public static partial class SetupSync
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            throw new IOException($"The new copy could not be put in place: {e.Message} The old folder is in {folder}: History puts it back.", e);
+            throw new IOException($"The new copy could not be put in place: {e.Message} The old folder is in {folder}: Settings › History puts it back.", e);
         }
         finally
         {

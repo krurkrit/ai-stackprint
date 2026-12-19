@@ -75,6 +75,25 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void History_is_a_settings_page_not_in_the_main_menu()
+    {
+        var w = Open();
+        Assert.DoesNotContain("History", Ui.Texts(w));
+
+        Ui.Click(Nav(w, "Settings"));
+        Settle(w);
+        Ui.Click(Nav(w, "History"));
+        Settle(w);
+        Assert.Contains(Ui.Texts(w), t => t.StartsWith("Nothing yet.", StringComparison.Ordinal));   // the History page, in Settings
+        Assert.Contains("Back to app", Ui.Texts(w));
+
+        Ui.Click(Nav(w, "Back to app"));
+        Settle(w);
+        Assert.Contains("Dashboard", Ui.Texts(w));
+        w.Close();
+    }
+
+    [AvaloniaFact]
     public void The_next_start_shows_the_last_scan_at_once_and_checks_it_after()
     {
         var first = Open();

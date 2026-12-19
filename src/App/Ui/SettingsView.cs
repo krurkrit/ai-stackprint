@@ -21,6 +21,7 @@ internal class SettingsView(Ctx x)
         ("Appearance", "text_font"),
         ("Benchmarks", "trophy"),
         ("Export and import", "arrow_swap"),
+        ("History", "history"),   // built by HistoryView (MainWindow routes Settings:History to it)
         ("Projects", "folder"),
         ("Tray", "tray"),
         ("Updates", "arrow_sync"),

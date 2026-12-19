@@ -39,7 +39,7 @@ internal static partial class UpdateView
             var (code, said) = await UpdateManager.Run(command);
             what = code == 0 ? $"git pull --ff-only: {GitRepo.Short(item.Installed)} → {GitRepo.Short(item.Latest)}" : $"git pull --ff-only failed (exit {code})";
             title = code == 0 ? $"{skill.Name} updated" : $"Update of {skill.Name} failed" + (code > 0 ? $" (exit {code})" : "");
-            output = said + $"\n\nThe folder as it was: {change}\nHistory can put it back.";
+            output = said + $"\n\nThe folder as it was: {change}\nSettings › History can put it back.";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException)
         {

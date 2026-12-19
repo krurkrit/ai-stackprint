@@ -111,7 +111,7 @@ internal static class AppActions
             return;
         }
         if (!await Dialogs.Confirm(x.Owner, $"Remove {skill.Name}?",
-                $"The skill is moved out of {skill.Source} into the backups folder; History can put it back:\n{DataFolder.Backups}", "Remove", true))
+                $"The skill is moved out of {skill.Source} into the backups folder; Settings › History can put it back:\n{DataFolder.Backups}", "Remove", true))
         {
             return;
         }

@@ -58,7 +58,7 @@ internal sealed partial class SetupDiffView
         var others = def.SharedSkills != null ? "\n\nThis is the Shared agents folder: other apps that read it get the skill too." : "";
         return $"A new folder is created with {files.Count} file{(files.Count == 1 ? "" : "s")}. Nothing is replaced.\n\n{dest}\n{string.Join("\n", files.Take(Listed).Select(f => "• " + f))}{more}{others}"
             + "\n\nA skill can contain scripts that the app may run. Copy only skills you trust.";
-    }, () => SkillManager.Install(source, Path.GetDirectoryName(dest)!, new ChangeNote(app, name, "Copied from " + source), ChangeKind.Sync), dest + " · History can undo it.");
+    }, () => SkillManager.Install(source, Path.GetDirectoryName(dest)!, new ChangeNote(app, name, "Copied from " + source), ChangeKind.Sync), dest + " · Settings › History can undo it.");
 
     /// <summary>The other installed apps that read the same instruction file: they get the new one too.</summary>
     private string[] Sharing(string app, string file) => [.. x.S.Defs.Where(d => d.Id != app && x.Info(d.Id)?.Installed == true && SetupSync.InstructionsFile(d) == file).Select(d => d.Name)];
@@ -68,7 +68,7 @@ internal sealed partial class SetupDiffView
         var imports = File.ReadLines(source).Any(l => l.TrimStart().StartsWith('@')) ? "\n\nLines such as @file are copied as they are; this app may not follow them." : "";
         var shared = also.Length > 0 ? $"\n\n{string.Join(", ", also)} read this file too." : "";
         return $"A new file is created. Nothing is replaced.\n\n{dest}\n\nFrom {source}{shared}{imports}";
-    }, () => SetupSync.Create(source, dest, new ChangeNote(app, Path.GetFileName(dest), "Copied from " + source), DataFolder.Backups), dest + " · History can undo it.");
+    }, () => SetupSync.Create(source, dest, new ChangeNote(app, Path.GetFileName(dest), "Copied from " + source), DataFolder.Backups), dest + " · Settings › History can undo it.");
 
     private async Task CopyAsync(string title, Func<string> message, Action copy, string done)
     {

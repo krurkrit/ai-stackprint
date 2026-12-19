@@ -125,7 +125,7 @@ internal class ConfigPanel : StackPanel
             return;
         }
         if (!await Dialogs.Confirm(_x.Owner, $"Save {Path.GetFileName(_path)}?",
-                $"Writes {_path}.\nThe current file is copied to {DataFolder.Backups} first; History can put it back.", "Save"))
+                $"Writes {_path}.\nThe current file is copied to {DataFolder.Backups} first; Settings › History can put it back.", "Save"))
         {
             return;
         }

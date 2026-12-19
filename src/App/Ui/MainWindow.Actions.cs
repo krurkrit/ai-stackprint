@@ -69,13 +69,13 @@ internal partial class MainWindow
         {
             "Dashboard" => DashboardView.Build(_x),
             "Apps" => _apps.Build(),
+            HistoryPage => _history.Build(),
             _ when InSettings(_view) => _settings.Build(SettingsPage()),
             "Plugin" => _plugins.Build(),
             "Skill" => _skills.Build(),
             "Command" => _commands.Build(),
             "Agent" => _agents.Build(),
             "Health" => _health.Build(),
-            "History" => _history.Build(),
             "Mcp" => _mcp.Build(),
             "Setup" => _setup.Build(),
             _ when _view.StartsWith("Setup:") => _setupDiff.Build(_view[6..]),
@@ -182,7 +182,7 @@ internal partial class MainWindow
             case "Health":
                 _health.Leave();
                 break;
-            case "History":
+            case HistoryPage:
                 _history.Leave();
                 break;
             case var v when v.StartsWith("Models"):
