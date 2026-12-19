@@ -1,0 +1,77 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Keys and sign-in: where each app gets its credentials, never the value</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. Phase 3 of docs/plan-permissions-providers.md (API keys, presence only). Not decided.
+// Read-only: environment variables (this process, Windows user/system variables, export lines in shell profiles), config files, .env files and
+// sign-in files are read for whether a key is set and where; the value is never read into the UI, shown, logged, saved or exported
+// (not even its last characters). A keychain entry is named, not opened. Per-app sources below are best-effort and to be verified on real installs.
+
+P.shield = '<path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/>';
+P.key = '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>';
+P.user = '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
+P.cloud = '<path d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/>';
+P.lock = '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>';
+P.doc = '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/>';
+P.term = '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 9l3 3-3 3M12 15h5"/>';
+
+const muted = (t, s, size = 12) => `<span style="font-size:${size}px;color:${t.muted}">${s}</span>`;
+const dot = (t, kind) => `<i style="display:inline-block;width:8px;height:8px;border-radius:4px;background:${kind === "ok" ? t.okI : kind === "warn" ? t.warnI : t.muted};margin-right:6px"></i>`;
+const how = (t, icon, s) => `<span style="display:inline-flex;gap:6px;align-items:center;font-size:13px">${ic(icon, 15, t.muted)}${s}</span>`;
+const where = (t, icon, s, sub) => `<div style="display:flex;gap:6px;align-items:flex-start">${ic(icon, 14, t.muted)}<span style="display:grid">${mono(s)}${sub ? muted(t, sub, 11) : ""}</span></div>`;
+const state = (t, kind, s) => `<span style="font-size:12px;color:${kind === "warn" ? t.warnT : kind === "ok" ? t.okT : t.muted};display:inline-flex;align-items:center;white-space:nowrap">${dot(t, kind)}${s}</span>`;
+
+// [app, how, where (list), state, note]
+function rows(t) {
+  return [
+    ["Claude Code", how(t, "user", "Claude subscription"), [where(t, "doc", "~/.claude/.credentials.json", "sign-in file (on macOS: keychain \"Claude Code-credentials\")")], state(t, "ok", "Signed in"), ""],
+    ["", how(t, "key", "API key"), [where(t, "term", "ANTHROPIC_API_KEY", "Windows user variable"), where(t, "doc", "~/.zshrc", "line 14: export, the value is not read")],
+      state(t, "warn", "Set twice"), `<span style="color:${t.warnT}">${ic("warn", 13, t.warnI)} With a key set, Claude Code may bill the key per token instead of the subscription.</span>`],
+    ["Codex CLI", how(t, "user", "ChatGPT sign-in"), [where(t, "doc", "~/.codex/auth.json", "tokens")], state(t, "ok", "Signed in"), ""],
+    ["Gemini CLI", how(t, "key", "API key"), [where(t, "doc", "~/.gemini/.env", "GEMINI_API_KEY in plain text")], state(t, "warn", "Plain text"), `<span style="color:${t.warnT}">${ic("warn", 13, t.warnI)} Also on Health › Safety.</span>`],
+    ["OpenCode", how(t, "key", "API keys, 2 providers"), [where(t, "doc", "~/.local/share/opencode/auth.json", "anthropic, openrouter")], state(t, "ok", "Set"), ""],
+    ["Aider", how(t, "cloud", "Bedrock (AWS)"), [where(t, "term", "AWS_PROFILE", "Windows user variable: a profile name, not a key")], state(t, "ok", "Set"), ""],
+    ["Cursor", how(t, "lock", "Inside the app"), [muted(t, "Kept in Cursor's own storage: not read")], state(t, "", "Not read"), ""],
+    ["Goose", how(t, "key", "API key"), [muted(t, "None found in its config or the environment")], state(t, "", "Not set"), ""],
+  ];
+}
+
+function table(t) {
+  const head = `<tr>${["App", "How it signs in", "Where", "Now", ""].map(h => `<th style="color:${t.muted}">${h}</th>`).join("")}</tr>`;
+  const body = rows(t).map(([app, h, w, s, note]) => `<tr>
+    <td style="border-color:${app ? t.line : "transparent"};font-weight:600;font-size:13px;width:110px">${app}</td>
+    <td style="border-color:${app ? t.line : "transparent"};width:170px">${h}</td>
+    <td style="border-color:${app ? t.line : "transparent"}"><div style="display:grid;gap:6px">${w.join("")}</div></td>
+    <td style="border-color:${app ? t.line : "transparent"};width:110px">${s}</td>
+    <td style="border-color:${app ? t.line : "transparent"};font-size:12px;width:250px">${note}</td></tr>`).join("");
+  return `<table>${head}${body}</table>`;
+}
+
+function keysPage(t) {
+  const tabs = `<div style="display:flex;gap:6px">${chip(t, "Rules", false)}${chip(t, "Keys and sign-in", true)}</div>`;
+  const tools = `<div style="display:flex;gap:8px;align-items:center"><span class="input" style="flex:1;border-color:${t.line};background:${t.card};padding:7px 12px;font-size:13px;color:${t.muted}">${ic("search", 14)}Search app, variable or file</span>${drop(t, "App", "All")}${drop(t, "How", "All")}${drop(t, "Now", "All")}</div>`;
+  return `<div style="display:flex;align-items:center;gap:10px"><span style="font-size:24px;font-weight:600">Permissions</span><span style="color:${t.muted}">${ic("info", 16)}</span></div>
+    ${tabs}
+    ${muted(t, "Where each app gets its credentials. Values are never read, shown or saved; a keychain entry is named, not opened.", 13)}
+    ${tools}
+    ${card(t, "key", "Keys and sign-in · 8 apps", `<span style="font-size:12px;color:${t.warnT};display:inline-flex;gap:6px;align-items:center">${ic("warn", 13, t.warnI)}2 to look at</span>`, table(t))}`;
+}
+
+function appPage(t) {
+  const body = `<div style="display:grid;gap:10px">
+    <div style="display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:start"><span>${how(t, "user", "Claude subscription")}</span>${where(t, "doc", "~/.claude/.credentials.json", "sign-in file")}<span>${state(t, "ok", "Signed in")}</span></div>
+    <div style="display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:start;border-top:1px solid ${t.line};padding-top:10px"><span>${how(t, "key", "API key")}</span>
+      <div style="display:grid;gap:6px">${where(t, "term", "ANTHROPIC_API_KEY", "Windows user variable")}${where(t, "doc", "~/.zshrc", "line 14: export")}</div><span>${state(t, "warn", "Set twice")}</span></div>
+    <div style="font-size:12px;color:${t.warnT};display:flex;gap:6px">${ic("warn", 13, t.warnI)}With a key set, Claude Code may bill the key per token instead of the subscription.</div>
+    <div style="display:flex;gap:8px">${btn(t, "Open ~/.zshrc", false, "doc")}${btn(t, "Keys and sign-in of every app", false, "arrow")}</div></div>`;
+  return `<div style="font-size:13px;font-weight:600">On Claude Code's page</div>${card(t, "key", "Keys and sign-in", "", body)}`;
+}
+
+page(t => `
+  <div style="font-size:20px;font-weight:600">Keys and sign-in (presence only)</div>
+  <div style="display:grid;grid-template-columns:1fr 500px;gap:24px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:12px">${keysPage(t)}</div>
+    <div style="display:flex;flex-direction:column;gap:12px">${appPage(t)}
+      ${cap(t, "No new side menu entry: a tab on Permissions (what an agent may do, and with which credentials) and a card on each app's page.")}
+      ${cap(t, "\"Not read\": apps that keep credentials in their own storage (Cursor, Windsurf) are named, never opened.")}</div>
+  </div>
+`, 1500);
+</script></body></html>
