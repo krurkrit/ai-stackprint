@@ -42,6 +42,7 @@ internal sealed partial class SetupDiffView(Ctx x)
         _blocks.Clear();
         _row = null;
         _copied = null;
+        (_replaced, _stale, _seen) = (null, false, null);
     }
 
     public Control Build(string key)
@@ -50,8 +51,10 @@ internal sealed partial class SetupDiffView(Ctx x)
         {
             (_key, _file, _all, _at, _left) = (key, null, false, -1, int.MinValue);
             (_pendLeft, _pendRight) = (null, null);
-            _copied = null;
+            (_copied, _replaced, _stale) = (null, null, false);
         }
+
+        _seen = null;   // the page shows the folders as they are now
 
         var parts = key.Split('|');
         var (kind, name) = parts.Length < 2 ? (key, key) : (parts[0], parts[1]);
@@ -88,6 +91,11 @@ internal sealed partial class SetupDiffView(Ctx x)
                 return Copied();
             }
 
+            if (_row != null && _replaced != null)
+            {
+                return Replaced();
+            }
+
             return Txt(_row == null ? "This item is not found any more. Go back and look again." : "Every app that has it holds the same copy.", TextSize.Small, false, Muted);
         }
 
@@ -111,7 +119,11 @@ internal sealed partial class SetupDiffView(Ctx x)
         {
             stack.Children.Add(Copied());
         }
-        else if (CopyOffer(row) is { } offer)
+        else if (_replaced != null)
+        {
+            stack.Children.Add(Replaced());
+        }
+        else if ((CopyOffer(row) ?? ReplaceOffer(row)) is { } offer)
         {
             stack.Children.Add(offer);
         }
@@ -136,7 +148,7 @@ internal sealed partial class SetupDiffView(Ctx x)
         Redraw();
         stack.Children.Add(_diff);
         stack.Children.Add(Wrap(Key(DiffChanged, "changed"), Key(DiffAdded, "only on the right"), Key(DiffRemoved, "only on the left")));
-        stack.Children.Add(Txt("An arrow copies that change to the other side. Nothing is written until you press Save changes: the old files are then copied to the backups folder.", TextSize.Caption, false, Muted)
+        stack.Children.Add(Txt("An arrow copies that change to the other side. Nothing is written until you press Save changes or Replace: the old files are then copied to the backups folder.", TextSize.Caption, false, Muted)
             .With(t => t.TextWrapping = TextWrapping.Wrap));
         return stack;
     }
@@ -459,15 +471,17 @@ internal sealed partial class SetupDiffView(Ctx x)
             writes.AddRange(Targets(_right, _pendRight));
         }
 
+        var apps = (_pendLeft != null ? _row!.Versions[_left].Apps : []).Concat(_pendRight != null ? _row!.Versions[_right].Apps : []).Distinct().Select(x.AppName);
+        var what = _row!.Kind == SetupCompare.Skills ? $"Skill file {_file ?? "SKILL.md"} · changes saved" : "Instruction file · changes saved";
         var list = string.Join("\n", writes.Select(w => "• " + w.File));
-        if (!await Dialogs.Confirm(x.Owner, "Save the changes?", $"These files are replaced:\n{list}\n\nEach old file is copied to the backups folder first.", "Save"))
+        if (!await Dialogs.Confirm(x.Owner, "Save the changes?", $"These files are replaced:\n{list}\n\nEach old file is copied to the backups folder first; Backups on the Agents sync page puts them back.", "Save"))
         {
             return;
         }
 
         try
         {
-            var backup = SetupSync.Write(writes, DataFolder.Backups);
+            var backup = SetupSync.Write(writes, DataFolder.Backups, null, string.Join(", ", apps), _row.Name, what);
             (_pendLeft, _pendRight) = (null, null);
             await Dialogs.Message(x.Owner, "Saved", $"The old files are in {backup}.");
             x.Rescan();

@@ -44,6 +44,7 @@ internal sealed partial class SetupSyncView(Ctx x)
             ("Dots", "Green: the same as the reference. Amber: a different copy. An empty ring: no copy."),
             ("Click", "An amber dot or an empty ring opens that app's copy next to the reference. A green dot and the reference column have nothing to compare."),
             ("Same", "The copies hold the same text (line endings and trailing spaces do not count). A skill is its whole folder."),
+            ("Backups", "Each replace or save keeps the old files in the backups folder first. Backups lists them, and Restore puts one back."),
             ("Servers", "Compared by name and definition; secret values are never shown, and servers are not written.")));
         _body = new();
         _toolbar.Content = Toolbar();
@@ -80,8 +81,17 @@ internal sealed partial class SetupSyncView(Ctx x)
                 c.Opacity = reset.IsEnabled ? 1 : .35;
             }
         };
-        var right = new WrapPanel { ItemSpacing = Space.M, LineSpacing = Space.M, HorizontalAlignment = HorizontalAlignment.Right, Children = { ReferencePicker(), AppFilter(), _chips.Free(), reset } };
+        var backups = Btn($"Backups ({SyncBackups.List(DataFolder.Backups).Count})", () => Fire.Forget(BackupsAsync()), false, "archive");
+        ToolTip.SetTip(backups, "What Agents sync replaced, and Restore");
+        var right = new WrapPanel { ItemSpacing = Space.M, LineSpacing = Space.M, HorizontalAlignment = HorizontalAlignment.Right, Children = { ReferencePicker(), AppFilter(), _chips.Free(), reset, backups } };
         return new ToolbarPanel { Children = { search, right } };
+    }
+
+    private async Task BackupsAsync()
+    {
+        await SyncBackupsDialog.Show(x);
+        _toolbar.Content = Toolbar();   // the count, after a restore
+        Redraw();
     }
 
     private bool AtStart => _query == "" && _reference == null && _off.Count == 0 && _status.SetEquals([nameof(SyncStatus.Differs), nameof(SyncStatus.Missing)]);

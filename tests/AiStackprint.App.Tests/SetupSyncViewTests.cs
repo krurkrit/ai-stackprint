@@ -7,6 +7,7 @@ using AiStackprint.Ui;
 
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 
 using Xunit;
 
@@ -104,5 +105,48 @@ public sealed class SetupSyncViewTests : IDisposable
         {
             Directory.Delete(dir, true);
         }
+    }
+
+    [AvaloniaFact]
+    public void The_compare_page_offers_to_replace_the_clicked_apps_whole_skill()
+    {
+        var w = Ui.Show(new SetupDiffView(Context()).Build("Skills|review|a"));
+        Ui.WaitUntil(() => Ui.ButtonTexts(w).Contains("Replace A's copy…"), 15000);
+
+        Assert.Contains(Ui.Texts(w), t => t.StartsWith("Replace all of ", StringComparison.Ordinal) && t.EndsWith(": 1 changed.", StringComparison.Ordinal));
+    }
+
+    [AvaloniaFact]
+    public void The_backups_dialog_lists_what_was_replaced_and_says_when_it_cannot_be_restored()
+    {
+        using var home = new FakeHome();
+        var target = Path.GetDirectoryName(Skill("x", "lint", "old").Path)!;
+        var source = Path.GetDirectoryName(Skill("y", "lint", "new").Path)!;
+        SetupSync.Replace(source, target, null, DataFolder.Backups, "A", "lint");
+        var file = Path.Combine(_dir, "GEMINI.md");
+        File.WriteAllText(file, "old");
+        SetupSync.Write([new SetupWrite(file, "new")], DataFolder.Backups, null, "Gemini CLI", "Global instructions", "Instruction file · changes saved");
+        File.WriteAllText(file, "edited by hand");
+
+        var w = SyncBackupsDialog.Build(Context());
+        w.Show();
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+
+        var texts = Ui.Texts(w);
+        Assert.Contains("lint", texts);
+        Assert.Contains("Skill · 1 changed", texts);
+        Assert.Contains("Unchanged since", texts);
+        Assert.Contains(texts, t => t.StartsWith("Changed since: edited", StringComparison.Ordinal));
+        Assert.Equal(2, w.GetVisualDescendants().OfType<Button>().Count(b => b.Content is not string && Ui.Texts(b).Contains("Restore…")));
+    }
+
+    [AvaloniaFact]
+    public void The_agents_sync_tool_bar_counts_the_backups()
+    {
+        using var home = new FakeHome();
+        var w = Ui.Show(new SetupSyncView(Context()).Build());
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("Skills"), 15000);
+
+        Assert.Contains(Ui.Texts(w), t => t == "Backups (0)");
     }
 }

@@ -99,7 +99,7 @@ public static class SkillManager
         }
     }
 
-    private static void CopyDir(string src, string dest)
+    internal static void CopyDir(string src, string dest)
     {
         Directory.CreateDirectory(dest);
         foreach (var f in Directory.EnumerateFiles(src))

@@ -45,10 +45,10 @@ internal sealed partial class SetupDiffView
 
     private Control Copied() => Offer("Copied.", _copied!, Btn("Back to Agents sync", () => x.Go("Setup")));
 
-    private static Control Offer(string title, string text, Control button) => Card(new StackPanel
+    private static Control Offer(string title, string text, params Control[] buttons) => Card(new StackPanel
     {
         Spacing = Space.M,
-        Children = { Txt(title, TextSize.Small, true), Txt(text, TextSize.Small, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap), Row(button) }
+        Children = { Txt(title, TextSize.Small, true), Txt(text, TextSize.Small, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap), Row(buttons) }
     });
 
     private Task CopySkillAsync(string name, string app, AppDefinition def, string source, string dest) => CopyAsync($"Copy {name} to {app}?", () =>

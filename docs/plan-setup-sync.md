@@ -1,6 +1,6 @@
 # Plan: agents sync (compare apps, then copy)
 
-Phase 1 built (2026-12-09). Phase 2: copying a skill or the instruction file to an app without it built (2026-12-13); replacing a whole skill and Restore are not, but are agreed (2026-12-19, mockup `docs/mockups/agents-sync-replace.png`, `decisions.md` › Agents sync). Written 2026-12-09. Mockup agreed: layout B (a grid, one column per app) in `docs/mockups/setup-sync.html`. Nothing is decided past what is listed under "Decided".
+Phase 1 built (2026-12-09). Phase 2 built: copying a skill or the instruction file to an app without it (2026-12-13), replacing a whole skill and Restore (2026-12-19, mockup `docs/mockups/agents-sync-replace.png`, `decisions.md` › Agents sync). Phase 3 (servers) is not started. Written 2026-12-09. Mockup agreed: layout B (a grid, one column per app) in `docs/mockups/setup-sync.html`. Nothing is decided past what is listed under "Decided".
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated. Delete this file when the last phase is merged.
 
 ## Goal
@@ -30,7 +30,7 @@ See at a glance which skills, instruction files and MCP servers one app has that
 - Refused: a path outside the app's known skill folders, a symlink target, a system-level folder, an item that changed on disk after the preview.
 - Instructions copy (`CLAUDE.md` to `AGENTS.md`) as a second step, always as a diff with a per-file confirm; never merges, only replaces whole file after backup.
 - Tests: temp home, copy creates folder, replace backs up, restore, changed-after-preview refused, path escape refused.
-- Still to build (agreed 2026-12-19): "Replace <app>'s copy…" (whole folder: replaced, added and removed files, backup first) and the "Backups (N)" dialog with Restore (backs up the current copy first; refused when the copy changed since). Both widen what `SetupSync` writes, so its line in `AGENTS.md` › Rules is updated in that commit.
+- Built 2026-12-19: "Replace <app>'s copy…" (whole folder: replaced, added and removed files, backup first) and the "Backups (N)" dialog with Restore (backs up the current copy first; refused when the copy changed since); `AGENTS.md` › Rules names both.
 
 ## Phase 3: MCP servers (maybe)
 Formats differ (JSON, TOML for Codex, YAML for Goose/Continue) and entries hold secrets in `env`. Only after phases 1 and 2 are used; copy command, args and url, leave `env` empty with a note. Not promised.

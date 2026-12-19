@@ -15,7 +15,7 @@ public sealed record SetupWrite(string File, string Text, string? Original = nul
 /// Copying one change of the side-by-side diff to the other side (<see cref="Apply"/>, in memory), and writing the result to disk after the user confirmed
 /// (<see cref="Write"/>: each file is copied to <c>backups/sync-…</c> first; one that changed on disk since it was read is refused).
 /// </summary>
-public static class SetupSync
+public static partial class SetupSync
 {
     /// <summary>
     /// The new text of one side after copying <paramref name="block"/> across from the other (<paramref name="toRight"/>: left → right).
@@ -56,30 +56,30 @@ public static class SetupSync
         return o.Contains("\r\n") ? body.Replace("\n", "\r\n") : body;
     }
 
-    /// <summary>Writes each file after backing the old one up under <paramref name="backups"/>/sync-&lt;stamp&gt;/. Returns the backup folder.</summary>
-    public static string Write(IReadOnlyList<SetupWrite> writes, string backups, Func<DateTime>? now = null)
+    /// <summary>
+    /// Writes each file after backing the old one up under <paramref name="backups"/>/sync-&lt;stamp&gt;/, with a manifest that <see cref="SyncBackups.Restore"/> reads
+    /// (<paramref name="apps"/>, <paramref name="item"/> and <paramref name="what"/> say what was written). Returns the backup folder.
+    /// </summary>
+    public static string Write(IReadOnlyList<SetupWrite> writes, string backups, Func<DateTime>? now = null, string apps = "", string item = "", string what = "")
     {
-        var folder = Path.Combine(backups, "sync-" + (now?.Invoke() ?? DateTime.Now).ToString("yyyyMMdd-HHmmss"));
         if (writes.FirstOrDefault(w => w.Original != null && File.Exists(w.File) && File.ReadAllText(w.File) != w.Original) is { } changed)
         {
             throw new IOException($"{changed.File} changed since it was read. Nothing was written.");
         }
 
+        var when = now?.Invoke() ?? DateTime.Now;
+        var folder = SyncBackups.NewFolder(backups, when);
+        var entries = new List<SyncBackupEntry>();
         var n = 0;
         foreach (var w in writes)
         {
-            if (File.Exists(w.File))
-            {
-                var dir = Path.Combine(folder, (++n).ToString());
-                Directory.CreateDirectory(dir);
-                File.Copy(w.File, Path.Combine(dir, Path.GetFileName(w.File)));
-                File.WriteAllText(Path.Combine(dir, "original-path.txt"), w.File);
-            }
-
+            var copy = SyncBackups.Keep(w.File, folder, ++n);
             Directory.CreateDirectory(Path.GetDirectoryName(w.File)!);
             File.WriteAllText(w.File, w.Text, new UTF8Encoding(false));
+            entries.Add(new SyncBackupEntry(w.File, copy, SyncBackups.Stamp(w.File)));
         }
 
+        SyncBackups.Save(new SyncBackup(when, apps, item, what, entries) { Folder = folder });
         return folder;
     }
 }
