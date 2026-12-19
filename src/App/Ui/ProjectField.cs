@@ -19,11 +19,11 @@ internal static class ProjectField
     /// <summary>A project's folder name; "No project" for the rest.</summary>
     public static string Name(string value) => value == None ? "No project" : Ctx.ProjectName(value);
 
-    /// <summary>Projects by name, then "No project".</summary>
+    /// <summary>Projects A to Z as everywhere else (<see cref="Ctx.ByName"/>), then "No project".</summary>
     public static IEnumerable<string> Order(IEnumerable<string> values)
     {
         var list = values.ToList();
-        return list.Where(v => v != None).OrderBy(Name, StringComparer.OrdinalIgnoreCase).Concat(list.Where(v => v == None));
+        return Ctx.ByName(list.Where(v => v != None)).Concat(list.Where(v => v == None));
     }
 
     /// <summary>Adds the field to <paramref name="bar"/>; <paramref name="off"/> holds the unchecked projects.</summary>

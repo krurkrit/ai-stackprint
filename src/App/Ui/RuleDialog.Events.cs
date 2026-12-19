@@ -181,7 +181,7 @@ internal sealed partial class RuleDialog
     private void ShowProjects()
     {
         var names = (_usage ?? []).SelectMany(a => a.Result.Buckets).Select(b => b.Project).Where(p => p.Length > 0)
-            .Concat(_r.Project is { } now ? [now] : []).Distinct().Order(StringComparer.OrdinalIgnoreCase).ToList();
+            .Concat(_r.Project is { } now ? [now] : []).Distinct().Order(StringComparer.CurrentCultureIgnoreCase).ToList();
         _projects.Content = AlertHoursPick.Pick([.. names.Prepend("All projects")], _r.Project == null ? 0 : names.IndexOf(_r.Project) + 1,
             i => Value(() => _r.Project = i == 0 ? null : names[i - 1]));
     }
