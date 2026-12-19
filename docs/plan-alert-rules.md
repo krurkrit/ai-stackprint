@@ -1,6 +1,6 @@
 # Plan: alert rules the user can change
 
-Written 2026-12-05. Mockup: `docs/mockups/alert-rules.png` (from `alert-rules.html`). Agreed; phases 1–3 built 2026-12-05, phase 4 ("Alert me…" on the limits card) next. The agreed rules are meant to move to `decisions.md` › Tray, widget and alerts, and this file is deleted after the last phase is merged.
+Written 2026-12-05. Mockup: `docs/mockups/alert-rules.png` (from `alert-rules.html`). Agreed; phases 1–3 built 2026-12-05, phase 4 ("Alert me…" on the limits card, the sign-in event) agreed 2026-12-19 (mockup `docs/mockups/alert-me.png`, `decisions.md` › Tray, widget and alerts), next. The agreed rules are meant to move to `decisions.md` › Tray, widget and alerts, and this file is deleted after the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 

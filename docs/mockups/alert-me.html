@@ -1,0 +1,108 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Alert me… on the Plan &amp; limits card, and the sign-in event</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. Plan: docs/plan-alert-rules.md, phase 4. Not agreed; nothing is built.
+// 1. An "Alert me…" button in the Plan & limits card header opens the rule dialog (built in phase 3) as Add rule, filled in for that app and its shortest window.
+// 2. A new event, "needs sign-in", in the measure picker beside "resets": an alert when live limits stop because the saved sign-in expired or was refused.
+
+P.bell = '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>';
+P.plus = '<path d="M12 5v14M5 12h14"/>';
+P.ring = '<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>';
+P.gauge = '<path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/>';
+
+const muted = (t, s, size = 12) => `<span style="font-size:${size}px;color:${t.muted}">${s}</span>`;
+const field = (t, label, body) => `<div style="display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;margin:8px 0">${muted(t, label, 13)}<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${body}</div></div>`;
+const num = (t, v, unit) => `<span class="input" style="border-color:${t.line};padding:5px 8px;font-size:13px;gap:6px;white-space:nowrap">${v}${unit ? muted(t, unit) : ""}</span>`;
+const add = (t, s) => `<span style="font-size:13px;color:${t.link};display:inline-flex;gap:5px;align-items:center">${ic("plus", 13)}${s}</span>`;
+const when = t => `<span style="width:62px;flex:none;font-size:13px;color:${t.muted}">When</span>`;
+const line = (t, parts, ok) => `<div style="display:flex;gap:6px;align-items:center;flex-wrap:nowrap">${when(t)}${parts}
+  <span style="margin-left:auto;display:flex;gap:8px;align-items:center">${ok === undefined ? "" : ok ? ic("okc", 14, t.okI) : ic("ring", 14, t.muted)}<span style="color:${t.muted}">${ic("x", 13)}</span></span></div>`;
+const ghost = (t, s, icon, hi) => `<span class="btn" style="background:transparent;color:${t.text};border-color:${hi ? t.acc : "transparent"};${hi ? `box-shadow:0 0 0 2px ${t.acc}33` : ""}">${ic(icon, 14)}${s}</span>`;
+const iconBtn = (t, icon) => `<span style="display:inline-flex;padding:6px;color:${t.text}">${ic(icon, 15)}</span>`;
+const new_ = t => `<span style="font-size:11px;font-weight:600;color:${t.acc};border:1px solid ${t.acc};border-radius:4px;padding:0 5px;margin-left:6px">new</span>`;
+
+// one window of the card: name, percent, bar with the pace mark, reset
+function bar(t, name, used, pace, reset) {
+  return `<div style="display:grid;grid-template-columns:70px 1fr 44px;gap:10px;align-items:center;margin:8px 0">
+    <span style="font-size:13px">${name}</span>
+    <span style="position:relative;height:8px;border-radius:4px;background:${t.soft};border:1px solid ${t.line}">
+      <i style="position:absolute;left:0;top:0;bottom:0;width:${used}%;border-radius:4px;background:${used > pace ? t.warnI : t.acc}"></i>
+      <i style="position:absolute;left:${pace}%;top:-4px;bottom:-4px;width:2px;background:${t.text}"></i></span>
+    <span style="font-size:13px;text-align:right;font-weight:600">${used}%</span></div>
+    <div style="margin:-4px 0 6px 80px">${muted(t, `pace ${pace}% · resets ${reset}`)}</div>`;
+}
+
+function limitsCard(t, header) {
+  return card(t, "gauge", "Plan &amp; limits", header,
+    `${muted(t, "Max (20x) · updated 1 min ago", 13)}${bar(t, "5-hour", 74, 49, "15:40")}${bar(t, "Weekly", 61, 58, "Mon 09:00")}`);
+}
+
+function toast(t, title, text, note, button) {
+  return `<div style="border:1px solid ${t.line};border-radius:8px;padding:12px 14px;background:${t.bg};font-size:13px">
+    <div style="display:flex;align-items:center;gap:6px;color:${t.muted};font-size:12px;margin-bottom:6px">${ic("bell", 12)}AI Stackprint · now</div>
+    <div style="font-weight:600">${title}</div><div style="color:${t.muted}">${text}</div>${note ? `<div style="margin-top:4px">${note}</div>` : ""}
+    <div style="display:flex;gap:8px;margin-top:10px">${button ? btn(t, button, false) : ""}${btn(t, "Pause alerts for 1 hour", false)}</div></div>`;
+}
+
+const scrim = (t, inner) => `<div style="background:${t.scrim};border-radius:12px;padding:28px;display:flex;justify-content:center">${inner}</div>`;
+
+// 2. Add rule, as opened from Claude Code's card: For is the app, one condition on its shortest window, the rules that already apply listed
+function fromCard(t) {
+  const body = `
+    ${field(t, "Name", `<span class="input" style="border-color:${t.line};flex:1;font-size:13px;color:${t.muted}">5-hour used above 80% (until you type a name)</span>`)}
+    ${field(t, "For", drop(t, "", "Claude Code"))}
+    <div style="font-size:13px;color:${t.muted};margin:12px 0 8px">Conditions</div>
+    <div style="display:grid;gap:8px">
+      ${line(t, drop(t, "", "5-hour") + drop(t, "", "used") + drop(t, "", "above") + num(t, "80", "%"), false)}
+      <div style="display:flex;gap:14px;margin-left:68px">${add(t, "Add condition")}${add(t, "Add group")}</div>
+    </div>
+    ${field(t, "Hours", drop(t, "", "As all alerts") + muted(t, "not between 22:00 and 08:00, every day", 13))}
+    ${field(t, "Once per", drop(t, "", "5-hour window"))}
+    ${field(t, "Note", `<span class="input" style="border-color:${t.line};flex:1;font-size:13px;color:${t.muted}">optional, 80 characters</span>`)}
+    ${field(t, "Sound", sw(t, true))}
+    <div style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;padding:10px 12px;border-radius:8px;background:${t.soft};font-size:12px">
+      ${ic("info", 14, t.muted)}<span>Already on for Claude Code: <b style="font-weight:600">Short window nearly full</b> (80, 95% when the week is tight), Runs out early, Usage left, Limit resets.
+      <span style="color:${t.link}">All rules in Settings › Alerts</span></span></div>
+    <div style="margin:10px 0 6px;font-size:13px;font-weight:600">With Claude Code's reading at 14:07</div>
+    ${muted(t, "It would not send now: 5-hour is at 74%. It sends once the 5-hour window reaches 80%, once per window.", 13)}`;
+  return dialog(t, "Add rule", body, `<span style="margin-right:auto">${btn(t, "Send a test", false, "bell")}</span>` + btn(t, "Cancel", false) + btn(t, "Save", true), 760);
+}
+
+// 3. The measure picker of the first line: the measures, then the events (only while the rule has one line)
+function picker(t) {
+  const row = (s, on, isNew) => `<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;${on ? `background:${t.soft}` : ""}">${s}${isNew ? new_(t) : ""}</div>`;
+  const head = s => `<div style="font-size:11px;color:${t.muted};padding:6px 10px 2px">${s}</div>`;
+  return `<div class="dlg" style="width:300px;padding:6px;background:${t.card};border-color:${t.line};font-size:13px">
+    ${head("Measures")}${["used", "over its pace by", "full in", "full before the reset by", "used at the reset", "passed", "until the reset", "full at the 5-hour pace"].map(s => row(s, s === "used")).join("")}
+    <div style="border-top:1px solid ${t.line};margin:4px 0"></div>${head("Events (the rule's only line)")}
+    ${row("resets")}${row("needs sign-in", false, true)}${row("instruction files reach")}${row("spend reaches")}</div>`;
+}
+
+// 4. The sign-in rule: no conditions, no window; once until the next good reading
+function signInRule(t) {
+  const body = `
+    ${field(t, "Name", `<span class="input" style="border-color:${t.line};flex:1;font-size:13px">Sign in again</span>`)}
+    ${field(t, "For", drop(t, "", "All apps") + muted(t, "apps with live limits on: Claude Code, Codex", 13))}
+    <div style="font-size:13px;color:${t.muted};margin:12px 0 8px">Conditions</div>
+    ${line(t, `<span style="font-size:13px">the app</span>` + drop(t, "", "needs sign-in"))}
+    ${muted(t, "when live limits stop because the saved sign-in expired or the provider refused it. Not when no sign-in was ever found.")}
+    ${field(t, "Once per", drop(t, "", "sign-in") + muted(t, "again only after a good reading", 13))}
+    ${field(t, "Hours", drop(t, "", "As all alerts"))}
+    ${field(t, "Sound", sw(t, true))}
+    <div style="margin:14px 0 6px;font-size:13px;font-weight:600">With Codex's reading at 14:07</div>
+    ${toast(t, "Codex: sign in again", "The saved sign-in for Codex expired 2 hours ago. Live limits are paused until you sign in.", "", "Open Codex")}
+    ${muted(t, "Open Codex shows its page with the Sign in button (the alert only opens the page; it never runs the sign-in).")}`;
+  return dialog(t, "Add rule", body, `<span style="margin-right:auto">${btn(t, "Send a test", false, "bell")}</span>` + btn(t, "Cancel", false) + btn(t, "Save", true), 760);
+}
+
+page(t => cap(t, `${t.name} · 1. The Plan &amp; limits card header, today and with Alert me…`) +
+  `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div>${muted(t, "Today", 13)}${limitsCard(t, btn(t, "Add account", false, "plus") + iconBtn(t, "refresh"))}</div>
+    <div>${muted(t, "New", 13)}${limitsCard(t, ghost(t, "Alert me…", "bell", true) + btn(t, "Add account", false, "plus") + iconBtn(t, "refresh"))}</div></div>` +
+  cap(t, "A ghost button with the bell, before Add account. Its tip: \"Add an alert for Claude Code (4 rules apply now)\". Shown only while live limits are on; on an extra account's card it fills in that account once rules can be per account (phase 5).") +
+  cap(t, `${t.name} · 2. Click: the rule dialog as Add rule, filled in for the app`) + scrim(t, fromCard(t)) +
+  cap(t, "For is the app; one condition on its shortest window: used above 80%; once per that window. The info line lists the rules that already apply, so an alert the defaults already send is not added twice by mistake. Everything else is the dialog built in phase 3.") +
+  cap(t, `${t.name} · 3. The measure picker: a new event, needs sign-in`) +
+  `<div style="display:flex;gap:16px;align-items:flex-start">${picker(t)}<div style="flex:1">${cap(t, "Events show only while the rule has a single line, as today. Picking one replaces the conditions (picking a measure again brings them back).")}</div></div>` +
+  cap(t, `${t.name} · 4. A sign-in rule and what it sends`) + scrim(t, signInRule(t)) +
+  cap(t, "Not a default rule. Fires when an app's limits go from a good reading to Expired or Sign in again (refused); No sign-in (never found, maybe in the keychain) does not count. Once per sign-in: again only after a good reading. The text never includes the account email or the token."), 1000);
+</script></body></html>
