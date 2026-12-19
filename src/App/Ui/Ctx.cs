@@ -38,6 +38,10 @@ internal class Ctx(AppState s, Window owner, Action<string> go, Action rescan)
     public Action<string> BrowseHistory { get; init; } = _ => { };
     /// <summary>Opens the Permissions page on its Keys and sign-in tab.</summary>
     public Action ShowKeys { get; init; } = () => { };
+    /// <summary>Opens Models on its Providers tab.</summary>
+    public Action ShowProviders { get; init; } = () => { };
+    /// <summary>Reads where apps send requests (Providers); tests pass one with a made-up environment and home.</summary>
+    public Func<RouteScan> Routes { get; init; } = RouteScan.ForThisComputer;
     /// <summary>Reads Keys and sign-in; tests pass one with a made-up environment and home.</summary>
     public Func<KeyScan> Keys { get; init; } = KeyScan.ForThisComputer;
     /// <summary>Draws the Dashboard's Updates card again, alone, when the Dashboard shows; false when it does not (the caller redraws its own page).</summary>

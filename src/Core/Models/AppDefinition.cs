@@ -28,6 +28,7 @@ public class AppDefinition
     public string? Limits { get; set; }                        // ILimitProvider id: live plan and usage limits from the app's saved sign-in
     public AppUpdate? Update { get; set; }                     // how to check the app for a newer version and update it (npm package, versions folder, command)
     public List<KeySource> Keys { get; set; } = [];       // where the app takes credentials from (Keys and sign-in): never read for the value
+    public List<RouteSource> Routes { get; set; } = [];   // settings that say where the app sends requests (Providers): a switch or a base URL (host only)
     public string? Notes { get; set; }
     [JsonIgnore] public AppOrigin Origin { get; set; }
     /// <summary>For another account of an app (<see cref="Services.LimitAccounts"/>): that app's id, and the account's config folder.</summary>

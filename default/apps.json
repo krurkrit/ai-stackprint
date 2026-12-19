@@ -20,6 +20,16 @@
         {"how": "cloud", "label": "Vertex AI (Google Cloud)", "kind": "env", "names": ["CLAUDE_CODE_USE_VERTEX"], "secret": false},
         {"how": "cloud", "label": "Microsoft Foundry", "kind": "env", "names": ["CLAUDE_CODE_USE_FOUNDRY"], "secret": false}
       ],
+      "routes": [
+        {"kind": "env", "names": ["CLAUDE_CODE_USE_BEDROCK"], "label": "Bedrock"},
+        {"kind": "json", "path": "~/.claude/settings.json", "names": ["env.CLAUDE_CODE_USE_BEDROCK"], "label": "Bedrock"},
+        {"kind": "env", "names": ["CLAUDE_CODE_USE_VERTEX"], "label": "Vertex"},
+        {"kind": "json", "path": "~/.claude/settings.json", "names": ["env.CLAUDE_CODE_USE_VERTEX"], "label": "Vertex"},
+        {"kind": "env", "names": ["CLAUDE_CODE_USE_FOUNDRY"], "label": "Microsoft Foundry"},
+        {"kind": "json", "path": "~/.claude/settings.json", "names": ["env.CLAUDE_CODE_USE_FOUNDRY"], "label": "Microsoft Foundry"},
+        {"kind": "env", "names": ["ANTHROPIC_BASE_URL"], "url": true},
+        {"kind": "json", "path": "~/.claude/settings.json", "names": ["env.ANTHROPIC_BASE_URL"], "url": true}
+      ],
       "skills": [
         {"path": "~/.claude/skills", "level": "User"},
         {"path": "%ProgramData%/ClaudeCode/.claude/skills", "level": "System", "os": "windows", "label": "Managed"},

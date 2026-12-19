@@ -1,0 +1,36 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+using AiStackprint.Models;
+
+using Avalonia.Controls;
+
+using static AiStackprint.Ui.W;
+
+namespace AiStackprint.Ui;
+
+/// <summary>An app's Provider card: the providers of the models it names or used, and the route (Models › Providers, for this app only).</summary>
+internal partial class AppDetailView
+{
+    private Control Provider(AppDefinition d)
+    {
+        var host = new ContentControl();
+        var ctx = x;
+        Busy.Into(host, "Reading its logs…", ct => ProviderCards.Read(ctx, [d], ct), ProviderRows);
+        var all = Btn("Every app", x.ShowProviders, false, "cloud").With(b => ToolTip.SetTip(b, "Providers of every app, on the Models page"));
+        return Section("cloud", "Provider", host, all);
+    }
+
+    private static Control ProviderRows(ProviderMap map)
+    {
+        if (map.Groups.Count == 0 && map.NotMatched.Count == 0)
+        {
+            return Txt($"No model names found in its config files or the last {ProviderCards.Days} days of logs.", TextSize.Small, false, Muted);
+        }
+
+        var rows = map.Groups.Select(g => new TableRow([DotText(g.Name, ProviderCards.Color(g.Id)), Txt(string.Join(" · ", g.Models.Select(m => m.Name)), TextSize.Small),
+            ProviderCards.Route(g.Apps.FirstOrDefault()?.Route)])).ToList();
+        rows.AddRange(map.NotMatched.Select(m => new TableRow([Txt("Not matched", TextSize.Small, false, Muted), Txt(m.Name, TextSize.Small), new Control()])));
+        return Table.Build([new Col("Provider", "2*", Min: 110), new Col("Models", "4*"), new Col("Route", "3*")], rows, "");
+    }
+}

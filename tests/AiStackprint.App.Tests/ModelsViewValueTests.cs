@@ -76,7 +76,7 @@ public sealed class ModelsViewValueTests : IDisposable
     public void The_page_has_a_Value_tab_and_with_benchmarks_off_it_offers_the_switch()
     {
         var w = Open(false);
-        Assert.Equal(["Catalog", "Compare", "Value"], w.GetVisualDescendants().OfType<TabControl>().Single().Items.OfType<TabItem>().Select(i => i.Header));
+        Assert.Equal(["Catalog", "Compare", "Value", "Providers"], w.GetVisualDescendants().OfType<TabControl>().Single().Items.OfType<TabItem>().Select(i => i.Header));
         var texts = Ui.Texts(w);
         Assert.Contains("Price against score", texts);
         Assert.Contains(texts, t => t.Contains("Needs benchmark scores", StringComparison.Ordinal));

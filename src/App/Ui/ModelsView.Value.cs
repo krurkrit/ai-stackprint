@@ -67,15 +67,17 @@ internal partial class ModelsView
             return Hint("No model has both a price and a score yet.", null);
         }
 
-        var order = map.Points.GroupBy(p => p.Provider).OrderByDescending(g => g.Count()).ThenBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key).ToList();
-        int Slot(string provider) => order.IndexOf(provider) + 1;   // past the palette: muted "Other", never a color twice
+        // One color order for Value and Providers (Providers.Order), so a provider keeps its color; the legend lists the ones in this chart
+        var all = Providers.Order(ModelCatalog.Load());
+        int Slot(string provider) => all.IndexOf(provider.ToLowerInvariant()) is var i and >= 0 ? i + 1 : all.Count + 1;   // past the palette: muted "Other", never a color twice
+        var order = map.Points.Select(p => p.Provider).Distinct().OrderBy(Slot).ToList();
         var chart = new ValueChart(map, Slot, p => x.Go("Models:" + p.Key));
         var legend = new WrapPanel
         {
             Orientation = Avalonia.Layout.Orientation.Horizontal,
             Margin = new Thickness(Space.XXL, Space.S, 0, 0)
         };
-        foreach (var (p, name) in order.Take(ChartSlots).Select(p => (p, ProviderName(p))).Concat(order.Skip(ChartSlots).Take(1).Select(p => (p, "Other"))))
+        foreach (var (p, name) in order.Where(p => Slot(p) <= ChartSlots).Select(p => (p, Providers.Name(p))).Concat(order.Where(p => Slot(p) > ChartSlots).Take(1).Select(p => (p, "Other"))))
         {
             legend.Children.Add(Row(Dot(ChartKey(Slot(p))), Txt(name, TextSize.Small, false, Muted)).With(r => r.Margin = new Thickness(0, 0, Space.L, 0)));
         }

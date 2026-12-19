@@ -91,6 +91,11 @@ internal partial class MainWindow : Window
                 _permissions!.ShowKeys();   // made below, before any click
                 Go("Permissions");
             },
+            ShowProviders = () =>
+            {
+                _s.State.ModelsTab = "Providers";   // the Models page opens on the tab state.json names
+                Go("Models");
+            },
             RedrawUpdates = RedrawUpdates,
             OpenSession = OpenSession,
             Limits = host?.Limits ?? new LimitsService(() => _s.Settings),

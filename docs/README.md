@@ -21,7 +21,7 @@ Find the doc for the task here, then read only the section you need: search its 
 | `plan-setup-sync.md` | plan, phases 1 and 2 done (the grid; copying a skill or the instruction file to an app without it; replacing a whole skill, with Restore); MCP servers (phase 3) not started |
 | `plan-charts.md` | plan, phases 1–4 done (work by hour and weekday, cost heatmap, models price against score, every session); the shared-items network and code written per project and session are ideas only |
 | `plan-languages.md` | plan, not started: a UI in more than one language |
-| `plan-permissions-providers.md` | plan, phases 1 (Permissions page) and 5 (History page) built: Providers, API-key presence and Tags are left |
+| `plan-permissions-providers.md` | plan, phases 1 to 5 built (Permissions, Providers, Keys and sign-in, Tags, History): only the Provider filter on Apps and Usage is left |
 | `plan-updates.md` | plan, phases 1–4 done (interface, core, apps from npm, Claude Code plugins), skills from plugins and git clones and the Dashboard's Updates card done: skills tools (lock files to verify) and VS Code-style extensions next |
 | `plan-alert-rules.md` | plan, phases 1–4 done (rules with AND / OR groups, active hours, Settings › Alerts and the rule editor, "Alert me…" on the limits card, the sign-in event): rules per account wait for `plan-accounts.md` |
 | `plan-team-limits.md` | plan, not started: a team shares limit readings (not quota or tokens) and hands tasks over |

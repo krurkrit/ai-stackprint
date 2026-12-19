@@ -32,9 +32,9 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
     private readonly List<string> _picked = [];   // the models in the slots, in slot order (that is their color)
     private readonly string?[] _slots = new string?[ModelCompare.MaxModels];   // the Compare tab's four boxes
     private ContentControl _results = new();   // under the slots: facts and charts
-    private ContentControl _catalogPane = new(), _comparePane = new(), _valuePane = new();
+    private ContentControl _catalogPane = new(), _comparePane = new(), _valuePane = new(), _providersPane = new();
     private TabControl? _tabs;
-    private static readonly string[] TabNames = ["Catalog", "Compare", "Value"];
+    private static readonly string[] TabNames = ["Catalog", "Compare", "Value", "Providers"];
 
     /// <summary>The page was left: new controls for the next visit, so nothing here keeps the old page in memory (see <see cref="ItemBrowser.Leave"/>).</summary>
     public void Leave()
@@ -44,6 +44,7 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
         _catalogPane = new();
         _comparePane = new();
         _valuePane = new();
+        _providersPane = new();
         _tabs = null;
         _box = null;
         _selected = null;
@@ -63,7 +64,7 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
             _query = "";
             _box?.Text = "";
         });
-        _bar.Add("Provider", _offProviders, r => [r.Provider], ProviderName, order: vs => vs.OrderByDescending(v => _rows.Count(r => r.Provider == v)).ThenBy(v => v, StringComparer.Ordinal));
+        _bar.Add("Provider", _offProviders, r => [r.Provider], Providers.Name, order: vs => vs.OrderByDescending(v => _rows.Count(r => r.Provider == v)).ThenBy(v => v, StringComparer.Ordinal));
         _bar.Add("Changes", _offChanges, r => [r.Added ? "Added by you" : r.Changed.Count > 0 ? "Changed by you" : "Model data"],
             order: vs => vs.OrderBy(v => v switch { "Model data" => 0, "Changed by you" => 1, _ => 2 }));
         return _bar;
@@ -109,14 +110,7 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
             Children = { bar, _table.Free() }
         };
         var tab = Array.IndexOf(TabNames, x.S.State.ModelsTab) is var at and >= 0 ? at : 0;
-        if (tab == 1)
-        {
-            FillComparePane();   // built only when the tab is open; opening it later builds it then
-        }
-        else if (tab == 2)
-        {
-            FillValuePane();
-        }
+        FillTab(tab);   // built only when the tab is open; opening it later builds it then
 
         _tabs = new TabControl
         {
@@ -132,6 +126,10 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
             {
                 Header = "Value",
                 Content = _valuePane.Free()
+            }, new TabItem
+            {
+                Header = "Providers",
+                Content = _providersPane.Free()
             } },
             SelectedIndex = tab,
             Padding = new Avalonia.Thickness(0, Space.L, 0, 0)   // the panes share the page's left and right edges
@@ -145,14 +143,7 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
 
             x.S.State.ModelsTab = TabNames[Math.Max(0, _tabs.SelectedIndex)];
             _save(x.S.State);
-            if (_tabs.SelectedIndex == 1)
-            {
-                FillComparePane();
-            }
-            else if (_tabs.SelectedIndex == 2)
-            {
-                FillValuePane();
-            }
+            FillTab(_tabs.SelectedIndex);
         };
         return Page(head, _tabs);
     }
@@ -164,7 +155,7 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
         var rows = shown.Select(r => (Func<TableRow>)(() => new TableRow(
         [
             r.Added ? Row(Txt(r.Key, TextSize.Body, true), Chip("Yours")) : Txt(r.Key, TextSize.Body, true),
-            Txt(ProviderName(r.Provider), TextSize.Small, false, Muted),
+            Txt(Providers.Name(r.Provider), TextSize.Small, false, Muted),
             .. ModelCatalog.Fields.Where(f => f != "price.cacheWrite1h").Select(f => Value(r, f)),
             Row(IconBtn("data_pie", "Compare with other models", () => Compare(r)), IconBtn("edit", "Edit", () => Edit(r, null)), r.Added || r.Changed.Count > 0
                 ? IconBtn(r.Added ? "delete" : "arrow_reset", r.Added ? "Remove this model" : "Reset to the model data", () => Reset(r))
@@ -232,13 +223,19 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
         }
     }
 
-    /// <summary>A provider as its company writes it ("openai" → "OpenAI"); the model data keeps lower-case ids.</summary>
-    internal static string ProviderName(string id) => id.ToLowerInvariant() switch
+    private void FillTab(int tab)
     {
-        "openai" => "OpenAI",
-        "xai" => "xAI",
-        "deepseek" => "DeepSeek",
-        "" => id,
-        _ => char.ToUpperInvariant(id[0]) + id[1..]
-    };
+        switch (tab)
+        {
+            case 1:
+                FillComparePane();
+                break;
+            case 2:
+                FillValuePane();
+                break;
+            case 3:
+                FillProvidersPane();
+                break;
+        }
+    }
 }
