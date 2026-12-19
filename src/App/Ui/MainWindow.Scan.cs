@@ -99,7 +99,7 @@ internal partial class MainWindow
         });   // the safety, skill and change results of the last run: only changed files are read again
         var items = r.Items;
         var keepFound = r.Apps.Any(a => a.Id == CleanupPeriod.App && a.Installed);   // the Health row about how long Claude Code keeps its files
-        var archive = _s.Settings.UsageArchiveEnabled;
+        var archive = _s.Settings.UsageArchiveEnabled ? UsageArchive.Days(_s.Settings.UsageArchiveDays) : 0;
         var (changes, scan, differs, targets) = await Task.Run(async () =>
         {
             Say(DashboardView.Comparing);

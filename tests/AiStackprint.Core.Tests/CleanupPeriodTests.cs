@@ -42,7 +42,7 @@ public sealed class CleanupPeriodTests : IDisposable
         File.WriteAllText(path, text);
     }
 
-    private HealthIssue? Row(bool found = true, bool archive = true, IEnumerable<Item>? items = null) =>
+    private HealthIssue? Row(bool found = true, int archive = 90, IEnumerable<Item>? items = null) =>
         CleanupPeriod.ForHealth([_claude], items ?? [], _home, found, archive);
 
     [Fact]
@@ -57,7 +57,9 @@ public sealed class CleanupPeriodTests : IDisposable
         Assert.Equal(CleanupPeriod.Fix, row.Fix);
         Assert.Same(item, row.Item);   // a click opens Claude Code's page, like the other config rows
         Assert.Equal("Claude Code deletes its session files after 30 days (cleanupPeriodDays is not set), so Usage keeps only the counts of older days.", row.Finding.Text);
-        Assert.EndsWith("so Usage has nothing older (the usage archive is off).", Row(archive: false)!.Finding.Text, StringComparison.Ordinal);
+        Assert.EndsWith("so Usage has nothing older (the usage archive is off).", Row(archive: 0)!.Finding.Text, StringComparison.Ordinal);
+        Assert.EndsWith("so Usage has nothing older (the usage archive keeps 30 days).", Row(archive: 30)!.Finding.Text, StringComparison.Ordinal);   // it keeps no day the logs do not have
+        Assert.EndsWith("so Usage keeps only the counts of older days.", Row(archive: 60)!.Finding.Text, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -97,7 +99,7 @@ public sealed class CleanupPeriodTests : IDisposable
     public void No_row_when_the_scan_did_not_find_Claude_Code()
     {
         Assert.Null(Row(found: false));
-        Assert.Null(CleanupPeriod.ForHealth([], [], _home, true, true));
+        Assert.Null(CleanupPeriod.ForHealth([], [], _home, true, 90));
     }
 
     [Fact]

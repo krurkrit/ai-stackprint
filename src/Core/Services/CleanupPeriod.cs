@@ -12,7 +12,7 @@ namespace AiStackprint.Services;
 /// Claude Code's <c>cleanupPeriodDays</c>: it deletes its session files older than that many days (30 by default; a whole number, at least 1). A Health row in Config files says so
 /// (a guideline) and offers to keep them 90 days: <see cref="Prepare"/> reads the user's settings.json again at the click and <see cref="Apply"/> sets the key through
 /// <see cref="ConfigEditor"/> (backup first, refused if the file changed) or creates the file. A value in the organization's managed settings wins, so then the row has no fix.
-/// The files come from apps.json, as in <see cref="ClaudeSettings"/>. Project-level values and <c>CLAUDE_CONFIG_DIR</c> are not looked at.
+/// The files come from apps.json, as in <see cref="ClaudeSettings"/>. Project-level values, <c>CLAUDE_CONFIG_DIR</c> and desktop sessions (<c>desktopSessionCleanupPeriodDays</c>) are not looked at.
 /// </summary>
 public static class CleanupPeriod
 {
@@ -67,15 +67,20 @@ public static class CleanupPeriod
         return new(userPath, mine, managedPath, managed, sessions);
     }
 
-    /// <summary>The Health row while Claude Code keeps its files under 90 days, else null. <paramref name="found"/>: the scan found Claude Code; <paramref name="archive"/>: the usage archive is on.</summary>
-    public static HealthIssue? ForHealth(IEnumerable<AppDefinition> defs, IEnumerable<Item> items, string home, bool found, bool archive)
+    /// <summary>
+    /// The Health row while Claude Code keeps its files under 90 days, else null. <paramref name="found"/>: the scan found Claude Code; <paramref name="archiveDays"/>: the days
+    /// the usage archive keeps (<see cref="UsageArchive.Days"/>), 0 while it is off.
+    /// </summary>
+    public static HealthIssue? ForHealth(IEnumerable<AppDefinition> defs, IEnumerable<Item> items, string home, bool found, int archiveDays)
     {
         if (!found || Read(defs, home) is not { Days: < Target } s)
         {
             return null;
         }
 
-        var tail = archive ? ", so Usage keeps only the counts of older days." : ", so Usage has nothing older (the usage archive is off).";
+        var tail = archiveDays == 0 ? ", so Usage has nothing older (the usage archive is off)."
+            : archiveDays <= s.Days ? $", so Usage has nothing older (the usage archive keeps {DaysText(archiveDays)})."
+            : ", so Usage keeps only the counts of older days.";
         var text = s.Managed is { } m ? $"Your organization's managed settings make Claude Code delete its session files after {DaysText(m)}{tail}"
             : s.User is { } u ? $"Claude Code deletes its session files after {DaysText(u)} ({Key}: {u}){tail}"
             : $"Claude Code deletes its session files after {DaysText(Default)} ({Key} is not set){tail}";
