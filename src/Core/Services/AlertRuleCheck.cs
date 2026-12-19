@@ -18,6 +18,8 @@ public static partial class AlertRuleCheck
     public const int DefaultPercent = 80;
     /// <summary>The estimated cost of the day or the month (<see cref="AlertRule.Window"/>) reaches <see cref="AlertRule.Amount"/> (<see cref="SpendAlerts"/>).</summary>
     public const string SpendEvent = "spend";
+    /// <summary>An app's live limits stop because its saved sign-in expired or was refused (<see cref="SignInAlerts"/>).</summary>
+    public const string SignInEvent = "signIn";
     public const decimal DefaultAmount = 20, MaxAmount = 1_000_000;
 
     public static List<AlertRule> Clean(List<AlertRule>? rules)
@@ -33,7 +35,7 @@ public static partial class AlertRuleCheck
 
             if (r.Event != null)
             {
-                if (r.Event is not (ResetsEvent or InstructionsEvent or SpendEvent))
+                if (r.Event is not (ResetsEvent or InstructionsEvent or SpendEvent or SignInEvent))
                 {
                     continue;
                 }
@@ -43,6 +45,11 @@ public static partial class AlertRuleCheck
                 {
                     r.Window = r.Window == SpendAlerts.Month ? SpendAlerts.Month : SpendAlerts.Day;
                     r.Amount = Math.Clamp(r.Amount ?? DefaultAmount, 1, MaxAmount);
+                }
+
+                if (r.Event == SignInEvent)
+                {
+                    r.Window = null;
                 }
 
                 if (r.Event == InstructionsEvent)

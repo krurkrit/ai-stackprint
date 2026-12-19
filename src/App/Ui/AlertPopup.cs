@@ -63,7 +63,7 @@ internal sealed class AlertPopup : Window
         p.Show();
     }
 
-    /// <summary>The content: a header of only the app logo and "AI Stackprint"; then only the alert (title, text) and Pause. A click on it opens the app's page. Also drawn by the screenshot tests.</summary>
+    /// <summary>The content: a header of only the app logo and "AI Stackprint"; then only the alert (title, text), its Open button (a sign-in alert) and Pause. A click on it opens the app's page. Also drawn by the screenshot tests.</summary>
     public static StackPanel Body(Alert a, Action<string> message)
     {
         var head = new StackPanel
@@ -78,14 +78,20 @@ internal sealed class AlertPopup : Window
             }
         };
         var sp = new StackPanel { Spacing = Space.XXS, Children = { head, Txt(a.Title, TextSize.Small, true), Txt(a.Text, TextSize.Small, false, Muted) } };
-        if (a.Pause)
+        if (a.Pause || a.Open != null)
         {
-            sp.Children.Add(new StackPanel
+            var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Space.S, Margin = new Thickness(0, Space.XS, 0, 0) };
+            if (a.Open is { } label)
             {
-                Orientation = Orientation.Horizontal,
-                Margin = new Thickness(0, Space.XS, 0, 0),
-                Children = { Btn("Pause alerts for 1 hour", () => message("pause")) }
-            });
+                buttons.Children.Add(Btn(label, () => message(Notifier.OpenMessage(a))));
+            }
+
+            if (a.Pause)
+            {
+                buttons.Children.Add(Btn("Pause alerts for 1 hour", () => message("pause")));
+            }
+
+            sp.Children.Add(buttons);
         }
 
         sp.Background = Brushes.Transparent;   // a click anywhere but the button opens the app's page, like a system notification

@@ -18,7 +18,7 @@ namespace AiStackprint.Ui;
 internal sealed partial class RuleDialog
 {
     private readonly ComboBox _previewPick = new();
-    private Alert? _instructions, _spend;
+    private Alert? _instructions, _spend, _signIn;
     private List<AppUsage>? _usage;
     private bool _readingUsage;
     private readonly TextBlock _previewHead = Txt("", TextSize.Small, true).With(t => t.TextWrapping = TextWrapping.Wrap);
@@ -74,6 +74,17 @@ internal sealed partial class RuleDialog
         if (_r.Event == AlertRuleCheck.SpendEvent)
         {
             PreviewSpend();
+            return;
+        }
+
+        if (_r.Event == AlertRuleCheck.SignInEvent)
+        {
+            var name = app == null ? "the app" : _x.AppName(app);
+            _signIn = SignInAlerts.Make(_r, app ?? "", app == null ? "Claude Code" : name, LimitState.Expired, "");
+            _previewHead.Text = $"If {name}'s saved sign-in expires";
+            _toast.Children.Add(Txt(_signIn.Title, TextSize.Small, true));
+            _toast.Children.Add(Txt(_signIn.Text, TextSize.Small).With(t => t.TextWrapping = TextWrapping.Wrap));
+            _verdict.Text = $"Its button, {_signIn.Open}, opens the app's page with Sign in; the alert never runs the sign-in.";
             return;
         }
 
@@ -219,6 +230,7 @@ internal sealed partial class RuleDialog
         {
             AlertRuleCheck.InstructionsEvent => _instructions,
             AlertRuleCheck.SpendEvent => _spend,
+            AlertRuleCheck.SignInEvent => _signIn,
             _ => _check?.Alert
         };
         var a = made ?? new Alert(AlertKind.Rule, "", app ?? "", $"{name}: {(_r.Name.Length > 0 ? _r.Name : "alert")}",

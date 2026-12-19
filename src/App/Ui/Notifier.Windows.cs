@@ -113,7 +113,8 @@ internal static partial class Notifier
         {
             static string E(string s) => SecurityElement.Escape(s);
             var open = E(OpenLink(a));
-            var actions = a.Pause ? $"<action content=\"Pause alerts for 1 hour\" activationType=\"protocol\" arguments=\"{E(PauseLink)}\"/>" : "";
+            var actions = (a.Open is { } label ? $"<action content=\"{E(label)}\" activationType=\"protocol\" arguments=\"{open}\"/>" : "")
+                + (a.Pause ? $"<action content=\"Pause alerts for 1 hour\" activationType=\"protocol\" arguments=\"{E(PauseLink)}\"/>" : "");
             return $"<toast duration=\"long\" activationType=\"protocol\" launch=\"{open}\"><visual><binding template=\"ToastGeneric\"><text>{E(a.Title)}</text><text>{E(a.Text)}</text>{(a.Note is { } n ? $"<text>{E(n)}</text>" : "")}</binding></visual>"
                 + (a.Silent ? "<audio silent=\"true\"/>" : "")
                 + (actions.Length > 0 ? $"<actions>{actions}</actions>" : "") + "</toast>";

@@ -37,7 +37,8 @@ internal static partial class LimitsView
 
         Render();
         var refresh = IconBtn("arrow_sync", "Refresh now (at most once a minute)", () => x.Limits.Request(d, x.S.Projects, force: true));
-        var card = Section("top_speed", d.AccountOf == null ? "Plan & limits" : "Plan & limits · " + AccountName(d), host, AccountButtons(x, d, refresh));
+        var buttons = AccountButtons(x, d, refresh);
+        var card = Section("top_speed", d.AccountOf == null ? "Plan & limits" : "Plan & limits · " + AccountName(d), host, AlertMe(x, d) is { } alert ? Row(alert, buttons) : buttons);
         card.AttachedToVisualTree += (_, _) =>
         {
             MainWindow.LimitsChanged += Render;

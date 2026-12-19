@@ -13,4 +13,7 @@ public record Alert(AlertKind Kind, string Key, string AppId, string Title, stri
 {
     /// <summary>The page a click opens (<c>Project:&lt;path&gt;</c>); null: the app's usage page (the main page with no app).</summary>
     public string? Page { get; init; }
+
+    /// <summary>A button that opens the same page as a click ("Open Codex"); null: none.</summary>
+    public string? Open { get; init; }
 }

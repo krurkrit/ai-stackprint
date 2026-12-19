@@ -28,8 +28,10 @@ internal sealed partial class RuleDialog
     private readonly Button _save;
     private readonly List<Control> _onceRow = [];
     private readonly ContentControl _apps = new();
+    private readonly TextBlock _already = Txt("", TextSize.Caption, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
 
-    public RuleDialog(Ctx x, AlertRule? rule)
+    /// <param name="draft">A rule filled in elsewhere ("Alert me…" on a limits card) that is not saved yet: the dialog is Add rule.</param>
+    public RuleDialog(Ctx x, AlertRule? rule, bool draft = false)
     {
         _x = x;
         _r = rule == null ? NewRule() : AlertRuleCheck.Copy(rule);
@@ -47,6 +49,7 @@ internal sealed partial class RuleDialog
         }));
         ShowApps();
         Add(form, "For", Row(_apps, _previewPick));
+        Add(form, "", _already);
         Add(form, "", _body);
         Grid.SetColumn(_body, 0);
         Grid.SetColumnSpan(_body, 2);   // each line's "When", AND or OR stands in the label column
@@ -64,7 +67,7 @@ internal sealed partial class RuleDialog
 
         var content = new StackPanel { Spacing = Space.L, Children = { form, PreviewPanel(), _problem } };
         var scroll = new ScrollViewer { Content = content, MaxHeight = Math.Max(Heights.ViewerL, x.Owner.ClientSize.Height - Heights.Chart) };
-        Dialogs.Chrome(_w, null, rule == null ? "Add rule" : "Edit rule", scroll, Widths.DialogXXL, Btn("Cancel", () => _w.Close(null)).With(b => b.IsCancel = true), _save);
+        Dialogs.Chrome(_w, null, rule == null || draft ? "Add rule" : "Edit rule", scroll, Widths.DialogXXL, Btn("Cancel", () => _w.Close(null)).With(b => b.IsCancel = true), _save);
         ShowBody();
     }
 
@@ -75,7 +78,7 @@ internal sealed partial class RuleDialog
     internal AlertRule Rule => _r;
 
     /// <summary>Opens the dialog; the edited copy on Save, null on Cancel.</summary>
-    public static Task<AlertRule?> Show(Ctx x, AlertRule? rule) => new RuleDialog(x, rule)._w.ShowDialog<AlertRule?>(x.Owner);
+    public static Task<AlertRule?> Show(Ctx x, AlertRule? rule, bool draft = false) => new RuleDialog(x, rule, draft)._w.ShowDialog<AlertRule?>(x.Owner);
 
     private static AlertRule NewRule() => new() { Id = "", Name = "", App = AlertRules.AllApps, Once = "long", If = new AlertNode { All = [NewCondition()] } };
 
@@ -178,6 +181,18 @@ internal sealed partial class RuleDialog
         return AlertHoursPick.Pick([.. options.Select(o => o.Label)], options.FindIndex(o => o.Value == value), i => picked(options[i].Value));
     }
 
+    /// <summary>For one app, the rules already on for it (limit rules, not this one), so one the defaults already send is not added twice.</summary>
+    private void ShowAlready()
+    {
+        var on = _r.App == AlertRules.AllApps || _r.Event is AlertRuleCheck.SpendEvent or AlertRuleCheck.InstructionsEvent
+            ? []
+            : AlertRules.Applicable(_x.S.Settings.AlertRules, _r.App)
+                .Where(r => r.Id != _r.Id && r.Id != _r.Overrides && r.Event is not (AlertRuleCheck.SpendEvent or AlertRuleCheck.InstructionsEvent))
+                .Select(r => r.Name.Length > 0 ? r.Name : AlertRuleText.Sentence(r)).ToList();
+        _already.Text = on.Count == 0 ? "" : $"Already on for {_x.AppName(_r.App)}: {string.Join(", ", on)} (all rules in Settings › Alerts).";
+        _already.IsVisible = on.Count > 0;
+    }
+
     /// <summary>The sentence under the conditions, the preview, and Save only while the rule can be saved.</summary>
     private void Refresh()
     {
@@ -186,6 +201,7 @@ internal sealed partial class RuleDialog
         _problem.Text = problem ?? "";
         _problem.IsVisible = problem != null;
         _save.IsEnabled = problem == null;
+        ShowAlready();
         UpdatePreview();
     }
 }

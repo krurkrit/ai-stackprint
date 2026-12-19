@@ -13,14 +13,14 @@ using static AiStackprint.Ui.W;
 namespace AiStackprint.Ui;
 
 /// <summary>
-/// The events as conditions: the measure picker of a rule's only line also offers "resets" (a window's reset), "instruction files reach"
+/// The events as conditions: the measure picker of a rule's only line also offers "resets" (a window's reset), "needs sign-in" (live limits stop for a sign-in), "instruction files reach"
 /// (a share of an app's limit) and "spend reaches" (the estimated cost of a day or month). An event stands alone, so its line has no Add condition, Add group or ×; picking a measure again brings back the
 /// conditions it replaced.
 /// </summary>
 internal sealed partial class RuleDialog
 {
-    private static readonly string[] _eventLabels = ["resets", "instruction files reach", "spend reaches"];
-    private static readonly string[] _eventIds = [AlertRuleCheck.ResetsEvent, AlertRuleCheck.InstructionsEvent, AlertRuleCheck.SpendEvent];
+    private static readonly string[] _eventLabels = ["resets", "needs sign-in", "instruction files reach", "spend reaches"];
+    private static readonly string[] _eventIds = [AlertRuleCheck.ResetsEvent, AlertRuleCheck.SignInEvent, AlertRuleCheck.InstructionsEvent, AlertRuleCheck.SpendEvent];
     private static readonly string[] _periods = [SpendAlerts.Day, SpendAlerts.Month];
 
     private AlertNode? _kept;   // the conditions an event replaced, back when a measure is picked again
@@ -97,13 +97,18 @@ internal sealed partial class RuleDialog
         ShowApps();
     }
 
-    /// <summary>"When [Long window] [resets]", "When [instruction files reach] [− 80 +] % of an app's limit" or "When [spend reaches] $ [− 20 +] per [day]", and why it stands alone.</summary>
+    /// <summary>"When [Long window] [resets]", "When the app [needs sign-in]", "When [instruction files reach] [− 80 +] % of an app's limit" or "When [spend reaches] $ [− 20 +] per [day]", and why it stands alone.</summary>
     private Control EventBody()
     {
         var fields = new WrapPanel { ItemSpacing = Space.S, LineSpacing = Space.S };
         if (_r.Event == AlertRuleCheck.ResetsEvent)
         {
             fields.Children.Add(WindowPick(_r.Window, w => Value(() => _r.Window = w)));
+        }
+
+        if (_r.Event == AlertRuleCheck.SignInEvent)
+        {
+            fields.Children.Add(Txt("the app", TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center));
         }
 
         fields.Children.Add(MeasurePick(null, true));
@@ -116,7 +121,9 @@ internal sealed partial class RuleDialog
             fields.Children.Add(AmountPick());
         }
 
-        var note = Txt("An event stands alone: pick a measure instead to join conditions with AND / OR.", TextSize.Caption, false, Muted)
+        var note = Txt((_r.Event == AlertRuleCheck.SignInEvent
+                ? "When live limits stop because the saved sign-in expired or the provider refused it; not when no sign-in was ever found. Once per sign-in: again only after a good reading. "
+                : "") + "An event stands alone: pick a measure instead to join conditions with AND / OR.", TextSize.Caption, false, Muted)
             .With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
         return Joined(Txt("When", TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center), new StackPanel { Spacing = Space.S, Children = { fields, note } });
     }
@@ -179,12 +186,12 @@ internal sealed partial class RuleDialog
             i => Value(() => _r.Project = i == 0 ? null : names[i - 1]));
     }
 
-    /// <summary>The Once per row: hidden for instruction files (once per level, again when they shrink) and spend (once per its day or month).</summary>
+    /// <summary>The Once per row: hidden for instruction files (once per level, again when they shrink), spend (once per its day or month) and sign-in (once per sign-in).</summary>
     private void ShowOnce()
     {
         foreach (var c in _onceRow)
         {
-            c.IsVisible = _r.Event is not (AlertRuleCheck.InstructionsEvent or AlertRuleCheck.SpendEvent);
+            c.IsVisible = _r.Event is not (AlertRuleCheck.InstructionsEvent or AlertRuleCheck.SpendEvent or AlertRuleCheck.SignInEvent);
         }
     }
 

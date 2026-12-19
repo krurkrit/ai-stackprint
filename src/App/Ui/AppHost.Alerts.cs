@@ -39,6 +39,7 @@ internal sealed partial class AppHost
     private void CheckAlerts(string appId)
     {
         var st = Limits.Status(appId);
+        CheckSignIn(appId, st.State);
         if (st.State != LimitState.Ok || st.Data is not { Windows.Count: > 0 } data || S.Def(appId) is not { } d)
         {
             return;
@@ -50,6 +51,26 @@ internal sealed partial class AppHost
             return;   // what it found is not sent later
         }
 
+        if (changed)
+        {
+            StateStore.Save(S.State);
+        }
+
+        foreach (var a in due)
+        {
+            Notifier.Current.Show(a);
+        }
+    }
+
+    /// <summary>The "needs sign-in" rules (<see cref="SignInAlerts"/>): after each reading, good or not. A good one re-arms them even while alerts cannot show.</summary>
+    private void CheckSignIn(string appId, LimitState state)
+    {
+        if (S.Def(appId) is not { } d || (!AlertsOn && state != LimitState.Ok))
+        {
+            return;   // nothing is marked: it alerts at the next reading while alerts can show
+        }
+
+        var due = SignInAlerts.Check(S.Settings, appId, d.Name, state, S.State.AlertsSent, S.State.AlertsPausedUntil, DateTime.Now, DateTime.UtcNow, out var changed);
         if (changed)
         {
             StateStore.Save(S.State);

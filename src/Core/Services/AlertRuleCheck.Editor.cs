@@ -21,6 +21,23 @@ public static partial class AlertRuleCheck
     /// <summary>A deep copy: the editor changes it, and the rule in settings only on Save.</summary>
     public static AlertRule Copy(AlertRule r) => JsonSerializer.Deserialize<AlertRule>(JsonSerializer.Serialize(r))!;
 
+    /// <summary>
+    /// The rule "Alert me…" on an app's limits card starts from: for that app, its shortest window (of <paramref name="windows"/>, by known length; else the short
+    /// window) used above 80 %, once per that window. Not saved until the dialog's Save.
+    /// </summary>
+    public static AlertRule ForApp(string appId, IEnumerable<string> windows)
+    {
+        var shortest = windows.Select(w => (Name: w, Length: LimitPacing.Length(w))).Where(w => w.Length != null).OrderBy(w => w.Length).Select(w => w.Name).FirstOrDefault() ?? "short";
+        return new AlertRule
+        {
+            Id = "",
+            Name = "",
+            App = appId,
+            Once = shortest,
+            If = new AlertNode { All = [new AlertNode { Measure = "used", Window = shortest, Above = [80] }] }
+        };
+    }
+
     /// <summary>Why the rule cannot be saved as it is, in a sentence; null when it can.</summary>
     public static string? Problem(AlertRule r)
     {
@@ -33,7 +50,7 @@ public static partial class AlertRuleCheck
         {
             return r.Event switch
             {
-                ResetsEvent => null,
+                ResetsEvent or SignInEvent => null,
                 InstructionsEvent => r.Percent is null or (>= 1 and <= 100) ? null : "The share of the limit is 1% to 100%.",
                 SpendEvent => r.Amount is >= 1 and <= MaxAmount ? null : "The amount is $1 to $1,000,000.",
                 _ => "This event is not known."

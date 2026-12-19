@@ -1,6 +1,6 @@
 # Plan: alert rules the user can change
 
-Written 2026-12-05. Mockup: `docs/mockups/alert-rules.png` (from `alert-rules.html`). Agreed; phases 1–3 built 2026-12-05, phase 4 ("Alert me…" on the limits card, the sign-in event) agreed 2026-12-19 (mockup `docs/mockups/alert-me.png`, `decisions.md` › Tray, widget and alerts), next. The agreed rules are meant to move to `decisions.md` › Tray, widget and alerts, and this file is deleted after the last phase is merged.
+Written 2026-12-05. Mockup: `docs/mockups/alert-rules.png` (from `alert-rules.html`). Agreed; phases 1–3 built 2026-12-05, phase 4 ("Alert me…" on the limits card, the sign-in event) built 2026-12-19 (mockup `docs/mockups/alert-me.png`, `decisions.md` › Tray, widget and alerts); phase 5 waits for rules per account. The agreed rules are meant to move to `decisions.md` › Tray, widget and alerts, and this file is deleted after the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 
@@ -172,7 +172,7 @@ Four rules, all on, all apps. The sign-in rule is not a default (it can still be
 1. **Done 2026-12-05. Rules in Core.** `AlertRule`, `AlertNode` (groups and conditions), `IAlertMeasure` (`used`, `overPace`, `fullBeforeReset`, `forecastAtReset`, `elapsed`, `untilReset`, `fullAtShortPace`), the reset event, active hours (global and per rule), `AlertRules.Check`, `alertRules` in `default/settings.json`, migration, `AppHost.Alerts` switched over. The Alerts card shows the default rules with their switches and the active hours. The defaults change as in Default rules (1: the long-window guard; 2: 6 h; 3: the two branches; no sign-in rule).
 2. **Done 2026-12-05. `for` minutes, `fullIn`** (the rate over the last 30 min of readings, in `AlertMeasures`, no `LimitRate` class), `once: again`. Note and sound already reach the Windows toast.
 3. **Done 2026-12-05. Settings › Alerts page and the rule dialog**, with the preview and Send a test; Add, Edit, Delete, Restore; name, note and sound in the toast XML (`Notifier.Windows.Xml`) and `AlertPopup`.
-4. **Alert me…** on the Plan & limits card; `signIn` event.
+4. **Done 2026-12-19. Alert me…** on the Plan & limits card (`LimitsView.AlertMe`, `AlertRuleCheck.ForApp`); `signIn` event (`SignInAlerts`).
 5. **Per account**, once `plan-accounts.md` phase 6 lands; Copilot's monthly window as a known length.
 
 ## To decide

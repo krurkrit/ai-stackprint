@@ -19,6 +19,11 @@ public static class AlertRuleText
             return $"When the {Window(r.Window).ToLowerInvariant()} resets";
         }
 
+        if (r.Event == AlertRuleCheck.SignInEvent)
+        {
+            return r.App == AlertRules.AllApps ? "When an app needs sign-in again" : "When it needs sign-in again";
+        }
+
         if (r.Event == AlertRuleCheck.InstructionsEvent)
         {
             return $"When a project's instruction files reach {r.Percent ?? AlertRuleCheck.DefaultPercent}% of an app's limit";
