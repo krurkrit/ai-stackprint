@@ -18,28 +18,33 @@ const colv = t => dark(t)
   : { okT: "#025915", okM: "#019D2A", warnT: "#654702", warnM: "#B17E00", errT: "#9D010E", errM: "#D13438", danger: "#96000D", hi: "rgba(255,193,7,.25)", ring: "#FD7E14", chg: "rgba(20,80,160,.20)", add: "rgba(1,157,42,.25)", rem: "rgba(255,193,7,.40)", kw: "#0000FF", str: "#A31515", red: "#CD3131", grn: "#00BC00" };
 const bx = (t, inner, extra = "") => `<div style="border:1px solid ${t.line};border-radius:8px;padding:6px 10px;font-size:13px;${extra}">${inner}</div>`;
 
-// ---- General tab: every font row has a live sample at its real size ----
+// ---- General tab: every font is a role named for what it is for, with its definition, the same controls as Body and Headings, and a live sample ----
+P.link = '<path d="M9 15l6-6M10 6l1-1a4 4 0 0 1 6 6l-1 1M14 18l-1 1a4 4 0 0 1-6-6l1-1"/>';
+P.pen = '<path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 7l3 3"/>';
+P.arrow = '<path d="M5 5v8h12M13 9l4 4-4 4"/>';
+P.pm = '<path d="M12 4v8M8 8h8M8 18h8"/>';
 const fonts = t => {
-  const sample = (px, wt, txt, fam) => `<span style="font-size:${px}px;font-weight:${wt};font-family:${fam || "inherit"};line-height:1.15;white-space:nowrap">${txt}</span>`;
-  const role = (name, sub, fam, size, wt, sampleHtml, how) => `${lab(t, name, sub)}<div style="display:flex;gap:8px;align-items:center">${dd(t, fam, 130)}${num(t, size)}${dd(t, wt, 100)}</div><div>${sampleHtml}</div>`;
-  const step = (name, sub, mode, val, px, wt, txt, set) => `${lab(t, name, sub, true)}<div style="display:flex;gap:8px;align-items:center">${dd(t, mode, 130)}${num(t, val, set)}<span class="sm" style="color:${t.muted};width:46px">${set ? "set" : px + " px"}</span>${set ? rst(t) : ""}</div><div>${sample(px, wt, txt)}</div>`;
-  const head = `<div></div><div class="sm" style="color:${t.muted}">Family · size · weight</div><div class="sm" style="color:${t.muted}">Preview</div>`;
-  const grid = `<div style="display:grid;grid-template-columns:190px 420px 1fr;gap:12px 18px;align-items:center">${head}
-    ${role("Body", "most text", "Inter", "14", "Regular", sample(14, 400, "Skills that apply in this project"))}
-    ${role("Emphasis", "labels, names", "Body", "Body", "Medium", sample(14, 600, "release-notes · user level"), "Link")}
-    ${role("Heading", "section titles", "Body", "Body", "Semibold", sample(14, 700, "Skills in this project"), "Link")}
-    ${role("Menu", "side menu", "Body", "Body", "Medium", sample(14, 600, "Dashboard · Apps · Skills"), "Link")}
-    ${role("Log", "code and logs", "JetBrains Mono", "14", "Regular", sample(14, 400, "08:41:07  tool_use  Edit  src/App.cs", "'JetBrains Mono',Consolas,monospace"))}
-    ${grp(t, "Text sizes", "each one links to Body by default, so nothing moves until you change it")}
-    ${step("Tiny", "axis ticks, badges", "Link to Body", "−4", 10, 400, "30 days · 0 · 500 · 1,000")}
-    ${step("Small", "hints, table cells, legends", "Link to Body", "−2", 12, 400, "Last scanned 08:41 · 3 findings")}
-    ${step("Subtitle", "card titles", "Link to Body", "+2", 16, 600, "Skills in this project")}
-    ${step("Title", "section titles", "Link to Body", "+6", 20, 600, "Plan and limits")}
-    ${step("Page title", "top of each page", "Set", "28", 28, 600, "Appearance", true)}
-    ${step("Big numbers", "on cards and charts", "Link to Body", "+18", 32, 600, "1.2M")}
+  const mode = (icon, on) => `<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:5px;color:${on ? t.acc : t.muted}">${ic(icon, 15)}</span>`;
+  const field = (icon, body, w, dim) => `<span style="display:inline-flex;align-items:center;gap:2px;${dim ? "opacity:.55" : ""}">${mode(icon, false)}<span class="input" style="border-color:${t.line};background:${t.card};padding:4px 10px;font-size:13px;min-width:${w}px;justify-content:space-between"><span>${body}</span></span></span>`;
+  const parent = (p, linked) => `<span style="display:inline-flex;align-items:center;gap:2px">${mode("link", linked)}<span class="input" style="border-color:${t.line};background:${t.card};padding:4px 10px;font-size:13px;min-width:96px;justify-content:space-between"><span>${p}</span>${ic("down", 12, t.muted)}</span></span>`;
+  const role = (name, def, isNew, par, fam, size, wt, sample) => `<div><div>${name}${isNew ? newTag(t) : ""}</div><div class="sm" style="color:${t.muted};max-width:170px">${def}</div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${parent(par, par !== "None")}${fam}${size}${wt}</div><div>${sample}</div>`;
+  const txt = (px, wt, s2, f) => `<span style="font-size:${px}px;font-weight:${wt};white-space:nowrap;${f ? "font-family:" + f : ""}">${s2}</span>`;
+  const own = (icon, v, w) => field(icon, v, w, false), link = (v, w) => field("arrow", v, w, true);
+  const grid = `<div style="display:grid;grid-template-columns:190px 1fr auto;gap:14px 18px;align-items:center">
+    <div></div><div class="sm" style="color:${t.muted}">Parent · family · size · weight (↳ follows the parent, ± adjusts it, the pen sets its own)</div><div class="sm" style="color:${t.muted}">Preview</div>
+    ${role("Body", "Text everywhere", false, "None", own("pen", "Inter", 96), own("pen", "14", 46), own("pen", "Normal (400)", 104), txt(14, 400, "Skills that apply in this project"))}
+    ${role("Emphasis", "Names and labels in rows and tables", false, "Body", link("Inter", 96), link("14", 46), own("pm", "+200", 70), txt(14, 600, "release-notes · user level"))}
+    ${role("Headings", "Card titles; section titles are a step larger", false, "Emphasis", link("Inter", 96), own("pm", "+2", 46), own("pm", "+100", 70), txt(16, 700, "Skills in this project"))}
+    ${role("Page title", "The title at the top of each page", true, "Headings", link("Inter", 96), own("pm", "+8", 46), link("700", 70), txt(24, 700, "Appearance"))}
+    ${role("Numbers", "Big figures on cards and charts", true, "Headings", link("Inter", 96), own("pm", "+16", 46), link("700", 70), txt(32, 700, "1.2M"))}
+    ${role("Notes", "Hints, captions, table cells and legends", true, "Body", link("Inter", 96), own("pm", "−2", 46), link("400", 70), txt(12, 400, "Last scanned 08:41 · 3 findings"))}
+    ${role("Fine print", "Axis ticks and badges", true, "Body", link("Inter", 96), own("pm", "−4", 46), link("400", 70), txt(10, 400, "30 days · 0 · 500 · 1,000"))}
+    ${role("Side menu", "Side menu items", false, "Body", link("Inter", 96), link("14", 46), own("pm", "+100", 70), txt(14, 600, "Dashboard · Apps · Skills"))}
+    ${role("Code & logs", "Logs and the config editor", false, "None", own("pen", "JetBrains Mono", 120), own("pen", "14", 46), own("pen", "Normal (400)", 104), txt(14, 400, "08:41:07  tool_use  Edit  src/App.cs", "'JetBrains Mono',Consolas,monospace"))}
   </div>`;
   return crumb(t, "Appearance") + tabs(t, "General") +
-    card(t, "document", "Fonts", btn(t, "Reset fonts", false, "reset"), grid + `<div class="sm" style="color:${t.muted};margin-top:12px">Link keeps the ratio to Body; Set fixes the size in px. Line height follows the size. Each sample is drawn with the values in its own row.</div>`);
+    card(t, "document", "Fonts", btn(t, "Reset fonts", false, "reset"), grid + `<div class="sm" style="color:${t.muted};margin-top:12px">Every role works like Body and Headings: it follows its parent until you change it. The new roles follow today's sizes (Page title 24, Numbers 32, Notes 12, Fine print 10 at a 14 px Body), so nothing moves until you change one. Each sample is drawn with the values in its own row.</div>`);
 };
 
 // ---- Colors tab: every row has a live sample, rows grouped by what they are for ----
@@ -81,6 +86,6 @@ const colors = t => {
     card(t, "sparkle", "Colors", btn(t, "Reset colors", false, "reset"), grid + `<div class="sm" style="color:${t.muted};margin-top:12px">Type #RRGGBB or click the swatch. Empty or ↺ keeps the app's default. A text color under 7.1:1 on the card shows a hint, never a block. Each preview is drawn with the values for the theme shown.</div>`);
 };
 
-page(t => cap(t, `${t.name} · Settings › Appearance › General: each font row shows its own preview, and Text sizes are new`) + fonts(t) +
+page(t => cap(t, `${t.name} · Settings › Appearance › General: every font is a role named for what it is for, with its definition and a preview; four roles are new`) + fonts(t) +
   cap(t, `${t.name} · Settings › Appearance › Colors: rows grouped by what they are for; Status, Highlights and Code and terminal are new`) + colors(t), 1100);
 </script></body></html>
