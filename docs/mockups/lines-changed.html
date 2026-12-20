@@ -1,0 +1,96 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Lines changed: lines added and removed by the agent, per project and per session</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. docs/plan-charts.md item 6 (Lines changed). Not decided.
+// Read from the session logs already read for Usage (no network, nothing sent), counted when a log is read and kept with the token counts.
+// Claude Code: each successful Edit / MultiEdit / Write result (toolUseResult): "+" and "-" lines of its structuredPatch; a new file (type "create") counts
+// every line of its content as added. A rejected or failed edit leaves a text result instead, so it is not counted.
+// Codex: each completed FileChange item: "add" counts the new file's lines, "delete" the removed file's lines, "update" the +/- lines of its unified_diff.
+// Verified on real logs of both apps (field names only). Other apps: only where their logs show edits.
+
+P.code = '<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>';
+P.folder = '<path d="M3 6h6l2 2h10v11H3z"/>';
+const muted = (t, s, size = 12) => `<span style="font-size:${size}px;color:${t.muted}">${s}</span>`;
+const plus = (t, n) => `<span style="color:${t.okT};font-variant-numeric:tabular-nums">+${n.toLocaleString("en")}</span>`;
+const minus = (t, n) => `<span style="color:${t.errT};font-variant-numeric:tabular-nums">−${n.toLocaleString("en")}</span>`;
+const sq = c => `<i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${c};margin-right:6px"></i>`;
+
+// 30 days of added / removed lines
+const days = [0,120,340,80,0,0,510,260,190,40,0,0,880,420,300,150,90,0,0,610,240,330,120,60,0,0,720,380,210,140];
+function chart(t) {
+  const max = 1100, h = 150, bw = 18, gap = 7;
+  const bars = days.map((a, i) => {
+    const r = Math.round(a * (0.25 + ((i * 7) % 5) / 20));
+    const ha = a / max * h, hr = r / max * h, x = i * (bw + gap);
+    return `<rect x="${x}" y="${h - ha - hr}" width="${bw}" height="${hr}" rx="2" fill="${t.errT}" opacity=".75"/><rect x="${x}" y="${h - ha}" width="${bw}" height="${ha}" rx="2" fill="${t.okI}"/>`;
+  }).join("");
+  return `<svg width="${days.length * (bw + gap)}" height="${h + 18}" style="display:block">${bars}
+    <text x="0" y="${h + 14}" font-size="11" fill="${t.muted}">Nov 21</text><text x="${(days.length - 4) * (bw + gap)}" y="${h + 14}" font-size="11" fill="${t.muted}">Dec 20</text></svg>`;
+}
+
+function tiles(t) {
+  const tile = (label, value) => `<div style="display:grid;gap:2px;padding:10px 14px;border:1px solid ${t.line};border-radius:8px;min-width:110px">${muted(t, label)}<span style="font-size:20px;font-weight:600">${value}</span></div>`;
+  return `<div style="display:flex;gap:10px;flex-wrap:wrap">${tile("Added", plus(t, 6120))}${tile("Removed", minus(t, 1780))}${tile("Files touched", "98")}${tile("Cost per 100 lines", "$1.18")}</div>`;
+}
+
+function projects(t) {
+  const rows = [["shop-api", 3410, 980, 52, "$31.20", "$0.71"], ["notes", 2120, 640, 41, "$22.80", "$0.83"], ["ai-stackprint", 1650, 520, 39, "$29.40", "$1.36"], ["demo", 500, 74, 11, "$4.10", "$0.71"]];
+  const head = `<tr>${["Project", "Added", "Removed", "Files", "Cost", "Per 100 lines"].map((h, i) => `<th style="color:${t.muted};text-align:${i ? "right" : "left"}">${h}</th>`).join("")}</tr>`;
+  return `<table>${head}${rows.map(([p, a, r, f, c, per]) => `<tr><td style="border-color:${t.line}"><span style="display:inline-flex;gap:6px;align-items:center">${ic("folder", 14, t.muted)}${p}</span></td>
+    <td style="border-color:${t.line};text-align:right">${plus(t, a)}</td><td style="border-color:${t.line};text-align:right">${minus(t, r)}</td>
+    <td style="border-color:${t.line};text-align:right">${f}</td><td style="border-color:${t.line};text-align:right">${c}</td><td style="border-color:${t.line};text-align:right">${per}</td></tr>`).join("")}</table>`;
+}
+
+function sessions(t) {
+  const rows = [["Dec 20 14:02", "shop-api", "Claude Code", 612, 140, 9, "1.8M", "$6.10"], ["Dec 20 09:40", "ai-stackprint", "Claude Code", 488, 201, 12, "2.4M", "$8.30"],
+    ["Dec 19 16:15", "notes", "Codex CLI", 305, 44, 6, "0.9M", "$2.20"], ["Dec 19 11:03", "shop-api", "Claude Code", 0, 0, 0, "0.3M", "$0.90"]];
+  const head = `<tr>${["Session", "Project", "App", "Added ▾", "Removed", "Files", "Tokens", "Cost"].map((h, i) => `<th style="color:${t.muted};text-align:${i > 2 ? "right" : "left"}">${h}</th>`).join("")}</tr>`;
+  return `<table>${head}${rows.map(([s, p, a, ad, r, f, tok, c]) => `<tr><td style="border-color:${t.line};color:${t.link}">${s}</td><td style="border-color:${t.line}">${p}</td><td style="border-color:${t.line}">${a}</td>
+    <td style="border-color:${t.line};text-align:right">${ad ? plus(t, ad) : muted(t, "—")}</td><td style="border-color:${t.line};text-align:right">${r ? minus(t, r) : muted(t, "—")}</td>
+    <td style="border-color:${t.line};text-align:right">${f || "—"}</td><td style="border-color:${t.line};text-align:right">${tok}</td><td style="border-color:${t.line};text-align:right">${c}</td></tr>`).join("")}</table>`;
+}
+
+// files by extension: Code (.cs .ts .py .go .rs .java …), Docs (.md .txt .rst), Config and data (.json .yaml .toml .csv .xml), Other (unknown or none)
+function kinds(t) {
+  const k = (name, a, r, on) => `<div style="display:grid;gap:2px;padding:8px 12px;border-radius:8px;border:1px solid ${on ? t.acc : t.line};min-width:150px">
+    <span style="font-size:12px;${on ? "font-weight:600" : `color:${t.muted}`}">${name}</span><span style="font-size:13px">${plus(t, a)} ${minus(t, r)}</span></div>`;
+  return `<div style="display:flex;gap:8px;flex-wrap:wrap">${k("Code", 6120, 1780, true)}${k("Docs", 1210, 310)}${k("Config and data", 350, 124)}${k("Other", 0, 0)}</div>`;
+}
+
+function kindMenu(t) {
+  const m = menu(t, [[true, "Code", "98 files"], [false, "Docs", "31 files"], [false, "Config and data", "14 files"], [false, "Other", "0"]]);
+  return `<span style="position:relative">${drop(t, "Kind", "Code", true)}${m}</span>`;
+}
+
+function usageCard(t) {
+  const legend = `<div style="display:flex;gap:16px;align-items:center;font-size:12px">${sq(t.okI)}Added${sq(t.errT)}Removed<span style="margin-left:auto;display:flex;gap:8px;align-items:center">${kindMenu(t)}<span style="display:flex">${["90 days", "30 days", "7 days"].map(s => chip(t, s, s === "30 days")).join("")}</span></span></div>`;
+  return card(t, "code", "Lines changed", "", `<div style="display:grid;gap:14px">${legend}${kinds(t)}${tiles(t)}${chart(t)}
+    ${muted(t, "Lines the agent added and removed in code files, from its successful edits in the session logs. Rejected or failed edits are not counted; your own edits are not seen.")}
+    <div style="font-size:12px;color:${t.warnT};display:flex;gap:6px;align-items:center">${ic("info", 13, t.warnI)}Edits made with shell commands (sed, a script, cat &gt; file) are not counted: the log has the command, not the change.</div>
+    <div style="font-size:13px;font-weight:600">By project</div>${projects(t)}
+    <div style="font-size:13px;font-weight:600">By session</div>${sessions(t)}</div>`);
+}
+
+function side(t) {
+  const proj = card(t, "code", "Lines changed · 30 days", "", `<div style="display:grid;gap:10px">
+    <div style="display:flex;gap:18px;font-size:14px">${plus(t, 3410)}${minus(t, 980)}<span>52 files</span><span>${muted(t, "$0.71 per 100 lines", 13)}</span></div>
+    <svg width="380" height="60">${days.map((a, i) => `<rect x="${i * 12.6}" y="${60 - a / 1100 * 60}" width="9" height="${a / 1100 * 60}" rx="1.5" fill="${t.okI}"/>`).join("")}</svg>
+    ${muted(t, "Top files: src/orders.ts +412 −88 · src/api/cart.ts +260 −31 · tests/orders.test.ts +198")}</div>`);
+  const log = `<div class="card" style="background:${t.card};border-color:${t.line};padding:12px 14px;display:grid;gap:6px">
+    <div style="font-weight:600">Session Dec 20 14:02 · shop-api</div>
+    <div style="display:flex;gap:14px;font-size:12px;color:${t.muted}"><span>Claude Code</span><span>1.8M tokens</span><span>$6.10</span>${plus(t, 612)}${minus(t, 140)}<span>9 files</span></div></div>`;
+  return `<div style="font-size:13px;font-weight:600">On a project's page</div>${proj}
+    <div style="font-size:13px;font-weight:600;margin-top:8px">In the log viewer: a session's header</div>${log}`;
+}
+
+page(t => `
+  <div style="font-size:20px;font-weight:600">Lines changed</div>
+  <div style="display:grid;grid-template-columns:1fr 440px;gap:24px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:12px"><div style="font-size:13px;font-weight:600">On the Usage page, below By day</div>${usageCard(t)}</div>
+    <div style="display:flex;flex-direction:column;gap:12px">${side(t)}
+      ${cap(t, "Claude Code: the + and − lines of each successful Edit, MultiEdit or Write result (structuredPatch); a new file counts all its lines.")}
+      ${cap(t, "Codex: each completed file change: a new file's lines, a deleted file's lines, or the + and − lines of an update's diff.")}
+      ${cap(t, "Kind comes from the file extension: Code (.cs, .ts, .py, .go, …), Docs (.md, .txt), Config and data (.json, .yaml, .toml, .csv), Other. Code is shown at first; the menu adds the others. Text the agent writes in its replies, code blocks included, is never counted.")}
+      ${cap(t, "Counted when a log is read and kept with the token counts, so it costs no extra read. Nothing is sent.")}</div>
+  </div>
+`, 1500);
+</script></body></html>
