@@ -25,11 +25,12 @@ internal static class ThemeColumns
     public static void Backdrops(Grid g)
     {
         var last = Math.Max(g.RowDefinitions.Count - 1, 0);
-        foreach (var cell in g.Children.Where(c => Grid.GetRow(c) == 0 || Grid.GetRow(c) + Grid.GetRowSpan(c) > last || Grid.GetColumn(c) >= 1))
+        static bool InCard(Control c) => Grid.GetColumn(c) is 1 or 2;   // a column past them (the preview) sits beside the cards
+        foreach (var cell in g.Children.Where(c => Grid.GetRow(c) == 0 || Grid.GetRow(c) + Grid.GetRowSpan(c) > last || InCard(c)))
         {
             var first = Grid.GetRow(cell) == 0;
             var end = Grid.GetRow(cell) + Grid.GetRowSpan(cell) > last;
-            var side = Grid.GetColumn(cell) >= 1 ? Space.XXL : 0;   // a label beside the cards keeps its place; only top and bottom match its row's cells
+            var side = InCard(cell) ? Space.XXL : 0;   // a label beside the cards keeps its place; only top and bottom match its row's cells
             cell.Margin = new Thickness(side, first ? Space.XXL : 0, side, end ? Space.XXL : 0);
         }
 

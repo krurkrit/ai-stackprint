@@ -150,7 +150,7 @@ internal static partial class ColorSettings
             Spacing = Space.XS,
             Children = { withOpacity ? Row(box, opacity, reset) : Row(box, reset) }
         };
-        if (Note(current, dark, which) is { } note)
+        if ((which < Status || value != null) && Note(current, dark, which) is { } note)   // a status or highlight color is warned about only once it is set: the app's own are not the user's to fix
         {
             sp.Children.Add(Txt(note, TextSize.Tiny, false, Muted));
         }

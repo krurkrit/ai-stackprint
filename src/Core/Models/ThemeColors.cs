@@ -23,6 +23,32 @@ public class ThemeColors
     public string? Accent { get; set; }
     public string? Hover { get; set; }
     public string? Selection { get; set; }
+    /// <summary>Status text (7.1:1 on the card): "Installed", warnings, errors.</summary>
+    public string? SuccessText { get; set; }
+    public string? WarningText { get; set; }
+    public string? ErrorText { get; set; }
+    /// <summary>Status marks (icons, dots, bars; 3:1 on the card).</summary>
+    public string? SuccessMark { get; set; }
+    public string? WarningMark { get; set; }
+    public string? ErrorMark { get; set; }
+    /// <summary>The fill of Remove, Delete and Clear buttons; hover and pressed are made from it.</summary>
+    public string? Danger { get; set; }
+    /// <summary>New log lines, steps and search results while they fade: the fill, and the ring around it.</summary>
+    public string? NewLine { get; set; }
+    public string? NewLineRing { get; set; }
+    /// <summary>Changed, added and removed lines in a diff.</summary>
+    public string? Changed { get; set; }
+    public string? Added { get; set; }
+    public string? Removed { get; set; }
     /// <summary>The chart palette, slot 1 first, as #RRGGBB; null or empty: the built-in eight. Past these, <see cref="Settings.ChartColors"/> decides.</summary>
     public List<string>? Chart { get; set; }
+
+    /// <summary>Back to the app's colors, every one but the chart palette (which has its own reset).</summary>
+    public void ClearColors()
+    {
+        (Card, Main, Side, Top, Text, Muted, Border, Link) = (null, null, null, null, null, null, null, null);
+        (Accent, Hover, Selection) = (null, null, null);
+        (SuccessText, WarningText, ErrorText, SuccessMark, WarningMark, ErrorMark, Danger) = (null, null, null, null, null, null, null);
+        (NewLine, NewLineRing, Changed, Added, Removed) = (null, null, null, null, null);
+    }
 }

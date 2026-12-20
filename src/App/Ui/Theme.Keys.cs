@@ -21,6 +21,7 @@ internal static partial class Theme
         var hover = ParseHex(o.Hover) ?? A(fg, p.HoverAlpha);
         var selection = ParseHex(o.Selection) ?? A(C(p.Selection), p.SelectionAlpha);
         fluent.Accent = primary;
+        var danger = ParseHex(o.Danger) ?? C(DangerFill);
         var d = new ResourceDictionary
         {
             [W.Background] = B(bg),
@@ -40,26 +41,26 @@ internal static partial class Theme
             [W.SelectionKey] = B(selection),
             ["TextControlSelectionHighlightColor"] = B(selection),
             // Status: text at 7.1:1 (ErrorKey, WarningKey, SuccessKey, SuccessText for "Installed"), marks for icons, bars and dots at 3:1
-            [W.ErrorKey] = B(C(p.States.DangerText)),
-            [W.WarningKey] = B(C(p.States.WarningText)),
-            [W.SuccessKey] = B(C(p.States.SuccessText)),
-            [W.SuccessText] = B(C(p.States.SuccessText)),
-            [W.ErrorMark] = B(C(p.States.DangerMark)),
-            [W.WarningMark] = B(C(p.States.WarningMark)),
-            [W.SuccessMark] = B(C(p.States.SuccessMark)),
-            [W.ErrorFill] = B(C(DangerFill)),
-            [W.OnError] = B(Colors.White),
-            [W.ErrorHover] = B(Shade(C(DangerFill), Colors.White, .15)),
-            [W.ErrorPressed] = B(Shade(C(DangerFill), Colors.White, .28)),
+            [W.ErrorKey] = B(ParseHex(o.ErrorText) ?? C(p.States.DangerText)),
+            [W.WarningKey] = B(ParseHex(o.WarningText) ?? C(p.States.WarningText)),
+            [W.SuccessKey] = B(ParseHex(o.SuccessText) ?? C(p.States.SuccessText)),
+            [W.SuccessText] = B(ParseHex(o.SuccessText) ?? C(p.States.SuccessText)),
+            [W.ErrorMark] = B(ParseHex(o.ErrorMark) ?? C(p.States.DangerMark)),
+            [W.WarningMark] = B(ParseHex(o.WarningMark) ?? C(p.States.WarningMark)),
+            [W.SuccessMark] = B(ParseHex(o.SuccessMark) ?? C(p.States.SuccessMark)),
+            [W.ErrorFill] = B(danger),
+            [W.OnError] = B(W.BestText(danger, Colors.White, C(AccentTextDark))),
+            [W.ErrorHover] = B(Shade(danger, W.BestText(danger, Colors.White, C(AccentTextDark)), .15)),
+            [W.ErrorPressed] = B(Shade(danger, W.BestText(danger, Colors.White, C(AccentTextDark)), .28)),
             ["ButtonBackgroundPointerOver"] = B(hover),
             // New log lines/steps, fading out: amber fill behind the text and a solid ring (light: orange, dark: yellow)
-            [W.HighlightKey] = B(A(C(Warning), p.HighlightAlpha)),
-            [W.HighlightRingKey] = B(C(dark ? Warning : OrangeAccent)),
+            [W.HighlightKey] = B(ParseHex(o.NewLine) ?? A(C(Warning), p.HighlightAlpha)),
+            [W.HighlightRingKey] = B(ParseHex(o.NewLineRing) ?? C(dark ? Warning : OrangeAccent)),
             [W.ErrorTint] = B(A(C(DangerFill), ErrorTintAlpha(dark))),   // text past a limit, in a code view
             // Side-by-side diff: changed lines in the accent color, added in the success color, removed in the text color, each as a tint of the theme
-            [W.DiffChanged] = B(A(primary, dark ? .3 : .2)),
-            [W.DiffAdded] = B(A(C(p.States.SuccessMark), dark ? .3 : .25)),
-            [W.DiffRemoved] = B(A(C(Warning), dark ? .3 : .4)),
+            [W.DiffChanged] = B(ParseHex(o.Changed) ?? A(primary, dark ? .3 : .2)),
+            [W.DiffAdded] = B(ParseHex(o.Added) ?? A(C(p.States.SuccessMark), dark ? .3 : .25)),
+            [W.DiffRemoved] = B(ParseHex(o.Removed) ?? A(C(Warning), dark ? .3 : .4)),
             [W.ScrimKey] = B(A(Colors.Black, dark ? .5 : .35)),   // behind the search overlay
         };
         // FluentAvalonia builds its accent fills from these seven colors (it would otherwise use its own purple)

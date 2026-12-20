@@ -73,4 +73,70 @@ public sealed class ColorSettingsTests
         Assert.Equal(40m, opacity.TextConverter.Convert("40%", typeof(decimal?), null, System.Globalization.CultureInfo.InvariantCulture));
         Assert.Equal(40m, opacity.TextConverter.Convert(" 40 ", typeof(decimal?), null, System.Globalization.CultureInfo.InvariantCulture));
     }
+
+    [AvaloniaFact]
+    public void The_status_and_highlight_rows_are_listed_with_a_preview_each()
+    {
+        var window = Ui.Show(ColorSettings.Build(SettingsStore.Defaults(), change => change()));
+        var texts = Ui.Texts(window);
+
+        foreach (var name in new[] { "Surfaces", "Status", "Highlights", "Success text", "Error mark", "Danger button", "New log lines", "Added lines", "Preview" })
+        {
+            Assert.Contains(name, texts);
+        }
+
+        Assert.Contains("Installed", texts);   // the sample of a status color
+        Assert.Contains("Remove", texts);   // the sample of the danger button
+        Assert.Contains("+ allow: Read", texts);   // the sample of an added line
+    }
+
+    [AvaloniaFact]
+    public void A_status_color_set_here_reaches_the_theme_and_reset_colors_puts_it_back()
+    {
+        var st = SettingsStore.Defaults();
+        st.Light.ErrorText = "#112233";
+        st.Light.Danger = "#445566";
+        st.Light.NewLine = "#80FFAA00";
+        st.Light.Added = "#2200FF00";
+        Theme.Appearance(Application.Current!, st);
+        try
+        {
+            static Avalonia.Media.Color Of(string key)
+            {
+                Assert.True(Application.Current!.TryGetResource(key, Avalonia.Styling.ThemeVariant.Light, out var v));
+                return ((Avalonia.Media.ISolidColorBrush)v!).Color;
+            }
+
+            Assert.Equal(Avalonia.Media.Color.Parse("#112233"), Of(W.ErrorKey));
+            Assert.Equal(Avalonia.Media.Color.Parse("#445566"), Of(W.ErrorFill));
+            Assert.Equal(Avalonia.Media.Color.Parse("#80FFAA00"), Of(W.HighlightKey));
+            Assert.Equal(Avalonia.Media.Color.Parse("#2200FF00"), Of(W.DiffAdded));
+            Assert.NotEqual(Of(W.ErrorFill), Of(W.ErrorHover));   // hover and pressed are made from the danger fill
+
+            st.Light.ClearColors();
+            Theme.Appearance(Application.Current!, st);
+            Assert.Equal(Theme.Statuses(false).ErrorText, Of(W.ErrorKey));
+            Assert.Equal(Theme.Statuses(false).Danger, Of(W.ErrorFill));
+        }
+        finally
+        {
+            Theme.Appearance(Application.Current!, SettingsStore.Defaults());
+        }
+    }
+
+    [AvaloniaFact]
+    public void A_status_text_below_7_1_to_1_shows_a_hint_and_a_mark_needs_only_3_to_1()
+    {
+        var st = SettingsStore.Defaults();
+        Assert.DoesNotContain(Ui.Texts(Ui.Show(ColorSettings.Build(st, change => change()))), t => t.StartsWith("Contrast ", StringComparison.Ordinal));   // the defaults need no hint
+        st.Light.ErrorText = "#B0B0B0";   // pale gray on white: far under 7.1:1
+        st.Light.ErrorMark = "#B0B0B0";   // and under 3:1 too
+        st.Light.WarningMark = "#767676";   // 4.5:1: enough for a mark, not for text
+        var window = Ui.Show(ColorSettings.Build(st, change => change()));
+        var texts = Ui.Texts(window);
+
+        Assert.Contains(texts, t => t.StartsWith("Contrast ", StringComparison.Ordinal) && t.EndsWith("below the 7.1:1 minimum", StringComparison.Ordinal));
+        Assert.Contains(texts, t => t.StartsWith("Contrast ", StringComparison.Ordinal) && t.EndsWith("below the 3:1 minimum", StringComparison.Ordinal));
+        Assert.True(texts.Count(t => t.StartsWith("Contrast ", StringComparison.Ordinal)) == 2, string.Join(" | ", texts.Where(t => t.StartsWith("Contrast ", StringComparison.Ordinal))));   // the warning mark at 4.5:1 shows none
+    }
 }

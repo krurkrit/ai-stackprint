@@ -155,11 +155,8 @@ internal static class AppearanceSection
         }), false, "arrow_reset");
         var resetColors = Btn("Reset colors", () => Change(() =>
         {
-            foreach (var t in new[] { st.Light, st.Dark })
-            {
-                (t.Card, t.Main, t.Side, t.Top, t.Text, t.Muted, t.Border, t.Link) = (null, null, null, null, null, null, null, null);
-                (t.Accent, t.Hover, t.Selection) = (null, null, null);
-            }
+            st.Light.ClearColors();
+            st.Dark.ClearColors();
         }), false, "arrow_reset").With(b => b.HorizontalAlignment = HorizontalAlignment.Left);   // every color above it; the chart colors keep theirs
         var resetChart = Btn("Reset chart colors", () => Change(() =>
         {

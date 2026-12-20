@@ -135,7 +135,8 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `Busy` (the loading icon; `Busy.Into` fades the result in)
   - `ChartPaletteSettings` (Appearance › Colors › Chart colors: each theme's palette, change, remove, add; the next generated colors, their code or add one; the hue wheels; `.Generator`: the mode and its own values; `.Codes`: the paste box above each picker, a slot's pop-up: its color and hex code on one line, "Add to palette" under them; `.Preview`: beside a picker, the color before and now and the generated colors and hue wheel as they would be with it)
   - `CodeView` (the only AvaloniaEdit user; `.Flash`: the fading tint; `.Mark`: a tint that stays, from an offset to the end; `.Scroll`: lines and scrolling; `.Diff`: a tint behind whole lines, line positions)
-  - `ColorSettings` (Appearance › Colors: card, main, side, top, text, muted, border, link, accent, hover and selection colors per theme; `Help`: the ⓘ; `.Editor`: one color's hex box, picker, opacity, reset and contrast note)
+  - `ColorSettings` (Appearance › Colors: surfaces, text and lines, controls, status (text and mark of success, warning, error; the danger button) and highlights (new log lines and ring; changed, added, removed lines) per theme, a preview beside each row; `Help`: the ⓘ; `.Editor`: one color's hex box, picker, opacity, reset and contrast note; `.Samples`: the preview of each row)
+  - `Theme.StatusColors` (`Theme.Statuses`: the default status, danger, new-line and diff colors of a theme, the placeholders of those rows)
   - `ThemeColumns` (the Light and Dark columns of Appearance › Colors, each drawn in its own theme on its card color: `ThemeVariantScope`)
   - `CommandPalette` (Ctrl+K)
   - `ConfigPanel`

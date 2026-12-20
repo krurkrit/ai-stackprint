@@ -196,4 +196,25 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal("""{"accent":"#123456"}""", Saved()["light"]!.ToJsonString());
         Assert.Null(Saved()["dark"]);
     }
+
+    [Fact]
+    public void Status_and_highlight_colors_are_saved_only_when_set_and_clear_colors_keeps_the_chart_palette()
+    {
+        var st = SettingsStore.Defaults();
+        st.Light.ErrorText = "#112233";
+        st.Light.Danger = "#445566";
+        st.Dark.NewLine = "#80FFC107";
+        st.Dark.Chart = ["#112233"];
+        SettingsStore.Save(st, File);
+        Assert.Equal("""{"errorText":"#112233","danger":"#445566"}""", Saved()["light"]!.ToJsonString());
+        Assert.Equal("#80FFC107", SettingsStore.Load(File).Dark.NewLine);
+
+        st.Light.ClearColors();
+        st.Dark.ClearColors();
+        Assert.Null(st.Dark.NewLine);
+        Assert.Null(st.Light.ErrorText);
+        Assert.Equal(["#112233"], st.Dark.Chart);   // the palette has its own reset
+        SettingsStore.Save(st, File);
+        Assert.Null(Saved()["light"]);
+    }
 }
