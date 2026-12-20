@@ -22,6 +22,7 @@ internal partial class UsageView(Ctx x)
     private int _cachedDays;
     private (List<AppUsage> Apps, Dictionary<string, ReadingDays> Readings)? _last;
     private ContentControl _host = new();
+    private readonly HashSet<string> _linesOff = LinesCard.DefaultOff();   // Lines changed: kinds not counted (code only at first)
 
     /// <summary>The page was left: new controls for the next visit, so nothing here keeps the old page in memory (see <see cref="ItemBrowser.Leave"/>).</summary>
     public void Leave() => _host = new();
@@ -195,7 +196,7 @@ internal partial class UsageView(Ctx x)
             Spacing = Space.XL,
             Children =
             {
-                tiles, chart, Rhythm(apps), Where(apps),
+                tiles, chart, LinesCard.Build(x, apps, _days, _linesOff, x.Refresh), Rhythm(apps), Where(apps),
                 Section("data_pie", "By app", Table.Build([new Col("App", "2*"), new Col("Tokens", "1*", true), new Col("Cache read", "1*", true), new Col("Est. cost", "1*", true), new Col("Sessions", "1*", true)], appRows)),
                 Section("brain_circuit", "By model", Table.Build([new Col("Model", "2*"), new Col("Tokens", "1*", true), new Col("Cache read", "1*", true), new Col("Est. cost", "1*", true)], modelRows)),
                 note

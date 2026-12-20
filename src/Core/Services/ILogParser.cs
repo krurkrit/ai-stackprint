@@ -24,6 +24,9 @@ public interface ILogParser
     /// <summary>True when <see cref="UsageFile"/> reads the whole file itself (a database): no size cap, no limit readings.</summary>
     bool WholeFile => false;
 
+    /// <summary>Lines changed: the lines the agent added and removed in files by its successful edits. Formats whose logs do not show edits return nothing.</summary>
+    IEnumerable<LineEdit> Edits(IEnumerable<ReadOnlyMemory<byte>> lines) => [];
+
     /// <summary>Usage-limit readings the app wrote into the log (used % per window, reset time). Formats without them return nothing.</summary>
     IEnumerable<LimitSample> Limits(IEnumerable<ReadOnlyMemory<byte>> lines) => [];
 }

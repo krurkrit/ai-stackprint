@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace AiStackprint.Services;
 
 /// <summary>Claude Code: ~/.claude/projects/&lt;project&gt;/&lt;session&gt;.jsonl (sub-agent steps have isSidechain: true).</summary>
-internal class ClaudeSessionParser : ILogParser
+internal partial class ClaudeSessionParser : ILogParser
 {
     public string Format => "claude-session";
 

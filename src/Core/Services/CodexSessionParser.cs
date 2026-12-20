@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace AiStackprint.Services;
 
 /// <summary>Codex: ~/.codex/sessions/YYYY/MM/DD/rollout-*.jsonl ({timestamp, type, payload}).</summary>
-internal class CodexSessionParser : ILogParser
+internal partial class CodexSessionParser : ILogParser
 {
     public string Format => "codex-session";
 

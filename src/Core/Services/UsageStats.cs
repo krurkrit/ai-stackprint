@@ -9,7 +9,7 @@ namespace AiStackprint.Services;
 public static partial class UsageStats
 {
     /// <summary>One file read once: its buckets per day, and its events of the last 8 days (for <see cref="Live(IReadOnlyList{LogFile}, DateTime, CancellationToken)"/>).</summary>
-    internal sealed record Parsed(List<UsageBucket> Buckets, List<UsageEvent> Recent, List<HourUse>? Hours = null, SessionSpan? Span = null);
+    internal sealed record Parsed(List<UsageBucket> Buckets, List<UsageEvent> Recent, List<HourUse>? Hours = null, SessionSpan? Span = null, List<LineEdit>? Edits = null);
 
     private static readonly FileMemo<Parsed> _parsed = new("usage-files");
 
@@ -17,11 +17,12 @@ public static partial class UsageStats
     private static Parsed Read(LogFile f, ILogParser parser)
     {
         var table = ModelCatalog.Load();   // its tier thresholds split the buckets: changed thresholds read the logs again
-        return _parsed.GetOrAdd(f, table.TierKey + "|sessions1|" + LogSummary.Build + "|" + f.Format, () =>
+        return _parsed.GetOrAdd(f, table.TierKey + "|sessions1|edits1|" + LogSummary.Build + "|" + f.Format, () =>   // edits1: files read before Lines changed are read again
         {
             var recent = DateTime.Now.AddDays(-8);
             var events = parser.UsageFile(f.Path).ToList();
-            return new(Bucket(events, table), [.. events.Where(e => e.Time >= recent)], UsageHours.Bucket(events), UsageHours.Span(events));
+            var edits = parser.WholeFile ? [] : LineCount.Sum(parser.Edits(LogReader.Utf8Lines(f.Path, LogSummary.SessionBytes)));
+            return new(Bucket(events, table), [.. events.Where(e => e.Time >= recent)], UsageHours.Bucket(events), UsageHours.Span(events), edits);
         });
     }
 
@@ -35,6 +36,7 @@ public static partial class UsageStats
         var all = new List<UsageBucket>();
         var hours = new List<HourUse>();
         var spans = new List<SessionUse>();
+        var edits = new List<LineEdit>();
         int sessions = 0, withParser = 0;
         var capped = false;
         foreach (var f in files)
@@ -66,6 +68,7 @@ public static partial class UsageStats
                     sessions++;
                     all.AddRange(inRange);
                     hours.AddRange((read.Hours ?? []).Where(h => h.Day >= first));
+                    edits.AddRange((read.Edits ?? []).Where(e => e.Day >= first).Select(e => e with { Session = f.Path }));
                     if (!parser.WholeFile && read.Span is { } span)   // a database holds many sessions: not one
                     {
                         spans.Add(new(f.Path, span.Project, span.Start, span.End, span.Tokens, span.Messages, span.Active));
@@ -75,7 +78,7 @@ public static partial class UsageStats
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // vanished or locked
         }
         _parsed.Flush();
-        return new(all, sessions, withParser, capped, null, hours, spans);
+        return new(all, sessions, withParser, capped, null, hours, spans, Edits: edits);
     }
 
     public static UsageResult Compute(IReadOnlyList<LogFile> files, DateTime since) => Compute(files, since, default);
