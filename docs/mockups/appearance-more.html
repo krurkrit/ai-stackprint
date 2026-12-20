@@ -1,0 +1,86 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Settings › Appearance: more to configure, each with its own preview</title><script src="kit.js"></script></head><body><script>
+// Settings › Appearance, the same two tabs as today (General, Colors), with the rows that cannot be set yet added in place.
+// Every row shows a live sample of what it changes. Sample values from Theme.cs; not decided.
+P.reset = '<path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/>';
+const dark = t => t.name === "Dark";
+const crumb = (t, s) => `<div style="font-size:22px;font-weight:600"><span style="color:${t.link};font-weight:500">Settings</span><span style="color:${t.muted};margin:0 8px">›</span>${s}</div>`;
+const tabs = (t, on) => `<div style="display:flex;gap:22px;border-bottom:1px solid ${t.line};margin:14px 0 14px">${["General", "Colors"].map(s => `<span style="padding:6px 2px;font-weight:${s === on ? 600 : 400};color:${s === on ? t.text : t.muted};border-bottom:2px solid ${s === on ? t.acc : "transparent"}">${s}</span>`).join("")}</div>`;
+const hex = (t, v, o = {}) => `<span class="input" style="border-color:${o.warn ? t.warnT : t.line};background:${t.card};padding:4px 8px;font-size:13px;gap:8px;min-width:112px"><i style="width:14px;height:14px;border-radius:3px;background:${v};border:1px solid ${t.line};display:inline-block"></i><span class="mono">${v}</span></span>`;
+const rst = t => `<span style="color:${t.muted};margin-left:4px">${ic("reset", 14)}</span>`;
+const dd = (t, s, w = 150) => `<span class="input" style="border-color:${t.line};background:${t.card};padding:5px 10px;font-size:13px;min-width:${w}px;justify-content:space-between"><span>${s}</span>${ic("down", 13, t.muted)}</span>`;
+const num = (t, v, set) => `<span class="input" style="border-color:${set ? t.acc : t.line};background:${t.card};padding:4px 10px;min-width:52px;justify-content:flex-end">${v}</span>`;
+const newTag = t => `<span style="font-size:10px;font-weight:600;color:${t.acc};border:1px solid ${t.acc};border-radius:3px;padding:0 4px;margin-left:6px;vertical-align:2px">NEW</span>`;
+const grp = (t, s, sub) => `<div style="grid-column:1/-1;margin-top:12px;padding-top:12px;border-top:1px solid ${t.line}"><span style="font-weight:600">${s}</span>${sub ? `<span class="sm" style="color:${t.muted};margin-left:10px">${sub}</span>` : ""}</div>`;
+const lab = (t, s, sub, isNew) => `<div><div>${s}${isNew ? newTag(t) : ""}</div>${sub ? `<div class="sm" style="color:${t.muted}">${sub}</div>` : ""}</div>`;
+const colv = t => dark(t)
+  ? { okT: "#58DD64", okM: "#58DD64", warnT: "#FAB72A", warnM: "#FAB72A", errT: "#FD6D70", errM: "#FD0105", danger: "#C4000F", hi: "rgba(255,193,7,.22)", ring: "#FFC107", chg: "rgba(253,126,20,.30)", add: "rgba(88,221,100,.30)", rem: "rgba(255,193,7,.30)", kw: "#569CD6", str: "#CE9178", red: "#F14C4C", grn: "#23D18B" }
+  : { okT: "#025915", okM: "#019D2A", warnT: "#654702", warnM: "#B17E00", errT: "#9D010E", errM: "#D13438", danger: "#96000D", hi: "rgba(255,193,7,.25)", ring: "#FD7E14", chg: "rgba(20,80,160,.20)", add: "rgba(1,157,42,.25)", rem: "rgba(255,193,7,.40)", kw: "#0000FF", str: "#A31515", red: "#CD3131", grn: "#00BC00" };
+const bx = (t, inner, extra = "") => `<div style="border:1px solid ${t.line};border-radius:8px;padding:6px 10px;font-size:13px;${extra}">${inner}</div>`;
+
+// ---- General tab: every font row has a live sample at its real size ----
+const fonts = t => {
+  const sample = (px, wt, txt, fam) => `<span style="font-size:${px}px;font-weight:${wt};font-family:${fam || "inherit"};line-height:1.15;white-space:nowrap">${txt}</span>`;
+  const role = (name, sub, fam, size, wt, sampleHtml, how) => `${lab(t, name, sub)}<div style="display:flex;gap:8px;align-items:center">${dd(t, fam, 130)}${num(t, size)}${dd(t, wt, 100)}</div><div>${sampleHtml}</div>`;
+  const step = (name, sub, mode, val, px, wt, txt, set) => `${lab(t, name, sub, true)}<div style="display:flex;gap:8px;align-items:center">${dd(t, mode, 130)}${num(t, val, set)}<span class="sm" style="color:${t.muted};width:46px">${set ? "set" : px + " px"}</span>${set ? rst(t) : ""}</div><div>${sample(px, wt, txt)}</div>`;
+  const head = `<div></div><div class="sm" style="color:${t.muted}">Family · size · weight</div><div class="sm" style="color:${t.muted}">Preview</div>`;
+  const grid = `<div style="display:grid;grid-template-columns:190px 420px 1fr;gap:12px 18px;align-items:center">${head}
+    ${role("Body", "most text", "Inter", "14", "Regular", sample(14, 400, "Skills that apply in this project"))}
+    ${role("Emphasis", "labels, names", "Body", "Body", "Medium", sample(14, 600, "release-notes · user level"), "Link")}
+    ${role("Heading", "section titles", "Body", "Body", "Semibold", sample(14, 700, "Skills in this project"), "Link")}
+    ${role("Menu", "side menu", "Body", "Body", "Medium", sample(14, 600, "Dashboard · Apps · Skills"), "Link")}
+    ${role("Log", "code and logs", "JetBrains Mono", "14", "Regular", sample(14, 400, "08:41:07  tool_use  Edit  src/App.cs", "'JetBrains Mono',Consolas,monospace"))}
+    ${grp(t, "Text sizes", "each one links to Body by default, so nothing moves until you change it")}
+    ${step("Tiny", "axis ticks, badges", "Link to Body", "−4", 10, 400, "30 days · 0 · 500 · 1,000")}
+    ${step("Small", "hints, table cells, legends", "Link to Body", "−2", 12, 400, "Last scanned 08:41 · 3 findings")}
+    ${step("Subtitle", "card titles", "Link to Body", "+2", 16, 600, "Skills in this project")}
+    ${step("Title", "section titles", "Link to Body", "+6", 20, 600, "Plan and limits")}
+    ${step("Page title", "top of each page", "Set", "28", 28, 600, "Appearance", true)}
+    ${step("Big numbers", "on cards and charts", "Link to Body", "+18", 32, 600, "1.2M")}
+  </div>`;
+  return crumb(t, "Appearance") + tabs(t, "General") +
+    card(t, "document", "Fonts", btn(t, "Reset fonts", false, "reset"), grid + `<div class="sm" style="color:${t.muted};margin-top:12px">Link keeps the ratio to Body; Set fixes the size in px. Line height follows the size. Each sample is drawn with the values in its own row.</div>`);
+};
+
+// ---- Colors tab: every row has a live sample, rows grouped by what they are for ----
+const colors = t => {
+  const c = colv(t);
+  const row = (name, sub, l, d, sampleHtml, o = {}) => `${lab(t, name, sub, o.isNew)}<div>${hex(t, l, { warn: o.warn })}${o.reset ? rst(t) : ""}${o.warn ? `<div class="sm" style="color:${t.warnT};margin-top:2px">2.2:1, below 7.1:1</div>` : ""}</div><div>${hex(t, d)}</div><div>${sampleHtml}</div>`;
+  const chip = (col, mark, txt) => `<span style="display:inline-flex;align-items:center;gap:5px;margin-right:12px;color:${col}"><i style="width:8px;height:8px;border-radius:50%;background:${mark}"></i>${txt}</span>`;
+  const head = `<div></div><div style="font-weight:600">Light theme</div><div style="font-weight:600">Dark theme</div><div class="sm" style="color:${t.muted}">Preview (${t.name.toLowerCase()})</div>`;
+  const grid = `<div style="display:grid;grid-template-columns:170px 150px 150px 1fr;gap:10px 16px;align-items:center">${head}
+    ${grp(t, "Surfaces")}
+    ${row("Card", "", "#FFFFFF", "#252525", bx(t, "Skills in this project", `background:${t.card}`))}
+    ${row("Main area", "", "#F5F5F5", "#1C1C1C", bx(t, "Page background", `background:${t.bg}`))}
+    ${row("Side menu", "", "#F0F0F0", "#202020", bx(t, "Dashboard · Apps", `background:${t.soft}`))}
+    ${row("Top bar", "", "#EDEDED", "#1F1F1F", bx(t, "AI Stackprint", `background:${t.soft}`))}
+    ${grp(t, "Text and lines")}
+    ${row("Text", "", "#1A1A1A", "#F0F0F0", `<span>Skills that apply here</span>`)}
+    ${row("Muted text", "", "#5C5C5C", "#A8A8A8", `<span style="color:${t.muted}">Last scanned 08:41</span>`)}
+    ${row("Border", "", "#D1D1D1", "#3D3D3D", `<span style="display:inline-block;width:120px;border-top:2px solid ${t.line}"></span>`)}
+    ${row("Link", "", "#0F6CBD", "#479EF5", `<span style="color:${t.link}">Open settings</span>`)}
+    ${grp(t, "Controls")}
+    ${row("Accent", "buttons, selected tab", "#0F6CBD", "#479EF5", `<span style="background:${t.acc};color:${t.onAcc};border-radius:6px;padding:4px 12px;font-size:13px">Save changes</span>`)}
+    ${row("Hover", "", "#E8E8E8", "#333333", bx(t, "Hovered row", `background:${t.tile}`))}
+    ${row("Selection", "", "#DCEBFA", "#1E3A57", bx(t, "Selected row", `background:${t.tile};border-color:${t.acc}`))}
+    ${grp(t, "Status", "text kept readable on the card; the mark is the dot or icon")}
+    ${row("Success", "text · mark", "#025915", "#58DD64", chip(c.okT, c.okM, "Installed"), { isNew: true })}
+    ${row("Warning", "text · mark", "#654702", "#FAB72A", chip(c.warnT, c.warnM, "3 warnings"), { isNew: true })}
+    ${row("Error", "text · mark", "#B0B0B0", "#FD6D70", chip(c.errT, c.errM, "Failed"), { isNew: true, warn: true, reset: true })}
+    ${row("Danger button", "hover and pressed follow it", "#96000D", "#C4000F", `<span style="background:${c.danger};color:#fff;border-radius:6px;padding:4px 12px;font-size:13px">Remove</span>`, { isNew: true })}
+    ${grp(t, "Highlights")}
+    ${row("New log lines", "fill · ring", "#FFC107", "#FFC107", `<span style="background:${c.hi};outline:1.5px solid ${c.ring};padding:2px 8px;border-radius:3px;font-size:13px" class="mono">08:41:07 new line</span>`, { isNew: true })}
+    ${row("Changed lines", "empty: from the accent", "#1450A0", "#FD7E14", `<span style="background:${c.chg};padding:2px 8px;font-size:13px" class="mono">name: review</span>`, { isNew: true })}
+    ${row("Added lines", "empty: from Success", "#019D2A", "#58DD64", `<span style="background:${c.add};padding:2px 8px;font-size:13px" class="mono">+ allow: Read</span>`, { isNew: true })}
+    ${row("Removed lines", "empty: from Warning", "#FFC107", "#FFC107", `<span style="background:${c.rem};padding:2px 8px;font-size:13px" class="mono">− allow: Bash</span>`, { isNew: true })}
+    ${grp(t, "Code and terminal", "pick a ready-made set")}
+    ${lab(t, "Code colors", "editor, logs, Agents sync", true)}<div>${dd(t, "Light+", 128)}</div><div>${dd(t, "Dark+", 128)}</div><div class="mono" style="font-size:13px"><span style="color:${c.kw}">const</span> name = <span style="color:${c.str}">"skill"</span>;</div>
+    ${lab(t, "Terminal colors", "log text with color codes", true)}<div>${dd(t, "Standard", 128)}</div><div>${dd(t, "Standard", 128)}</div><div class="mono" style="font-size:13px"><span style="color:${c.red}">error</span> <span style="color:${c.grn}">ok</span> exit 0</div>
+  </div>`;
+  return crumb(t, "Appearance") + tabs(t, "Colors") +
+    card(t, "sparkle", "Colors", btn(t, "Reset colors", false, "reset"), grid + `<div class="sm" style="color:${t.muted};margin-top:12px">Type #RRGGBB or click the swatch. Empty or ↺ keeps the app's default. A text color under 7.1:1 on the card shows a hint, never a block. Each preview is drawn with the values for the theme shown.</div>`);
+};
+
+page(t => cap(t, `${t.name} · Settings › Appearance › General: each font row shows its own preview, and Text sizes are new`) + fonts(t) +
+  cap(t, `${t.name} · Settings › Appearance › Colors: rows grouped by what they are for; Status, Highlights and Code and terminal are new`) + colors(t), 1100);
+</script></body></html>
