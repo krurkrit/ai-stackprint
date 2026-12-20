@@ -43,6 +43,8 @@ The reference for how AI Stackprint looks. Colors and fonts are defined in `Them
 
 ### Type (`TextSize`, at the 14 px base)
 
+The six steps below Body (Tiny, Small/Caption, Subtitle, Title, Page, Display) are properties set from Settings › Appearance › Text sizes (`TextSize.Apply`, when the appearance is applied); until changed they are the sizes in the table, scaled with Body. Body is a constant.
+
 | Token | px | Weight | Use |
 |---|---|---|---|
 | `Tiny` | 10 | Body | axis ticks, badges (Fluent caption 2) |

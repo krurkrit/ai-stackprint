@@ -130,6 +130,7 @@ internal static partial class Theme
         W.MenuWeight = (FontWeight)menu.Weight;
         app.Resources["ContentControlThemeFontFamily"] = Font;
         W.Scale = body.Size / 14.0;
+        TextSize.Apply(s.TextSizes, body.Size);
         app.Resources["ControlContentThemeFontSize"] = W.Size(14);
         app.Resources["TabItemHeaderFontSize"] = W.Size(TextSize.Body);   // Fluent UI 2 tabs are body size (the control default is 28)
         Inputs(app, W.Size(14));

@@ -13,7 +13,7 @@ using static AiStackprint.Ui.W;
 namespace AiStackprint.Ui;
 
 /// <summary>Settings › Appearance: font family, base size, weights, log font and colors (the theme is switched in the side menu). Changes apply at once and are saved.</summary>
-internal static class AppearanceSection
+internal static partial class AppearanceSection
 {
     /// <summary>The installed font names, read once: listing the system fonts takes a moment and the list does not change while the app runs.</summary>
     private static readonly Lazy<List<string>> _installed = new(() => [.. FontManager.Current.SystemFonts.Select(f => f.Name).Distinct().Order(StringComparer.OrdinalIgnoreCase)]);
@@ -62,27 +62,39 @@ internal static class AppearanceSection
 
         var grid = new Grid
         {
-            ColumnDefinitions = new ColumnDefinitions($"{Widths.Label},*"),
+            ColumnDefinitions = new ColumnDefinitions($"{Widths.Label},*,Auto"),   // label, its setting, a preview of what it does
             RowSpacing = Space.L,
             ColumnSpacing = Space.XL
         };
-        void Add(string label, Control c, string? hint = null)
+        void Add(string label, Control c, string? hint = null, Control? preview = null, string? note = null)
         {
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             var r = grid.RowDefinitions.Count - 1;
-            var l = Txt(label, TextSize.Body, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+            Control l = Txt(label, TextSize.Body, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+            if (note != null)
+            {
+                l = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { l, Txt(note, TextSize.Caption, false, Muted) } };
+            }
+
             var v = hint == null ? c : Row(c, Txt(hint, TextSize.Caption, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
             Grid.SetRow(l, r);
             Grid.SetRow(v, r);
             Grid.SetColumn(v, 1);
             grid.Children.Add(l);
             grid.Children.Add(v);
+            if (preview != null)
+            {
+                preview.VerticalAlignment = VerticalAlignment.Center;
+                Grid.SetRow(preview, r);
+                Grid.SetColumn(preview, 2);
+                grid.Children.Add(preview);
+            }
         }
         void Wide(Control c)   // a switch row, laid out like every switch in Settings (TraySettings.Switch), across both columns
         {
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             Grid.SetRow(c, grid.RowDefinitions.Count - 1);
-            Grid.SetColumnSpan(c, 2);
+            Grid.SetColumnSpan(c, 3);
             grid.Children.Add(c);
         }
         void Group(string name)
@@ -92,7 +104,7 @@ internal static class AppearanceSection
             grid.Children.Add(Title(name, TextSize.Body).With(t =>
             {
                 Grid.SetRow(t, grid.RowDefinitions.Count - 1);
-                Grid.SetColumnSpan(t, 2);
+                Grid.SetColumnSpan(t, 3);
             }));
         }
 
@@ -108,7 +120,13 @@ internal static class AppearanceSection
                 foreach (var other in controls.Where(c => c != edited)) { other.Refresh(); }   // what links to the changed setting moved too
             });
             controls.Add(fs);
-            Add(role.Label, fs.View.With(c => ToolTip.SetTip(c, role.Note)));
+            Add(role.Label, fs.View.With(c => ToolTip.SetTip(c, role.Note)), preview: RoleSample(role.Key));
+        }
+
+        Group("Text sizes");
+        foreach (var (step, control, sample) in TextSizeSettings.Rows(st, Change))
+        {
+            Add(step.Label, control, preview: sample, note: step.Note);
         }
 
         Group("Logs");
@@ -126,26 +144,12 @@ internal static class AppearanceSection
             SettingsStore.Save(st);
         }, "Smooth transitions. Off shows changes at once."));
 
-        var preview = new Border
-        {
-            CornerRadius = new CornerRadius(Radius.M),
-            Padding = new Thickness(Space.XL),
-            Child = new StackPanel
-            {
-                Spacing = Space.S,
-                Children =
-        {
-            Txt("Preview", TextSize.Caption, false, Muted), Title("Claude Code", TextSize.Page), Txt("Skills that apply in this project, with their level and source.", TextSize.Body),
-            Txt("Emphasis text · format-code · Project level", TextSize.Body, true), Txt("Muted detail text", TextSize.Caption, false, Muted)
-        }
-            }
-        }.Themed(Border.BackgroundProperty, Subtle);   // a tinted box, so its inner padding reads as a preview, not an indent
-
         var reset = Btn("Reset to defaults", () => Change(() =>
         {
             var d = SettingsStore.Defaults();
             st.Fonts.Clear();
             foreach (var (k, v) in d.Fonts) { st.Fonts[k] = v; }
+            st.TextSizes.Clear();
             controls.ForEach(c => c.Refresh());
             st.LogLineNumbers = d.LogLineNumbers;
             st.Animations = d.Animations;
@@ -166,7 +170,7 @@ internal static class AppearanceSection
         }), false, "arrow_reset").With(b => b.HorizontalAlignment = HorizontalAlignment.Left);   // both palettes and the generator
         var colors = new StackPanel { Spacing = Space.M, Children = { Titled("Colors", ColorSettings.Help), ColorSettings.Build(st, Change), resetColors } };
         var chart = new StackPanel { Spacing = Space.M, Children = { Titled("Chart colors", ChartPaletteSettings.Help), ChartPaletteSettings.Build(st, Change), resetChart } };
-        return Section("text_font", "Appearance", Tabs(x, ("General", new StackPanel { Spacing = Space.XL, Children = { grid, preview } }),
+        return Section("text_font", "Appearance", Tabs(x, ("General", new StackPanel { Spacing = Space.XL, Children = { grid } }),
             ("Colors", new StackPanel { Spacing = Space.XL, Children = { colors, chart } })), reset);
     }
 

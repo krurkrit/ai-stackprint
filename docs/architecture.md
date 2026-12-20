@@ -43,6 +43,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `DataFolder` (`~/.ai-stackprint`: settings and lists, `cache/`, `logs/`, `backups/`; moves an older version's files on start)
   - `FontRoles` (each font setting: label, which of family, size and weight it uses, its limits) + `FontRuleSet` (how each field gets its value: own or from a parent; `.Edit`: loops; `.Json`: the saved form) + `FontRule` (in Models)
   - `GitIgnore` (+ `IgnoreResult`; does git ignore a file: .gitignore, info/exclude, global excludes; no git process)
+  - `TextSteps` (+ `TextStep`, `TextSizeRule`: the six steps of the type scale a user can size, and how a size comes from Body and a rule: link, adjust or set, 8 to 72 px)
   - `Glob` (rule-file patterns) + `ProjectFiles` (a project's file list)
   - `Hooks.Antigravity` (Antigravity CLI's hooks.json)
   - `Hooks` (every hook in settings and hook files and plugins: one JSON parser for Claude Code, Gemini, Cursor and Copilot; `.Kiro`: Kiro hook files, best effort)
@@ -128,7 +129,8 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `AppActions`
   - `AppCategories` (the kinds of app in one order, for the Category help and the Add an app dialog)
   - `AppDetailView` (`.Usage`: Usage › app, only limits and usage; `.Configs`: the app page's Instructions & settings with search, Level and Project filters; + `UsageCard`, `LimitsView` (`.Consent`: reset times, consent dialog, settings; `.Pace`: the weekly pace on Usage › app; `.Resets`: the Limit resets card under Plan & limits; `.AlertMe`: "Alert me…" in the card header, the rule dialog as Add rule filled in for the app), `PaceChart` (the pace chart: use, even pace, 5-hour pace, forecast; `.Short`: the weekly view's 5-hour band and line; `.Weekly`: the 5-hour view's weekly pace and "Weekly reset" line; `.Hover`: the box under the pointer), `ResetChart` (the limit resets chart: the weekly scale, longer to the right, scrolled sideways; use, weekly pace per week, a line with date and time at each expiry, a pace to each expiry with 2+ resets), `UseLine` (the smooth use line both charts draw))
-  - `AppearanceSection` (tabs General and Colors, the tab kept in `UiState.AppearanceTab`)
+  - `AppearanceSection` (tabs General and Colors, the tab kept in `UiState.AppearanceTab`; a preview beside each font row: `.Samples`)
+  - `TextSizeSettings` (Appearance › Fonts › Text sizes: a row per step of `TextSteps`: how it gets its size, the px, ↺ and a sample at that size)
   - `AppHost` (the running app: settings, projects, live limits, the main window made when first opened, tray, widget; `.Alerts`: alerts after each reading, pause; `AppLifetime`: `IAppLifetime` wraps Avalonia's lifetime, so tests can fake it)
   - `AppsView` (`.Filters`: its fields on the filter tool bar: Status and Category, Group by Category and Status)
   - `BenchmarksSection` (Settings › Benchmarks: switch, API key, Refresh now)

@@ -147,12 +147,12 @@ internal static partial class W
             .Themed(TextBlock.ForegroundProperty, key);
 
     /// <summary>Card titles, names in headers, big numbers: Heading weight.</summary>
-    public static TextBlock Title(string s, double size = TextSize.Subtitle) =>
+    public static TextBlock Title(string s, double? size = null) =>
         new CopyableText
         {
             Text = s,
-            FontSize = Size(size * HeadingScale),
-            LineHeight = Size(TextSize.Line(size * HeadingScale)),
+            FontSize = Size((size ?? TextSize.Subtitle) * HeadingScale),
+            LineHeight = Size(TextSize.Line((size ?? TextSize.Subtitle) * HeadingScale)),
             FontWeight = Heading,
             TextWrapping = TextWrapping.Wrap,
             VerticalAlignment = VerticalAlignment.Center
@@ -174,7 +174,7 @@ internal static partial class W
         return t;
     }
 
-    public static TextBlock Mono(string s, double size = TextSize.Small) => Txt(s, size).With(t => t.FontFamily = Theme.Mono);
+    public static TextBlock Mono(string s, double? size = null) => Txt(s, size ?? TextSize.Small).With(t => t.FontFamily = Theme.Mono);
 
     /// <summary>Set by the main window: navigation for clickable breadcrumb parts.</summary>
     public static Action<string>? GoAction { get; set; }
