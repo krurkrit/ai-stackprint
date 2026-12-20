@@ -23,11 +23,13 @@ internal static class CreditsSection
             IconBtn("open", "Open " + c.Url, () => Open(x, c.Url))
         ], () => Open(x, c.Url)));
         var table = Table.Build([Cols.Name("Name", "1.4*"), Cols.Type("Group"), Cols.Type("License"), new Col("Used for", "3*"), Cols.Action()], rows);
+        var notes = x.S.State.WhatsNew is { } n && n.Version == UpdateCheck.Label ? n.Markdown : null;
         return Section("info", "Credits", new StackPanel
         {
             Spacing = Space.L,
             Children =
             {
+                UpdateCheck.Label.Contains('-', StringComparison.Ordinal) ? new Border() : Row(Txt($"Version {UpdateCheck.Label}", TextSize.Body, true), Btn($"What's new in {UpdateCheck.Label}", () => UpdateView.ShowNotes(x, UpdateCheck.Label, notes), false, "sparkle")),
                 Txt($"AI Stackprint {UpdateCheck.Label} is free software under the MIT License, built on the projects below. Thank you to their authors. Fonts aren't bundled. Logos belong to their owners.", TextSize.Small, false, Muted),
                 table
             }

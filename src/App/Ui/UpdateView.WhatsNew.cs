@@ -1,0 +1,113 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+using AiStackprint.Services;
+
+using Avalonia.Controls;
+using Avalonia.Media;
+
+using static AiStackprint.Ui.W;
+
+namespace AiStackprint.Ui;
+
+/// <summary>What's new: the card on the first start after an update, the dialog with the whole release, and the switch.</summary>
+internal static partial class UpdateView
+{
+    /// <summary>Called at every start: remembers the running version and, after an update, shows the card (once per version).</summary>
+    public static void AfterUpdate(Ctx x) => AfterUpdate(x, UpdateCheck.Label);
+
+    /// <summary>The same for a given running version (tests give one: a development checkout has none that counts as a release).</summary>
+    internal static void AfterUpdate(Ctx x, string current)
+    {
+        var st = x.S.State;
+        var last = st.LastRunVersion;
+        var due = WhatsNew.Due(last, current, st.WhatsNew, st.WhatsNewShown, x.S.Settings.ShowWhatsNew);
+        if (last != current || due)
+        {
+            st.LastRunVersion = current;
+            st.WhatsNewShown = due ? current : st.WhatsNewShown;
+            StateStore.Save(st);
+        }
+
+        if (due)
+        {
+            WhatsNewCard(x, st.WhatsNew!, last!);
+        }
+    }
+
+    /// <summary>Keeps the notes of a newer release the check found, for the card after the update.</summary>
+    private static void Remember(Ctx x, UpdateCheck.Release? newer)
+    {
+        if (WhatsNew.Keep(newer) is { } notes)
+        {
+            x.S.State.WhatsNew = notes;
+            StateStore.Save(x.S.State);
+        }
+    }
+
+    private static void WhatsNewCard(Ctx x, Models.StoredNotes n, string from)
+    {
+        var notes = ReleaseNotes.Parse(n.Markdown);
+        var shown = notes.Highlights(3);
+        var more = new List<string>();
+        var rest = (notes.Groups.Count == 0 ? 0 : notes.Groups[0].Items.Count) - shown.Count;
+        if (rest > 0)
+        {
+            more.Add($"{rest} more {notes.Groups[0].Title.ToLowerInvariant()}");
+        }
+
+        foreach (var g in notes.Groups.Skip(1))
+        {
+            more.Add($"{g.Items.Count} {g.Title.ToLowerInvariant()}");
+        }
+
+        var parts = new List<Control>
+        {
+            Head("sparkle", $"AI Stackprint updated to {n.Version}", Accent),
+            Txt($"Installed from {from}", TextSize.Small, false, Muted)
+        };
+        parts.AddRange(shown.Select(s => Txt("• " + s, TextSize.Small).With(t => t.TextWrapping = TextWrapping.Wrap)));
+        if (more.Count > 0)
+        {
+            parts.Add(Txt("and " + string.Join(", ", more), TextSize.Small, false, Muted));
+        }
+
+        var body = Pin();
+        parts.Add(Row(Btn("See what's new", () =>
+        {
+            Toast.Unpin(_notice);
+            ShowNotes(x, n.Version, n.Markdown);
+        }, true, "sparkle"), Btn("Dismiss", () => Toast.Unpin(_notice))));
+        body.Content = Card(parts[0], [.. parts.Skip(1)]);
+    }
+
+    /// <summary>The release's notes in a dialog; a release with no notes saved opens its page instead.</summary>
+    internal static void ShowNotes(Ctx x, string version, string? markdown)
+    {
+        var url = $"https://github.com/{UpdateCheck.Repo}/releases/tag/v{version}";
+        var page = new UpdateCheck.Release(UpdateCheck.ParseTag(version) ?? UpdateCheck.Current, url);
+        var notes = ReleaseNotes.Parse(markdown);
+        if (notes.IsEmpty)
+        {
+            Open(x, page);
+            return;
+        }
+
+        Fire.Forget(Dialogs.WhatsNew(x.Owner, version, notes, () => Open(x, page)));
+    }
+
+    /// <summary>"What's new in 0.8.1" beside a newer version found by Check now: its notes before you update (none: no button).</summary>
+    private static Control WhatsNewButton(Ctx x, UpdateCheck.Release r) =>
+        string.IsNullOrWhiteSpace(r.Notes) ? new Border() : Btn($"What's new in {r.Version}", () => ShowNotes(x, r.Version.ToString(), r.Notes), false, "sparkle");
+
+    private static Control WhatsNewSwitch(Ctx x)
+    {
+        var sw = new ToggleSwitch { IsChecked = x.S.Settings.ShowWhatsNew };
+        sw.IsCheckedChanged += (_, _) =>
+        {
+            x.S.Settings.ShowWhatsNew = sw.IsChecked == true;
+            SettingsStore.Save(x.S.Settings);
+        };
+        return TraySettings.Labeled(sw, "Show what's new after an update", "Once per version, from the release notes the update check already received. Nothing else is asked.");
+    }
+}

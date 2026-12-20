@@ -19,8 +19,8 @@ public static class UpdateCheck
     /// <summary>The HTTP client this feature uses. Tests give it one that answers from a function, so no request leaves the machine.</summary>
     internal static HttpClient Http { get; set; } = new() { Timeout = TimeSpan.FromSeconds(10) };
 
-    /// <summary>A release on GitHub: its version and its page.</summary>
-    public record Release(Version Version, string Url);
+    /// <summary>A release on GitHub: its version, its page and its notes (the release text; null when it has none).</summary>
+    public record Release(Version Version, string Url, string? Notes = null);
 
     /// <summary>This build's version as shown, e.g. "0.2.0" or "0.2.1-alpha.0.3" (MinVer, from the git tag; every project gets the same).</summary>
     public static string Label { get; } = LabelOf(typeof(UpdateCheck).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion);
@@ -50,7 +50,7 @@ public static class UpdateCheck
 
         var v = ParseTag(Str(r, "tag_name"));
         var url = Str(r, "html_url");
-        return v != null && url != null && url.StartsWith($"https://github.com/{Repo}/", StringComparison.Ordinal) ? new Release(v, url) : null;
+        return v != null && url != null && url.StartsWith($"https://github.com/{Repo}/", StringComparison.Ordinal) ? new Release(v, url, Str(r, "body")) : null;
     }
 
     /// <summary>The release when it is newer than <paramref name="current"/>; otherwise null.</summary>

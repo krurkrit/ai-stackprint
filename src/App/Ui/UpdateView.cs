@@ -44,6 +44,7 @@ internal static partial class UpdateView
                     "Off until you turn it on. A new version is downloaded from github.com only when you press Update (installed copies), or after the daily check with Update automatically on; it installs when you press Restart or quit the app, never on its own. Otherwise use the release page. The model data is saved for you alone.", TextSize.Small, false, Muted),
                 TraySettings.Labeled(daily, "Check GitHub for updates and model data once a day"),
                 auto,
+                WhatsNewSwitch(x),
                 Row(Btn("Check now", () => CheckNow(x, result), false, "arrow_sync"), result),
                 ModelData(x),
                 ItemSettings(x)
@@ -52,7 +53,11 @@ internal static partial class UpdateView
     }
 
     /// <summary>After the first scan: checks when the daily check is on and due, and shows the notice for a newer version not put off with Later.</summary>
-    public static void Startup(Ctx x) => Fire.Forget(StartupAsync(x));
+    public static void Startup(Ctx x)
+    {
+        AfterUpdate(x);
+        Fire.Forget(StartupAsync(x));
+    }
 
     private static async Task StartupAsync(Ctx x)
     {
@@ -83,6 +88,7 @@ internal static partial class UpdateView
         try { newer = UpdateCheck.Newer(await UpdateCheck.LatestAsync(), UpdateCheck.Current); }
         catch (Exception e) when (e is HttpRequestException or System.Text.Json.JsonException or OperationCanceledException) { return; }   // quiet; tried again next start
         x.S.State.UpdateCheckedUtc = DateTime.UtcNow;
+        Remember(x, newer);
         StateStore.Save(x.S.State);
         switch (UpdateCheck.Next(newer, st.AutoUpdate, SelfUpdate.CanInstall, x.S.State.UpdateDismissed))
         {
@@ -105,9 +111,10 @@ internal static partial class UpdateView
             var latest = await UpdateCheck.LatestAsync();
             var newer = UpdateCheck.Newer(latest, UpdateCheck.Current);
             x.S.State.UpdateCheckedUtc = DateTime.UtcNow;
+            Remember(x, newer);
             StateStore.Save(x.S.State);
             result.Content = newer != null
-                ? Row(Txt($"{newer.Version} is available.", TextSize.Small), SelfUpdate.CanInstall
+                ? Row(Txt($"{newer.Version} is available.", TextSize.Small), WhatsNewButton(x, newer), SelfUpdate.CanInstall
                     ? Row(Btn("Update", () => Update(x, newer, false), true, "arrow_sync"), Btn("Release page", () => Open(x, newer), false, "open"))
                     : Btn("Release page", () => Open(x, newer), true, "open"))
                 : Txt(latest == null ? "No release has been published yet." : $"You have the latest version ({UpdateCheck.Label}).", TextSize.Small, false, Muted);

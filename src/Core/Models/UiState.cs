@@ -8,6 +8,9 @@ public class UiState
     public double PanelHeight { get; set; } = 340;      // bottom detail panel on the Skills, Plugins and project pages
     public DateTime? UpdateCheckedUtc { get; set; }     // last successful update check
     public string? UpdateDismissed { get; set; }        // "Later" on this version: no notice until a newer one
+    public string? LastRunVersion { get; set; }         // the version that ran last: a higher one now means the app was updated (What's new)
+    public StoredNotes? WhatsNew { get; set; }          // notes of the newest release the update check found, for the card after an update
+    public string? WhatsNewShown { get; set; }          // the version whose What's new card was shown (once per version)
     public DateTime? ModelDataCheckedUtc { get; set; }  // last model data check, whatever its result
     public string? ModelDataEtag { get; set; }          // GitHub's ETag of the copy in cache/models.json (If-None-Match)
     public string? ModelDataResult { get; set; }        // what the last check found, as shown in Settings

@@ -90,6 +90,7 @@
     { "id": "instructions", "on": true, "name": "Instruction files near the limit", "app": "*", "event": "instructions", "percent": 80, "sound": true }
   ],
   "checkUpdates": false,             // ask GitHub for the latest release and the model data at most once a day
+  "showWhatsNew": true,              // after an update, show what changed in the new version (once), from the notes the update check already received
   "autoUpdate": false,               // with checkUpdates on, download a newer AI Stackprint from github.com in the background (installed copies only); it installs on Restart or when you quit
   "checkItemUpdates": false,         // look for newer versions of your apps, plugins and skills at most once a day, from the hosts below
   "updateHosts": [],                 // the hosts you allowed for those checks (registry.npmjs.org, open-vsx.org, api.github.com); a source whose host is not listed is not asked

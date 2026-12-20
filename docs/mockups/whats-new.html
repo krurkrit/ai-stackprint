@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>What's new after an update</title><script src="kit.js"></script></head><body><script>
+// What's new: the release notes of the version you are on, shown once after an update, and a link to them before you install one.
+// Sample values; not decided. Notes are the release's own (git-cliff groups: New, Fixed, Faster) as the update check already receives them.
+P.sparkle = P.sparkle || '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>';
+P.up = '<circle cx="12" cy="12" r="10"/><path d="M12 16V8M8 11l4-4 4 4"/>';
+P.ext = '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';
+P.hist = '<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/>';
+const stage = (t, h, inner) => `<div style="position:relative;height:${h}px;border:1px dashed ${t.line};border-radius:10px;background:${t.bg};overflow:hidden">${inner}</div>`;
+const sec = (t, s, n) => `<div style="display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-weight:600">${s}<span class="sm" style="color:${t.muted};font-weight:400">${n}</span></div>`;
+const li = (t, s, sub) => `<div style="display:flex;gap:10px;padding:4px 0"><span style="color:${t.muted};flex:none">•</span><div>${s}${sub ? `<div class="sm" style="color:${t.muted}">${sub}</div>` : ""}</div></div>`;
+const notes = t => `
+  ${sec(t, "New", "26")}
+  ${li(t, "Alert me from a limits card, and an alert when a sign-in is refused")}
+  ${li(t, "Keys and sign-in: which apps are signed in, and how, without ever showing a key")}
+  ${li(t, "Providers tab on Models, and a Provider card on each app")}
+  ${li(t, "Lines changed: lines added and removed by the agents, per day, project and session")}
+  ${li(t, "History page: every change the app makes, with Restore")}
+  ${li(t, "Agents sync compares with two editors, and Save to chooses which apps change")}
+  ${li(t, "Appearance: fonts are roles with a preview; status, highlight, code and terminal colors")}
+  ${sec(t, "Fixed", "8")}
+  ${li(t, "A collapsed side menu has square hover areas and keeps its scroll bar clear of the icons")}
+  ${li(t, "Projects are listed A to Z in the menu, Ctrl+K and every project filter")}`;
+const notice = (t, body, foot) => `<div class="dlg" style="position:absolute;right:18px;bottom:18px;width:380px;padding:16px 18px;background:${t.card};border-color:${t.line};display:flex;flex-direction:column;gap:10px">${body}<div style="display:flex;gap:8px;margin-top:2px">${foot}</div></div>`;
+const head = (t, icon, title, sub) => `<div style="display:flex;align-items:center;gap:10px">${tile(t, icon)}<div><div style="font-weight:600">${title}</div><div class="sm" style="color:${t.muted}">${sub}</div></div><span style="margin-left:auto;color:${t.muted}">${ic("x", 16)}</span></div>`;
+
+const s1 = t => stage(t, 250, notice(t,
+  head(t, "sparkle", "AI Stackprint updated to 0.8.0", "Installed from 0.7.4 · 20 Dec") +
+  `<div style="padding-left:2px">${li(t, "Alert me from a limits card")}${li(t, "Keys and sign-in, and a Providers tab")}${li(t, "Lines changed, and a History page")}</div>
+   <div class="sm" style="color:${t.muted}">and 23 more new, 8 fixes</div>`,
+  btn(t, "See what's new", true) + btn(t, "Dismiss")));
+
+const s2 = t => dialog(t, "What's new in AI Stackprint 0.8.0",
+  `<div style="display:flex;align-items:center;gap:8px;padding:0 20px 4px;color:${t.muted}" class="sm"><span>Released 20 Dec 2026</span>${tag(t, "you are here", "ok")}<span style="margin-left:auto">From 0.7.4 · 54 changes</span></div>
+   <div style="padding:0 20px 8px;max-height:330px;overflow:hidden;position:relative">${notes(t)}</div>`,
+  btn(t, "Open release page", false, "ext") + `<span style="flex:1"></span>` + btn(t, "Close", true), 640);
+
+const s3 = t => card(t, "up", "Updates", "",
+  `<div style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:center;gap:10px"><span style="font-weight:600">0.8.1</span>${tag(t, "newer", "warn")}<span class="sm" style="color:${t.muted}">You have 0.8.0</span><span style="margin-left:auto;display:flex;gap:8px">${btn(t, "What's new in 0.8.1", false, "sparkle")}${btn(t, "Update", true, "up")}</span></div>
+    <div style="display:flex;align-items:center;gap:12px;border-top:1px solid ${t.line};padding-top:12px"><span style="color:${t.muted}">${ic("hist", 16)}</span>
+      <span>Show what's new after an update</span><span style="margin-left:auto">${sw(t, true)}</span></div>
+    <div class="sm" style="color:${t.muted}">The notes come with the update check; nothing else is asked. A version you have already installed keeps its notes on this computer.</div></div>`);
+
+const s4 = t => card(t, "info", "About", btn(t, "What's new in 0.8.0", false, "sparkle"),
+  `<table><tr><td style="color:${t.muted};width:140px;padding:5px 0">Version</td><td>0.8.0 <span style="color:${t.muted}">· 20 Dec 2026</span></td></tr>
+   <tr><td style="color:${t.muted};padding:5px 0">Installed as</td><td>Installer (can update itself)</td></tr></table>`);
+
+page(t => `
+  <div style="font-size:22px;font-weight:600">What's new</div>
+  <div class="sm" style="color:${t.muted}">1. After an update: a card, once per version</div>${s1(t)}
+  ${cap(t, "Shown on the first start of a new version, only after an update (not a first install). Three highlights from the release's New list; Dismiss never shows it again.")}
+  <div class="sm" style="color:${t.muted};margin-top:6px">2. What's new: the whole release</div>
+  <div style="position:relative;height:560px;background:${t.scrim};border-radius:10px;display:flex;align-items:flex-start;justify-content:center;padding-top:24px">${s2(t)}</div>
+  ${cap(t, "Grouped as the release notes are (New, Fixed, Faster; a group with nothing in it is left out; the list scrolls). Open release page is the only link, and it opens the browser. The notes are plain text: no images, no scripts.")}
+  <div class="sm" style="color:${t.muted};margin-top:6px">3. Before you update: Settings › Updates</div>${s3(t)}
+  ${cap(t, "The update check already receives the new version's notes (the same GitHub answer), so the button opens them before you press Update. The switch turns the card in 1 off.")}
+  <div class="sm" style="color:${t.muted};margin-top:6px">4. Later: Settings › About</div>${s4(t)}
+  ${cap(t, "The notes of the version you are on stay one click away.")}`, 1100);
+</script></body></html>
