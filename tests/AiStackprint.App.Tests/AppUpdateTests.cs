@@ -52,6 +52,16 @@ public sealed class AppUpdateTests : IDisposable
 
         public Task<Version?> FindAsync() => Task.FromResult<Version?>(new Version(9, 9, 9));
 
+        public Task<IReadOnlyList<Version>> EarlierAsync() => Task.FromResult<IReadOnlyList<Version>>([new Version(0, 8, 0), new Version(0, 7, 4)]);
+
+        public Version? Target { get; private set; }
+
+        public Task<Version?> FindEarlierAsync(Version target)
+        {
+            Target = target;
+            return Task.FromResult<Version?>(target);
+        }
+
         public Task DownloadAsync(Action<int> progress, CancellationToken ct)
         {
             Downloads++;
@@ -152,6 +162,48 @@ public sealed class AppUpdateTests : IDisposable
         Press(w, "Check now");
         Assert.Contains(Ui.ButtonTexts(w), b => b == "Release page");
         Assert.DoesNotContain(Ui.ButtonTexts(w), b => b == "Update");
+        Assert.DoesNotContain(Ui.ButtonTexts(w), b => b == "Show earlier versions");   // it cannot replace itself: no Go back either
+        w.Close();
+    }
+
+    [AvaloniaFact]
+    public void Go_back_lists_the_earlier_versions_on_a_click_asks_first_and_downloads_the_one_chosen()
+    {
+        var w = OpenUpdates();
+        Assert.DoesNotContain("Go back…", Ui.ButtonTexts(w));   // the list is read from GitHub only when asked for
+        Press(w, "Show earlier versions");
+        var pick = w.GetVisualDescendants().OfType<ComboBox>().Single(c => c.ItemsSource is IEnumerable<string>);
+        Assert.Equal(["0.8.0", "0.7.4"], ((IEnumerable<string>)pick.ItemsSource!).ToList());
+
+        Ui.Click(Ui.Button(w, "Go back…"));
+        Ui.WaitUntil(() => w.OwnedWindows.Count == 1);
+        var confirm = w.OwnedWindows[0];
+        Assert.Contains("Go back to AI Stackprint 0.8.0?", Ui.Texts(confirm));
+        Assert.Equal(0, _fake.Downloads);   // nothing before the confirm
+        Ui.Click(Ui.Button(confirm, "Go back to 0.8.0"));
+        Ui.WaitUntil(() => Shows(w, "Ready, restart to go back"));
+        Assert.Equal((1, new Version(0, 8, 0)), (_fake.Downloads, _fake.Target));
+        Assert.Equal(new Version(0, 8, 0), SelfUpdate.Downloaded);
+        var state = StateStore.Load();
+        Assert.Equal((UpdateCheck.Label, UpdateCheck.Label), (state.SkippedVersion, state.WentBackFrom));   // the version left is skipped; the next start says so
+        Assert.Single(Directory.GetDirectories(DataFolder.Backups, "version-*"));   // settings and state copied first
+
+        Press(w, "Restart");
+        Assert.Equal(1, _fake.Restarts);
+        w.Close();
+    }
+
+    [AvaloniaFact]
+    public void Cancel_in_the_confirm_downloads_nothing()
+    {
+        var w = OpenUpdates();
+        Press(w, "Show earlier versions");
+        Ui.Click(Ui.Button(w, "Go back…"));
+        Ui.WaitUntil(() => w.OwnedWindows.Count == 1);
+        Ui.Click(Ui.Button(w.OwnedWindows[0], "Cancel"));
+        Ui.WaitUntil(() => w.OwnedWindows.Count == 0);
+        Assert.Equal((0, null), (_fake.Downloads, _fake.Target));
+        Assert.Null(StateStore.Load().WentBackFrom);
         w.Close();
     }
 

@@ -36,6 +36,7 @@ internal static class CrashNotice
                 {
                     Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark), Txt("AI Stackprint closed unexpectedly last time", TextSize.Small, true)),
                     Txt("Report opens a new GitHub issue in your browser with the error from crash.log (your home folder and user name removed). You can read and edit it before you submit; nothing is sent until you do.", TextSize.Caption, false, Muted),
+                    GoBack(x),
                     Row(Btn("Report on GitHub", () =>
                     {
                         Report(x);
@@ -48,6 +49,16 @@ internal static class CrashNotice
         }.Themed(Border.BackgroundProperty, Surface).Themed(Border.BorderBrushProperty, BorderKey);
         Toast.Pin(_card);
     }
+
+    /// <summary>"Go back to 0.8.0" when the crash came within two minutes of the first start after an update of an installed copy; the confirm of Settings › Updates follows.</summary>
+    private static Control GoBack(Ctx x) =>
+        x.S.State.JustUpdatedFrom is { } from && Version.TryParse(from, out var v) && SelfUpdate.CanInstall
+            ? Btn($"Go back to {from}", () =>
+            {
+                Toast.Unpin(_card);
+                Fire.Forget(UpdateView.GoBackAsync(x, v));
+            }, false, "arrow_reset")
+            : new Border();
 
     private static void Report(Ctx x) => Fire.Forget(ReportAsync(x));
 

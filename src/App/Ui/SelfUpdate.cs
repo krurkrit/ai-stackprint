@@ -31,7 +31,13 @@ internal static class SelfUpdate
     /// <summary>The newer package's version for this copy; null when there is none.</summary>
     public static Task<Version?> FindAsync() => Updater.FindAsync();
 
-    /// <summary>Downloads the package <see cref="FindAsync"/> found, reporting 0-100. Nothing changes on disk until <see cref="Restart"/> or quitting.</summary>
+    /// <summary>The earlier versions still published on GitHub, newest first.</summary>
+    public static Task<IReadOnlyList<Version>> EarlierAsync() => Updater.EarlierAsync();
+
+    /// <summary>Picks an earlier version's package for <see cref="DownloadAsync"/> (Go back); null when it is not published.</summary>
+    public static Task<Version?> FindEarlierAsync(Version target) => Updater.FindEarlierAsync(target);
+
+    /// <summary>Downloads the package <see cref="FindAsync()"/> found, reporting 0-100. Nothing changes on disk until <see cref="Restart"/> or quitting.</summary>
     public static async Task DownloadAsync(Version version, Action<int> progress, CancellationToken ct = default)
     {
         await Updater.DownloadAsync(progress, ct);

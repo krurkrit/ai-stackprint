@@ -9,6 +9,9 @@ public class UiState
     public DateTime? UpdateCheckedUtc { get; set; }     // last successful update check
     public string? UpdateDismissed { get; set; }        // "Later" on this version: no notice until a newer one
     public string? LastRunVersion { get; set; }         // the version that ran last: a higher one now means the app was updated (What's new)
+    public string? SkippedVersion { get; set; }         // the version you went back from: Update automatically and the notice leave it out; Check now still offers it
+    public string? WentBackFrom { get; set; }           // set when a go back was downloaded: the card "went back to x" shows once on the next start of the older version
+    public string? JustUpdatedFrom { get; set; }        // set on the first start after an update, cleared on the next start: a crash notice in between offers Go back
     public StoredNotes? WhatsNew { get; set; }          // notes of the newest release the update check found, for the card after an update
     public string? WhatsNewShown { get; set; }          // the version whose What's new card was shown (once per version)
     public DateTime? ModelDataCheckedUtc { get; set; }  // last model data check, whatever its result

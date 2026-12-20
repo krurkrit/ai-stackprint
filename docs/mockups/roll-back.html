@@ -1,0 +1,50 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Roll back to an earlier version</title><script src="kit.js"></script></head><body><script>
+// Roll back: go back to an earlier release that is still on GitHub. A click, a confirm that names what happens, installed on Restart or quit.
+// Sample values (running 0.8.1); not decided.
+P.undo = '<path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>';
+P.warn = '<path d="M12 3l10 18H2zM12 10v5M12 18v.5"/>';
+P.down = P.down || '<path d="M6 9l6 6 6-6"/>';
+const stage = (t, h, inner) => `<div style="position:relative;height:${h}px;border:1px dashed ${t.line};border-radius:10px;background:${t.bg};overflow:hidden">${inner}</div>`;
+const small = (t, s) => `<div class="sm" style="color:${t.muted}">${s}</div>`;
+const li = (t, s) => `<div style="display:flex;gap:10px;padding:3px 0"><span style="color:${t.muted};flex:none">•</span><div>${s}</div></div>`;
+const row = (t, a, b, on) => `<div style="display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:6px;${on ? `background:${t.tile}` : ""}"><span style="font-weight:${on ? 600 : 400}">${a}</span><span class="sm" style="color:${t.muted};margin-left:auto">${b}</span></div>`;
+
+const s1 = t => card(t, "up", "Updates", "",
+  `<div style="display:flex;align-items:center;gap:10px"><span style="font-weight:600">0.8.1</span>${tag(t, "you have this", "ok")}<span class="sm" style="color:${t.muted}">Installed 20 Dec · up to date</span></div>
+   <div style="border-top:1px solid ${t.line};margin-top:12px;padding-top:12px">
+     <div style="display:flex;align-items:center;gap:10px"><span>Go back to an earlier version</span><span style="margin-left:auto;display:flex;gap:8px;align-items:center;position:relative">${drop(t, "Version", "0.8.0 · 20 Dec", true)}${btn(t, "Go back…", false, "undo")}
+       <div class="dlg" style="position:absolute;top:36px;right:96px;width:250px;padding:6px;background:${t.card};border-color:${t.line};z-index:2;font-size:13px">${row(t, "0.8.0", "20 Dec", true)}${row(t, "0.7.4", "19 Dec")}${row(t, "0.7.3", "18 Dec")}${row(t, "0.7.2", "16 Dec")}</div></span></div>
+     <div style="height:112px"></div>
+     ${small(t, "Only the releases still on GitHub are listed (the newest five). Your settings and data are kept; see the confirm for what else happens.")}</div>`);
+
+const s2 = t => dialog(t, "Go back to AI Stackprint 0.8.0?",
+  `<div style="padding:0 20px 8px">
+   ${li(t, "Downloads 0.8.0 from github.com (about 3 MB, or 69 MB if the small update is not available) and installs it when you press Restart or quit the app.")}
+   ${li(t, "A copy of your settings and saved state is made first: Settings › History puts it back.")}
+   ${li(t, "0.8.0 does not know the settings 0.8.1 added; it ignores them, and they come back if you update again.")}
+   ${li(t, "0.8.1 is skipped: Update automatically will not install it again. Check now still offers it, and a newer version ends the skip.")}</div>`,
+  btn(t, "Cancel") + btn(t, "Go back to 0.8.0", true, "undo"), 560);
+
+const notice = (t, body, foot) => `<div class="dlg" style="position:absolute;right:18px;bottom:18px;width:390px;padding:16px 18px;background:${t.card};border-color:${t.line};display:flex;flex-direction:column;gap:10px">${body}<div style="display:flex;gap:8px;margin-top:2px">${foot}</div></div>`;
+const head = (t, icon, title, c) => `<div style="display:flex;align-items:center;gap:8px;font-weight:600"><span style="color:${c || t.acc}">${ic(icon, 16)}</span>${title}</div>`;
+const s3 = t => stage(t, 190, notice(t, head(t, "undo", "Ready, restart to go back") + small(t, "AI Stackprint 0.8.0 is downloaded. Restart now, or it installs when you quit the app. Your settings and data stay."), btn(t, "Restart", true, "undo") + btn(t, "Later")));
+const s4 = t => stage(t, 210, notice(t, head(t, "undo", "AI Stackprint went back to 0.8.0") + small(t, "0.8.1 is skipped: it will not be installed on its own.") , btn(t, "Update to 0.8.1", true, "up") + btn(t, "Dismiss")));
+const s5 = t => dialog(t, "AI Stackprint stopped unexpectedly",
+  `<div style="padding:0 20px 8px"><div style="display:flex;gap:10px;align-items:flex-start"><span style="color:${t.warnT}">${ic("warn", 18)}</span><div>This happened right after the update to 0.8.1. The error is saved in <span class="mono">crash.log</span>, with your home folder and name removed from anything you send.</div></div></div>`,
+  btn(t, "Go back to 0.8.0", false, "undo") + btn(t, "Report on GitHub", false, "ext") + btn(t, "Close", true), 600);
+P.up = P.up || '<circle cx="12" cy="12" r="10"/><path d="M12 16V8M8 11l4-4 4 4"/>'; P.ext = P.ext || '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>';
+const sec = (t, s) => `<div class="sm" style="color:${t.muted};margin-top:6px">${s}</div>`;
+page(t => `
+  <div style="font-size:22px;font-weight:600">Roll back</div>
+  ${sec(t, "1. Settings › Updates: pick a release still on GitHub")}${s1(t)}
+  ${cap(t, "Installed copies only (the same rule as Update). The list is read from github.com when you open the menu, one call, on your click; releases older than the newest five are gone from GitHub and are not listed.")}
+  ${sec(t, "2. The confirm")}<div style="display:flex;justify-content:center;background:${t.scrim};padding:24px;border-radius:10px">${s2(t)}</div>
+  ${cap(t, "Names the download, the backup, the settings difference and the skip. Nothing happens before the button.")}
+  ${sec(t, "3. Downloaded")}${s3(t)}
+  ${cap(t, "The same card as an update: it installs on Restart or when you quit, never on its own.")}
+  ${sec(t, "4. After going back")}${s4(t)}
+  ${cap(t, "Shown once, on the first start of the older version. Update to 0.8.1 clears the skip; Dismiss keeps it until a newer version is out.")}
+  ${sec(t, "5. After a crash right after an update")}<div style="display:flex;justify-content:center">${s5(t)}</div>
+  ${cap(t, "The existing crash notice gains Go back only when it follows the first start of an updated version; it goes straight to the confirm in 2. A crash before the window opens cannot offer it: use Settings › Updates from the older Setup.exe instead.")}`, 1100);
+</script></body></html>

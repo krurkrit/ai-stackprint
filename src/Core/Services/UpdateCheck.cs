@@ -68,11 +68,11 @@ public static class UpdateCheck
     }
 
     /// <summary>
-    /// After an automatic check: download when <paramref name="autoUpdate"/> is on and this copy can install itself (a version put off with Later is
+    /// After an automatic check: nothing for the version you went back from (<paramref name="skipped"/>; a newer one ends the skip), else download when <paramref name="autoUpdate"/> is on and this copy can install itself (a version put off with Later is
     /// still downloaded: the user asked to stay up to date), else the notice unless this version was put off (<paramref name="dismissed"/>).
     /// </summary>
-    public static Step Next(Release? newer, bool autoUpdate, bool canInstall, string? dismissed) =>
-        newer == null ? Step.None
+    public static Step Next(Release? newer, bool autoUpdate, bool canInstall, string? dismissed, string? skipped = null) =>
+        newer == null || skipped == newer.Version.ToString() ? Step.None   // a version you went back from is not installed again on its own
         : autoUpdate && canInstall ? Step.Download
         : dismissed == newer.Version.ToString() ? Step.None
         : Step.Notice;

@@ -22,11 +22,30 @@ internal static partial class UpdateView
         var st = x.S.State;
         var last = st.LastRunVersion;
         var due = WhatsNew.Due(last, current, st.WhatsNew, st.WhatsNewShown, x.S.Settings.ShowWhatsNew);
-        if (last != current || due)
+        var wentBack = st.WentBackFrom is { } gone && gone != current && UpdateCheck.ParseTag(current) is { } now && UpdateCheck.ParseTag(gone) is { } was && now < was;
+        var updated = last != current && UpdateCheck.ParseTag(last) is { } before && UpdateCheck.ParseTag(current) is { } after && after > before && !current.Contains('-', StringComparison.Ordinal);
+        if (last != current || due || wentBack)
         {
             st.LastRunVersion = current;
             st.WhatsNewShown = due ? current : st.WhatsNewShown;
+            st.JustUpdatedFrom = updated ? last : null;
+            var left = st.WentBackFrom;   // read before it is cleared, for the card
+            st.WentBackFrom = wentBack ? null : st.WentBackFrom;
             StateStore.Save(st);
+            if (wentBack)
+            {
+                WentBackCard(x, current, left!);
+            }
+        }
+
+        if (st.JustUpdatedFrom != null)
+        {
+            // a crash in the first two minutes after an update offers Go back (CrashNotice); after that the update counts as fine
+            Avalonia.Threading.DispatcherTimer.RunOnce(() =>
+            {
+                st.JustUpdatedFrom = null;
+                StateStore.Save(st);
+            }, TimeSpan.FromMinutes(2));
         }
 
         if (due)

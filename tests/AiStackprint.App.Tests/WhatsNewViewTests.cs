@@ -78,6 +78,38 @@ public sealed class WhatsNewViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void After_going_back_the_older_version_says_so_once_and_offers_the_one_it_left()
+    {
+        var s = Updated();
+        s.State.LastRunVersion = "0.8.1";
+        s.State.WentBackFrom = "0.8.1";
+        s.State.SkippedVersion = "0.8.1";
+        var (w, x) = Host(s);
+        UpdateView.AfterUpdate(x, "0.8.0");
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("AI Stackprint went back to 0.8.0"));
+        Assert.Contains("0.8.1 is skipped: it will not be installed on its own.", Ui.Texts(w));
+        Assert.Contains("Update to 0.8.1", Ui.ButtonTexts(w));
+        Assert.Null(s.State.WentBackFrom);       // once
+        Assert.Equal("0.8.1", s.State.SkippedVersion);   // Dismiss keeps the skip; only Update to … clears it
+        Assert.Null(s.State.JustUpdatedFrom);     // going back is not an update
+
+        Toast.Unpin(Toast.Host!.Children[0]);
+        UpdateView.AfterUpdate(x, "0.8.0");
+        Assert.Empty(Toast.Host.Children);
+        w.Close();
+    }
+
+    [AvaloniaFact]
+    public void An_update_marks_the_start_so_a_crash_notice_can_offer_to_go_back()
+    {
+        var s = Updated();
+        var (w, x) = Host(s);
+        UpdateView.AfterUpdate(x, "0.8.0");
+        Assert.Equal("0.7.4", s.State.JustUpdatedFrom);
+        w.Close();
+    }
+
+    [AvaloniaFact]
     public void The_dialog_lists_every_group_with_its_count_and_offers_the_release_page()
     {
         var w = new Window { Width = 900, Height = 700 };

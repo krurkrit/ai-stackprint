@@ -45,6 +45,7 @@ internal static partial class UpdateView
                 TraySettings.Labeled(daily, "Check GitHub for updates and model data once a day"),
                 auto,
                 WhatsNewSwitch(x),
+                BackRow(x),
                 Row(Btn("Check now", () => CheckNow(x, result), false, "arrow_sync"), result),
                 ModelData(x),
                 ItemSettings(x)
@@ -90,7 +91,7 @@ internal static partial class UpdateView
         x.S.State.UpdateCheckedUtc = DateTime.UtcNow;
         Remember(x, newer);
         StateStore.Save(x.S.State);
-        switch (UpdateCheck.Next(newer, st.AutoUpdate, SelfUpdate.CanInstall, x.S.State.UpdateDismissed))
+        switch (UpdateCheck.Next(newer, st.AutoUpdate, SelfUpdate.CanInstall, x.S.State.UpdateDismissed, x.S.State.SkippedVersion))
         {
             case UpdateCheck.Step.Download:
                 Update(x, newer!, true);

@@ -15,6 +15,12 @@ internal interface IAppUpdater
     /// <summary>Downloads the package <see cref="FindAsync"/> found, reporting 0-100. Nothing changes on disk where the app is installed.</summary>
     Task DownloadAsync(Action<int> progress, CancellationToken ct);
 
+    /// <summary>The versions below this copy's that the project still publishes on GitHub, newest first (Go back). One call, made on a click.</summary>
+    Task<IReadOnlyList<Version>> EarlierAsync();
+
+    /// <summary>Remembers the package of an earlier version for <see cref="DownloadAsync"/>, <see cref="Restart"/> and <see cref="ApplyOnExit"/>; null when it is not published.</summary>
+    Task<Version?> FindEarlierAsync(Version target);
+
     /// <summary>Closes the app at once, applies the downloaded package and starts the new version.</summary>
     void Restart();
 

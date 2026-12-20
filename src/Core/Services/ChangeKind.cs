@@ -29,6 +29,9 @@ public static class ChangeKind
     /// <summary>An app updated by its own update command (no backup).</summary>
     public const string AppUpdate = "app-update";
 
+    /// <summary>Going back to an earlier AI Stackprint release: the settings and state files as they were.</summary>
+    public const string VersionChange = "version";
+
     /// <summary>A restore of another change (it can itself be undone).</summary>
     public const string Restore = "restore";
 }

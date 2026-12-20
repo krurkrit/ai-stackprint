@@ -30,6 +30,7 @@ internal partial class HistoryView
         ChangeKind.PluginRemove => ("puzzle_piece", "Removed plugin"),
         ChangeKind.PluginUpdate => ("puzzle_piece", "Updated plugin"),
         ChangeKind.AppUpdate => ("arrow_circle_up", "Updated app"),
+        ChangeKind.VersionChange => ("arrow_reset", "Went back a version"),
         ChangeKind.Restore => ("arrow_reset", "Restored"),
         _ => ("archive", kind)
     };
