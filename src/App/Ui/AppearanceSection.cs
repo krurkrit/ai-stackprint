@@ -73,7 +73,9 @@ internal static partial class AppearanceSection
             Control l = Txt(label, TextSize.Body, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
             if (note != null)
             {
-                l = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { l, Txt(note, TextSize.Caption, false, Muted) } };
+                var info = IconBtn("info", $"About {label.ToLowerInvariant()}", () => { });   // what the row is for: a click opens it, so the page stays quiet
+                info.Flyout = InfoFlyout.Make(Txt(note).With(t => t.MaxWidth = Widths.Field * 1.5), PlacementMode.BottomEdgeAlignedLeft);
+                l = Row(l, info).With(r => r.VerticalAlignment = VerticalAlignment.Center);
             }
 
             var v = hint == null ? c : Row(c, Txt(hint, TextSize.Caption, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
