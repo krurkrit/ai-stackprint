@@ -62,7 +62,8 @@ internal static partial class AppearanceSection
 
         var grid = new Grid
         {
-            ColumnDefinitions = new ColumnDefinitions($"{Widths.Label},*,Auto"),   // label, its setting, a preview of what it does
+            // label, its setting (it takes the width up to the longest font row), then the preview of what it does right next to it
+            ColumnDefinitions = { new ColumnDefinition(Widths.Label, GridUnitType.Pixel), new ColumnDefinition(100, GridUnitType.Star) { MaxWidth = Widths.FontRow }, new ColumnDefinition(1, GridUnitType.Star) { MinWidth = Widths.FontPreview } },
             RowSpacing = Space.L,
             ColumnSpacing = Space.XL
         };
@@ -73,7 +74,7 @@ internal static partial class AppearanceSection
             Control l = Txt(label, TextSize.Body, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
             if (note != null)
             {
-                l = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { l, Txt(note, TextSize.Caption, false, Muted) } };   // what the row is for, under its name
+                l = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { l, Txt(note, TextSize.Caption, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap) } };   // what the row is for, in one line under its name
             }
 
             var v = hint == null ? c : Row(c, Txt(hint, TextSize.Caption, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));

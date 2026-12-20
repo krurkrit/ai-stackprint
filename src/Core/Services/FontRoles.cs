@@ -62,14 +62,14 @@ public static class FontRoles
     public static IReadOnlyList<FontRole> All { get; } =
     [
         new(Body, "Body", _text, _weights, false, "Inter", "Text everywhere"),
-        new(Emphasis, "Emphasis", _text, _weights, false, "Inter", "Names and labels in rows and tables"),
-        new(Heading, "Headings", _title, _weights, false, "Inter", "Card titles; section titles are a step larger"),
-        new(Page, "Page title", _page, _weights, false, "Inter", "The title at the top of each page"),
+        new(Emphasis, "Emphasis", _text, _weights, false, "Inter", "Names and labels"),
+        new(Heading, "Headings", _title, _weights, false, "Inter", "Card and section titles"),
+        new(Page, "Page title", _page, _weights, false, "Inter", "Title of each page"),
         new(Numbers, "Numbers", _numbers, _weights, false, "Inter", "Big figures on cards"),
-        new(Notes, "Notes", _notes, _weights, false, "Inter", "Hints, captions, table cells and legends"),
+        new(Notes, "Notes", _notes, _weights, false, "Inter", "Hints and table text"),
         new(Fine, "Fine print", _fine, _weights, false, "Inter", "Axis ticks and badges"),
         new(Menu, "Side menu", _text, _weights, false, "Inter", "Side menu items"),
-        new(Log, "Code & logs", _code, _weights, true, "JetBrains Mono", "Logs and the config editor"),
+        new(Log, "Code & logs", _code, _weights, true, "JetBrains Mono", "Logs and the editor"),
     ];
 
     public static FontRole? Find(string key) => All.FirstOrDefault(r => r.Key == key);
