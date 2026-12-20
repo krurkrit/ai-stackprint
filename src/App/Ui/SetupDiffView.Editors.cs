@@ -41,8 +41,8 @@ internal sealed partial class SetupDiffView
             return null;
         }
 
-        var on = apps.Where(a => !_skip[p.Side].Contains(a)).Select(x.AppName).ToList();
-        var menu = new FilterMenu(on.Count <= 2 ? string.Join(", ", on) : $"{on[0]} +{on.Count - 1}", () => [.. apps.Select(a => (x.AppName(a), a, -1))], _skip[p.Side], Relayout) { MinHeight = Sizes.CompactControl };
+        var left = apps.Count(a => !_skip[p.Side].Contains(a));
+        var menu = new FilterMenu(left == apps.Count ? $"Save to: all {left}" : $"Save to: {left} of {apps.Count}", () => [.. apps.Select(a => (x.AppName(a), a, -1))], _skip[p.Side], Relayout) { MinHeight = Sizes.CompactControl };
         menu.Update(apps.Count);
         Avalonia.Controls.ToolTip.SetTip(menu, "Which apps' files this side's edits are saved to");
         return p.Menu = menu;
@@ -107,7 +107,7 @@ internal sealed partial class SetupDiffView
     private Control PaneView(SetupRow row, Pane p)
     {
         var head = new DockPanel();
-        var menu = AppsMenu(p);   // which apps hold this side's copy; it is the side's title when there is one
+        var menu = p.Editing ? AppsMenu(p) : null;   // for a copy several apps hold: which of them the typed text is saved to
         if (p.Editing)
         {
             p.Discard = Btn("Discard", () => Discard(p), false).With(b => b.MinHeight = Sizes.CompactControl);
@@ -115,8 +115,17 @@ internal sealed partial class SetupDiffView
             end.MinHeight = Sizes.CompactControl;
             (p.New ? ref p.Save : ref p.Done) = end;
             var buttons = Row(p.Note.With(s => s.VerticalAlignment = VerticalAlignment.Center), p.Discard, end);
+            if (menu != null)
+            {
+                DockPanel.SetDock(menu, Dock.Right);
+            }
+
             DockPanel.SetDock(buttons, Dock.Right);
             head.Children.Add(buttons);
+            if (menu != null)
+            {
+                head.Children.Add(menu);
+            }
         }
         else if (p.Editable)
         {
@@ -125,7 +134,7 @@ internal sealed partial class SetupDiffView
             head.Children.Add(edit);
         }
 
-        head.Children.Add(Row(menu as Control ?? Txt(p.Title, TextSize.Small, true), p.New ? Txt("not created yet", TextSize.Caption, false, WarningKey) : (Control)new Border()).With(r => r.VerticalAlignment = VerticalAlignment.Center));
+        head.Children.Add(Row(Title(p), p.New ? Txt("not created yet", TextSize.Caption, false, WarningKey) : (Control)new Border()).With(r => r.VerticalAlignment = VerticalAlignment.Center));
         var body = new Grid();
         if (p.Placeholder != null)
         {

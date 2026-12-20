@@ -44,6 +44,10 @@ public sealed partial class ScreenshotTests
             w.Show();
             Ui.WaitUntil(() => Ui.Texts(w).Any(t => t.EndsWith("differences", StringComparison.Ordinal)));
             Shot(w, $"agents-sync-aligned-{theme.ToLowerInvariant()}");
+            w.GetVisualDescendants().OfType<ComboBox>().First().IsDropDownOpen = true;
+            Ui.WaitUntil(() => w.GetVisualDescendants().OfType<ComboBoxItem>().Any(i => i.IsEffectivelyVisible));
+            Shot(w, $"agents-sync-pick-{theme.ToLowerInvariant()}");
+            w.GetVisualDescendants().OfType<ComboBox>().First().IsDropDownOpen = false;
             Ui.Click(Ui.Buttons(w, "Edit")[0]);
             Ui.WaitUntil(() => w.GetVisualDescendants().OfType<CodeView>().Count() == 2);
             Ui.WaitUntil(() => w.GetVisualDescendants().OfType<Button>().Any(b => b.IsEffectivelyVisible && b.GetValue(ToolTip.TipProperty) is string t && t.StartsWith("Copy this change", StringComparison.Ordinal)));

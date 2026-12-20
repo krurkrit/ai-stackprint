@@ -127,20 +127,59 @@ public sealed class SetupSyncViewTests : IDisposable
         Assert.Contains("Discard", Ui.ButtonTexts(w));
     }
 
-    [AvaloniaFact]
-    public void A_version_several_apps_hold_offers_which_apps_the_edits_are_saved_to()
+    private Ctx ThreeVersions()
     {
         var ctx = Context();
-        ctx.S.Defs = [.. ctx.S.Defs, new AppDefinition { Id = "c", Name = "C", Skills = [new SkillSource { Level = "User", Path = Path.Combine(_dir, "c") }] }];
-        ctx.S.Apps = [.. ctx.S.Apps, new AppInfo("c", "C", "agent", null, true, null)];
-        ctx.S.Items.Add(Skill("c", "review", "old"));   // a and c hold the same copy of review; b holds another
-        var w = Ui.Show(new SetupDiffView(ctx).Build("Skills|review|b"));
-        Ui.WaitUntil(() => Ui.Texts(w).Contains("1 difference"), 15000);
+        AppDefinition App(string id) => new() { Id = id, Name = id.ToUpperInvariant(), Skills = [new SkillSource { Level = "User", Path = Path.Combine(_dir, id) }] };
+        ctx.S.Defs = [.. ctx.S.Defs, App("c"), App("d")];
+        ctx.S.Apps = [.. ctx.S.Apps, new AppInfo("c", "C", "agent", null, true, null), new AppInfo("d", "D", "agent", null, true, null)];
+        ctx.S.Items.Add(Skill("c", "review", "old"));    // a and c hold the same copy of review, b another, d a third
+        ctx.S.Items.Add(Skill("d", "review", "third"));
+        return ctx;
+    }
 
-        var menus = w.GetVisualDescendants().OfType<FilterMenu>().ToList();
+    [AvaloniaFact]
+    public void A_version_several_apps_hold_offers_which_apps_the_edits_are_saved_to_while_editing()
+    {
+        var w = Ui.Show(new SetupDiffView(ThreeVersions()).Build("Skills|review|a"));
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("A, C"), 15000);
+        Assert.Empty(w.GetVisualDescendants().OfType<FilterMenu>());   // not until a side is edited
 
-        Assert.Single(menus);   // the side held by two apps; the side held by b alone has none
-        Assert.Contains("A, C", Ui.Texts(menus[0]));   // the apps are the side's title
+        Ui.Click(Ui.Buttons(w, "Edit")[0]);
+        Ui.WaitUntil(() => w.GetVisualDescendants().OfType<FilterMenu>().Any(m => Ui.Texts(m).Contains("Save to: all 2")), 5000);
+
+        Assert.Single(w.GetVisualDescendants().OfType<FilterMenu>());   // the side held by two apps; the others have none
+    }
+
+    [AvaloniaFact]
+    public void A_sides_title_is_a_drop_down_of_the_copies_and_picking_one_shows_it_there()
+    {
+        var w = Ui.Show(new SetupDiffView(ThreeVersions()).Build("Skills|review|a"));
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("A, C"), 15000);
+        var pickers = w.GetVisualDescendants().OfType<ComboBox>().ToList();
+
+        Assert.Equal(2, pickers.Count);
+        Assert.Equal(3, pickers[1].ItemCount);   // A, C · D (the newest) · B
+        Assert.Contains("D", Ui.Texts(w));   // the newest of the others is on the right at first
+        Assert.DoesNotContain("new", Ui.Texts(w));
+
+        pickers[1].SelectedIndex = 2;   // B goes to the right
+
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("B") && Ui.Texts(w).Contains("new"), 5000);
+        Assert.Contains("A, C", Ui.Texts(w));   // the left is as it was
+    }
+
+    [AvaloniaFact]
+    public void Picking_the_copy_shown_on_the_other_side_swaps_the_sides()
+    {
+        var w = Ui.Show(new SetupDiffView(ThreeVersions()).Build("Skills|review|a"));
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("A, C"), 15000);
+        var before = Ui.Texts(w).Where(t => t is "A, C" or "B").ToList();
+
+        var left = w.GetVisualDescendants().OfType<ComboBox>().First();
+        left.SelectedIndex = left.SelectedIndex == 0 ? 1 : 0;   // the copy that is on the right
+
+        Ui.WaitUntil(() => Ui.Texts(w).Where(t => t is "A, C" or "B").SequenceEqual(before.AsEnumerable().Reverse()), 5000);
     }
 
     [AvaloniaFact]

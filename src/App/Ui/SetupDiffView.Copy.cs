@@ -52,10 +52,9 @@ internal sealed partial class SetupDiffView
 
         var app = x.AppName(n.App);
         var side = _left < 0 ? "left" : "right";   // the side of the new copy
-        var letter = (char)('A' + (_left >= 0 ? _left : _right));
         var files = n.Skill && Directory.Exists(n.Source) ? $" with {SkillManager.Files(n.Source).Count} files" : "";
         return Offer(app + (n.Skill ? " does not have this skill." : " has no instruction file."),
-            n.Why ?? $"Save on the {side} creates {n.Dest}{files}. Nothing is replaced, and version {letter} is not changed.");
+            n.Why ?? $"Save on the {side} creates {n.Dest}{files}. Nothing is replaced, and the other copy is not changed.");
     }
 
     private Control Copied() => Offer("Copied.", _copied!, Btn("Back to Agents sync", () => x.Go("Setup")));
