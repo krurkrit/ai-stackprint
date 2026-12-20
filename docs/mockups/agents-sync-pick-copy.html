@@ -1,0 +1,98 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Agents sync: switching a side to another app's copy</title><script src="kit.js"></script></head><body><script>
+// Agents sync compare: switching a side to another app's copy (the Left/Right pickers are gone). Sample data; not decided. (was: diff editor idea 3): both sides lined up AND editable at once; a blank (hatched) row keeps the other side level. Sample data; not decided.
+P.left = '<path d="M19 12H5M12 5l-7 7 7 7"/>';
+P.document = '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>';
+const crumb = (t, s) => `<div style="font-size:22px;font-weight:600"><span style="color:${t.link};font-weight:500">Agents sync</span><span style="color:${t.muted};margin:0 8px">›</span>${s}</div>`;
+const dark = t => t.name === "Dark";
+const bg = t => ({ chg: dark(t) ? "rgba(110,170,255,.17)" : "rgba(20,80,160,.11)", add: t.add, only: dark(t) ? "rgba(255,200,80,.16)" : "rgba(190,120,0,.15)" });
+const pick = (t, side, s) => `<span class="input" style="border-color:${t.line};background:${t.card};flex:1;display:block"><span class="sm" style="color:${t.muted};display:block">${side}</span>${s} ${ic("down", 13, t.muted)}</span>`;
+const note = (t, title, sub, border) => `<div style="border:1px solid ${t.line};${border ? `border-left:4px solid ${border};` : ""}border-radius:10px;padding:10px 14px;margin-top:12px"><div style="font-weight:600">${title}</div><div class="sm" style="color:${t.muted};margin-top:2px">${sub}</div></div>`;
+const fileRow = (t, name, what, color, on) => `<div style="display:flex;gap:10px;padding:4px 12px;${on ? `background:${t.soft}` : ""}"><span class="mono">${name}</span><span class="sm" style="color:${color}">${what}</span></div>`;
+const scrim = (t, inner) => `<div style="background:${t.scrim};border-radius:12px;padding:28px;display:flex;justify-content:center;gap:16px;align-items:flex-start">${inner}</div>`;
+const caret = t => `<span style="display:inline-block;width:2px;height:14px;background:${t.acc};vertical-align:-2px;margin-left:1px"></span>`;
+const off = s => `<span style="opacity:.45">${s}</span>`;
+
+
+
+P.pen = '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>';
+const NUM = 34, GUT = 54;
+const hatch = t => `repeating-linear-gradient(135deg,transparent 0 5px,${t.line} 5px 6px)`;
+const strip = (t, k, edge) => `<span style="position:absolute;${edge}:0;top:0;bottom:0;width:3px;background:${k === "o" ? (dark(t) ? "rgba(255,200,80,.9)" : "rgba(190,120,0,.9)") : t.okT}"></span>`;
+// rows: {l:[text]|null, r:[text]|null, k:"" | "c" | "o" | "a", a: arrows shown, caret: "l"|"r", cx: caret after this many chars (visual only)}
+function diffEditor(t, rows, o) {
+  const c = bg(t);
+  let ln = 0, rn = 0;
+  const tint = (k, side) => k === "c" ? c.chg : k === "o" && side === "L" ? c.only : k === "a" && side === "R" ? c.add : "transparent";
+  const num = n => `<span class="mono sm" style="width:${NUM}px;flex:none;text-align:right;padding-right:8px;color:${t.muted};border-right:1px solid ${t.line};box-sizing:border-box">${n || ""}</span>`;
+  const cell = (side, r) => {
+    const s = side === "L" ? r.l : r.r;
+    if (s == null) return `<div style="display:flex;flex:1;min-width:0;position:relative;min-height:22px">${num("")}<div style="flex:1;background:${hatch(t)}"></div>${strip(t, r.k, side === "L" ? "right" : "left")}</div>`;
+    const n = side === "L" ? ++ln : ++rn;
+    const here = r.caret === (side === "L" ? "l" : "r");
+    return `<div style="display:flex;flex:1;min-width:0;background:${tint(r.k, side)};min-height:22px">${num(n)}<span class="mono" style="padding:1px 8px;white-space:pre">${s}${here ? caret(t) : ""}</span></div>`;
+  };
+  const gut = r => {
+    const band = r.k === "c" ? c.chg : r.k === "o" ? c.only : r.k === "a" ? c.add : "transparent";
+    const arrow = r.a ? `<span style="display:flex;gap:2px;color:${t.acc}">${r.k === "a" ? "" : ic("right", 13)}${r.k === "o" ? "" : ic("left", 13)}</span>` : "";
+    return `<div style="width:${GUT}px;flex:none;background:${band};display:flex;align-items:center;justify-content:center;border-left:1px solid ${t.line};border-right:1px solid ${t.line}">${arrow}</div>`;
+  };
+  const head = (side, title, tg, note, dirty, apps, popup) => `<div style="flex:1;min-width:0;position:relative"><div style="display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid ${t.line};height:34px;box-sizing:border-box"><span style="font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">${title}</span>${tg || ""}<span style="margin-left:auto;display:flex;gap:6px;align-items:center">${apps ? btn(t, apps, false, "down") : ""}<span class="sm" style="color:${t.warnT};white-space:nowrap">${note || ""}</span>${dirty ? btn(t, "Discard", false) + btn(t, "Save", true) : off(btn(t, "Discard", false)) + off(btn(t, "Save", true))}</span></div>${popup || ""}</div>`;
+  const header = `<div style="display:flex;border-bottom:1px solid ${t.line}">${head("L", o.lt, o.ltag, o.lnote, o.ldirty, o.lapps, o.lpopup)}<div style="width:${GUT}px;flex:none"></div>${head("R", o.rt, o.rtag, o.rnote, o.rdirty, o.rapps, o.rpopup)}</div>`;
+  const body = rows.map(r => `<div style="display:flex">${cell("L", r)}${gut(r)}${cell("R", r)}</div>`).join("");
+  return `<div style="border:1px solid ${o.focus ? t.acc : t.line};border-radius:8px;overflow:hidden;background:${t.card}">${header}${body}</div>`;
+}
+const legend = t => `<span class="sm" style="margin-left:auto;display:flex;gap:14px;color:${t.muted}"><span><b style="color:${t.acc}">■</b> changed</span><span><b style="color:${t.okT}">■</b> only on the right</span><span><b style="color:${t.warnT}">■</b> only on the left</span></span>`;
+const tools = (t, txt) => `<div style="display:flex;gap:16px;align-items:center;margin-top:10px">${btn(t, "Previous difference", false, "up")}${btn(t, "Next difference", false, "down")}${btn(t, "Swap sides", false, "refresh")}<span class="sm" style="color:${t.muted}">${txt}</span>${legend(t)}</div>`;
+const intro = (t, sub) => `<div>${crumb(t, "Global instructions")}<div class="sm" style="color:${t.muted};margin:4px 0 0">${sub}</div></div>`;
+const pickers = t => `<div style="display:flex;gap:12px;margin-top:0">${pick(t, "Left", "A · Claude Code, Gemini CLI · edited 20 Dec")}${pick(t, "Right", "B · Codex CLI · edited 20 Dec · newest")}</div>`;
+const apps = (t, items, on) => `<div style="position:absolute;right:10px;top:36px;z-index:3;background:${t.card};border:1px solid ${t.line};border-radius:8px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.18);min-width:190px">${items.map((s, i) => `<div style="display:flex;gap:8px;align-items:center;padding:5px 10px;border-radius:6px;${i === 0 ? `background:${t.soft}` : ""}"><span style="width:14px;height:14px;border-radius:3px;border:1px solid ${on[i] ? t.acc : t.line};background:${on[i] ? t.acc : "transparent"};display:inline-flex;align-items:center;justify-content:center;color:${t.onAcc};font-size:10px">${on[i] ? "✓" : ""}</span><span>${s}</span></div>`).join("")}</div>`;
+
+
+const base = [
+  { l: ["# Rules"], r: ["# Rules"], k: "" }, { l: [""], r: [""], k: "" },
+  { l: ["Use tabs."], r: ["Use spaces."], k: "c", a: 1 },
+  { l: ["Run the tests before you commit."], r: ["Run the tests before you commit."], k: "" },
+  { l: ["Ask before deleting files."], r: null, k: "o", a: 1 },
+  { l: [""], r: [""], k: "" }, { l: ["## Style"], r: ["## Style"], k: "" },
+  { l: ["Keep functions short."], r: ["Keep functions short."], k: "" },
+  { l: null, r: ["Name things plainly."], k: "a", a: 1 }
+];
+const clone = rows => rows.map(r => ({ ...r }));
+const vbtn = (t, label, meta) => `<span style="display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid ${t.line};border-radius:6px;font-weight:600;font-size:13px;background:${t.card};white-space:nowrap">${label}<span class="sm" style="font-weight:400;color:${t.muted}">${meta || ""}</span>${ic("down", 13)}</span>`;
+// the single-choice menu of copies (versions); each line names the apps holding that copy
+const vmenu = (t, items) => `<div style="position:absolute;left:10px;top:36px;z-index:3;background:${t.card};border:1px solid ${t.line};border-radius:8px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.18);min-width:360px">${items.map(i => `<div style="display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:6px;${i.sel ? `background:${t.soft}` : ""}${i.off ? `;opacity:.55` : ""}"><span style="width:14px;color:${t.acc}">${i.sel ? "●" : ""}</span><span style="font-weight:600">${i.apps}</span><span class="sm" style="color:${t.muted}">${i.meta}</span>${i.note ? `<span class="sm" style="margin-left:auto;color:${t.warnT}">${i.note}</span>` : ""}</div>`).join("")}</div>`;
+const saveto = (t, items, on) => `<div style="position:absolute;right:10px;top:36px;z-index:3;background:${t.card};border:1px solid ${t.line};border-radius:8px;padding:4px;box-shadow:0 6px 20px rgba(0,0,0,.18);min-width:200px"><div class="sm" style="padding:4px 10px;color:${t.muted}">Save the edits to</div>${items.map(s => `<div style="display:flex;gap:8px;align-items:center;padding:5px 10px;border-radius:6px"><span style="width:14px;height:14px;border-radius:3px;border:1px solid ${on[items.indexOf(s)] ? t.acc : t.line};background:${on[items.indexOf(s)] ? t.acc : "transparent"};display:inline-flex;align-items:center;justify-content:center;color:${t.onAcc};font-size:10px">${on[items.indexOf(s)] ? "✓" : ""}</span><span>${s}</span></div>`).join("")}</div>`;
+const bar = (t, txt) => `<div style="display:flex;gap:16px;align-items:center;margin-bottom:10px">${btn(t, "Previous difference", false, "up")}${btn(t, "Next difference", false, "down")}${btn(t, "Swap sides", false, "refresh")}<span class="sm" style="color:${t.muted}">${txt}</span>${legend(t)}</div>`;
+const sub3 = "Instructions · 4 apps have it, in 3 versions · Claude Code against the most common copy";
+
+// 1. Today's header: the apps are the title, nothing to switch
+const r1 = clone(base);
+const s1 = t => cap(t, `${t.name} · 1. Now (built): a side's title is its apps; with 3 versions you cannot choose which copy a side shows`) + intro(t, sub3) +
+  card(t, "sparkle", "Global instructions", "", tools(t, "3 differences") + diffEditor(t, r1, { lt: "Claude Code, Gemini CLI", rt: "Codex CLI", lapps: "", rapps: "" }));
+
+// 2. The title is a single-choice drop-down of copies
+const r2 = clone(base);
+const s2 = t => cap(t, `${t.name} · 2. Proposed: a side's title is a drop-down of the copies, named by the apps holding each (no letters); the copy on the other side is dimmed and says where it is`) + intro(t, sub3) +
+  card(t, "sparkle", "Global instructions", "", tools(t, "3 differences") + `<div style="min-height:300px">${diffEditor(t, r2, { lt: vbtn(t, "Claude Code, Gemini CLI", "· most common"), rt: vbtn(t, "Codex CLI", "· newest"), lpopup: vmenu(t, [
+    { apps: "Claude Code, Gemini CLI", meta: "edited 20 Dec · most common", sel: true },
+    { apps: "Codex CLI", meta: "edited 20 Dec · newest", off: true, note: "shown on the right" },
+    { apps: "Cursor", meta: "edited 3 Dec · 12 lines differ" },
+    { apps: "No copy", meta: "an app that has none gets a new copy", note: "Windsurf" }]) })}</div>`);
+
+// 3. Picked Cursor on the right; Save to appears for a version several apps hold
+const r3 = clone(base).map(r => ({ ...r })); r3[2] = { l: ["Use tabs."], r: ["Use tabs, two wide."], k: "c", a: 1 }; r3[4] = { l: ["Ask before deleting files."], r: ["Ask before deleting files."], k: "" }; r3[8] = { l: null, r: null, k: "" };
+r3.pop();
+const s3 = t => cap(t, `${t.name} · 3. A copy held by several apps shows "Save to" while you edit (all ticked by default); a copy held by one app has none`) + intro(t, sub3) +
+  card(t, "sparkle", "Global instructions", "", tools(t, "1 difference") + `<div style="min-height:300px">${diffEditor(t, r3, { lt: vbtn(t, "Claude Code +1", ""), rt: vbtn(t, "Cursor", "· edited 3 Dec"), lapps: "Save to: 1 of 2", ldirty: true, lnote: "● 1 edit", lpopup: saveto(t, ["Claude Code", "Gemini CLI"], [true, false]) })}</div>`);
+
+// 4. Notes
+const how = t => cap(t, `${t.name} · 4. Rules`) + card(t, "sparkle", "Notes", "", `<div class="sm" style="line-height:1.6">
+  <b>One list, no letters.</b> Each line is one distinct copy, named by the apps that hold it, newest edit date and how many lines differ from the other side. Apps whose copies are identical are one line, as on the grid.<br>
+  <b>The other side's copy is dimmed</b> and says "shown on the right"; Swap sides still swaps. Picking an app's copy here is the same as clicking its cell on the grid.<br>
+  <b>"No copy"</b> lists apps that have none; picking one makes that side a new editable copy (Save creates it, after a confirm).<br>
+  <b>Save to</b> is a second, smaller drop-down that shows only for a copy held by several apps, as now (the title shortens to \"Claude Code +1\" when the header is full); the title drop-down only chooses what is shown.<br>
+  <b>Switching with edits:</b> choosing another copy on a side with unsaved edits asks "Discard your edits?" first. The URL keeps its form (<code>Setup:kind|name|app</code>); the side picked here is not remembered after you leave the page.</div>`);
+
+page(t => cap(t, `${t.name} · Agents sync: switching a side to another app's copy · sample data`) + s1(t) + s2(t) + s3(t) + how(t), 1100);
+</script></body></html>
