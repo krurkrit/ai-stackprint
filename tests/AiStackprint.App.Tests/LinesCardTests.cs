@@ -80,4 +80,49 @@ public sealed class LinesCardTests : IDisposable
         Ui.WaitUntil(() => Ui.Texts(w).Contains("+3"));
         Assert.Contains("+3", Ui.Texts(w));   // README.md
     }
+
+    private AppState Demo(string folder = "shop")
+    {
+        File.WriteAllText(Path.Combine(_dir, "s1.jsonl"), Session(DateTime.Now.AddHours(-1)));
+        var project = Directory.CreateDirectory(Path.Combine(_dir, "projects", folder)).FullName;
+        var def = new AppDefinition { Id = "demo", Name = "Demo App", Logs = { new LogSource { Path = _dir, Pattern = "*.jsonl", Format = "claude-session" } } };
+        var s = new AppState { Defs = [def], Apps = [new AppInfo("demo", "Demo App", "agent", null, true, null)] };
+        s.Projects.Add(project);
+        s.ProjectApps[project] = ["demo"];
+        return s;
+    }
+
+    [AvaloniaFact]
+    public void A_projects_overview_shows_its_code_lines_from_the_logs_that_name_its_folder()
+    {
+        var s = Demo();
+        var w = new Window { Width = 1200, Height = 1400 };
+        var x = new Ctx(s, w, _ => { }, () => { }) { Limits = new LimitsService(() => s.Settings) };
+        w.Content = new ProjectView(x, _ => { }, _ => { }).Build(s.Projects[0]);
+        w.Show();
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("orders.ts"));
+
+        var texts = Ui.Texts(w);
+        Assert.Contains("Lines changed · 30 days", texts);
+        Assert.Contains("+2", texts);
+        Assert.Contains("−1", texts);
+        Assert.DoesNotContain("README.md", texts);   // code files only on this card
+
+        var other = Demo("notes");   // the logs name "shop": nothing for this folder
+        w.Content = new ProjectView(new Ctx(other, w, _ => { }, () => { }) { Limits = new LimitsService(() => other.Settings) }, _ => { }, _ => { }).Build(other.Projects[0]);
+        Ui.WaitUntil(() => Ui.Texts(w).Any(t => t.StartsWith("No code edits", StringComparison.Ordinal)));
+    }
+
+    [AvaloniaFact]
+    public void The_log_viewer_header_shows_the_sessions_lines()
+    {
+        var path = Path.Combine(_dir, "s1.jsonl");
+        File.WriteAllText(path, Session(DateTime.Now.AddHours(-1)));
+        var info = new FileInfo(path);
+        var file = new LogFile("demo", "Sessions", path, info.Length, info.LastWriteTime, null, "claude-session");
+        var w = new Window { Width = 1200, Height = 900 };
+        w.Content = new LogViewer(new Ctx(new AppState(), w, _ => { }, () => { })).Build(file, () => { });
+        w.Show();
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("+5 −1 · 2 files"));   // orders.ts +2 −1 and README.md +3
+    }
 }

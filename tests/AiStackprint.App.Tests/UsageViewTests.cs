@@ -89,7 +89,7 @@ public sealed class UsageViewTests : IDisposable
         File.WriteAllText(file, $"{{\"type\":\"assistant\",\"timestamp\":\"{t}\",\"cwd\":\"/w/shop\",\"message\":{{\"id\":\"m1\",\"model\":\"claude-opus-5-5\",\"usage\":{{\"input_tokens\":1500,\"output_tokens\":500}},\"content\":[]}}}}\n");
         var def = new AppDefinition { Id = "demo", Name = "Demo App", Logs = { new LogSource { Path = _tmp, Pattern = "*.jsonl", Format = "claude-session" } } };
         var s = new AppState { Defs = [def], Apps = [new AppInfo("demo", "Demo App", "agent", null, true, null)] };
-        var w = new Window { Width = 1200, Height = 900 };
+        var w = new Window { Width = 1200, Height = 1500 };
         (string App, string Path)? opened = null;
         UsageView? view = null;
         var x = new Ctx(s, w, _ => { }, () => { }) { OpenSession = (a, p) => opened = (a, p), Refresh = () => w.Content = view!.Build() };

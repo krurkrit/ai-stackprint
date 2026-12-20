@@ -82,6 +82,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
                 break;
             default:
                 top.Add(Limits(project, chosen));
+                top.Add(Lines(project, chosen));
                 top.Add(_checks.Build(project, chosen, programs: false));
                 break;
         }

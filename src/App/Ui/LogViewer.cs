@@ -35,6 +35,7 @@ internal partial class LogViewer
     };
     private readonly ContentControl _view = new(), _results = new();
     private readonly TextBlock _status = Txt("", TextSize.Caption, false, Muted);
+    private readonly TextBlock _changed = Txt("", TextSize.Small, false, Muted);   // Lines changed: the session's added and removed lines
     private readonly Button _newer;        // "New lines": the file grew while Follow is off
     private readonly Border _jumping = new Border   // over the log while a search result is being shown: the loading icon, at once
     {
@@ -133,6 +134,7 @@ internal partial class LogViewer
             _hits.Clear();
         }
         _file = f;
+        ShowLinesChanged(f);
         if (f == null)
         {
             return Card(Txt("Select a log file.", TextSize.Body, false, Muted));
@@ -158,7 +160,7 @@ internal partial class LogViewer
         {
             Spacing = Space.M,
             Margin = new Thickness(0, 0, 0, Space.S),
-            Children = { Row(Title(Path.GetFileName(f.Path), TextSize.Subtitle), _status.Free().With(s => s.VerticalAlignment = VerticalAlignment.Center)), tools }
+            Children = { Row(Title(Path.GetFileName(f.Path), TextSize.Subtitle), _changed.Free().With(s => s.VerticalAlignment = VerticalAlignment.Center), _status.Free().With(s => s.VerticalAlignment = VerticalAlignment.Center)), tools }
         };
 
         var body = new Grid

@@ -49,6 +49,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `Permissions` (what each agent may do without asking, from settings files and guarding hooks) + `.Formats` (the JSON and TOML shapes)
   - `Tags` (your own tags: keys that find a skill, plugin, server or project again after a rescan, add, remove, rename with merge, delete, the Tag filter's values; `.Transfer`: export with `~` paths and merge on import), `TagStore` (`tags.json`); model `TagSet` (key → tags)
   - `Providers` (Models › Providers: apps and models by the model's maker, the route as a label, Not matched; the shared provider color order and names), `RouteScan` (where an app sends requests, from its `routes` in apps.json: a switch or a base URL, host and port only; the environment lookup and home are passed in); models `RouteSource` (one documented setting), `ProviderRoute`, `ProviderMap`, `ProviderGroup`, `ProviderApp`, `ProviderModel`
+  - `LineEdit` (lines added and removed in one file on one day, from the usage read), `LineCount` (kind of a file from its extension; counting a diff, a patch or a file's lines), `LinesChanged` (totals by kind, day, project, session and file; cost per 100 lines added), `LineTotal`; `ClaudeSessionParser.Edits` and `CodexSessionParser.Edits` (the agent's successful edits in a log, `ILogParser.Edits`); kept in `UsageStats`' memo (`UsageResult.Edits`, `UsageStats.EditsOf`)
   - `KeyScan` (Keys and sign-in: where each app's credentials are set, from its `keys` in apps.json, never the value; the environment lookup and home are passed in) + `.Files` (JSON property paths, .env and YAML lines, shell profiles); models `KeySource` (one documented place), `KeyFinding` (a name, file, line and kind of place: no value), `KeyRow` (one way an app signs in and its Now)
   - `HookScript` (the script a hook runs)
   - `ItemAuthor` (who made a skill or plugin)
@@ -212,6 +213,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `MemoryTrim` (debounced GC after a page or the last code view closes)
   - `ModelsView.Benchmarks` (the Benchmarks radar of the Models page)
   - `ModelsView.Value` (the Value tab of the Models page: card, side lists, the models in your logs)
+  - `LinesCard` (Usage › Lines changed: kind boxes and menu, totals, a bar per day, tables by project and session), `ProjectView.Lines` (the project Overview's card), `LogViewer.Lines` (the session's `+added −removed · files` in the header)
   - `ModelsView.Providers` (the Providers tab: read when it opens), `ProviderCards` (a provider's card, Not matched, the route label; shared with the app page's Provider card, `AppDetailView.Provider`)
   - `ValueChart` (Models › Value: price against score scatter with the trend line, used rings, tip, click opens the Catalog)
   - `ModelsView` (Models page: model data with your changes)

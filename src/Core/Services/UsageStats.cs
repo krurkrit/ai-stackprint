@@ -26,6 +26,10 @@ public static partial class UsageStats
         });
     }
 
+    /// <summary>The lines the agent changed in one session log (the usage read's memo, so a log already read is not read again); empty for a format whose logs show no edits.</summary>
+    public static List<LineEdit> EditsOf(LogFile f) =>
+        LogParsers.Find(f.Format) is { WholeFile: false } parser ? [.. Read(f, parser).Edits ?? []] : [];
+
     /// <summary>The app has a log or database whose usage can be read.</summary>
     public static bool Supports(AppDefinition d) => d.Logs.Concat(d.Usage).Any(l => LogParsers.Find(l.Format) != null);
 
