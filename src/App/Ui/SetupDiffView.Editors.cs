@@ -1,0 +1,162 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+using AiStackprint.Services;
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Threading;
+
+using static AiStackprint.Ui.W;
+
+namespace AiStackprint.Ui;
+
+/// <summary>
+/// The two editors of the comparison page: what each side shows and where its typed text is kept (<see cref="_edits"/>, by the app whose copy it is and the
+/// file), the lines' colors and arrows that follow the text (recomputed a moment after typing stops), and scrolling the two sides together.
+/// </summary>
+internal sealed partial class SetupDiffView
+{
+    /// <summary>Text typed in a side, by the app whose copy it is (a version held by several apps: its first) and the file ("" for an instruction file).</summary>
+    private readonly Dictionary<(string App, string File), string> _edits = [];
+    private readonly Pane?[] _panes = new Pane?[2];
+    private SideDiff _side = SideDiff.None;
+    private IReadOnlyList<DiffRow> _rows = [];
+    private readonly TextBlock _count = Txt("", TextSize.Small, false, Muted);
+    private DispatcherTimer? _timer;
+    private bool _setting, _syncing;
+    private int _at = -1;
+
+    private string Current(Pane p) => p.App != null && _edits.TryGetValue((p.App, p.File), out var t) ? t : p.Base;
+
+    private Control Editors(SetupRow row)
+    {
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = Space.XL };
+        for (var side = 0; side < 2; side++)
+        {
+            var p = _panes[side] = MakePane(row, side);
+            grid.Children.Add(PaneView(row, p).With(c => Grid.SetColumn(c, p.Side)));
+        }
+
+        Dispatcher.UIThread.Post(Refresh, DispatcherPriority.Loaded);   // the lines are placed once the editors are laid out
+        return grid;
+    }
+
+    private Control PaneView(SetupRow row, Pane p)
+    {
+        var head = new DockPanel();
+        if (p.Editable)
+        {
+            p.Save = Btn("Save", () => Fire.Forget(SaveAsync(p)), true).With(b => b.MinHeight = Sizes.CompactControl);
+            p.Discard = Btn("Discard", () => Discard(p), false).With(b => b.MinHeight = Sizes.CompactControl);
+            var buttons = Row(p.Note.With(s => s.VerticalAlignment = VerticalAlignment.Center), p.Discard, p.Save);
+            DockPanel.SetDock(buttons, Dock.Right);
+            head.Children.Add(buttons);
+        }
+
+        head.Children.Add(Row(Txt(p.Title, TextSize.Small, true), p.New ? Txt("not created yet", TextSize.Caption, false, WarningKey) : new Border()).With(r => r.VerticalAlignment = VerticalAlignment.Center));
+        var body = new Grid { ColumnDefinitions = new ColumnDefinitions($"{Sizes.DiffArrows},*") };
+        if (p.Placeholder != null)
+        {
+            body.Children.Add(Txt(p.Placeholder, TextSize.Small, false, Muted).With(t => { Grid.SetColumn(t, 1); t.Margin = new Thickness(Space.M); }));
+        }
+        else
+        {
+            var name = row.Kind == SetupCompare.Skills ? p.File : row.Kind == SetupCompare.Servers ? "command.sh" : Path.GetFileName(row.Versions[0].Path);
+            var view = p.View = new CodeView(name, readOnly: !p.Editable) { Height = Heights.Viewer };
+            _setting = true;
+            view.Text = Current(p);
+            _setting = false;
+            view.Changed += (_, _) => Typed(p);
+            view.Scrolled += _ => Sync(p);
+            view.LayoutUpdated += (_, _) => PlaceArrows(p);   // the lines have a place once laid out, and again when the window is resized
+            p.Arrows.ClipToBounds = true;
+            Grid.SetColumn(view, 1);
+            body.Children.Add(p.Arrows);
+            body.Children.Add(view);
+        }
+
+        UpdateHeader(p);
+        return Card(new StackPanel { Spacing = Space.S, Children = { head, body } });
+    }
+
+    private void DisposePanes()
+    {
+        _timer?.Stop();
+        for (var i = 0; i < _panes.Length; i++)
+        {
+            _panes[i]?.View?.Dispose();
+            _panes[i] = null;
+        }
+
+        _side = SideDiff.None;
+        _rows = [];
+    }
+
+    private void UpdateHeader(Pane p)
+    {
+        if (p.Save == null || p.Discard == null)
+        {
+            return;
+        }
+
+        var files = p.App == null ? 0 : _edits.Keys.Count(k => k.App == p.App);
+        p.Note.Text = files == 0 ? "" : files == 1 ? "● changed" : $"● {files} files changed";
+        p.Save.IsEnabled = p.Editable && (files > 0 || p.New);
+        p.Discard.IsEnabled = files > 0;
+    }
+
+    /// <summary>Text was typed (or put there by an arrow): kept as an edit unless it is the text on disk again; the colors follow a moment later.</summary>
+    private void Typed(Pane p)
+    {
+        if (_setting || p.View == null || p.App == null)
+        {
+            return;
+        }
+
+        if (SetupDiff.Clean(p.View.Text) == p.Base)
+        {
+            _edits.Remove((p.App, p.File));
+        }
+        else
+        {
+            _edits[(p.App, p.File)] = p.View.Text;
+        }
+
+        UpdateHeader(p);
+        _timer ??= new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, OnTimer);
+        _timer.Stop();
+        _timer.Start();
+    }
+
+    private void OnTimer(object? sender, EventArgs e)
+    {
+        _timer?.Stop();
+        Refresh();
+    }
+
+    /// <summary>Colors the lines, places the arrows and counts the differences, from the text in the two editors now.</summary>
+    private void Refresh()
+    {
+        _timer?.Stop();
+        if (_panes[0] is not { } left || _panes[1] is not { } right)
+        {
+            return;
+        }
+
+        string l = SetupDiff.Clean(left.View?.Text ?? ""), r = SetupDiff.Clean(right.View?.Text ?? "");
+        var compare = left.View != null && right.View != null && SideDiff.Comparable(l, r);
+        _rows = compare ? SetupDiff.Aligned(l, r) : [];
+        _side = compare ? SideDiff.Of(_rows) : SideDiff.None;
+        left.View?.Bands([.. _side.Left.Select(Brush)]);
+        right.View?.Bands([.. _side.Right.Select(Brush)]);
+        Arrows(left, right);
+        Arrows(right, left);
+        _count.Text = left.View == null || right.View == null ? "" : !compare ? "Too long to compare here." : _side.Blocks.Count == 0 ? "No differences in this file." : $"{_side.Blocks.Count} difference{(_side.Blocks.Count == 1 ? "" : "s")}";
+        UpdateHeader(left);
+        UpdateHeader(right);
+    }
+
+    private static string? Brush(DiffKind k) => k switch { DiffKind.Changed => DiffChanged, DiffKind.Added => DiffAdded, DiffKind.Removed => DiffRemoved, _ => null };
+}

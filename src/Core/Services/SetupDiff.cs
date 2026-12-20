@@ -63,6 +63,33 @@ public static class SetupDiff
         return rows;
     }
 
+    /// <summary>A text as <see cref="Aligned"/> compares it: line breaks as \n, no space at the end of a line, no empty lines at the end.</summary>
+    public static string Clean(string? text) => text == null ? "" : SetupCompare.Normal(text);
+
+    /// <summary>The number of lines <see cref="Aligned"/> would compare in a text.</summary>
+    public static int Count(string? text) => Split(text).Length;
+
+    /// <summary>The file holds bytes that are not text (a zero byte in its first 8 KB): it is compared by content and copied as it is, never shown as text.</summary>
+    public static bool IsBinary(string? path, string? relative = null)
+    {
+        try
+        {
+            var file = path != null && Directory.Exists(path) ? Path.Combine(path, relative ?? "SKILL.md") : path;
+            if (file == null || !File.Exists(file))
+            {
+                return false;
+            }
+
+            using var s = File.OpenRead(file);
+            var buffer = new byte[8192];
+            return buffer.AsSpan(0, s.Read(buffer, 0, buffer.Length)).Contains((byte)0);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>The same diff as lines: "- " only in the first, "+ " only in the second, "  " in both.</summary>
     public static IReadOnlyList<string> Lines(string? first, string? second)
     {

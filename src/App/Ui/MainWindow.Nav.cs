@@ -18,6 +18,12 @@ internal partial class MainWindow
     private void Back()
     {
         if (_back.Count == 0) { return; }
+        if (LeavesEdits(_back.Peek()))
+        {
+            Fire.Forget(AskThenAsync(Back));
+            return;
+        }
+
         _forward.Push(_view);
         _restoreScroll = true;
         Show(_back.Pop());
@@ -25,6 +31,12 @@ internal partial class MainWindow
     private void Forward()
     {
         if (_forward.Count == 0) { return; }
+        if (LeavesEdits(_forward.Peek()))
+        {
+            Fire.Forget(AskThenAsync(Forward));
+            return;
+        }
+
         _back.Push(_view);
         _restoreScroll = true;
         Show(_forward.Pop());

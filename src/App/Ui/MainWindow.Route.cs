@@ -14,6 +14,28 @@ internal partial class MainWindow
     /// <summary>Views: Dashboard, Apps, App:&lt;id&gt;, Usage:&lt;id&gt; (the same app page, opened from Usage), Plugin, Skill, Command, Agent, Mcp, Usage, Models, Models:&lt;name&gt;, Logs, Logs:&lt;id&gt;, Project:&lt;path&gt;, Health, Settings (opens Settings:&lt;page&gt;), About. Kept in the back/forward history.</summary>
     private void Go(string view)
     {
+        if (LeavesEdits(view == "Settings" ? "Settings:" + _lastSetting : view))
+        {
+            Fire.Forget(AskThenAsync(() => GoNow(view)));
+            return;
+        }
+
+        GoNow(view);
+    }
+
+    /// <summary>Going to <paramref name="target"/> would drop text typed on the Agents sync page.</summary>
+    private bool LeavesEdits(string target) => target != _view && _view.StartsWith("Setup:") && _setupDiff.HasEdits;
+
+    private async Task AskThenAsync(Action go)
+    {
+        if (await _setupDiff.AskLeaveAsync())
+        {
+            go();
+        }
+    }
+
+    private void GoNow(string view)
+    {
         if (view == "Settings")
         {
             view = "Settings:" + _lastSetting;   // the menu's Settings button opens the subpage seen last

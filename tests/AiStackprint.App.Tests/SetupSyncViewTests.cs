@@ -57,8 +57,10 @@ public sealed class SetupSyncViewTests : IDisposable
         Assert.Contains("1 missing", texts);
     }
 
+    private static List<CodeView> Editors(Window w) => [.. w.GetVisualDescendants().OfType<CodeView>()];
+
     [AvaloniaFact]
-    public void The_compare_page_has_a_breadcrumb_and_shows_both_versions_side_by_side()
+    public void The_compare_page_shows_both_versions_as_editors_with_the_differences_counted()
     {
         var ctx = Context();
         var w = Ui.Show(new SetupDiffView(ctx).Build("Skills|review"));
@@ -67,23 +69,51 @@ public sealed class SetupSyncViewTests : IDisposable
         var texts = Ui.Texts(w);
         Assert.Contains("Agents sync", texts);
         Assert.Contains("review", texts);
-        Assert.Contains("old", texts);
-        Assert.Contains("new", texts);
+        var editors = Editors(w);
+        Assert.Equal(2, editors.Count);
+        Assert.Equal(["new", "old"], editors.Select(e => e.Text.Trim()).Order().ToArray());   // which is on the left depends on which copy is the most common
+        Assert.All(editors, e => Assert.False(e.ReadOnly));
+        Assert.False(Ui.Button(w, "Save").IsEnabled);   // nothing typed yet
+        Assert.False(Ui.Button(w, "Discard").IsEnabled);
     }
 
     [AvaloniaFact]
-    public void The_compare_page_offers_to_copy_a_skill_to_the_app_that_lacks_it()
+    public void Typing_in_a_side_enables_its_Save_and_Discard_and_Discard_puts_the_text_back()
+    {
+        var w = Ui.Show(new SetupDiffView(Context()).Build("Skills|review"));
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("1 difference"), 15000);
+        var left = Editors(w)[0];
+        var before = left.Text;
+
+        left.Text = before + "\nmore";
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("● changed"), 5000);
+
+        Assert.True(Ui.Button(w, "Save").IsEnabled);
+        Assert.True(Ui.Button(w, "Discard").IsEnabled);
+        Ui.Click(Ui.Button(w, "Discard"));
+        Ui.WaitUntil(() => !Ui.Texts(w).Contains("● changed"), 5000);
+        Assert.Equal(before.Trim(), Editors(w)[0].Text.Trim());
+    }
+
+    [AvaloniaFact]
+    public void A_skill_the_app_lacks_gets_a_new_copy_side_that_Save_creates()
     {
         var ctx = Context();
         ctx.S.Defs[1].SharedSkills = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());   // not the real home folder
-        var w = Ui.Show(new SetupDiffView(ctx).Build("Skills|deploy|b"));
+        var view = new SetupDiffView(ctx);
+        var w = Ui.Show(view.Build("Skills|deploy|b"));
         Ui.WaitUntil(() => Ui.Texts(w).Contains("B does not have this skill."), 15000);
 
-        Assert.Contains("Copy to B", Ui.Texts(w));
+        var texts = Ui.Texts(w);
+        Assert.Contains("New copy for B", texts);
+        Assert.DoesNotContain("Copy to B", texts);   // Save on the new side creates it
+        Assert.Equal(2, Editors(w).Count);
+        var saves = w.GetVisualDescendants().OfType<Button>().Where(b => b.Content as string == "Save").ToList();
+        Assert.Equal([false, true], saves.Select(b => b.IsEnabled).ToArray());   // the existing copy has no edits; the new one can be created as it is
     }
 
     [AvaloniaFact]
-    public void The_compare_page_offers_to_copy_the_instruction_file_to_the_app_that_lacks_it()
+    public void An_instruction_file_the_app_lacks_gets_a_new_copy_side()
     {
         var ctx = Context();
         var dir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());   // not the real home folder
@@ -99,12 +129,27 @@ public sealed class SetupSyncViewTests : IDisposable
             var w = Ui.Show(new SetupDiffView(ctx).Build("Instructions|Global instructions|b"));
             Ui.WaitUntil(() => Ui.Texts(w).Contains("B has no instruction file."), 15000);
 
-            Assert.Contains("Copy to B", Ui.Texts(w));
+            Assert.Contains("New copy for B", Ui.Texts(w));
+            Assert.DoesNotContain("Copy to B", Ui.Texts(w));
+            Assert.Contains("rules", Editors(w).Select(e => e.Text.Trim()));   // the new copy starts as the other side's text
         }
         finally
         {
             Directory.Delete(dir, true);
         }
+    }
+
+    [AvaloniaFact]
+    public void Leaving_the_page_with_typed_text_is_noticed()
+    {
+        var view = new SetupDiffView(Context());
+        var w = Ui.Show(view.Build("Skills|review"));
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("1 difference"), 15000);
+        Assert.False(view.HasEdits);
+
+        Editors(w)[0].Text += "\nmore";
+
+        Assert.True(view.HasEdits);
     }
 
     [AvaloniaFact]
