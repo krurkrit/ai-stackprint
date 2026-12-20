@@ -24,6 +24,9 @@ After publishing, the workflow keeps the newest 5 releases (`KEEP` in the "Delet
 
 Users with the update check turned on (Settings › Updates) then see the new version and a link to its release page.
 
+## Small updates (delta packages)
+The release workflow downloads the previous release's package into `Releases/` (`vpk download github`) before `build/pack.ps1`, and `vpk pack --delta BestSize` then also writes `AiStackprint-<version>-delta.nupkg`. An installed copy downloads that instead of the full package when it is one release behind (several in a row for older copies; Velopack uses the full package when the deltas add up to more). Measured on 0.7.4 → 0.8.0 (`vpk delta generate`): full 69.4 MB, delta 3.2 MB with `BestSpeed`, 2.0 MB with `BestSize` (8 of 240 files patched). A release that changes .NET or Avalonia is close to a full download. After the first release built this way, check its assets by hand: the `-delta.nupkg` is there and the previous full package was not uploaded again.
+
 ## What each platform gets
 Only Windows is released for now; the Linux and macOS rows are what those builds give when turned on. Windows file names are from a local build; Linux and macOS names come from vpk on those platforms (not built locally yet).
 

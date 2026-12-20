@@ -22,7 +22,7 @@ dotnet publish src/App -c Release -r $Runtime --self-contained -o $publish
 if ($LASTEXITCODE) { throw "dotnet publish failed" }
 
 $svg = 'src/App/Assets/app-icon.svg'
-$common = @('-u', 'AiStackprint', '-v', $version, '-p', $publish, '-o', $Output, '--packTitle', 'AI Stackprint', '--packAuthors', 'AI Stackprint contributors')
+$common = @('-u', 'AiStackprint', '-v', $version, '-p', $publish, '-o', $Output, '--delta', 'BestSize', '--packTitle', 'AI Stackprint', '--packAuthors', 'AI Stackprint contributors')
 if ($ReleaseNotes) { $common += @('--releaseNotes', $ReleaseNotes) }
 switch -Wildcard ($Runtime) {
     'win-*' {
