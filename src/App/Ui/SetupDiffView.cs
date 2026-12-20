@@ -65,18 +65,6 @@ internal sealed partial class SetupDiffView(Ctx x)
         return Page(H1("Agents sync", "Setup", name), _body.Free());
     }
 
-    private string Label(int i)
-    {
-        if (i < 0)
-        {
-            return NewApp() is { } app ? "New copy for " + x.AppName(app) : "No copy";
-        }
-
-        var v = _row!.Versions[i];
-        var newest = _row.Versions.Max(o => o.Edited) == v.Edited ? " · newest" : "";
-        return $"{(char)('A' + i)} · {string.Join(", ", v.Apps.Select(x.AppName))} · edited {v.Edited.ToLocalTime():d MMM}{newest}";
-    }
-
     private Control Compose()
     {
         DisposePanes();
@@ -108,10 +96,6 @@ internal sealed partial class SetupDiffView(Ctx x)
         var stack = new StackPanel { Spacing = Space.XL };
         var who = _app != null ? x.AppName(_app) + " against " + (row.Reference != null ? x.AppName(row.Reference) + " (the reference)" : "the most common copy") : "";
         stack.Children.Add(Txt($"{row.Kind} · {row.Versions.Sum(v => v.Apps.Count)} apps have it, in {row.Versions.Count} version{(row.Versions.Count == 1 ? "" : "s")}{(who.Length > 0 ? " · " + who : "")}", TextSize.Small, false, Muted));
-        var pick = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = Space.XL };
-        pick.Children.Add(Picker("Left", _left, i => _left = i));
-        pick.Children.Add(Picker("Right", _right, i => _right = i).With(p => Grid.SetColumn(p, 1)));
-        stack.Children.Add(pick);
         if (_copied != null)
         {
             stack.Children.Add(Copied());
@@ -130,8 +114,9 @@ internal sealed partial class SetupDiffView(Ctx x)
             stack.Children.Add(files);
         }
 
-        stack.Children.Add(Editors(row));
+        var diff = Editors(row);   // built first: the tool bar depends on which view it is
         stack.Children.Add(Toolbar());
+        stack.Children.Add(diff);
         stack.Children.Add(Txt("Edit turns a side into a text editor; Done lines the rows up again. An arrow copies a change to the other side's text. Nothing is written until you press Save changes (or Save) and confirm: the old files are then copied to the backups folder.", TextSize.Caption, false, Muted)
             .With(t => t.TextWrapping = TextWrapping.Wrap));
         return stack;
@@ -145,23 +130,6 @@ internal sealed partial class SetupDiffView(Ctx x)
         Dispatcher.UIThread.Post(() => _body.Content = Compose());
     }
 
-    private Control Picker(string side, int current, Action<int> set)
-    {
-        var combo = new ComboBox { ItemsSource = Enumerable.Range(-1, _row!.Versions.Count + 1).Select(Label).ToList(), SelectedIndex = current + 1, HorizontalAlignment = HorizontalAlignment.Stretch };
-        Avalonia.Automation.AutomationProperties.SetName(combo, side + " version");
-        combo.SelectionChanged += (_, _) =>
-        {
-            if (combo.SelectedIndex >= 0 && combo.SelectedIndex - 1 != current)
-            {
-                set(combo.SelectedIndex - 1);
-                (_file, _at) = (null, -1);
-                ResetSides();
-                Dispatcher.UIThread.Post(() => _body.Content = Compose());   // posted: not while the drop-down closes
-            }
-        };
-        return new StackPanel { Spacing = Space.XS, Children = { Txt(side, TextSize.Caption, false, Muted), combo } };
-    }
-
     /// <summary>Previous and next difference, how many there are, and what the colors mean.</summary>
     private Control Toolbar()
     {
@@ -172,11 +140,12 @@ internal sealed partial class SetupDiffView(Ctx x)
         key.VerticalAlignment = VerticalAlignment.Center;
         DockPanel.SetDock(key, Dock.Right);
         bar.Children.Add(key);
-        var all = _aligned ? TraySettings.Switch("Show unchanged lines", _all, on =>
+        var all = _allSwitch = TraySettings.Switch("Show unchanged lines", _all, on =>
         {
             _all = on;
             Relayout();
-        }) : new Border();
+        });
+        all.IsVisible = _aligned;   // only the lined-up view has unchanged lines to hide
         bar.Children.Add(Row(prev, next, all, Btn("Swap sides", Swap, false, "arrow_swap").With(b => b.MinHeight = Sizes.CompactControl), _count.Free().With(c => c.VerticalAlignment = VerticalAlignment.Center)));
         return bar;
     }

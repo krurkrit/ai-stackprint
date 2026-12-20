@@ -57,7 +57,7 @@ internal sealed partial class SetupDiffView
         {
             var v = row.Versions[version];
             p.App = v.Apps[0];
-            p.Title = $"{(char)('A' + version)} · {string.Join(", ", v.Apps.Select(x.AppName))}";
+            p.Title = string.Join(", ", v.Apps.Select(x.AppName));
             (p.Base, p.Placeholder) = Read(row, v, p.File);
             p.Editable = row.Kind != SetupCompare.Servers && p.Placeholder == null && !(side == 1 && version == _left);   // the same version twice: only the left is typed in
         }
@@ -71,7 +71,7 @@ internal sealed partial class SetupDiffView
         }
         else
         {
-            p.Title = Label(-1);
+            p.Title = "No copy";
         }
 
         p.Editing = p.Editable && (p.New || _editing[side]);

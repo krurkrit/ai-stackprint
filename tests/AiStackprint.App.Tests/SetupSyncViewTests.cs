@@ -104,12 +104,12 @@ public sealed class SetupSyncViewTests : IDisposable
         Ui.Click(Ui.Button(w, "Edit"));
         Ui.WaitUntil(() => Editors(w).Count == 2, 5000);
         Editors(w).Single(e => !e.ReadOnly).Text += "\nmore";
-        Ui.WaitUntil(() => Ui.Button(w, "Discard").IsEnabled, 5000);
+        Assert.True(Ui.Button(w, "Discard").IsEnabled);   // enabled as soon as Edit is pressed, before any typing
 
         Ui.Click(Ui.Button(w, "Discard"));
 
-        Ui.WaitUntil(() => !view.HasEdits, 5000);
-        Assert.DoesNotContain("more", Editors(w).Select(e => e.Text.Trim()));
+        Ui.WaitUntil(() => !view.HasEdits && Editors(w).Count == 0, 5000);   // Discard also ends editing: the lined-up view is back
+        Assert.DoesNotContain("more", Ui.Texts(w));
     }
 
     [AvaloniaFact]
@@ -140,7 +140,7 @@ public sealed class SetupSyncViewTests : IDisposable
         var menus = w.GetVisualDescendants().OfType<FilterMenu>().ToList();
 
         Assert.Single(menus);   // the side held by two apps; the side held by b alone has none
-        Assert.Contains("Apps: all 2", Ui.Texts(menus[0]));
+        Assert.Contains("A, C", Ui.Texts(menus[0]));   // the apps are the side's title
     }
 
     [AvaloniaFact]

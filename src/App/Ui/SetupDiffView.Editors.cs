@@ -22,6 +22,7 @@ internal sealed partial class SetupDiffView
     private readonly Dictionary<(string App, string File), string> _edits = [];
     private readonly Pane?[] _panes = new Pane?[2];
     private Canvas _mid = new();
+    private Control _allSwitch = new Border();   // "Show unchanged lines": shown with the lined-up view only
     private readonly bool[] _editing = new bool[2];   // a side the user chose Edit on (its Done ends it)
     private readonly HashSet<string>[] _skip = [[], []];   // per side: the apps holding its version whose files the edits are not saved to (none: all of them)
 
@@ -40,8 +41,8 @@ internal sealed partial class SetupDiffView
             return null;
         }
 
-        var left = apps.Count(a => !_skip[p.Side].Contains(a));
-        var menu = new FilterMenu(left == apps.Count ? $"Apps: all {apps.Count}" : $"Apps: {left} of {apps.Count}", () => [.. apps.Select(a => (x.AppName(a), a, -1))], _skip[p.Side], Relayout) { MinHeight = Sizes.CompactControl };
+        var on = apps.Where(a => !_skip[p.Side].Contains(a)).Select(x.AppName).ToList();
+        var menu = new FilterMenu(on.Count <= 2 ? string.Join(", ", on) : $"{on[0]} +{on.Count - 1}", () => [.. apps.Select(a => (x.AppName(a), a, -1))], _skip[p.Side], Relayout) { MinHeight = Sizes.CompactControl };
         menu.Update(apps.Count);
         Avalonia.Controls.ToolTip.SetTip(menu, "Which apps' files this side's edits are saved to");
         return p.Menu = menu;
@@ -82,7 +83,9 @@ internal sealed partial class SetupDiffView
     private Control Layout(SetupRow row)
     {
         _aligned = false;
-        return UseAligned() ? AlignedView() : EditorGrid(row);
+        Control view = UseAligned() ? AlignedView() : EditorGrid(row);
+        _allSwitch.IsVisible = _aligned;
+        return view;
     }
 
     private Grid EditorGrid(SetupRow row)
@@ -104,24 +107,25 @@ internal sealed partial class SetupDiffView
     private Control PaneView(SetupRow row, Pane p)
     {
         var head = new DockPanel();
+        var menu = AppsMenu(p);   // which apps hold this side's copy; it is the side's title when there is one
         if (p.Editing)
         {
             p.Discard = Btn("Discard", () => Discard(p), false).With(b => b.MinHeight = Sizes.CompactControl);
             var end = p.New ? Btn("Save", () => Fire.Forget(SaveAsync([p])), true) : Btn("Done", () => Done(p), true);
             end.MinHeight = Sizes.CompactControl;
             (p.New ? ref p.Save : ref p.Done) = end;
-            var buttons = Row([.. new Control?[] { AppsMenu(p), p.Note.With(s => s.VerticalAlignment = VerticalAlignment.Center), p.Discard, end }.OfType<Control>()]);
+            var buttons = Row(p.Note.With(s => s.VerticalAlignment = VerticalAlignment.Center), p.Discard, end);
             DockPanel.SetDock(buttons, Dock.Right);
             head.Children.Add(buttons);
         }
         else if (p.Editable)
         {
-            var edit = Row([.. new Control?[] { AppsMenu(p), Btn("Edit", () => StartEdit(p), false, "edit").With(b => b.MinHeight = Sizes.CompactControl) }.OfType<Control>()]);
+            var edit = Btn("Edit", () => StartEdit(p), false, "edit").With(b => b.MinHeight = Sizes.CompactControl);
             DockPanel.SetDock(edit, Dock.Right);
             head.Children.Add(edit);
         }
 
-        head.Children.Add(Row(Txt(p.Title, TextSize.Small, true), p.New ? Txt("not created yet", TextSize.Caption, false, WarningKey) : new Border()).With(r => r.VerticalAlignment = VerticalAlignment.Center));
+        head.Children.Add(Row(menu as Control ?? Txt(p.Title, TextSize.Small, true), p.New ? Txt("not created yet", TextSize.Caption, false, WarningKey) : (Control)new Border()).With(r => r.VerticalAlignment = VerticalAlignment.Center));
         var body = new Grid();
         if (p.Placeholder != null)
         {
@@ -163,7 +167,7 @@ internal sealed partial class SetupDiffView
         var files = p.App == null ? 0 : _edits.Keys.Count(k => k.App == p.App);
         p.Note.Text = files == 0 ? "" : files == 1 ? "● changed" : $"● {files} files changed";
         p.Save?.IsEnabled = p.Editable && (files > 0 || p.New);
-        p.Discard?.IsEnabled = files > 0;
+        p.Discard?.IsEnabled = true;   // while editing, Discard is always there: it drops the side's edits (a new copy goes back to a plain copy)
     }
 
     /// <summary>Text was typed (or put there by an arrow): kept as an edit unless it is the text on disk again; the colors follow a moment later.</summary>

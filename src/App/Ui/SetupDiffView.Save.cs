@@ -40,6 +40,11 @@ internal sealed partial class SetupDiffView
             _edits.Remove(key);
         }
 
+        if (!p.New)
+        {
+            _editing[p.Side] = false;   // Discard also ends editing the side: the lined-up view is back with the text on disk
+        }
+
         Relayout();
     }
 
