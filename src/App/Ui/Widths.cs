@@ -19,9 +19,10 @@ internal static class Widths
     internal const double DialogL = 640;
     internal const double DialogXL = 760;   // a diagram that must show whole (the hook events)
     internal const double DialogXXL = 960;  // the rule editor: a condition inside a group still fits on one line
-    internal const double FontParent = 128;  // font setting control: parent drop-down (with its chain icon)
+    internal const double FontParent = 160;  // font setting control: parent drop-down (with its chain icon); "Emphasis" and "Headings" fit
     internal const double FontFamily = 156; // family drop-down
-    internal const double FontWeight = 160;  // weight drop-down, "Normal (400)"
+    internal const double FontSize = 116;    // size: the number or its offset, whichever the mode shows, in the same width
+    internal const double FontWeight = 160;  // weight: the drop-down ("Normal (400)") or the offset, in the same width
     internal const double Field = 220;       // a drop-down or text box in a settings row
     internal const double FieldM = 160;      // a drop-down in a filter row
     internal const double FieldS = 120;      // a number box

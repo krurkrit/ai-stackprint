@@ -30,6 +30,7 @@ internal sealed partial class FontSetting
         var adjust = mode == FontMode.Adjust;
         var shown = adjust ? _set.Number(_key, FontProp.Size) ?? 0 : _set.Resolve(_key).Size;
         var box = Number(adjust ? -span : l.Min.Value, adjust ? span : l.Max.Value, step, shown, adjust ? "+0.##;-0.##;0" : "0.##", adjust ? "+00" : "00");
+        box.Width = Widths.FontSize;   // every row's size is as wide, whether it shows the size or an offset
         box.IsEnabled = mode != FontMode.Link;
         Tip(box, FontProp.Size);
         Commit(box, v =>
@@ -52,6 +53,7 @@ internal sealed partial class FontSetting
             var span = Math.Max(all[^1] - all[0], 100);
             var step = l.Step is > 0 ? l.Step.Value : 100;
             var box = Number(-span, span, step, _set.Number(_key, FontProp.Weight) ?? 0, "+0;-0;0", "+000");
+            box.Width = Widths.FontWeight;   // as wide as the drop-down it replaces, so the column lines up
             Tip(box, FontProp.Weight);
             Commit(box, v =>
             {
