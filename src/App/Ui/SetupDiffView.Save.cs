@@ -62,7 +62,7 @@ internal sealed partial class SetupDiffView
         var writes = new List<SetupWrite>();
         foreach (var ((_, file), text) in _edits.Where(e => e.Key.App == p.App))
         {
-            foreach (var holder in _row!.Versions[p.Version].Apps)
+            foreach (var holder in _row!.Versions[p.Version].Apps.Where(a => !_skip[p.Side].Contains(a)))
             {
                 var path = _row.Cells[holder].Path;
                 var target = path != null && Directory.Exists(path) ? Path.Combine(path, file.Length > 0 ? file : "SKILL.md") : path;
@@ -96,7 +96,7 @@ internal sealed partial class SetupDiffView
             return;
         }
 
-        var apps = panes.SelectMany(p => _row.Versions[p.Version].Apps).Distinct().Select(x.AppName);
+        var apps = panes.SelectMany(p => _row.Versions[p.Version].Apps.Where(a => !_skip[p.Side].Contains(a))).Distinct().Select(x.AppName);
         var what = _row.Kind == SetupCompare.Skills ? "Skill files · changes saved" : "Instruction file · changes saved";
         var list = string.Join("\n", writes.Take(Listed).Select(w => "• " + w.File)) + (writes.Count > Listed ? $"\nand {writes.Count - Listed} more" : "");
         if (!await Dialogs.Confirm(x.Owner, "Save the changes?", $"These files are replaced:\n{list}\n\nEach old file is copied to the backups folder first; Settings › History puts them back.", "Save"))
@@ -108,7 +108,7 @@ internal sealed partial class SetupDiffView
         {
             var backup = SetupSync.Write(writes, DataFolder.Backups, null, string.Join(", ", apps), _row.Name, what);
             _edits.Clear();
-            Array.Clear(_editing);
+            ResetSides();
             await Dialogs.Message(x.Owner, "Saved", $"The old files are in {backup}.");
             _left = int.MinValue;
             x.Rescan();
@@ -165,7 +165,7 @@ internal sealed partial class SetupDiffView
             }
 
             _edits.Clear();
-            Array.Clear(_editing);
+            ResetSides();
             _copied = n.Dest + " · Settings › History can undo it.";
             _left = int.MinValue;
             x.Rescan();

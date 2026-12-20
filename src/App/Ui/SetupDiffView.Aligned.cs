@@ -90,13 +90,10 @@ internal sealed partial class SetupDiffView
         var bar = new DockPanel { Margin = new Thickness(Space.M, Space.S) };
         if (p.Editable)
         {
-            var edit = Btn("Edit", () =>
-            {
-                _editing[p.Side] = true;
-                Relayout();
-            }, false, "edit").With(b => b.MinHeight = Sizes.CompactControl);
-            DockPanel.SetDock(edit, Dock.Right);
-            bar.Children.Add(edit);
+            var edit = Btn("Edit", () => StartEdit(p), false, "edit").With(b => b.MinHeight = Sizes.CompactControl);
+            var right = Row([.. new Control?[] { AppsMenu(p), edit }.OfType<Control>()]);
+            DockPanel.SetDock(right, Dock.Right);
+            bar.Children.Add(right);
         }
 
         bar.Children.Add(Row(Txt(p.Title, TextSize.Small, true), Edited(p) ? Txt("edited", TextSize.Caption, false, WarningKey) : new Border()).With(r => r.VerticalAlignment = VerticalAlignment.Center));

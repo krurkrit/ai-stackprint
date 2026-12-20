@@ -34,7 +34,7 @@ internal sealed partial class SetupDiffView(Ctx x)
         _row = null;
         _copied = null;
         _edits.Clear();
-        Array.Clear(_editing);
+        ResetSides();
         _diffHost = new();
         (_replaced, _stale, _seen) = (null, false, null);
     }
@@ -45,7 +45,7 @@ internal sealed partial class SetupDiffView(Ctx x)
         {
             (_key, _file, _at, _left) = (key, null, -1, int.MinValue);
             _edits.Clear();
-            Array.Clear(_editing);
+            ResetSides();
             (_copied, _replaced, _stale) = (null, null, false);
         }
 
@@ -141,7 +141,7 @@ internal sealed partial class SetupDiffView(Ctx x)
     {
         (_left, _right) = (_right, _left);
         _at = -1;
-        Array.Clear(_editing);
+        ResetSides();
         Dispatcher.UIThread.Post(() => _body.Content = Compose());
     }
 
@@ -155,7 +155,7 @@ internal sealed partial class SetupDiffView(Ctx x)
             {
                 set(combo.SelectedIndex - 1);
                 (_file, _at) = (null, -1);
-                Array.Clear(_editing);
+                ResetSides();
                 Dispatcher.UIThread.Post(() => _body.Content = Compose());   // posted: not while the drop-down closes
             }
         };

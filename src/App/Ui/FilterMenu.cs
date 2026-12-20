@@ -17,7 +17,7 @@ internal sealed class FilterMenu : Button
 
     protected override Type StyleKeyOverride => typeof(Button);   // styled as a button
 
-    /// <param name="opts">The values offered now, read each time the menu opens (the counts follow the search and the other filters).</param>
+    /// <param name="opts">The values offered now, read each time the menu opens (the counts follow the search and the other filters; a count below 0 is not shown).</param>
     public FilterMenu(string label, Func<IReadOnlyList<(string Label, string Value, int Count)>> opts, HashSet<string> off, Action changed)
     {
         _off = off;
@@ -41,7 +41,7 @@ internal sealed class FilterMenu : Button
             list.Children.Clear();
             foreach (var (text, value, count) in now)
             {
-                var cb = new CheckBox { Content = W.Counted(W.Txt(text, TextSize.Body), count), IsChecked = !_off.Contains(value) };
+                var cb = new CheckBox { Content = count < 0 ? W.Txt(text, TextSize.Body) : W.Counted(W.Txt(text, TextSize.Body), count), IsChecked = !_off.Contains(value) };
                 cb.IsCheckedChanged += (_, _) =>
                 {
                     if (cb.IsChecked == true)

@@ -21,7 +21,31 @@ internal sealed partial class SetupDiffView
     /// <summary>Text typed in a side, by the app whose copy it is (a version held by several apps: its first) and the file ("" for an instruction file).</summary>
     private readonly Dictionary<(string App, string File), string> _edits = [];
     private readonly Pane?[] _panes = new Pane?[2];
+    private Canvas _mid = new();
     private readonly bool[] _editing = new bool[2];   // a side the user chose Edit on (its Done ends it)
+    private readonly HashSet<string>[] _skip = [[], []];   // per side: the apps holding its version whose files the edits are not saved to (none: all of them)
+
+    private void ResetSides()
+    {
+        Array.Clear(_editing);
+        _skip[0].Clear();
+        _skip[1].Clear();
+    }
+
+    /// <summary>For a version several apps hold: which of their files this side's edits are saved to (all by default), as a drop-down; null when only one app holds it.</summary>
+    private FilterMenu? AppsMenu(Pane p)
+    {
+        if (!p.Editable || p.New || p.Version < 0 || _row!.Versions[p.Version].Apps is not { Count: > 1 } apps)
+        {
+            return null;
+        }
+
+        var left = apps.Count(a => !_skip[p.Side].Contains(a));
+        var menu = new FilterMenu(left == apps.Count ? $"Apps: all {apps.Count}" : $"Apps: {left} of {apps.Count}", () => [.. apps.Select(a => (x.AppName(a), a, -1))], _skip[p.Side], Relayout) { MinHeight = Sizes.CompactControl };
+        menu.Update(apps.Count);
+        Avalonia.Controls.ToolTip.SetTip(menu, "Which apps' files this side's edits are saved to");
+        return p.Menu = menu;
+    }
     private SideDiff _side = SideDiff.None;
     private IReadOnlyList<DiffRow> _rows = [];
     private readonly TextBlock _count = Txt("", TextSize.Small, false, Muted);
@@ -63,11 +87,14 @@ internal sealed partial class SetupDiffView
 
     private Grid EditorGrid(SetupRow row)
     {
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = Space.XL };
+        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions($"*,{Sizes.DiffGutter},*") };
+        _mid = new Canvas { ClipToBounds = true };   // the middle gutter, where the arrows are, as in the aligned view
+        Grid.SetColumn(_mid, 1);
+        grid.Children.Add(_mid);
         for (var side = 0; side < 2; side++)
         {
             var p = _panes[side]!;
-            grid.Children.Add(PaneView(row, p).With(c => Grid.SetColumn(c, p.Side)));
+            grid.Children.Add(PaneView(row, p).With(c => Grid.SetColumn(c, p.Side * 2)));
         }
 
         Dispatcher.UIThread.Post(Refresh, DispatcherPriority.Loaded);   // the lines are placed once the editors are laid out
@@ -83,22 +110,22 @@ internal sealed partial class SetupDiffView
             var end = p.New ? Btn("Save", () => Fire.Forget(SaveAsync([p])), true) : Btn("Done", () => Done(p), true);
             end.MinHeight = Sizes.CompactControl;
             (p.New ? ref p.Save : ref p.Done) = end;
-            var buttons = Row(p.Note.With(s => s.VerticalAlignment = VerticalAlignment.Center), p.Discard, end);
+            var buttons = Row([.. new Control?[] { AppsMenu(p), p.Note.With(s => s.VerticalAlignment = VerticalAlignment.Center), p.Discard, end }.OfType<Control>()]);
             DockPanel.SetDock(buttons, Dock.Right);
             head.Children.Add(buttons);
         }
         else if (p.Editable)
         {
-            var edit = Btn("Edit", () => StartEdit(p), false, "edit").With(b => b.MinHeight = Sizes.CompactControl);
+            var edit = Row([.. new Control?[] { AppsMenu(p), Btn("Edit", () => StartEdit(p), false, "edit").With(b => b.MinHeight = Sizes.CompactControl) }.OfType<Control>()]);
             DockPanel.SetDock(edit, Dock.Right);
             head.Children.Add(edit);
         }
 
         head.Children.Add(Row(Txt(p.Title, TextSize.Small, true), p.New ? Txt("not created yet", TextSize.Caption, false, WarningKey) : new Border()).With(r => r.VerticalAlignment = VerticalAlignment.Center));
-        var body = new Grid { ColumnDefinitions = new ColumnDefinitions($"{Sizes.DiffArrows},*") };
+        var body = new Grid();
         if (p.Placeholder != null)
         {
-            body.Children.Add(Txt(p.Placeholder, TextSize.Small, false, Muted).With(t => { Grid.SetColumn(t, 1); t.Margin = new Thickness(Space.M); }));
+            body.Children.Add(Txt(p.Placeholder, TextSize.Small, false, Muted).With(t => t.Margin = new Thickness(Space.M)));
         }
         else
         {
@@ -110,9 +137,6 @@ internal sealed partial class SetupDiffView
             view.Changed += (_, _) => Typed(p);
             view.Scrolled += _ => Sync(p);
             view.LayoutUpdated += (_, _) => PlaceArrows(p);   // the lines have a place once laid out, and again when the window is resized
-            p.Arrows.ClipToBounds = true;
-            Grid.SetColumn(view, 1);
-            body.Children.Add(p.Arrows);
             body.Children.Add(view);
         }
 
@@ -125,6 +149,7 @@ internal sealed partial class SetupDiffView
         _timer?.Stop();
         for (var i = 0; i < _panes.Length; i++)
         {
+            _panes[i]?.Menu?.Release();
             _panes[i]?.View?.Dispose();
             _panes[i] = null;
         }
@@ -183,6 +208,7 @@ internal sealed partial class SetupDiffView
         var compare = left.View != null && right.View != null && SideDiff.Comparable(l, r);
         _rows = compare ? SetupDiff.Aligned(l, r) : [];
         _side = compare ? SideDiff.Of(_rows) : SideDiff.None;
+        _mid.Children.Clear();
         left.View?.Bands([.. _side.Left.Select(Brush)]);
         right.View?.Bands([.. _side.Right.Select(Brush)]);
         Arrows(left, right);

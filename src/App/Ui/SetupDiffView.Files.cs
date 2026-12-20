@@ -50,7 +50,7 @@ internal sealed partial class SetupDiffView
                 if (name != _file)
                 {
                     (_file, _at) = (name, -1);
-                    Array.Clear(_editing);
+                    ResetSides();
                     Dispatcher.UIThread.Post(() => _body.Content = Compose());   // posted: the list is rebuilt
                 }
             }

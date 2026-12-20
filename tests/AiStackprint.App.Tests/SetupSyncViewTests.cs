@@ -128,6 +128,44 @@ public sealed class SetupSyncViewTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void A_version_several_apps_hold_offers_which_apps_the_edits_are_saved_to()
+    {
+        var ctx = Context();
+        ctx.S.Defs = [.. ctx.S.Defs, new AppDefinition { Id = "c", Name = "C", Skills = [new SkillSource { Level = "User", Path = Path.Combine(_dir, "c") }] }];
+        ctx.S.Apps = [.. ctx.S.Apps, new AppInfo("c", "C", "agent", null, true, null)];
+        ctx.S.Items.Add(Skill("c", "review", "old"));   // a and c hold the same copy of review; b holds another
+        var w = Ui.Show(new SetupDiffView(ctx).Build("Skills|review|b"));
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("1 difference"), 15000);
+
+        var menus = w.GetVisualDescendants().OfType<FilterMenu>().ToList();
+
+        Assert.Single(menus);   // the side held by two apps; the side held by b alone has none
+        Assert.Contains("Apps: all 2", Ui.Texts(menus[0]));
+    }
+
+    [AvaloniaFact]
+    public void While_editing_the_arrows_are_in_the_middle_between_the_two_editors()
+    {
+        var w = Ui.Show(new SetupDiffView(Context()).Build("Skills|review"));
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("1 difference"), 15000);
+        Ui.Click(Ui.Buttons(w, "Edit")[0]);
+        Ui.WaitUntil(() => Editors(w).Count == 2, 5000);
+        Ui.WaitUntil(() => w.GetVisualDescendants().OfType<Button>().Any(b => b.IsEffectivelyVisible && b.GetValue(ToolTip.TipProperty) is string t && t.StartsWith("Copy this change", StringComparison.Ordinal)), 5000);
+
+        var editors = Editors(w);
+        var left = Avalonia.VisualExtensions.TranslatePoint(editors[0], new Avalonia.Point(editors[0].Bounds.Width, 0), w)!.Value.X;
+        var right = Avalonia.VisualExtensions.TranslatePoint(editors[1], new Avalonia.Point(0, 0), w)!.Value.X;
+        var arrows = w.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible && b.GetValue(ToolTip.TipProperty) is string t && t.StartsWith("Copy this change", StringComparison.Ordinal)).ToList();
+
+        Assert.NotEmpty(arrows);
+        Assert.All(arrows, a =>
+        {
+            var x = Avalonia.VisualExtensions.TranslatePoint(a, new Avalonia.Point(a.Bounds.Width / 2, 0), w)!.Value.X;
+            Assert.InRange(x, left, right);   // in the gutter, not inside an editor
+        });
+    }
+
+    [AvaloniaFact]
     public void A_skill_the_app_lacks_gets_a_new_copy_side_that_Save_creates()
     {
         var ctx = Context();

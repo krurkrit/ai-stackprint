@@ -12,10 +12,9 @@ namespace AiStackprint.Ui;
 /// <summary>The arrows that copy a change to the other side, and scrolling the two sides together.</summary>
 internal sealed partial class SetupDiffView
 {
-    /// <summary>An arrow beside the first line of each change on this side: it copies that change to the other side (when that side can be typed in).</summary>
+    /// <summary>In the middle gutter, level with the first line of each change on this side: an arrow that copies that change to the other side (when that side can be typed in).</summary>
     private void Arrows(Pane from, Pane to)
     {
-        from.Arrows.Children.Clear();
         from.Marks.Clear();
         if (from.View == null || !to.Editing)
         {
@@ -33,23 +32,25 @@ internal sealed partial class SetupDiffView
 
             var block = b.Index;
             var button = IconBtn(toRight ? "arrow_right" : "arrow_left", toRight ? "Copy this change from the left to the right" : "Copy this change from the right to the left", () => CopyBlock(block, toRight), Accent);
-            from.Marks.Add((button, line));
-            from.Arrows.Children.Add(button);
+            from.Marks.Add((button, line, toRight));
+            _mid.Children.Add(button);
         }
 
         PlaceArrows(from);
     }
 
-    private static void PlaceArrows(Pane p)
+    private void PlaceArrows(Pane p)
     {
-        foreach (var (button, line) in p.Marks)
+        foreach (var (button, line, toRight) in p.Marks)
         {
-            var top = p.View?.LineTop(line);
-            var visible = top is { } t && t > -p.View!.LineHeight && t < p.View.Bounds.Height;
-            button.IsVisible = visible;
-            if (visible)
+            var own = p.View?.LineTop(line);
+            var visible = own is { } t && t > -p.View!.LineHeight && t < p.View.Bounds.Height;
+            var top = visible ? p.View!.LineTop(line, _mid) : null;
+            button.IsVisible = top != null;
+            if (top != null)
             {
-                Canvas.SetTop(button, top!.Value + ((p.View!.LineHeight - Math.Max(button.Bounds.Height, p.View.LineHeight)) / 2));
+                Canvas.SetTop(button, top.Value + ((p.View!.LineHeight - Math.Max(button.Bounds.Height, p.View.LineHeight)) / 2));
+                Canvas.SetLeft(button, toRight ? Space.XS : (Sizes.DiffGutter / 2) + Space.XS);   // → on the left half of the gutter, ← on the right half, as in the aligned view
             }
         }
     }

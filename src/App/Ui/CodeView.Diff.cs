@@ -28,8 +28,8 @@ internal sealed partial class CodeView
         tv.InvalidateLayer(KnownLayer.Background);
     }
 
-    /// <summary>The top of 1-based <paramref name="line"/> in this view's own coordinates (negative: scrolled above); null when it cannot be told yet.</summary>
-    public double? LineTop(int line)
+    /// <summary>The top of 1-based <paramref name="line"/> in this view's own coordinates, or in those of <paramref name="relativeTo"/> (negative: scrolled above); null when it cannot be told yet.</summary>
+    public double? LineTop(int line, Visual? relativeTo = null)
     {
         var tv = _editor.TextArea.TextView;
         var doc = _editor.Document;
@@ -39,7 +39,7 @@ internal sealed partial class CodeView
         }
 
         var y = tv.GetVisualTopByDocumentLine(line) - tv.ScrollOffset.Y;
-        return tv.TranslatePoint(new Point(0, y), this)?.Y;
+        return tv.TranslatePoint(new Point(0, y), relativeTo ?? this)?.Y;
     }
 
     /// <summary>The height of one line of text.</summary>

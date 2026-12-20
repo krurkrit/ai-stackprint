@@ -59,6 +59,5 @@ internal static class Sizes
     internal const double DiffStrip = 3;         // side-by-side diff: the thin line where the other side has no lines
     internal const double DiffNumber = 52;       // side-by-side diff: the line number column
     internal const double DiffGutter = 72;       // side-by-side diff: the middle column with the arrows
-    internal const double DiffArrows = 40;       // side-by-side editors: the column beside each editor with the arrows that copy a change
     internal const double NumberColumn = 48;     // count column of dashboard bars
 }

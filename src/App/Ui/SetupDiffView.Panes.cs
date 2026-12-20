@@ -21,8 +21,8 @@ internal sealed partial class SetupDiffView
         public string Title = "", Base = "";   // Base: the text on disk (for a new copy: the other side's), as the diff reads it
         public string? Placeholder;   // shown instead of an editor (binary file, too big)
         public CodeView? View;
-        public readonly Canvas Arrows = new();
-        public readonly List<(Button Button, int Line)> Marks = [];
+        public FilterMenu? Menu;   // which apps' files are written (a version several apps hold)
+        public readonly List<(Button Button, int Line, bool ToRight)> Marks = [];
         public Button? Save, Discard, Done;
         public TextBlock Note = Txt("", TextSize.Caption, false, WarningKey);
     }
