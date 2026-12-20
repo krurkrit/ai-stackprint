@@ -4,19 +4,20 @@
 using AiStackprint.Models;
 using AiStackprint.Services;
 using AiStackprint.Ui;
+
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
-using Avalonia.LogicalTree;
 using Avalonia.VisualTree;
+
 using Xunit;
 
 namespace AiStackprint.App.Tests;
 
-/// <summary>Settings › Appearance › Fonts: what a row is for is behind its ⓘ, not on the page.</summary>
+/// <summary>Settings › Appearance › Fonts: what a row is for is printed under its name.</summary>
 public class AppearanceFontsTests
 {
     [AvaloniaFact]
-    public void Each_font_role_has_an_info_button_with_its_definition_and_the_page_does_not_print_it()
+    public void Each_font_role_shows_its_definition_under_its_name()
     {
         using var home = new FakeHome();
         var w = new Window { Width = 1180, Height = 1200 };
@@ -24,15 +25,8 @@ public class AppearanceFontsTests
         w.Show();
         Ui.WaitUntil(() => Ui.Texts(w).Contains("Fine print"));
         var texts = Ui.Texts(w);
-        foreach (var role in FontRoles.All)
-        {
-            Assert.DoesNotContain(role.Note, texts);   // not printed under the name
-            var info = w.GetVisualDescendants().OfType<Button>().Single(b => ToolTip.GetTip(b) as string == $"About {role.Label.ToLowerInvariant()}");
-            var flyout = Assert.IsType<Flyout>(info.Flyout);
-            var shown = ((Control)flyout.Content!).GetLogicalDescendants().Prepend((ILogical)flyout.Content!).OfType<TextBlock>().Select(t => t.Text).Where(t => !string.IsNullOrEmpty(t));
-            Assert.Equal(role.Note, Assert.Single(shown));   // a click shows the definition
-        }
-
+        Assert.All(FontRoles.All, role => Assert.Contains(role.Note, texts));
+        Assert.DoesNotContain(w.GetVisualDescendants().OfType<Button>(), b => ToolTip.GetTip(b) is string tip && tip.StartsWith("About ", StringComparison.Ordinal) && FontRoles.All.Any(r => tip == $"About {r.Label.ToLowerInvariant()}"));   // no ⓘ on a font row
         w.Close();
     }
 }
