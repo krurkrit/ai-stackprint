@@ -157,9 +157,8 @@ internal partial class ReadableLog
             Content = "Show original",
             Padding = new Thickness(Space.M, Space.XXS),
             MinHeight = 0,
-            FontSize = Size(TextSize.Caption),
             HorizontalAlignment = HorizontalAlignment.Left
-        };
+        }.Styled(TextSize.Caption);
         toggle.Click += (_, _) =>
         {
             formatted = !formatted;
@@ -183,9 +182,8 @@ internal partial class ReadableLog
             Content = "Source",
             Padding = new Thickness(Space.M, Space.XXS),
             MinHeight = 0,
-            FontSize = Size(TextSize.Caption),
             HorizontalAlignment = HorizontalAlignment.Left
-        };
+        }.Styled(TextSize.Caption);
         toggle.Click += (_, _) =>
         {
             source = !source;

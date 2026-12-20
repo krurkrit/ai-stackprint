@@ -289,7 +289,7 @@ internal static partial class TraySettings
     }
 
     /// <summary>A check box in the widget's text size.</summary>
-    private static CheckBox Box(string label, bool on, Action<bool> set) => Check(label, on, set).With(c => c.FontSize = Size(TextSize.Small));
+    private static CheckBox Box(string label, bool on, Action<bool> set) => Check(label, on, set).Styled(TextSize.Small);
 
     private static TextBlock Label(string text, bool top) =>
         Txt(text, TextSize.Caption, false, Muted).With(t => t.Margin = new Thickness(0, top ? Space.S : 0, 0, 0));

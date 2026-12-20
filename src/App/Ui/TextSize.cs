@@ -9,30 +9,33 @@ namespace AiStackprint.Ui;
 // The scales follow Fluent UI 2 (spacing ramp, corner radii, type ramp, icon sizes, control heights); docs/design-system.md lists them side by side.
 
 /// <summary>
-/// Type scale (px at the 14 px base). The six steps Settings › Appearance can size (<see cref="Services.TextSteps"/>) are set by <see cref="Apply"/> when the
-/// appearance is applied, as the size they have at a 14 px Body, so <see cref="W.Size"/> scales them with Body as before; with no setting they are Fluent's.
+/// Type scale (px at the 14 px base). The six steps below Body are set by <see cref="Apply"/> from the font settings (Settings › Appearance) when the appearance is
+/// applied, as the size they have at a 14 px Body, so <see cref="W.Size"/> scales them with Body; with the default settings they are Fluent's.
 /// </summary>
 internal static class TextSize
 {
-    internal static double Tiny { get; private set; } = 10;      // dense labels: axis ticks, badges (Fluent: caption 2)
-    internal static double Caption => Small;                     // captions, chips, hints (Fluent: caption 1)
-    internal static double Small { get; private set; } = 12;     // secondary text, table cells, legends (Fluent has no 13: secondary text is caption 1)
+    internal static TextStep Tiny { get; private set; } = new(10, Services.FontRoles.Fine);      // dense labels: axis ticks, badges (Fluent: caption 2)
+    internal static TextStep Caption => Small;                   // captions, chips, hints (Fluent: caption 1)
+    internal static TextStep Small { get; private set; } = new(12, Services.FontRoles.Notes);   // secondary text, table cells, legends (Fluent has no 13: secondary text is caption 1)
     internal const double Body = 14;                             // default (Fluent: body 1)
     internal static double Subtitle { get; private set; } = 16;  // card titles (Fluent: subtitle 2)
     internal static double Title { get; private set; } = 20;     // section titles inside a page (Fluent: subtitle 1)
     internal static double Page { get; private set; } = 24;      // page titles (H1) (Fluent: title 3)
     internal static double Display { get; private set; } = 32;   // big numbers on cards (Fluent: title 1)
 
-    /// <summary>Sets the six steps from the settings: each one's size in px for a Body of <paramref name="body"/> px, as its size at a 14 px Body.</summary>
-    internal static void Apply(IReadOnlyDictionary<string, Models.TextSizeRule> rules, double body)
+    /// <summary>
+    /// Sets the six steps from the font settings, each as its size at a 14 px Body (<see cref="W.Size"/> scales it back): Subtitle is Headings, Title a quarter
+    /// larger, Page is Page title, Display is Numbers, Small is Notes and Tiny is Fine print. With the default settings they are Fluent's 16, 20, 24, 24, 12 and 10.
+    /// </summary>
+    internal static void Apply(Services.FontRuleSet fonts, double body)
     {
-        double Of(string key) => Services.TextSteps.Resolve(key, rules, body) * Services.TextSteps.BaseBody / body;
-        Tiny = Of(Services.TextSteps.Tiny);
-        Small = Of(Services.TextSteps.Small);
-        Subtitle = Of(Services.TextSteps.Subtitle);
-        Title = Of(Services.TextSteps.Title);
-        Page = Of(Services.TextSteps.Page);
-        Display = Of(Services.TextSteps.Display);
+        double Of(string role) => fonts.Resolve(role).Size * 14 / body;
+        Tiny = new(Of(Services.FontRoles.Fine), Services.FontRoles.Fine);
+        Small = new(Of(Services.FontRoles.Notes), Services.FontRoles.Notes);
+        Subtitle = Of(Services.FontRoles.Heading);
+        Title = Math.Round(Subtitle * 1.25, 1);
+        Page = Of(Services.FontRoles.Page);
+        Display = Of(Services.FontRoles.Numbers);
     }
 
     /// <summary>

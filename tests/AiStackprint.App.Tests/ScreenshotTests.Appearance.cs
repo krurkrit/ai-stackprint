@@ -42,13 +42,13 @@ public sealed partial class ScreenshotTests
         {
             Style(theme);
             var s = State();
-            s.Settings.TextSizes["page"] = new Models.TextSizeRule { Mode = Models.FontMode.Set, Value = 28 };
-            s.Settings.TextSizes["small"] = new Models.TextSizeRule { Mode = Models.FontMode.Adjust, Value = 1 };
+            s.Settings.Fonts["page"].Size = new Models.FontNumberRule { Mode = Models.FontMode.Set, Value = 28 };
+            s.Settings.Fonts["notes"].Size = new Models.FontNumberRule { Mode = Models.FontMode.Adjust, Value = -1 };
             Theme.Appearance(Avalonia.Application.Current!, s.Settings);
             var w = new Window { Width = 1180, Height = 900 };
             w.Content = new ScrollViewer { Content = new Border { Padding = new Avalonia.Thickness(Space.Page), Child = AppearanceSection.Build(Context(s, w)) }.Themed(Border.BackgroundProperty, W.MainKey) };
             w.Show();
-            Ui.WaitUntil(() => Ui.Texts(w).Contains("Text sizes"));
+            Ui.WaitUntil(() => Ui.Texts(w).Contains("Fine print"));
             Shot(w, $"appearance-fonts-{theme.ToLowerInvariant()}");
             w.Close();
         }

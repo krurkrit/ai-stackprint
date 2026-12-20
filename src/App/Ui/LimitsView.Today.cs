@@ -123,12 +123,12 @@ internal static partial class LimitsView
 
     private static StackPanel Numbers(Figure f, bool busy)
     {
-        var value = Quiet(Title(f.Value, TextSize.Page).With(t => t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis), f.Value);
+        var value = Quiet(Figure(f.Value).With(t => t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis), f.Value);
         ToolTip.SetTip(value, f.Value);   // a long model name is cut
         var sp = new StackPanel { Spacing = Space.XS, Children = { value, Txt(f.Caption, TextSize.Caption, false, Muted) } };
         if (f.Cost != null)
         {
-            sp.Children.Add(Title(f.Cost, TextSize.Page).With(t => t.Margin = new Thickness(0, Space.M, 0, 0)));
+            sp.Children.Add(Figure(f.Cost).With(t => t.Margin = new Thickness(0, Space.M, 0, 0)));
             sp.Children.Add(Txt("estimated cost", TextSize.Caption, false, Muted));
         }
 

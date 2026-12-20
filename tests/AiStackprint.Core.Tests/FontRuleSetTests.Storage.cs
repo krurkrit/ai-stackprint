@@ -195,12 +195,12 @@ public partial class FontRuleSetTests
         set.SetMode(FontRoles.Menu, FontProp.Size, FontMode.Set);               // a linked field made its own: written
         SettingsStore.Save(s, file);
         var fonts = JsonNode.Parse(File.ReadAllText(file))!["fonts"]!;
-        Assert.Equal("""{"parent":"","family":{"value":"Inter"},"size":{"value":14},"weight":{"mode":"set","value":700}}""", fonts["heading"]!.ToJsonString());
+        Assert.Equal("""{"parent":"","family":{"value":"Inter"},"size":{"mode":"set","value":16},"weight":{"mode":"set","value":700}}""", fonts["heading"]!.ToJsonString());
         Assert.Equal("""{"weight":{"mode":"link"}}""", fonts["emphasis"]!.ToJsonString());
         Assert.Equal("""{"size":{"mode":"set","value":14}}""", fonts["menu"]!.ToJsonString());
         var back = SettingsStore.Load(file);
         var again = new FontRuleSet(back.Fonts);
-        Assert.Equal(("Inter", 14d, 700), (back.Font(FontRoles.Heading).Family, back.Font(FontRoles.Heading).Size, back.Font(FontRoles.Heading).Weight));
+        Assert.Equal(("Inter", 16d, 700), (back.Font(FontRoles.Heading).Family, back.Font(FontRoles.Heading).Size, back.Font(FontRoles.Heading).Weight));
         Assert.Equal(FontMode.Link, again.Mode(FontRoles.Emphasis, FontProp.Weight));
         Assert.Equal(400, back.Font(FontRoles.Emphasis).Weight);
         Assert.Equal(FontMode.Set, again.Mode(FontRoles.Menu, FontProp.Size));

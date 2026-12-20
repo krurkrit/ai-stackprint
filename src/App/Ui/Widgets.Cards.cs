@@ -138,7 +138,7 @@ internal static partial class W
     /// Dot as the first inline of the text, standing on the baseline, so it lines up with the letters at any font or size.
     /// A dot beside a TextBlock is centered on the line box, which sits higher than the letters.
     /// </summary>
-    public static TextBlock WithDot(Control dot, string s, double size, bool bold = false)
+    public static TextBlock WithDot(Control dot, string s, TextStep size, bool bold = false)
     {
         var t = Txt("", size, bold).With(x =>
         {

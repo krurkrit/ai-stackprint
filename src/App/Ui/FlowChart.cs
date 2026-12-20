@@ -198,6 +198,6 @@ internal sealed partial class FlowChart : Control
     private IBrush Brush(string key) => this.TryFindResource(key, ActualThemeVariant, out var b) && b is IBrush brush ? brush : Brushes.Gray;
 
     private FormattedText Text(string s, string key, bool strong = false) =>
-        new(s, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(Ui.Theme.Font, FontStyle.Normal, strong ? W.Emphasis : W.Body), W.Size(TextSize.Caption), Brush(key));
+        new(s, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, W.Face(TextSize.Caption, strong), W.Size(TextSize.Caption), Brush(key));
 
 }

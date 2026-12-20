@@ -120,13 +120,7 @@ internal static partial class AppearanceSection
                 foreach (var other in controls.Where(c => c != edited)) { other.Refresh(); }   // what links to the changed setting moved too
             });
             controls.Add(fs);
-            Add(role.Label, fs.View.With(c => ToolTip.SetTip(c, role.Note)), preview: RoleSample(role.Key));
-        }
-
-        Group("Text sizes");
-        foreach (var (step, control, sample) in TextSizeSettings.Rows(st, Change))
-        {
-            Add(step.Label, control, preview: sample, note: step.Note);
+            Add(role.Label, fs.View, preview: RoleSample(role.Key), note: role.Note);   // what the setting is for, under its name
         }
 
         Group("Logs");
@@ -149,7 +143,6 @@ internal static partial class AppearanceSection
             var d = SettingsStore.Defaults();
             st.Fonts.Clear();
             foreach (var (k, v) in d.Fonts) { st.Fonts[k] = v; }
-            st.TextSizes.Clear();
             controls.ForEach(c => c.Refresh());
             st.LogLineNumbers = d.LogLineNumbers;
             st.Animations = d.Animations;

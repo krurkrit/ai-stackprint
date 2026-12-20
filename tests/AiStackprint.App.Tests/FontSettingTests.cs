@@ -66,8 +66,8 @@ public class FontSettingTests
         var family = All<ComboBox>(c)[1];
         Assert.False(family.IsEnabled);
         Assert.Contains("Inter", family.SelectedItem!.ToString());
-        Assert.Equal(2, All<Button>(c).Count(b => ToolTip.GetTip(b) as string == "Use Emphasis"));   // family and size follow it; the weight adds 100
-        Assert.NotNull(ModeButton(c, "Adjust Emphasis"));
+        Assert.Single(All<Button>(c), b => ToolTip.GetTip(b) as string == "Use Emphasis");   // the family follows it; the size adds 2 and the weight 100
+        Assert.Equal(2, All<Button>(c).Count(b => ToolTip.GetTip(b) as string == "Adjust Emphasis"));
     }
 
     [AvaloniaFact]

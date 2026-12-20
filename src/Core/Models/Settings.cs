@@ -19,8 +19,6 @@ public class Settings
     public string Theme { get; set; } = "";
     /// <summary>Font settings by key (<see cref="Services.FontRoles"/>): family, size and weight of each, and how they link to each other. Work with them through <see cref="Services.FontRuleSet"/>.</summary>
     public Dictionary<string, FontRule> Fonts { get; set; } = [];
-    /// <summary>Sizes of the type scale's steps by key (<see cref="Services.TextSteps"/>); a step with no rule keeps its ratio to Body.</summary>
-    public Dictionary<string, TextSizeRule> TextSizes { get; set; } = [];
     public bool LogLineNumbers { get; set; }
     public int FadeSeconds { get; set; }
     public bool Animations { get; set; }

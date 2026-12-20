@@ -152,7 +152,7 @@ internal static class HueWheel
                 {
                     Text = $"{i + 1}",
                     FontSize = W.Size(TextSize.Tiny),
-                    FontWeight = W.Emphasis,
+                    FontWeight = W.Emphasis,   // a number in a dot: bold, in the Fine print family
                     Foreground = new SolidColorBrush(BestText(c, Theme.AccentTexts.Light, Theme.AccentTexts.Dark)),
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center

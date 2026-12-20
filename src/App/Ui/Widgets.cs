@@ -1,8 +1,10 @@
 // Copyright (c) AI Stackprint contributors.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+using AiStackprint.Services;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Layout;
 using Avalonia.Media;
 
@@ -36,11 +38,42 @@ internal static partial class W
     public static FontWeight Heading => HeadingWeight ?? (Emphasis >= FontWeight.SemiBold ? FontWeight.Bold : FontWeight.SemiBold);
     public static FontWeight? HeadingWeight { get; set; }
     public static FontFamily? HeadingFont { get; set; }
+    /// <summary>Page title and Numbers: weight and family from their font settings (null family: Body's).</summary>
+    public static FontWeight PageWeight { get; set; } = FontWeight.Bold;
+    public static FontWeight NumbersWeight { get; set; } = FontWeight.Bold;
+    public static FontFamily? PageFont { get; set; }
+    public static FontFamily? NumbersFont { get; set; }
+    /// <summary>Notes and Fine print (<c>TextSize.Small</c>, <c>Caption</c> and <c>Tiny</c>): weight and family from their font settings (null family: Body's).</summary>
+    public static FontWeight NotesWeight { get; set; } = FontWeight.Normal;
+    public static FontWeight FineWeight { get; set; } = FontWeight.Normal;
+    public static FontFamily? NotesFont { get; set; }
+    public static FontFamily? FineFont { get; set; }
+
+    /// <summary>The weight a text of this step has when it is not bold: Body's, or the weight of its own font setting (Notes, Fine print).</summary>
+    public static FontWeight WeightOf(TextStep step) => step.Role == FontRoles.Notes ? NotesWeight : step.Role == FontRoles.Fine ? FineWeight : Body;
+
+    /// <summary>The family of a step's own font setting, or null when it uses Body's.</summary>
+    public static FontFamily? FontOf(TextStep step) => step.Role == FontRoles.Notes ? NotesFont : step.Role == FontRoles.Fine ? FineFont : null;
+
+    /// <summary>The typeface for text drawn by hand (chart labels) at a step: its family and weight, or the Emphasis weight when <paramref name="bold"/>.</summary>
+    public static Typeface Face(TextStep step, bool bold = false) => new(FontOf(step) ?? Theme.Font, FontStyle.Normal, bold ? Emphasis : WeightOf(step));
+
+    /// <summary>Gives a control the size, family and weight of a step (a button or check box whose text is a note).</summary>
+    public static T Styled<T>(this T c, TextStep step) where T : TemplatedControl
+    {
+        c.FontSize = Size(step);
+        c.FontWeight = WeightOf(step);
+        if (FontOf(step) is { } family)
+        {
+            c.FontFamily = family;
+        }
+
+        return c;
+    }
     /// <summary>Emphasis and Side menu may have their own family; a size of their own scales the text (their size over Body's: 1 when they follow it).</summary>
     public static FontFamily? EmphasisFont { get; set; }
     public static FontFamily? MenuFont { get; set; }
     public static double EmphasisScale { get; set; } = 1;
-    public static double HeadingScale { get; set; } = 1;
     public static double MenuScale { get; set; } = 1;
     public static FontWeight MenuWeight { get; set; } = FontWeight.Medium;
 
@@ -118,48 +151,65 @@ internal static partial class W
     }
 
     /// <summary>Text at a 14-px-based size; bold = the Emphasis weight. It can be selected by dragging and copied, except inside a button or a clickable row (<see cref="CopyableText"/>).</summary>
-    public static TextBlock Txt(string s, double size = TextSize.Body, bool bold = false, string key = Text) =>
+    public static TextBlock Txt(string s, TextStep? step = null, bool bold = false, string key = Text) => TxtOf(s, step ?? TextSize.Body, bold, key);
+
+    private static TextBlock TxtOf(string s, TextStep size, bool bold, string key) =>
         new CopyableText
         {
             Text = s,
             FontSize = Size(bold ? size * EmphasisScale : size),
             LineHeight = Size(TextSize.Line(bold ? size * EmphasisScale : size)),
-            FontWeight = bold ? Emphasis : Body,
+            FontWeight = bold ? Emphasis : WeightOf(size),
             TextWrapping = TextWrapping.Wrap
         }.With(t =>
         {
             if (bold && EmphasisFont != null) { t.FontFamily = EmphasisFont; }
+            else if (!bold && FontOf(size) is { } own) { t.FontFamily = own; }
             NumberStyle(t, s);
         })
             .Themed(TextBlock.ForegroundProperty, key);
 
     /// <summary>Like <see cref="Txt"/> but the text can be selected and copied by dragging. Only for text that is not part of a click target.</summary>
-    public static SelectableTextBlock Sel(string s, double size = TextSize.Body, bool bold = false, string key = Text) =>
+    public static SelectableTextBlock Sel(string s, TextStep? step = null, bool bold = false, string key = Text) => SelOf(s, step ?? TextSize.Body, bold, key);
+
+    private static SelectableTextBlock SelOf(string s, TextStep size, bool bold, string key) =>
         new SelectableTextBlock
         {
             Text = s,
-            FontSize = Size(bold ? size * HeadingScale : size),
-            LineHeight = Size(TextSize.Line(bold ? size * HeadingScale : size)),
-            FontWeight = bold ? Heading : Body,
+            FontSize = Size(size),
+            LineHeight = Size(TextSize.Line(size)),
+            FontWeight = bold ? Heading : WeightOf(size),
             TextWrapping = TextWrapping.Wrap
         }
-            .With(t => { if (bold && HeadingFont != null) { t.FontFamily = HeadingFont; } })
+            .With(t =>
+            {
+                if (bold && HeadingFont != null) { t.FontFamily = HeadingFont; }
+                else if (!bold && FontOf(size) is { } own) { t.FontFamily = own; }
+            })
             .Themed(TextBlock.ForegroundProperty, key);
 
     /// <summary>Card titles, names in headers, big numbers: Heading weight.</summary>
-    public static TextBlock Title(string s, double? size = null) =>
+    public static TextBlock Title(string s, double? size = null) => Titled(s, size ?? TextSize.Subtitle, Heading, HeadingFont);
+
+    /// <summary>The title at the top of a page: the Page title font setting.</summary>
+    public static TextBlock PageTitle(string s) => Titled(s, TextSize.Page, PageWeight, PageFont);
+
+    /// <summary>A big figure on a card: the Numbers font setting.</summary>
+    public static TextBlock Figure(string s) => Titled(s, TextSize.Display, NumbersWeight, NumbersFont);
+
+    private static TextBlock Titled(string s, double size, FontWeight weight, FontFamily? font) =>
         new CopyableText
         {
             Text = s,
-            FontSize = Size((size ?? TextSize.Subtitle) * HeadingScale),
-            LineHeight = Size(TextSize.Line((size ?? TextSize.Subtitle) * HeadingScale)),
-            FontWeight = Heading,
+            FontSize = Size(size),
+            LineHeight = Size(TextSize.Line(size)),
+            FontWeight = weight,
             TextWrapping = TextWrapping.Wrap,
             VerticalAlignment = VerticalAlignment.Center
         }
             .With(t =>
             {
-                if (HeadingFont != null) { t.FontFamily = HeadingFont; }
+                if (font != null) { t.FontFamily = font; }
                 NumberStyle(t, s);
             });
 
@@ -174,7 +224,7 @@ internal static partial class W
         return t;
     }
 
-    public static TextBlock Mono(string s, double? size = null) => Txt(s, size ?? TextSize.Small).With(t => t.FontFamily = Theme.Mono);
+    public static TextBlock Mono(string s, TextStep? size = null) => Txt(s, (size ?? TextSize.Small).Size).With(t => t.FontFamily = Theme.Mono);   // code keeps the Code & logs font: only the size is the step's
 
     /// <summary>Set by the main window: navigation for clickable breadcrumb parts.</summary>
     public static Action<string>? GoAction { get; set; }
@@ -186,24 +236,24 @@ internal static partial class W
     /// </summary>
     public static DockPanel Head() => new() { MinHeight = Theme.InputHeight };
 
-    public static Control H1(string s) => Title(s, TextSize.Page);
+    public static Control H1(string s) => PageTitle(s);
 
     /// <summary>Detail-page title "Parent › Name"; the parent is muted and clickable when <paramref name="go"/> is a view.</summary>
     public static Control H1(string parent, string? go, string name)
     {
-        var p = Title(parent, TextSize.Page).Themed(TextBlock.ForegroundProperty, Muted);
+        var p = PageTitle(parent).Themed(TextBlock.ForegroundProperty, Muted);
         if (go != null)
         {
             p.Cursor = Hand;
             p.PointerReleased += (_, _) => GoAction?.Invoke(go);
             p.Keys(() => GoAction?.Invoke(go));
         }
-        var sep = Title("›", TextSize.Page).Themed(TextBlock.ForegroundProperty, Muted);
+        var sep = PageTitle("›").Themed(TextBlock.ForegroundProperty, Muted);
         return new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = Space.L,
-            Children = { p, sep, Title(name, TextSize.Page) }
+            Children = { p, sep, PageTitle(name) }
         };
     }
 }

@@ -28,7 +28,8 @@ public static class SettingsStore
     private static readonly string[] _obsoleteKeys =
     [
         "fontFamily", "fontSize", "bodyWeight", "emphasisWeight", "headingFontFamily", "headingWeight", "menuWeight", "logFontFamily", "logFontSize", "logFontWeight",
-        "closeToTray", "widgetAtLogin"   // merged into trayEnabled and widgetEnabled
+        "closeToTray", "widgetAtLogin",   // merged into trayEnabled and widgetEnabled
+        "textSizes"   // the type scale is sized by the font settings now (Page title, Numbers, Notes, Fine print)
     ];
 
     public static string File => Path.Combine(DataFolder.Root, "settings.json");

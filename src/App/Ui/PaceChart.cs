@@ -107,7 +107,7 @@ internal sealed partial class PaceChart : Control
     private double Unclamped(double pct) => Top + (1 - pct / Top100) * (Bounds.Height - Top - Bottom);
 
     private FormattedText Text(string s, string key, bool bold = false) =>
-        new(s, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(Ui.Theme.Font, FontStyle.Normal, bold ? W.Emphasis : W.Body), W.Size(TextSize.Caption), Brush(key));
+        new(s, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, W.Face(TextSize.Caption, bold), W.Size(TextSize.Caption), Brush(key));
 
     public override void Render(DrawingContext context)
     {

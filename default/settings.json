@@ -16,11 +16,14 @@
   "fonts": {
     "body":     { "family": { "value": "Inter" }, "size": { "value": 14 }, "weight": { "value": 400 } },   // Inter falls back to Noto Sans, then the platform font
     "emphasis": { "parent": "body",     "weight": { "mode": "adjust", "value": 200 } },                    // names and labels: 600 (semibold, as Fluent UI 2)
-    "heading":  { "parent": "emphasis", "weight": { "mode": "adjust", "value": 100 } },                    // titles: one step above emphasis (700)
+    "heading":  { "parent": "emphasis", "size": { "mode": "adjust", "value": 2 }, "weight": { "mode": "adjust", "value": 100 } },   // card titles: 16 px, one weight step above emphasis (700); section titles are a quarter larger
+    "page":     { "parent": "heading",  "size": { "mode": "adjust", "value": 8 } },                              // the title at the top of each page: 24 px, family and weight as Headings
+    "numbers":  { "parent": "heading",  "size": { "mode": "adjust", "value": 8 } },                              // big figures on cards: 24 px, family and weight as Headings
+    "notes":    { "parent": "body",     "size": { "mode": "adjust", "value": -2 } },                             // hints, captions, table cells, legends: 12 px (size only)
+    "fine":     { "parent": "body",     "size": { "mode": "adjust", "value": -4 } },                             // axis ticks and badges: 10 px (size only)
     "menu":     { "parent": "body",     "weight": { "mode": "adjust", "value": 100 } },                    // side menu items: 500
     "log":      { "family": { "value": "JetBrains Mono" }, "size": { "value": 14 }, "weight": { "value": 400 } }   // logs and the config editor
   },
-  "textSizes": {},                   // sizes of the type scale's steps (tiny, small, subtitle, title, page, display): { "mode": "link" | "adjust" | "set", "value": px }; none: linked to Body (10, 12, 16, 20, 24 and 32 px at a 14 px Body); adjust: Body plus value; set: value (8 to 72 px)
   "logLineNumbers": false,           // logs only; the config editor always shows them
   "fadeSeconds": 10,                 // new log lines, steps and search results stay highlighted this long, 1 to 60 seconds
   "animations": true,               // pages, pop-ups, dialogs, toasts, panels, charts, hover and selection move softly (100 to 400 ms); false shows every change at once
