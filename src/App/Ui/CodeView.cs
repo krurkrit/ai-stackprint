@@ -88,7 +88,7 @@ internal sealed partial class CodeView : Border, IDisposable
         return Registry.GetLanguageByExtension(ext);
     }
 
-    private void ApplyTheme() => _textMate?.SetTheme(Registry.LoadTheme(ActualThemeVariant == ThemeVariant.Dark ? ThemeName.DarkPlus : ThemeName.LightPlus));
+    private void ApplyTheme() => _textMate?.SetTheme(Registry.LoadTheme(CodeThemes.Current(ActualThemeVariant == ThemeVariant.Dark)));   // the set Appearance › Colors picked for this theme
 
     private void Install()
     {

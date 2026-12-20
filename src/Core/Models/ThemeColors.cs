@@ -40,6 +40,10 @@ public class ThemeColors
     public string? Changed { get; set; }
     public string? Added { get; set; }
     public string? Removed { get; set; }
+    /// <summary>The syntax colors of code, logs and configs: the id of one of the app's code themes for this theme (null: Light+ or Dark+).</summary>
+    public string? CodeTheme { get; set; }
+    /// <summary>The colors of terminal output in logs: the id of one of the app's terminal palettes (null: Standard).</summary>
+    public string? TerminalColors { get; set; }
     /// <summary>The chart palette, slot 1 first, as #RRGGBB; null or empty: the built-in eight. Past these, <see cref="Settings.ChartColors"/> decides.</summary>
     public List<string>? Chart { get; set; }
 
@@ -50,5 +54,6 @@ public class ThemeColors
         (Accent, Hover, Selection) = (null, null, null);
         (SuccessText, WarningText, ErrorText, SuccessMark, WarningMark, ErrorMark, Danger) = (null, null, null, null, null, null, null);
         (NewLine, NewLineRing, Changed, Added, Removed) = (null, null, null, null, null);
+        (CodeTheme, TerminalColors) = (null, null);
     }
 }

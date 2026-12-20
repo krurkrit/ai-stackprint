@@ -44,13 +44,8 @@ internal partial class ReadableLog
         return tb;
     }
 
-    private static readonly string[] _ansiDark =
-        ["#6E7681", "#F47067", "#57AB5A", "#C69026", "#539BF5", "#B083F0", "#39C5CF", "#ADBAC7", "#909DAB", "#FF938A", "#6BC46D", "#DAAA3F", "#6CB6FF", "#DCBDFB", "#56D4DD", "#CDD9E5"];
-    private static readonly string[] _ansiLight =
-        ["#24292F", "#CF222E", "#116329", "#7D4E00", "#0550AE", "#8250DF", "#1B7C83", "#6E7781", "#57606A", "#A40E26", "#1A7F37", "#633C01", "#0969DA", "#6639BA", "#3192AA", "#8C959F"];
-
     private static Color AnsiColor(int c, bool dark) =>
-        c >= 0x1000000 ? Color.FromRgb((byte)(c >> 16), (byte)(c >> 8), (byte)c) : Color.Parse((dark ? _ansiDark : _ansiLight)[Math.Clamp(c, 0, 15)]);
+        c >= 0x1000000 ? Color.FromRgb((byte)(c >> 16), (byte)(c >> 8), (byte)c) : AnsiPalettes.Color(c, dark);   // the set Appearance › Colors picked for this theme
 
     /// <summary>Builds the expander's content the first time it opens, so hundreds of steps stay fast.</summary>
     private static Expander Lazy(Expander x, Func<Control> content)

@@ -204,6 +204,7 @@ public sealed class SettingsStoreTests : IDisposable
         st.Light.ErrorText = "#112233";
         st.Light.Danger = "#445566";
         st.Dark.NewLine = "#80FFC107";
+        st.Dark.CodeTheme = "monokai";
         st.Dark.Chart = ["#112233"];
         SettingsStore.Save(st, File);
         Assert.Equal("""{"errorText":"#112233","danger":"#445566"}""", Saved()["light"]!.ToJsonString());
@@ -212,6 +213,7 @@ public sealed class SettingsStoreTests : IDisposable
         st.Light.ClearColors();
         st.Dark.ClearColors();
         Assert.Null(st.Dark.NewLine);
+        Assert.Null(st.Dark.CodeTheme);
         Assert.Null(st.Light.ErrorText);
         Assert.Equal(["#112233"], st.Dark.Chart);   // the palette has its own reset
         SettingsStore.Save(st, File);

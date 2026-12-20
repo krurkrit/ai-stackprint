@@ -86,6 +86,7 @@ internal static partial class ColorSettings
             }
         }
 
+        AddChoices(g, st, change);
         ThemeColumns.Backdrops(g);
         return g;
     }
@@ -129,6 +130,7 @@ internal static partial class ColorSettings
         ("Status", "Text for Installed, warnings and errors (7.1:1 on the card), and the marks beside them: icons, dots and bars (3:1)."),
         ("Danger button", "Remove, Delete and Clear; its hover and pressed shades are made from it."),
         ("Highlights", "New log lines, steps and search results while they fade (the fill, and the ring around it), and changed, added and removed lines in a diff."),
+        ("Code and terminal", "The syntax colors of code, logs and configs, and the colors of terminal output in logs: a set for each theme, from the ones the app ships."),
         ("Setting one", "Type #RRGGBB or click the swatch; opacity is separate. Empty or ↺ is the default; the preview shows what is saved.")
     ]);
 
