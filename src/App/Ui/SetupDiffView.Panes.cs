@@ -17,13 +17,13 @@ internal sealed partial class SetupDiffView
         public int Side, Version;
         public string? App;   // whose copy it is: edits are kept under it; null: nothing can be typed here
         public string File = "";
-        public bool New, Editable;
+        public bool New, Editable, Editing;   // Editable: it can be typed in; Editing: it is an editor now (a new copy always is)
         public string Title = "", Base = "";   // Base: the text on disk (for a new copy: the other side's), as the diff reads it
         public string? Placeholder;   // shown instead of an editor (binary file, too big)
         public CodeView? View;
         public readonly Canvas Arrows = new();
         public readonly List<(Button Button, int Line)> Marks = [];
-        public Button? Save, Discard;
+        public Button? Save, Discard, Done;
         public TextBlock Note = Txt("", TextSize.Caption, false, WarningKey);
     }
 
@@ -74,6 +74,7 @@ internal sealed partial class SetupDiffView
             p.Title = Label(-1);
         }
 
+        p.Editing = p.Editable && (p.New || _editing[side]);
         return p;
     }
 }

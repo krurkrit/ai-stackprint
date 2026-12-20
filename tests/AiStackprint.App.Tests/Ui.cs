@@ -41,7 +41,12 @@ internal static class Ui
         t.Inlines is { Count: > 0 } inlines ? string.Concat(inlines.OfType<Run>().Select(r => r.Text)) : t.Text ?? "";
 
     public static Button Button(Visual root, string text) =>
-        root.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == text);
+        root.GetVisualDescendants().OfType<Button>().First(b => ButtonText(b) == text);
+
+    /// <summary>All buttons with this text (a plain one, or one with an icon before its text).</summary>
+    public static List<Button> Buttons(Visual root, string text) => [.. root.GetVisualDescendants().OfType<Button>().Where(b => ButtonText(b) == text)];
+
+    private static string ButtonText(Button b) => b.Content as string ?? string.Concat(Texts(b));
 
     /// <summary>A real mouse click on the first text with this content (a row, a tab): the frame is drawn first, since a click is tested against it.</summary>
     public static void ClickText(Window w, string text, int index = 0) => ClickText(w, t => t == text, index);

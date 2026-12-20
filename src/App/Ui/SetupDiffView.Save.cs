@@ -40,7 +40,20 @@ internal sealed partial class SetupDiffView
             _edits.Remove(key);
         }
 
-        _body.Content = Compose();
+        Relayout();
+    }
+
+    private void StartEdit(Pane p)
+    {
+        _editing[p.Side] = true;
+        Relayout();
+    }
+
+    /// <summary>Ends editing a side: the rows are lined up again, with the typed text in them (nothing is written).</summary>
+    private void Done(Pane p)
+    {
+        _editing[p.Side] = false;
+        Relayout();
     }
 
     /// <summary>The files a side's text is written to: one per app that holds that version; each typed file of a skill.</summary>
@@ -64,26 +77,26 @@ internal sealed partial class SetupDiffView
         return [.. writes.DistinctBy(w => w.File)];   // two apps can read one shared folder
     }
 
-    private async Task SaveAsync(Pane p)
+    private async Task SaveAsync(Pane[] panes)
     {
-        if (_row == null || p.App == null)
+        if (_row == null || panes.Length == 0 || panes.Any(p => p.App == null))
         {
             return;
         }
 
-        if (p.New)
+        if (panes[0].New)
         {
             await CreateAsync();
             return;
         }
 
-        var writes = Targets(p);
+        var writes = panes.SelectMany(Targets).DistinctBy(w => w.File).ToList();
         if (writes.Count == 0)
         {
             return;
         }
 
-        var apps = _row.Versions[p.Version].Apps.Select(x.AppName);
+        var apps = panes.SelectMany(p => _row.Versions[p.Version].Apps).Distinct().Select(x.AppName);
         var what = _row.Kind == SetupCompare.Skills ? "Skill files · changes saved" : "Instruction file · changes saved";
         var list = string.Join("\n", writes.Take(Listed).Select(w => "• " + w.File)) + (writes.Count > Listed ? $"\nand {writes.Count - Listed} more" : "");
         if (!await Dialogs.Confirm(x.Owner, "Save the changes?", $"These files are replaced:\n{list}\n\nEach old file is copied to the backups folder first; Settings › History puts them back.", "Save"))
@@ -95,6 +108,7 @@ internal sealed partial class SetupDiffView
         {
             var backup = SetupSync.Write(writes, DataFolder.Backups, null, string.Join(", ", apps), _row.Name, what);
             _edits.Clear();
+            Array.Clear(_editing);
             await Dialogs.Message(x.Owner, "Saved", $"The old files are in {backup}.");
             _left = int.MinValue;
             x.Rescan();
@@ -151,6 +165,7 @@ internal sealed partial class SetupDiffView
             }
 
             _edits.Clear();
+            Array.Clear(_editing);
             _copied = n.Dest + " · Settings › History can undo it.";
             _left = int.MinValue;
             x.Rescan();

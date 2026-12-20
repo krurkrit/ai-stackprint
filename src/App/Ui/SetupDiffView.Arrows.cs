@@ -17,7 +17,7 @@ internal sealed partial class SetupDiffView
     {
         from.Arrows.Children.Clear();
         from.Marks.Clear();
-        if (from.View == null || !to.Editable)
+        if (from.View == null || !to.Editing)
         {
             return;
         }
@@ -58,7 +58,7 @@ internal sealed partial class SetupDiffView
     {
         Refresh();   // from what is typed now
         var target = _panes[toRight ? 1 : 0];
-        if (target?.View == null || !target.Editable)
+        if (target?.View == null || !target.Editing)
         {
             return;
         }
@@ -74,6 +74,12 @@ internal sealed partial class SetupDiffView
 
     private void Step(int by)
     {
+        if (_aligned)
+        {
+            StepAligned(by);
+            return;
+        }
+
         var blocks = _side.Blocks;
         if (blocks.Count == 0)
         {

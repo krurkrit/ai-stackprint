@@ -34,6 +34,8 @@ internal sealed partial class SetupDiffView(Ctx x)
         _row = null;
         _copied = null;
         _edits.Clear();
+        Array.Clear(_editing);
+        _diffHost = new();
         (_replaced, _stale, _seen) = (null, false, null);
     }
 
@@ -43,6 +45,7 @@ internal sealed partial class SetupDiffView(Ctx x)
         {
             (_key, _file, _at, _left) = (key, null, -1, int.MinValue);
             _edits.Clear();
+            Array.Clear(_editing);
             (_copied, _replaced, _stale) = (null, null, false);
         }
 
@@ -129,7 +132,7 @@ internal sealed partial class SetupDiffView(Ctx x)
 
         stack.Children.Add(Editors(row));
         stack.Children.Add(Toolbar());
-        stack.Children.Add(Txt("Type in either side; the colors follow the text. An arrow in the margin copies that change to the other side. Nothing is written until you press Save and confirm: the old files are then copied to the backups folder.", TextSize.Caption, false, Muted)
+        stack.Children.Add(Txt("Edit turns a side into a text editor; Done lines the rows up again. An arrow copies a change to the other side's text. Nothing is written until you press Save changes (or Save) and confirm: the old files are then copied to the backups folder.", TextSize.Caption, false, Muted)
             .With(t => t.TextWrapping = TextWrapping.Wrap));
         return stack;
     }
@@ -138,6 +141,7 @@ internal sealed partial class SetupDiffView(Ctx x)
     {
         (_left, _right) = (_right, _left);
         _at = -1;
+        Array.Clear(_editing);
         Dispatcher.UIThread.Post(() => _body.Content = Compose());
     }
 
@@ -151,6 +155,7 @@ internal sealed partial class SetupDiffView(Ctx x)
             {
                 set(combo.SelectedIndex - 1);
                 (_file, _at) = (null, -1);
+                Array.Clear(_editing);
                 Dispatcher.UIThread.Post(() => _body.Content = Compose());   // posted: not while the drop-down closes
             }
         };
@@ -167,7 +172,12 @@ internal sealed partial class SetupDiffView(Ctx x)
         key.VerticalAlignment = VerticalAlignment.Center;
         DockPanel.SetDock(key, Dock.Right);
         bar.Children.Add(key);
-        bar.Children.Add(Row(prev, next, Btn("Swap sides", Swap, false, "arrow_swap").With(b => b.MinHeight = Sizes.CompactControl), _count.Free().With(c => c.VerticalAlignment = VerticalAlignment.Center)));
+        var all = _aligned ? TraySettings.Switch("Show unchanged lines", _all, on =>
+        {
+            _all = on;
+            Relayout();
+        }) : new Border();
+        bar.Children.Add(Row(prev, next, all, Btn("Swap sides", Swap, false, "arrow_swap").With(b => b.MinHeight = Sizes.CompactControl), _count.Free().With(c => c.VerticalAlignment = VerticalAlignment.Center)));
         return bar;
     }
 

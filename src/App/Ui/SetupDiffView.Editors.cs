@@ -21,6 +21,7 @@ internal sealed partial class SetupDiffView
     /// <summary>Text typed in a side, by the app whose copy it is (a version held by several apps: its first) and the file ("" for an instruction file).</summary>
     private readonly Dictionary<(string App, string File), string> _edits = [];
     private readonly Pane?[] _panes = new Pane?[2];
+    private readonly bool[] _editing = new bool[2];   // a side the user chose Edit on (its Done ends it)
     private SideDiff _side = SideDiff.None;
     private IReadOnlyList<DiffRow> _rows = [];
     private readonly TextBlock _count = Txt("", TextSize.Small, false, Muted);
@@ -32,10 +33,40 @@ internal sealed partial class SetupDiffView
 
     private Control Editors(SetupRow row)
     {
+        MakePanes(row);
+        _diffHost = new ContentControl { Content = Layout(row) };
+        return _diffHost;
+    }
+
+    private void MakePanes(SetupRow row)
+    {
+        for (var side = 0; side < 2; side++)
+        {
+            _panes[side] = MakePane(row, side);
+        }
+    }
+
+    /// <summary>Builds the diff again from what is on disk and typed: after Edit, Done, an arrow in the aligned view, or Discard.</summary>
+    private void Relayout()
+    {
+        DisposePanes();
+        MakePanes(_row!);
+        _diffHost.Content = Layout(_row!);
+        Dispatcher.UIThread.Post(Refresh, DispatcherPriority.Loaded);
+    }
+
+    private Control Layout(SetupRow row)
+    {
+        _aligned = false;
+        return UseAligned() ? AlignedView() : EditorGrid(row);
+    }
+
+    private Grid EditorGrid(SetupRow row)
+    {
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*"), ColumnSpacing = Space.XL };
         for (var side = 0; side < 2; side++)
         {
-            var p = _panes[side] = MakePane(row, side);
+            var p = _panes[side]!;
             grid.Children.Add(PaneView(row, p).With(c => Grid.SetColumn(c, p.Side)));
         }
 
@@ -46,13 +77,21 @@ internal sealed partial class SetupDiffView
     private Control PaneView(SetupRow row, Pane p)
     {
         var head = new DockPanel();
-        if (p.Editable)
+        if (p.Editing)
         {
-            p.Save = Btn("Save", () => Fire.Forget(SaveAsync(p)), true).With(b => b.MinHeight = Sizes.CompactControl);
             p.Discard = Btn("Discard", () => Discard(p), false).With(b => b.MinHeight = Sizes.CompactControl);
-            var buttons = Row(p.Note.With(s => s.VerticalAlignment = VerticalAlignment.Center), p.Discard, p.Save);
+            var end = p.New ? Btn("Save", () => Fire.Forget(SaveAsync([p])), true) : Btn("Done", () => Done(p), true);
+            end.MinHeight = Sizes.CompactControl;
+            (p.New ? ref p.Save : ref p.Done) = end;
+            var buttons = Row(p.Note.With(s => s.VerticalAlignment = VerticalAlignment.Center), p.Discard, end);
             DockPanel.SetDock(buttons, Dock.Right);
             head.Children.Add(buttons);
+        }
+        else if (p.Editable)
+        {
+            var edit = Btn("Edit", () => StartEdit(p), false, "edit").With(b => b.MinHeight = Sizes.CompactControl);
+            DockPanel.SetDock(edit, Dock.Right);
+            head.Children.Add(edit);
         }
 
         head.Children.Add(Row(Txt(p.Title, TextSize.Small, true), p.New ? Txt("not created yet", TextSize.Caption, false, WarningKey) : new Border()).With(r => r.VerticalAlignment = VerticalAlignment.Center));
@@ -64,7 +103,7 @@ internal sealed partial class SetupDiffView
         else
         {
             var name = row.Kind == SetupCompare.Skills ? p.File : row.Kind == SetupCompare.Servers ? "command.sh" : Path.GetFileName(row.Versions[0].Path);
-            var view = p.View = new CodeView(name, readOnly: !p.Editable) { Height = Heights.Viewer };
+            var view = p.View = new CodeView(name, readOnly: !p.Editing) { Height = Heights.Viewer };
             _setting = true;
             view.Text = Current(p);
             _setting = false;
@@ -96,15 +135,10 @@ internal sealed partial class SetupDiffView
 
     private void UpdateHeader(Pane p)
     {
-        if (p.Save == null || p.Discard == null)
-        {
-            return;
-        }
-
         var files = p.App == null ? 0 : _edits.Keys.Count(k => k.App == p.App);
         p.Note.Text = files == 0 ? "" : files == 1 ? "● changed" : $"● {files} files changed";
-        p.Save.IsEnabled = p.Editable && (files > 0 || p.New);
-        p.Discard.IsEnabled = files > 0;
+        p.Save?.IsEnabled = p.Editable && (files > 0 || p.New);
+        p.Discard?.IsEnabled = files > 0;
     }
 
     /// <summary>Text was typed (or put there by an arrow): kept as an edit unless it is the text on disk again; the colors follow a moment later.</summary>
@@ -140,7 +174,7 @@ internal sealed partial class SetupDiffView
     private void Refresh()
     {
         _timer?.Stop();
-        if (_panes[0] is not { } left || _panes[1] is not { } right)
+        if (_aligned || _panes[0] is not { } left || _panes[1] is not { } right)
         {
             return;
         }

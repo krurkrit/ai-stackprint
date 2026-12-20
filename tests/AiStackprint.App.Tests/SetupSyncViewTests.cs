@@ -60,39 +60,71 @@ public sealed class SetupSyncViewTests : IDisposable
     private static List<CodeView> Editors(Window w) => [.. w.GetVisualDescendants().OfType<CodeView>()];
 
     [AvaloniaFact]
-    public void The_compare_page_shows_both_versions_as_editors_with_the_differences_counted()
+    public void The_compare_page_opens_as_the_lined_up_diff_with_Edit_on_each_side()
     {
-        var ctx = Context();
-        var w = Ui.Show(new SetupDiffView(ctx).Build("Skills|review"));
+        var w = Ui.Show(new SetupDiffView(Context()).Build("Skills|review"));
         Ui.WaitUntil(() => Ui.Texts(w).Contains("1 difference"), 15000);
 
         var texts = Ui.Texts(w);
         Assert.Contains("Agents sync", texts);
-        Assert.Contains("review", texts);
-        var editors = Editors(w);
-        Assert.Equal(2, editors.Count);
-        Assert.Equal(["new", "old"], editors.Select(e => e.Text.Trim()).Order().ToArray());   // which is on the left depends on which copy is the most common
-        Assert.All(editors, e => Assert.False(e.ReadOnly));
-        Assert.False(Ui.Button(w, "Save").IsEnabled);   // nothing typed yet
-        Assert.False(Ui.Button(w, "Discard").IsEnabled);
+        Assert.Contains("old", texts);   // both versions' lines are text in the aligned rows, not editors
+        Assert.Contains("new", texts);
+        Assert.Empty(Editors(w));
+        Assert.Equal(2, Ui.Buttons(w, "Edit").Count);
     }
 
     [AvaloniaFact]
-    public void Typing_in_a_side_enables_its_Save_and_Discard_and_Discard_puts_the_text_back()
+    public void Edit_turns_a_side_into_an_editor_and_Done_lines_the_rows_up_with_the_text_in_them()
     {
-        var w = Ui.Show(new SetupDiffView(Context()).Build("Skills|review"));
+        var view = new SetupDiffView(Context());
+        var w = Ui.Show(view.Build("Skills|review"));
         Ui.WaitUntil(() => Ui.Texts(w).Contains("1 difference"), 15000);
-        var left = Editors(w)[0];
-        var before = left.Text;
 
-        left.Text = before + "\nmore";
+        Ui.Click(Ui.Button(w, "Edit"));
+        Ui.WaitUntil(() => Editors(w).Count == 2, 5000);
+        var editors = Editors(w);
+        Assert.Equal([false, true], editors.Select(e => e.ReadOnly).Order().ToArray());   // only the side being edited can be typed in
+        var typing = editors.Single(e => !e.ReadOnly);
+        typing.Text += "\nmore";
         Ui.WaitUntil(() => Ui.Texts(w).Contains("● changed"), 5000);
+        Assert.True(view.HasEdits);
 
-        Assert.True(Ui.Button(w, "Save").IsEnabled);
-        Assert.True(Ui.Button(w, "Discard").IsEnabled);
+        Ui.Click(Ui.Button(w, "Done"));
+        Ui.WaitUntil(() => Editors(w).Count == 0, 5000);
+        Assert.Contains("more", Ui.Texts(w));   // the typed line is in the aligned rows
+        Assert.Contains("Save changes", Ui.ButtonTexts(w));
+    }
+
+    [AvaloniaFact]
+    public void Discard_puts_a_sides_text_back()
+    {
+        var view = new SetupDiffView(Context());
+        var w = Ui.Show(view.Build("Skills|review"));
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("1 difference"), 15000);
+        Ui.Click(Ui.Button(w, "Edit"));
+        Ui.WaitUntil(() => Editors(w).Count == 2, 5000);
+        Editors(w).Single(e => !e.ReadOnly).Text += "\nmore";
+        Ui.WaitUntil(() => Ui.Button(w, "Discard").IsEnabled, 5000);
+
         Ui.Click(Ui.Button(w, "Discard"));
-        Ui.WaitUntil(() => !Ui.Texts(w).Contains("● changed"), 5000);
-        Assert.Equal(before.Trim(), Editors(w)[0].Text.Trim());
+
+        Ui.WaitUntil(() => !view.HasEdits, 5000);
+        Assert.DoesNotContain("more", Editors(w).Select(e => e.Text.Trim()));
+    }
+
+    [AvaloniaFact]
+    public void An_arrow_puts_a_change_in_the_other_sides_text_and_Save_changes_waits_for_a_confirm()
+    {
+        var view = new SetupDiffView(Context());
+        var w = Ui.Show(view.Build("Skills|review"));
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("1 difference"), 15000);
+        var arrow = w.GetVisualDescendants().OfType<Button>().First(b => b.GetValue(ToolTip.TipProperty) is string tip && tip.StartsWith("Copy this change from the left", StringComparison.Ordinal));
+
+        Ui.Click(arrow);
+
+        Ui.WaitUntil(() => view.HasEdits, 5000);
+        Ui.WaitUntil(() => Ui.ButtonTexts(w).Contains("Save changes"), 5000);
+        Assert.Contains("Discard", Ui.ButtonTexts(w));
     }
 
     [AvaloniaFact]
@@ -108,8 +140,9 @@ public sealed class SetupSyncViewTests : IDisposable
         Assert.Contains("New copy for B", texts);
         Assert.DoesNotContain("Copy to B", texts);   // Save on the new side creates it
         Assert.Equal(2, Editors(w).Count);
-        var saves = w.GetVisualDescendants().OfType<Button>().Where(b => b.Content as string == "Save").ToList();
-        Assert.Equal([false, true], saves.Select(b => b.IsEnabled).ToArray());   // the existing copy has no edits; the new one can be created as it is
+        var saves = Ui.Buttons(w, "Save");
+        Assert.True(Assert.Single(saves).IsEnabled);   // the new copy can be created as it is
+        Assert.Single(Ui.Buttons(w, "Edit"));   // the existing copy is read-only until Edit
     }
 
     [AvaloniaFact]
@@ -147,7 +180,9 @@ public sealed class SetupSyncViewTests : IDisposable
         Ui.WaitUntil(() => Ui.Texts(w).Contains("1 difference"), 15000);
         Assert.False(view.HasEdits);
 
-        Editors(w)[0].Text += "\nmore";
+        Ui.Click(Ui.Button(w, "Edit"));
+        Ui.WaitUntil(() => Editors(w).Count == 2, 5000);
+        Editors(w).Single(e => !e.ReadOnly).Text += "\nmore";
 
         Assert.True(view.HasEdits);
     }
