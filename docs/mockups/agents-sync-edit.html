@@ -1,0 +1,86 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Agents sync: both sides are editors, with Save and Discard on each</title><script src="kit.js"></script></head><body><script>
+// Compare and Copy on Agents sync: each side is a text editor, the differences are the lines' background, and each side has Save and Discard. Sample data; not decided.
+P.left = '<path d="M19 12H5M12 5l-7 7 7 7"/>';
+P.document = '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>';
+const crumb = (t, s) => `<div style="font-size:22px;font-weight:600"><span style="color:${t.link};font-weight:500">Agents sync</span><span style="color:${t.muted};margin:0 8px">›</span>${s}</div>`;
+const dark = t => t.name === "Dark";
+const bg = t => ({ chg: dark(t) ? "rgba(110,170,255,.17)" : "rgba(20,80,160,.11)", add: t.add, only: dark(t) ? "rgba(255,200,80,.16)" : "rgba(190,120,0,.15)" });
+const pick = (t, side, s) => `<span class="input" style="border-color:${t.line};background:${t.card};flex:1;display:block"><span class="sm" style="color:${t.muted};display:block">${side}</span>${s} ${ic("down", 13, t.muted)}</span>`;
+const note = (t, title, sub, border) => `<div style="border:1px solid ${t.line};${border ? `border-left:4px solid ${border};` : ""}border-radius:10px;padding:10px 14px;margin-top:12px"><div style="font-weight:600">${title}</div><div class="sm" style="color:${t.muted};margin-top:2px">${sub}</div></div>`;
+const fileRow = (t, name, what, color, on) => `<div style="display:flex;gap:10px;padding:4px 12px;${on ? `background:${t.soft}` : ""}"><span class="mono">${name}</span><span class="sm" style="color:${color}">${what}</span></div>`;
+const scrim = (t, inner) => `<div style="background:${t.scrim};border-radius:12px;padding:28px;display:flex;justify-content:center;gap:16px;align-items:flex-start">${inner}</div>`;
+const caret = t => `<span style="display:inline-block;width:2px;height:14px;background:${t.acc};vertical-align:-2px;margin-left:1px"></span>`;
+const off = s => `<span style="opacity:.45">${s}</span>`;
+
+// One editor: a header (title, state, Save, Discard) and its lines. A line is [kind, text]; kind "" same, "c" changed, "a" only here (added), "o" only here (the other side lacks it).
+// `arrow` is the glyph in the line's margin that copies that change to the other side (first line of a block).
+function editor(t, o) {
+  const c = bg(t);
+  const color = k => k === "c" ? c.chg : k === "a" ? c.add : k === "o" ? c.only : "transparent";
+  const lines = o.lines.map(([k, s, arrow], i) => `<div style="display:flex;background:${color(k)}"><span style="width:20px;display:flex;align-items:center;justify-content:center;flex:none">${arrow ? ic(o.arrow, 11, t.acc) : ""}</span><span class="mono" style="width:26px;text-align:right;padding:2px 8px 2px 0;color:${t.muted};flex:none">${i + 1}</span><span class="mono" style="padding:2px 8px;white-space:pre;flex:1">${s}${o.caret === i ? caret(t) : ""}</span></div>`).join("");
+  const btns = (o.dirty ? btn(t, "Discard", false) + btn(t, "Save", true, "check") : off(btn(t, "Discard", false)) + off(btn(t, "Save", true, "check")));
+  return `<div style="flex:1;min-width:0;border:1px solid ${o.focus ? t.acc : t.line};border-radius:8px;overflow:hidden">
+    <div style="display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid ${t.line}"><span style="font-weight:600;font-size:13px">${o.title}</span>${o.tag || ""}<span class="sm" style="color:${t.warnT}">${o.state || ""}</span><span style="margin-left:auto;display:flex;gap:6px">${btns}</span></div>
+    ${lines}</div>`;
+}
+
+const compare = t => {
+  const left = editor(t, { title: "B · Codex CLI", state: "● 1 line added", dirty: true, focus: true, caret: 8, arrow: "right",
+    lines: [["", "---"], ["", "name: code-review"], ["c", "description: Review a change for bugs", 1], ["", "---"], ["", "# Code review"], ["", ""], ["", "Review the diff for bugs."], ["c", "Ask before changing files.", 1], ["o", "Use codex exec for the checks."]] });
+  const right = editor(t, { title: "A · Claude Code, Cursor, Qwen Code", state: "", dirty: false, arrow: "left",
+    lines: [["", "---"], ["", "name: code-review"], ["c", "description: Review a change for bugs and missing tests", 1], ["", "---"], ["", "# Code review"], ["", ""], ["", "Review the diff for bugs."], ["c", "Ask before changing files, with Codex's approval prompt.", 1], ["a", "Run scripts/check.py first.", 1]] });
+  return cap(t, `${t.name} · 1. Compare two different copies: both sides are editors; the colors follow the text as you type; each side has Save and Discard, clickable once that side has edits`) +
+    `<div>${crumb(t, "code-review")}<div class="sm" style="color:${t.muted};margin:4px 0 0">Skills · 4 apps have it, in 2 versions · Codex CLI against the most common copy</div></div>` +
+    card(t, "sparkle", "code-review", btn(t, "Swap sides", false, "refresh"), `
+    <div style="display:flex;gap:12px">${pick(t, "Left", "B · Codex CLI · edited 2 Dec")}${pick(t, "Right", "A · Claude Code, Cursor, Qwen Code · edited 8 Dec")}</div>
+    <div style="margin-top:12px;border:1px solid ${t.line};border-radius:8px;padding:4px 0">
+      ${fileRow(t, "SKILL.md", "changed · left edited, not saved", t.warnT, true)}${fileRow(t, "scripts/check.py", "only on the right", t.okT)}${fileRow(t, "notes.md", "same", t.muted)}</div>
+    <div style="display:flex;gap:12px;margin-top:12px">${left}${right}</div>
+    <div style="display:flex;gap:16px;align-items:center;margin-top:10px">${btn(t, "Previous difference", false, "up")}${btn(t, "Next difference", false, "down")}
+      <span class="sm" style="margin-left:auto;display:flex;gap:14px;color:${t.muted}"><span><b style="color:${t.acc}">■</b> changed</span><span><b style="color:${t.okT}">■</b> only on the right</span><span><b style="color:${t.warnT}">■</b> only on the left</span></span></div>
+    <p class="sm" style="color:${t.muted};margin:10px 0 0">Type in either side. An arrow in a margin copies that change to the other side. Save writes that side after a confirm; Discard puts its text back as it is on disk. MCP servers are shown but cannot be edited.</p>`);
+};
+
+const copy = t => {
+  const left = editor(t, { title: "A · Claude Code, Cursor, Qwen Code", dirty: false, arrow: "right",
+    lines: [["", "---"], ["", "name: code-review"], ["c", "description: Review a change for bugs"], ["", "---"], ["", "# Code review"], ["", ""], ["", "Review the diff for bugs."], ["c", "Ask before changing files."], ["", "Run scripts/check.py first."]] });
+  const right = editor(t, { title: "New copy for Codex CLI", tag: tag(t, "not created yet", "warn"), state: "● 3 edits", dirty: true, focus: true, caret: 7, arrow: "left",
+    lines: [["", "---"], ["", "name: code-review"], ["c", "description: Review a change for bugs and missing tests"], ["", "---"], ["", "# Code review"], ["", ""], ["", "Review the diff for bugs."], ["c", "Ask before changing files, with Codex's approval prompt."], ["", "Run scripts/check.py first."], ["a", "Use codex exec for the checks."]] });
+  return cap(t, `${t.name} · 2. Copy to an app that has none: the right side starts as a copy of the left, as an editor; Save creates it (after a confirm)`) +
+    `<div>${crumb(t, "code-review")}<div class="sm" style="color:${t.muted};margin:4px 0 0">Skills · 3 apps have it, in 1 version · Codex CLI has none</div></div>` +
+    card(t, "sparkle", "code-review", btn(t, "Swap sides", false, "refresh"), `
+    <div style="display:flex;gap:12px">${pick(t, "Left", "A · Claude Code, Cursor, Qwen Code · edited 8 Dec")}${pick(t, "Right", "New copy for Codex CLI")}</div>
+    ${note(t, "Codex CLI does not have this skill.", "Save on the right creates ~/.agents/skills/code-review with 3 files. Nothing is replaced, and version A is not changed.", t.okI)}
+    <div style="margin-top:12px;border:1px solid ${t.line};border-radius:8px;padding:4px 0">
+      ${fileRow(t, "SKILL.md", "edited", t.warnT, true)}${fileRow(t, "scripts/check.py", "copied as it is", t.muted)}${fileRow(t, "logo.png", "binary: copied as it is", t.muted)}</div>
+    <div style="display:flex;gap:12px;margin-top:12px">${left}${right}</div>
+    <p class="sm" style="color:${t.muted};margin:10px 0 0">Discard on the new side goes back to a plain copy of version A. Leaving this page with unsaved edits asks first.</p>`);
+};
+
+function confirms(t) {
+  const row = (k, s, c) => `<div class="dl" style="color:${t.text}"><b style="color:${c}">${k}</b>${s}</div>`;
+  const save = dialog(t, "Save the changes?", `
+    <p style="margin:0">Codex CLI's copy (SKILL.md) is replaced with your text:</p>
+    <div class="diff" style="border-color:${t.line};margin-top:10px">${row("~", "~/.agents/skills/code-review/SKILL.md", t.warnT)}</div>
+    <p class="sm" style="color:${t.muted};margin:10px 0 0">The old file is copied to the backups folder first; Settings › History can put it back.</p>
+    <p class="sm" style="color:${t.muted};margin:4px 0 0">If you save the right side, 3 files change, one per app that holds version A:</p>
+    <div class="diff" style="border-color:${t.line};margin-top:6px">${row("~", "~/.claude/skills/code-review/SKILL.md", t.warnT)}${row("~", "~/.cursor/skills/code-review/SKILL.md", t.warnT)}${row("~", "~/.qwen/skills/code-review/SKILL.md", t.warnT)}</div>`,
+    btn(t, "Cancel", false) + btn(t, "Save", true), 560);
+  const create = dialog(t, "Create code-review for Codex CLI?", `
+    <p style="margin:0">A new folder is created with 3 files. Nothing is replaced, and version A is not changed.</p>
+    <div class="diff" style="border-color:${t.line};margin-top:10px"><div class="dfh" style="color:${t.muted};border-color:${t.line}">~/.agents/skills/code-review</div>
+      ${row("~", "SKILL.md          your edited text", t.warnT)}${row("+", "scripts/check.py  as it is", t.okT)}${row("+", "logo.png          as it is", t.okT)}</div>
+    <p class="sm" style="color:${t.muted};margin:10px 0 0">This is the Shared agents folder: Amp and other apps that read it get the skill, with your edits, too.</p>
+    <p class="sm" style="color:${t.muted};margin:4px 0 0">A skill can contain scripts that the app may run. Copy only skills you trust.</p>`,
+    btn(t, "Cancel", false) + btn(t, "Create", true), 540);
+  return cap(t, `${t.name} · 3. Confirms: Save names every file that is replaced (a version held by several apps is one file per app); Save on a new copy says Create`) + scrim(t, save + create);
+}
+
+function leave(t) {
+  return cap(t, `${t.name} · 4. Leaving with unsaved edits`) + scrim(t, dialog(t, "Discard your edits?", `<p style="margin:0">Codex CLI's copy of code-review has changes that are not saved. They are lost if you leave this page.</p>`,
+    btn(t, "Keep editing", false) + btn(t, "Discard and leave", true), 460));
+}
+
+page(t => cap(t, `${t.name} · Agents sync, both sides editable with the differences shown as colors · sample data`) + compare(t) + copy(t) + confirms(t) + leave(t), 1100);
+</script></body></html>
