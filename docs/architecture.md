@@ -112,6 +112,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `StepIndex` (finds a step by its file and line: search results, bookmarks, errors)
   - `StepReferences` (what a step points at: model, skill, MCP server, files; the viewer links each)
   - `UpdateCheck` (latest GitHub release vs this version; its `Notes` are the release text)
+  - `RouteFiles` (Providers routes: one value from a `.env`, YAML (top-level keys) or TOML text; `{key}` in a TOML path is that key's value; files over 1 MB are skipped)
   - `UpdateLog` (logs/update.log: one line per update step, versions and error text only, under 128 KB)
   - `VersionChange` (Go back: `Earlier` versions to offer, `Backup` of settings.json and state.json as a `ChangeKind.VersionChange` record)
   - `ReleaseNotes` (the notes' `### New` / `- item` groups), `WhatsNew` (`Due`: when the card after an update shows; `Keep`: the notes saved from a check), `StoredNotes` (those notes in `UiState.WhatsNew`)

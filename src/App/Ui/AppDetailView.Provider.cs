@@ -18,7 +18,28 @@ internal partial class AppDetailView
         var ctx = x;
         Busy.Into(host, "Reading its logs…", ct => ProviderCards.Read(ctx, [d], ct), ProviderRows);
         var all = Btn("Every app", x.ShowProviders, false, "cloud").With(b => ToolTip.SetTip(b, "Providers of every app, on the Models page"));
-        return Section("cloud", "Provider", host, all);
+        return Section("cloud", "Provider", new StackPanel { Spacing = Space.L, Children = { host, RoutesByProvider(d) } }, all);
+    }
+
+    /// <summary>An app that keeps a base URL for each provider in its config (OpenCode) lists them; nothing for the others.</summary>
+    private Control RoutesByProvider(AppDefinition d)
+    {
+        var each = x.Routes().PerProvider(d);
+        if (each.Count == 0)
+        {
+            return new Control();
+        }
+
+        return new StackPanel
+        {
+            Spacing = Space.S,
+            Children =
+            {
+                Txt("Routes by provider, from its config", TextSize.Small, false, Muted),
+                Table.Build([new Col("Provider", "2*", Min: 110), new Col("Route", "7*")],
+                    [.. each.Select(p => new TableRow([Mono(p.Id), ProviderCards.Route(p.Route.Label)]))], "")
+            }
+        };
     }
 
     private static Control ProviderRows(ProviderMap map)

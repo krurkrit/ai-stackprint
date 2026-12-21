@@ -83,4 +83,31 @@ public sealed class ProvidersViewTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         Assert.True(opened);
     }
+
+    [AvaloniaFact]
+    public void An_app_with_a_base_url_per_provider_lists_them_on_its_card_and_shows_no_value_beyond_the_host()
+    {
+        Directory.CreateDirectory(Path.Combine(_dir, ".config", "opencode"));
+        File.WriteAllText(Path.Combine(_dir, ".config", "opencode", "opencode.json"),
+            """{ "provider": { "openrouter": { "options": { "baseURL": "https://me:s3cret@openrouter.ai/api/v1?k=1" } }, "local": { "options": { "baseURL": "http://localhost:11434/v1" } } } }""");
+        var (w, x0) = Host();
+        var defs = AppCatalog.BuiltIn().Where(a => a.Id == "opencode").ToList();
+        x0.S.Defs = defs;
+        x0.S.Apps = [.. defs.Select(d => new AppInfo(d.Id, d.Name, d.Category, null, true, null))];
+        x0.S.Items = [];
+        var x = new Ctx(x0.S, w, _ => { }, () => { })
+        {
+            Limits = x0.Limits,
+            Keys = x0.Keys,
+            Routes = () => new RouteScan(_dir, _ => null)
+        };
+        w.Content = new AppDetailView(x).Build("opencode");
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("Routes by provider, from its config"));
+        var texts = Ui.Texts(w);
+        Assert.Contains("openrouter", texts);
+        Assert.Contains("through openrouter.ai", texts);
+        Assert.Contains("localhost:11434 (Ollama)", texts);
+        Assert.DoesNotContain(texts, t => t.Contains("s3cret") || t.Contains("/api") || t.Contains("k=1"));
+        w.Close();
+    }
 }

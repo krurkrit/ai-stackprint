@@ -9,7 +9,7 @@ namespace AiStackprint.Models;
 /// </summary>
 public class RouteSource
 {
-    public string Kind { get; set; } = "env";   // env | json (property paths)
+    public string Kind { get; set; } = "env";   // env | json (property paths; a * is any provider) | toml (dotted key; {key} = that key's value) | yaml (top-level keys) | dotenv
     public List<string> Names { get; set; } = [];   // env: variable names; json: property paths such as env.ANTHROPIC_BASE_URL
     public string? Path { get; set; }           // json
     public string? Label { get; set; }          // a switch: what the route is called, e.g. Bedrock

@@ -73,6 +73,9 @@
     },
     {
       "id": "opencode", "update": {"npm": "opencode-ai", "command": ["opencode", "upgrade"]}, "context": "opencode", "name": "OpenCode", "category": "agent", "logo": "opencode",
+      "routes": [
+        {"kind": "json", "path": "~/.config/opencode/opencode.json", "names": ["provider.*.options.baseURL", "providers.*.settings.baseURL"], "url": true, "notes": "Documented on opencode.ai: provider.<id>.options.baseURL (older schema) and providers.<id>.settings.baseURL (v2). One route per provider. The global file; a project's opencode.json is not read. Where the global file is on Windows is not documented."}
+      ],
       "detect": ["~/.config/opencode", "~/.opencode"],
       "keys": [
         {"how": "store", "label": "Provider keys", "kind": "store", "missing": "Kept by OpenCode (/connect); where is not documented: not read."}
@@ -121,6 +124,9 @@
     },
     {
       "id": "codex-cli", "update": {"npm": "@openai/codex"}, "context": "codex", "limits": "codex", "name": "Codex CLI", "category": "agent", "logo": "codex",
+      "routes": [
+        {"kind": "toml", "path": "~/.codex/config.toml", "names": ["model_providers.{model_provider}.base_url", "openai_base_url"], "url": true, "notes": "Documented by OpenAI (config reference and advanced configuration): model_provider names a [model_providers.<id>] table with base_url; openai_base_url redirects the built-in provider. Codex ignores both in a project's .codex/config.toml, so only this user file is read. OPENAI_BASE_URL is not documented: not read."}
+      ],
       "detect": ["~/.codex"],
       "keys": [
         {"how": "subscription", "label": "Codex sign-in", "kind": "file", "path": "~/.codex/auth.json", "missing": "No auth.json: Codex may keep its sign-in in the OS credential store (cli_auth_credentials_store)."}
@@ -186,6 +192,10 @@
     },
     {
       "id": "gemini-cli", "update": {"npm": "@google/gemini-cli"}, "context": "gemini", "limits": "gemini", "name": "Gemini CLI", "category": "agent", "logo": "geminicli",
+      "routes": [
+        {"kind": "env", "names": ["GOOGLE_GEMINI_BASE_URL"], "url": true, "notes": "Named by gateway guides (Cloudflare, LiteLLM, Bifrost), not found on the Gemini CLI pages: unconfirmed. GOOGLE_VERTEX_BASE_URL is one vendor's claim: not read."},
+        {"kind": "env", "names": ["GOOGLE_GENAI_USE_VERTEXAI"], "label": "Vertex", "notes": "Listed in a mirror of the Gemini CLI environment variable reference, not on Google's own page: unconfirmed."}
+      ],
       "detect": ["~/.gemini"],
       "keys": [
         {"how": "subscription", "label": "Google sign-in", "kind": "file", "path": "~/.gemini/oauth_creds.json", "missing": "No sign-in file: newer versions may keep it in the keychain.", "notes": "Its docs say only that the sign-in is cached locally; the file name is best-effort."},
@@ -323,6 +333,11 @@
     },
     {
       "id": "goose", "name": "Goose", "category": "agent", "logo": "goose",
+      "routes": [
+        {"kind": "env", "names": ["OPENAI_HOST"], "url": true, "notes": "Documented by Goose (environment variables guide). OPENAI_HOST holds the host without /v1."},
+        {"kind": "yaml", "path": "~/.config/goose/config.yaml", "names": ["OPENAI_HOST"], "url": true, "notes": "The docs show the keys in upper case on one page and lower case on another: read in any case."},
+        {"kind": "yaml", "path": "%APPDATA%/Block/goose/config/config.yaml", "names": ["OPENAI_HOST"], "url": true}
+      ],
       "detect": ["~/.config/goose", "%APPDATA%/Block/goose"],
       "keys": [
         {"how": "store", "label": "Provider keys", "kind": "store", "missing": "Kept in the system keyring by goose configure: not opened."}
@@ -556,6 +571,12 @@
     },
     {
       "id": "aider", "name": "Aider", "category": "agent", "logo": "aider",
+      "routes": [
+        {"kind": "env", "names": ["OPENAI_API_BASE", "AIDER_OPENAI_API_BASE"], "url": true, "notes": "Documented by Aider (OpenAI compatible APIs; options reference)."},
+        {"kind": "dotenv", "path": "~/.env", "names": ["OPENAI_API_BASE", "AIDER_OPENAI_API_BASE"], "url": true, "notes": "Aider also reads .env in the git root and the working folder: only the home one is read."},
+        {"kind": "yaml", "path": "~/.aider.conf.yml", "names": ["openai-api-base"], "url": true},
+        {"kind": "env", "names": ["ANTHROPIC_BASE_URL"], "url": true, "notes": "Named by gateway guides (LangWatch, Argo proxy) for Aider's Anthropic route, not by Aider's own docs: unconfirmed. Model prefixes (openrouter/, openai/) are not read: not confirmed."}
+      ],
       "detect": ["~/.aider"],
       "keys": [
         {"how": "key", "label": "API keys", "kind": "env", "names": ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "GEMINI_API_KEY"]},

@@ -68,45 +68,105 @@ public sealed class RouteScan(string home, Func<string, string?> env)
 
     private static bool On(string value) => value.Trim().ToLowerInvariant() is { Length: > 0 } v && v is not ("0" or "false" or "no" or "off");
 
-    private string? Value(RouteSource r, string name)
+    /// <summary>Each provider's route where a json path has a <c>*</c> (OpenCode: one table per provider): the provider's name and its route.</summary>
+    public IReadOnlyList<(string Id, ProviderRoute Route)> PerProvider(AppDefinition app)
+    {
+        var found = new Dictionary<string, ProviderRoute>(StringComparer.OrdinalIgnoreCase);
+        foreach (var r in app.Routes.Where(r => r.Url && r.Names.Any(n => n.Contains('*', StringComparison.Ordinal))))
+        {
+            foreach (var name in r.Names)
+            {
+                foreach (var (id, value) in Values(r, name))
+                {
+                    if (id != null && Host(value) is { } route)
+                    {
+                        found.TryAdd(id, route);
+                    }
+                }
+            }
+        }
+
+        return [.. found.Select(kv => (kv.Key, kv.Value)).OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase)];
+    }
+
+    private string? Value(RouteSource r, string name) => Values(r, name).Select(v => v.Value).FirstOrDefault();
+
+    private IEnumerable<(string? Id, string Value)> Values(RouteSource r, string name)
     {
         if (r.Kind == "env")
         {
-            return env(name) is { Length: > 0 } v ? v : null;
+            return env(name) is { Length: > 0 } v ? [(null, v)] : [];
         }
 
-        if (r.Kind != "json" || r.Path is not { Length: > 0 } path)
+        if (r.Kind is not ("json" or "toml" or "yaml" or "dotenv") || r.Path is not { Length: > 0 } path)
         {
-            return null;
+            return [];
         }
 
         var file = path == "~" || path.StartsWith("~/") || path.StartsWith("~\\")
             ? Path.Combine(home, path[1..].TrimStart('/', '\\')).Replace('/', Path.DirectorySeparatorChar)
-            : path;
+            : Environment.ExpandEnvironmentVariables(path).Replace('/', Path.DirectorySeparatorChar);
         try
         {
-            if (!File.Exists(file))
+            if (!File.Exists(file) || new FileInfo(file).Length > RouteFiles.MaxBytes)
             {
-                return null;
+                return [];
             }
 
-            using var doc = JsonDocument.Parse(File.ReadAllText(file), ConfigJson.Jsonc);
-            var e = doc.RootElement;
-            foreach (var part in name.Split('.'))
+            var text = File.ReadAllText(file);
+            return r.Kind switch
             {
-                if (e.ValueKind != JsonValueKind.Object || !e.TryGetProperty(part, out e))
-                {
-                    return null;
-                }
-            }
-            return e.ValueKind switch
+                "toml" => RouteFiles.Toml(text, name) is { } t ? [(null, t)] : [],
+                "yaml" => RouteFiles.Yaml(text, name) is { } y ? [(null, y)] : [],
+                "dotenv" => RouteFiles.DotEnv(text, name) is { } d ? [(null, d)] : [],
+                _ => Json(text, name)
+            };
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return []; }
+    }
+
+    private static List<(string? Id, string Value)> Json(string text, string name)
+    {
+        using var doc = JsonDocument.Parse(text, ConfigJson.Jsonc);
+        var found = new List<(string? Id, string Value)>();
+        Walk(doc.RootElement, name.Split('.'), 0, null, found);
+        return found;
+    }
+
+    private static void Walk(JsonElement e, string[] parts, int at, string? id, List<(string? Id, string Value)> found)
+    {
+        if (at == parts.Length)
+        {
+            var text = e.ValueKind switch
             {
                 JsonValueKind.String => e.GetString(),
                 JsonValueKind.True => "true",
                 JsonValueKind.Number => e.GetRawText(),
                 _ => null
             };
+            if (text != null)
+            {
+                found.Add((id, text));
+            }
+
+            return;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return null; }
+
+        if (e.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
+        if (parts[at] == "*")
+        {
+            foreach (var p in e.EnumerateObject())
+            {
+                Walk(p.Value, parts, at + 1, p.Name, found);
+            }
+        }
+        else if (e.TryGetProperty(parts[at], out var next))
+        {
+            Walk(next, parts, at + 1, id, found);
+        }
     }
 }
