@@ -10,7 +10,7 @@ using Xunit;
 namespace AiStackprint.Core.Tests;
 
 /// <summary>Font settings saved under the old names (emphasis, heading, notes...) are kept under the roles named for where they are used.</summary>
-public class FontRoleMigrationTests : IDisposable
+public sealed class FontRoleMigrationTests : IDisposable
 {
     private readonly string _dir = Directory.CreateTempSubdirectory("font-roles-").FullName;
 

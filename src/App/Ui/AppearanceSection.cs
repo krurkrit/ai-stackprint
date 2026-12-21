@@ -117,7 +117,8 @@ internal static partial class AppearanceSection
         {
             if (role.Group != lastGroup)
             {
-                Group(lastGroup = role.Group, true);
+                lastGroup = role.Group;
+                Group(lastGroup, true);
             }
 
             var list = role.Mono ? [.. monos.Concat(monoKnown).Distinct(StringComparer.OrdinalIgnoreCase)] : installed;
