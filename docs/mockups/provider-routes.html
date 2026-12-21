@@ -1,0 +1,102 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Providers: routes for the other apps</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. Last part of the routes in docs/plan-permissions-providers.md (Providers). Not decided.
+// Today only Claude Code has routes in default/apps.json; the others show "—". Each setting below comes from the app's docs; where only third-party
+// guides name it, the setting is read but its `notes` field says so. A base URL is shown as its host only (never a path, query or key).
+P.layers = '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>';
+P.cloud = '<path d="M7 18a5 5 0 0 1-.6-10A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z"/>';
+P.chip = '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>';
+P.user = '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
+P.key = '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>';
+P.q = '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h0"/>';
+
+const muted = (t, s, size = 12) => `<span style="font-size:${size}px;color:${t.muted}">${s}</span>`;
+const sq = c => `<i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${c};margin-right:8px;flex:none"></i>`;
+const lbl = (t, s) => `<span style="font-size:11px;padding:1px 6px;border:1px solid ${t.line};border-radius:4px;color:${t.muted};white-space:nowrap">${s}</span>`;
+const bar = (t, pct, c) => `<span style="display:inline-block;width:90px;height:6px;border-radius:3px;background:${t.line};vertical-align:middle"><i style="display:block;height:6px;width:${pct}%;border-radius:3px;background:${c}"></i></span>`;
+
+// provider color index into a small categorical set, like Models › Value
+const PC = t => { const d = t.name === "Dark"; return { anthropic: d ? "#d4a27f" : "#b7733f", openai: d ? "#8fd3b6" : "#2f8f6a", gemini: d ? "#9fb7ff" : "#3a62d6", local: d ? "#c9b3ff" : "#7a55c7" }; };
+
+
+const doc = (t, s) => `<span style="font-size:11px;padding:1px 7px;border-radius:9px;background:${t.name==="Dark"?"#1f3a2c":"#e2f3e8"};color:${t.name==="Dark"?"#8fd3b6":"#1d6b47"}">${s}</span>`;
+const third = (t, s) => `<span style="font-size:11px;padding:1px 7px;border-radius:9px;background:${t.name==="Dark"?"#40351a":"#fbf0d3"};color:${t.name==="Dark"?"#e8c56a":"#7a5a00"}">${s}</span>`;
+const none = (t, s) => `<span style="font-size:11px;padding:1px 7px;border-radius:9px;border:1px solid ${t.line};color:${t.muted}">${s}</span>`;
+
+function appRow(t, name, icon, how, route) {
+  return `<div style="display:grid;grid-template-columns:110px 150px 1fr;gap:10px;align-items:center;font-size:13px">
+    <span style="font-weight:600">${name}</span><span style="display:inline-flex;gap:6px;align-items:center">${ic(icon, 14, t.muted)}${how}</span>
+    <span>${route === "—" ? muted(t, "—", 12) : route === "direct" ? muted(t, "direct", 12) : lbl(t, route)}</span></div>`;
+}
+
+function beforeAfter(t) {
+  const rows = [
+    ["Codex CLI", "user", "ChatGPT sign-in", "—", "through llm.corp.example"],
+    ["Gemini CLI", "key", "API key", "—", "through Vertex"],
+    ["OpenCode", "key", "API key", "—", "through openrouter.ai"],
+    ["Goose", "chip", "no key", "—", "localhost:11434 (Ollama)"],
+    ["Aider", "key", "API key", "—", "through api.together.xyz"],
+  ];
+  const col = (title, i) => `<div style="display:grid;gap:8px">${muted(t, title, 11)}${rows.map(r => appRow(t, r[0], r[1], r[2], r[i])).join("")}</div>`;
+  return card(t, "layers", "Providers › Apps", muted(t, "same rows, before and after"),
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">${col("TODAY", 3)}${col("WITH ROUTES", 4)}</div>`);
+}
+
+function reads(t) {
+  const R = [
+    ["Codex CLI", "~/.codex/config.toml", "<code>openai_base_url</code>", "the built-in OpenAI provider through a proxy", doc(t, "Documented")],
+    ["", "", "<code>model_provider</code> → <code>[model_providers.&lt;id&gt;] base_url</code>", "a custom provider (host only; its <code>env_key</code> is ignored: Keys and sign-in covers keys)", doc(t, "Documented")],
+    ["", "", "<code>OPENAI_BASE_URL</code> (variable)", "—", none(t, "Not read: no docs found")],
+    ["Gemini CLI", "variables", "<code>GOOGLE_GENAI_USE_VERTEXAI</code>", "through Vertex", third(t, "Third-party only")],
+    ["", "", "<code>GOOGLE_GEMINI_BASE_URL</code>", "a gateway host (Cloudflare, LiteLLM and Bifrost guides)", third(t, "Third-party only")],
+    ["", "", "<code>GOOGLE_VERTEX_BASE_URL</code>", "—", none(t, "Not read: one vendor's claim")],
+    ["OpenCode", "~/.config/opencode/opencode.json", "<code>provider.*.options.baseURL</code> and <code>providers.*.settings.baseURL</code>", "one route per provider; both schema versions", doc(t, "Documented")],
+    ["Goose", "variables, then config.yaml", "<code>GOOSE_PROVIDER</code>, <code>OPENAI_HOST</code>", "a local or hosted host; the docs show the keys in upper and lower case, so both are read", doc(t, "Documented, casing unclear")],
+    ["Aider", "variables, <code>.env</code>, ~/.aider.conf.yml", "<code>OPENAI_API_BASE</code> · <code>openai-api-base</code>", "an OpenAI-compatible host", doc(t, "Documented")],
+    ["", "", "<code>ANTHROPIC_BASE_URL</code>", "a gateway host for Claude models", third(t, "Third-party only")],
+    ["", "", "model prefixes <code>openrouter/</code>, <code>openai/</code>", "—", none(t, "Not read: not confirmed")],
+  ];
+  const row = r => `<div style="display:grid;grid-template-columns:110px 250px 400px 1fr 210px;gap:12px;align-items:start;font-size:12.5px;padding:6px 0;border-top:1px solid ${r[0] ? t.line : "transparent"}">
+    <span style="font-weight:600">${r[0]}</span><span>${r[1]}</span><span>${r[2]}</span><span>${muted(t, r[3], 12)}</span><span>${r[4]}</span></div>`;
+  return card(t, "term", "What is read for each app", muted(t, "read-only; the value is never kept except its host"),
+    `<div style="display:grid;grid-template-columns:110px 250px 400px 1fr 210px;gap:12px;font-size:11px;color:${t.muted}"><span>APP</span><span>WHERE</span><span>SETTING</span><span>WHAT IT TELLS</span><span>STATUS</span></div>${R.map(row).join("")}`);
+}
+
+function appPage(t) {
+  const line = (id, host, src) => `<div style="display:grid;grid-template-columns:90px 1fr;gap:10px;align-items:start;font-size:13px">
+    <span style="font-weight:600">${id}</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${lbl(t, host)}${muted(t, src, 11)}</span></div>`;
+  return `<div style="font-size:13px;font-weight:600">On OpenCode's page</div>` + card(t, "layers", "Provider", muted(t, "Providers of every app"),
+    `<div style="display:grid;gap:10px">
+      <div style="display:grid;gap:8px">${muted(t, "ROUTES, ONE PER PROVIDER IN ITS CONFIG", 11)}
+        ${line("anthropic", "direct", "no base URL set")}
+        ${line("openrouter", "through openrouter.ai", "provider.openrouter.options.baseURL")}
+        ${line("local", "localhost:11434 (Ollama)", "provider.local.options.baseURL")}</div>
+      <div style="display:grid;gap:6px;border-top:1px solid ${t.line};padding-top:10px">${muted(t, "WHERE IT COMES FROM", 11)}
+        ${muted(t, "Only the setting's name is shown here, never its value: a host is the most that is kept.", 12)}</div></div>`);
+}
+
+function readers(t) {
+  const item = (a, b) => `<div style="display:grid;grid-template-columns:120px 1fr;gap:10px;font-size:13px"><span style="font-weight:600">${a}</span><span>${b}</span></div>`;
+  return card(t, "cpu", "What it takes", "", `<div style="display:grid;gap:8px">
+    ${item("TOML", "Codex's <code>config.toml</code>, read like the JSON files are: a key path, a table looked up by <code>model_provider</code>")}
+    ${item("YAML", "Goose's <code>config.yaml</code> and Aider's <code>.aider.conf.yml</code>: top-level keys only")}
+    ${item("A <code>*</code> in a path", "OpenCode keeps one table per provider: <code>provider.*.options.baseURL</code> gives one route for each")}
+    ${item("Safety", "Files over 1 MB are skipped, nothing is run, and a file that does not parse gives no route (as today)")}
+  </div>`);
+}
+
+page(t => `
+  <div style="font-size:20px;font-weight:600">Providers: routes for the other apps</div>
+  <div style="display:grid;grid-template-columns:1fr 520px;gap:24px;align-items:start">
+    ${beforeAfter(t)}
+    <div style="display:flex;flex-direction:column;gap:12px">${appPage(t)}</div>
+  </div>
+  ${reads(t)}
+  <div style="display:grid;grid-template-columns:520px 1fr;gap:24px;align-items:start">
+    ${readers(t)}
+    <div style="display:flex;flex-direction:column;gap:12px">
+      ${cap(t, "Green: named in the app's own docs. Amber: only gateway or mirror guides name it; it is read, and its notes field in apps.json says so. Grey: not read until it is confirmed on a real install.")}
+      ${cap(t, "No new screen: the Providers tab and each app's Provider card show the route where they show — today.")}</div>
+  </div>
+`, 1500);
+</script></body></html>
