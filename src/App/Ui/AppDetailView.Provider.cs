@@ -35,7 +35,7 @@ internal partial class AppDetailView
             Spacing = Space.S,
             Children =
             {
-                Txt("Routes by provider, from its config", TextSize.Small, false, Muted),
+                Txt("Routes by provider, from its config", TextSize.Description, false, Muted),
                 Table.Build([new Col("Provider", "2*", Min: 110), new Col("Route", "7*")],
                     [.. each.Select(p => new TableRow([Mono(p.Id), ProviderCards.Route(p.Route.Label)]))], "")
             }
@@ -46,12 +46,12 @@ internal partial class AppDetailView
     {
         if (map.Groups.Count == 0 && map.NotMatched.Count == 0)
         {
-            return Txt($"No model names found in its config files or the last {ProviderCards.Days} days of logs.", TextSize.Small, false, Muted);
+            return Txt($"No model names found in its config files or the last {ProviderCards.Days} days of logs.", TextSize.Description, false, Muted);
         }
 
-        var rows = map.Groups.Select(g => new TableRow([DotText(g.Name, ProviderCards.Color(g.Id)), Txt(string.Join(" · ", g.Models.Select(m => m.Name)), TextSize.Small),
+        var rows = map.Groups.Select(g => new TableRow([DotText(g.Name, ProviderCards.Color(g.Id)), Txt(string.Join(" · ", g.Models.Select(m => m.Name)), TextSize.TableCell),
             ProviderCards.Route(g.Apps.FirstOrDefault()?.Route)])).ToList();
-        rows.AddRange(map.NotMatched.Select(m => new TableRow([Txt("Not matched", TextSize.Small, false, Muted), Txt(m.Name, TextSize.Small), new Control()])));
+        rows.AddRange(map.NotMatched.Select(m => new TableRow([Txt("Not matched", TextSize.TableCell, false, Muted), Txt(m.Name, TextSize.TableCell), new Control()])));
         return Table.Build([new Col("Provider", "2*", Min: 110), new Col("Models", "4*"), new Col("Route", "3*")], rows, "");
     }
 }

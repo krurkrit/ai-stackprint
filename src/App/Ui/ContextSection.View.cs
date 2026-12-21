@@ -23,7 +23,7 @@ internal partial class ContextSection
         var shown = reports.Where(r => r.Report.Files.Count > 0 || x.Info(r.App.Id)?.Installed == true).ToList();
         if (shown.Count == 0)
         {
-            return Txt("No instruction files found for the installed apps.", TextSize.Small, false, Muted);
+            return Txt("No instruction files found for the installed apps.", TextSize.Description, false, Muted);
         }
 
         _offApps.IntersectWith(shown.Select(r => r.App.Id));

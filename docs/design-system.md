@@ -4,7 +4,7 @@ The reference for how AI Stackprint looks. Colors and fonts are defined in `Them
 
 ## Rules
 
-- Write sizes with tokens: `Space.L`, `Radius.M`, `TextSize.Small`, `IconSize.S`, `Sizes.Bar`, `Widths.Field`, `Heights.Viewer`. Zero is fine as a number.
+- Write sizes with tokens: `Space.L`, `Radius.M`, `TextSize.TableCell`, `IconSize.S`, `Sizes.Bar`, `Widths.Field`, `Heights.Viewer`. Zero is fine as a number.
 - Pick the nearest step on the scale; do not add a value for one place. A new shared value goes into `Tokens.cs` with a comment saying where it is used, and into the tables below.
 - Geometry that belongs to one component (a chart's radius, the window's first size) is a named `private const` in that component, with a comment. It is not reused elsewhere.
 - Type sizes are for a 14 px base. Pass them to `W.Txt`, `W.Title`, `W.Sel`, `W.Mono` or `W.Size`, which scale them with Settings › Appearance.
@@ -43,13 +43,14 @@ The reference for how AI Stackprint looks. Colors and fonts are defined in `Them
 
 ### Type (`TextSize`, at the 14 px base)
 
-The steps below Body (Description, Table cell, Table header, Badge, Chart label, Menu section, Path, Subtitle, Title, Page, Display; `Tiny`, `Small` and `Caption` are old names) are set from the font roles in Settings › Appearance (`TextSize.Apply`: the role of the same name; Card title, a quarter above Card title, Page title, Figure); with the default settings they are the sizes in the table, scaled with Body. Body is a constant.
+The steps below Body (Description, Table cell, Table header, Badge, Chart label, Menu section, Path, Subtitle, Title, Page, Display) are set from the font roles in Settings › Appearance (`TextSize.Apply`: the role of the same name; Card title, a quarter above Card title, Page title, Figure); with the default settings they are the sizes in the table, scaled with Body. Body is a constant.
 
 | Token | px | Weight | Use |
 |---|---|---|---|
-| `Tiny` | 10 | Body | axis ticks, badges (Fluent caption 2) |
-| `Caption` | 12 | Body | captions, chips, hints (caption 1) |
-| `Small` | 12 | Body / Emphasis | secondary text, table cells, legends (Fluent has no 13: this is caption 1 too) |
+| `ChartLabel`, `MenuSection` | 10 | own role | axis ticks, graph times, side menu section labels (Fluent caption 2) |
+| `Description` | 12 | own role | hints, legends, the line under a name (caption 1) |
+| `TableCell`, `TableHeader`, `Badge` | 12 | own role | table cells and headers, chips, status pills and counts (Fluent has no 13: this is caption 1 too) |
+| `Path` | 12 | own role (code font) | paths, commands, config keys |
 | `Body` | 14 | Body / Emphasis | default text (body 1) |
 | `Subtitle` | 16 | Heading | card titles (subtitle 2) |
 | `Title` | 20 | Heading | section titles inside a page (subtitle 1) |
@@ -178,7 +179,7 @@ Built in `W` (`Widgets*.cs`); use these instead of building the same thing again
 - **Page** (`W.Page`): margins `Page` × `XXXL`, sections `XXL` apart. The header row is `W.H1` with buttons on the right.
 - **Card** (`W.Card`): surface color, `Radius.Card`, padding `XXL` on all four sides, no border. Cards sit `XL` apart.
 - **Card header** (`W.Section` / `W.CardHeader`): every card with a title uses it. Icon on a tinted square (`Sizes.IconTile`, accent glyph `IconSize.M`), title at `TextSize.Subtitle` in the heading weight, optional buttons on the right that wrap. The header is one input tall with or without buttons, and the body starts `L` below it, so headers line up across a row of cards. The header is lifted by half of (input height − tile size), so the icon tile is `XXL` from the card's top edge, the same as from its left edge.
-- **Rendered Markdown** (`MarkdownView`): H1 at `TextSize.Title`, H2 at `Subtitle`, smaller headings and body at `Body`, table cells at `Small`; headings in the heading weight.
+- **Rendered Markdown** (`MarkdownView`): H1 at `TextSize.Title`, H2 at `Subtitle`, smaller headings and body at `Body`, table cells at `TableCell`; headings in the heading weight.
 - **Stat card** (dashboard tiles): card header, big number (`Display`, right-aligned, tabular figures), a `Sizes.Bar` stacked bar, and a dot legend.
 - **Buttons** (`W.Btn`): one input tall, side padding `XL`, `IconSize.S` icon. Primary uses the accent class: 12% lighter under the pointer in both themes; pressed 12% darker on the light theme, 24% lighter on the dark one. Its text keeps at least 7.1:1 in every state (WCAG 2.2 AAA 1.4.6 covers hover and pressed text): on the light theme the rest color is deep enough for the lighter hover to pass, and a custom accent is moved just far enough (`Contrast.AtLeast`). Destructive uses `W.DangerBtn`; icon-only uses `W.IconBtn`.
 - **Segmented** (`W.Segmented`; `W.Toggles` where each is on or off on its own, as Group by; a Group by with one choice, as Skills' Invoked by, is a check box, since one toggle alone looked like a plain button, 2026-12-17): one choice among a few as one rounded group with a 1 px border, one input tall; the chosen one is filled with the selection color and accent text, like the theme switch.
@@ -191,13 +192,13 @@ Built in `W` (`Widgets*.cs`); use these instead of building the same thing again
 - **Filter tool bar** (`FilterBar<T>`, laid out by `ToolbarPanel`): every list page with filters uses it: the search fills the row left of the menus, Group by and Reset (`M` apart); when the search would be narrower than `Widths.Search` (280) it takes its own row and the rest goes under it. A page registers its fields once and passes the searched items to `Apply` on each change.
 - **Inputs**: text, number and search boxes, drop-downs, check boxes and radio buttons share `Theme.InputHeight`; text sits in the middle and multi-line inputs keep equal gaps above the first and below the last line (`Theme.Inputs`). Text boxes, drop-downs (`ComboBox`, `FilterMenu`) and the date picker show the accent border under the pointer, with the same background and text; the Group by toggles are filled like a side menu item under the pointer, with its text color.
 - **Search** (`W.SearchBox`): search icon inside, one input tall. Filter after typing pauses (`.OnPause`, 150 ms), not on every key; mark matches on `HighlightKey` with `Table.Marked` (or `Table.NameDesc(..., marks:)`).
-- **Chips and status** (`W.Chip`, `W.Status`): `Caption` text, `Radius.Pill`.
-- **Tag labels** (`TagUi.Labels`): your own tags, under a row's name: `Caption` muted text in a 1 px `BorderKey` outline, `Radius.S` (square, unlike chips), padding `S` × `XXS`, `XS` apart; no fill and no color, and never a button. In the detail panel each has a small × (`IconBtn` with `XS` padding).
+- **Chips and status** (`W.Chip`, `W.Status`): `Badge` text, `Radius.Pill`.
+- **Tag labels** (`TagUi.Labels`): your own tags, under a row's name: `Description` muted text in a 1 px `BorderKey` outline, `Radius.S` (square, unlike chips), padding `S` × `XXS`, `XS` apart; no fill and no color, and never a button. In the detail panel each has a small × (`IconBtn` with `XS` padding).
 - **Dots** (`W.Dot`, `W.DotText`): `Sizes.Dot`, sitting on the text baseline.
 - **Charts**: bars use `Sizes.Bar` and `Radius.S`; series colors are the chart palette (`W.ChartKey`, see Color above); status colors are never series.
 
 **Usage widget** (`UsageWidget`, docs/mockups/tray-widget.png): a card of the surface color (or the widget's own Background; its own Text color makes muted text at 75 % and the border at 20 %) whose background alone takes `widgetOpacity` (text, bars, icons and the 1 px border stay solid; opaque under the pointer, over `Duration.Fast`), `Radius.L`, padding 10 / 12 / 12; as wide as its longest line (`SizeToContent`), the bars at least `Widths.WidgetBar` and taking the rest.
-- Its settings and the tray menu's Settings use `WidgetCard`: the widget's padding, corner and 24 px ×, a `Small` emphasis title, `Small` labels and check boxes, `Caption` muted headings; not a dialog's title and padding.
+- Its settings and the tray menu's Settings use `WidgetCard`: the widget's padding, corner and 24 px ×, a `Description` emphasis title, `Description` labels and check boxes, `Description` muted headings; not a dialog's title and padding.
 - Place: the first time, the top right of the main screen, `Space.XL` from its edges; then where it was left (`WidgetPlacement`). Its gear's settings open over it, their top corner on the widget's top corner on the side it is near (right half: right corners), growing inward. The tray menu's Settings window sits with its card's bottom and right borders `Sizes.ScreenEdge` from the work area's bottom right corner.
 - Header: `Updated HH:mm` (the newest reading; times are rounded to the minute) in caption, muted; gear and × at `IconSize.XS` in 24 px buttons.
 - One block per app (name in Emphasis small, plan or `as of HH:mm` muted on the right; a 1 px line between blocks, 10 above and below), one row per window: 52 px name (small, muted), the bar, 34 px percent (Emphasis small, right).

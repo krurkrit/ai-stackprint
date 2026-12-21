@@ -21,7 +21,7 @@ internal static partial class DashboardView
         var cats = apps.Where(a => a.Installed).GroupBy(a => a.Category).OrderByDescending(g => g.Count()).ThenBy(g => g.Key).ToList();
         if (cats.Count == 0)
         {
-            return Section("apps", "Apps by category", Txt("No AI apps found on this computer.", TextSize.Small, false, Muted)
+            return Section("apps", "Apps by category", Txt("No AI apps found on this computer.", TextSize.Description, false, Muted)
                 .With(t => t.TextWrapping = TextWrapping.Wrap));
         }
 
@@ -41,8 +41,8 @@ internal static partial class DashboardView
             row.PointerEntered += (_, _) => burst.Only(i);   // the list row points at its wedge
             row.PointerExited += (_, _) => burst.Only(null);
             row.Children.Add(Dot(keys[i]));
-            row.Children.Add(Txt(AppsView.Cap(g.Key), TextSize.Small, true).With(t => Grid.SetColumn(t, 1)));
-            row.Children.Add(Txt(n.ToString("N0"), TextSize.Small, false, Muted).With(t => Grid.SetColumn(t, 2)));
+            row.Children.Add(Txt(AppsView.Cap(g.Key), TextSize.Badge, true).With(t => Grid.SetColumn(t, 1)));
+            row.Children.Add(Txt(n.ToString("N0"), TextSize.Description, false, Muted).With(t => Grid.SetColumn(t, 2)));
             list.Children.Add(row);
         }
 

@@ -104,7 +104,7 @@ internal static class RadarChart
     /// <summary>A label just outside the axis end: centered above or below, left-aligned on the right side, right-aligned on the left.</summary>
     private static Control AxisLabel(string text, Point end, double cos)
     {
-        var t = Txt(text, TextSize.Caption, false, Muted).With(b => b.Width = LabelWidth);
+        var t = Txt(text, TextSize.Description, false, Muted).With(b => b.Width = LabelWidth);
         t.TextAlignment = cos > 0.3 ? TextAlignment.Left : cos < -0.3 ? TextAlignment.Right : TextAlignment.Center;
         t.VerticalAlignment = VerticalAlignment.Center;
         var left = cos > 0.3 ? end.X + LabelGap : cos < -0.3 ? end.X - LabelGap - LabelWidth : end.X - LabelWidth / 2;

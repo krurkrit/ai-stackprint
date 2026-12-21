@@ -40,7 +40,7 @@ internal static class Busy
     /// <summary>Spinner with a muted label, shown at once; the label is returned so its text can follow the work ("Checking 45 of 120").</summary>
     public static Control Status(string text, out TextBlock label, double size = IconSize.M)
     {
-        label = Txt(text, TextSize.Small, false, Muted);
+        label = Txt(text, TextSize.Description, false, Muted);
         var row = Row(Spinner(size), label);
         row.Margin = new Thickness(Space.XXS, Space.S);
         return row;
@@ -48,7 +48,7 @@ internal static class Busy
 
     /// <summary>Spinner beside a "Updated 40 s ago" style note while a refresh runs; keeps the old data on screen.</summary>
     public static Control Inline(bool busy, string note, string? key = null) =>
-        busy ? Row(Spinner(IconSize.XS, key ?? Accent), Txt(note, TextSize.Caption, false, key ?? Muted)) : Txt(note, TextSize.Caption, false, key ?? Muted);
+        busy ? Row(Spinner(IconSize.XS, key ?? Accent), Txt(note, TextSize.Description, false, key ?? Muted)) : Txt(note, TextSize.Description, false, key ?? Muted);
 
     /// <summary>
     /// Runs <paramref name="work"/> off the UI thread with the spinner in <paramref name="host"/>, then shows the result.
@@ -70,7 +70,7 @@ internal static class Busy
         catch (OperationCanceledException) { }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or HttpRequestException or System.Text.Json.JsonException)
         {
-            host.Content = Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark), Txt(e.Message, TextSize.Small, false, Muted),
+            host.Content = Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark), Txt(e.Message, TextSize.Description, false, Muted),
                 Btn("Retry", () => Into(host, label, work, show, ct), false, "arrow_sync"));
         }
     }

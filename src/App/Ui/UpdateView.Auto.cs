@@ -23,7 +23,7 @@ internal static partial class UpdateView
         if (!SelfUpdate.CanInstall)
         {
             return Txt("Update automatically works only in a copy put in place by the installer (Setup.exe, .pkg). This copy is portable or run from source: use the release page.",
-                TextSize.Small, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
+                TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
         }
 
         var c = TraySettings.Switch("Update automatically", st.AutoUpdate, on =>

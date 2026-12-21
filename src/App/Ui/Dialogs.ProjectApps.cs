@@ -38,7 +38,7 @@ internal static partial class Dialogs
             Children =
             {
                 Txt("Which AI apps work in this project? Its page lists only what they read: instruction files, skills, commands, servers and checks. " +
-                    (adding ? "Change it any time from the project page; the starting choice is in Settings › Projects." : "Nothing in the folder changes."), TextSize.Small, false, Muted),
+                    (adding ? "Change it any time from the project page; the starting choice is in Settings › Projects." : "Nothing in the folder changes."), TextSize.Description, false, Muted),
                 new ScrollViewer { MaxHeight = Heights.Viewer, Content = AppChecklist.Build(offered, on, () => { }) }
             }
         };

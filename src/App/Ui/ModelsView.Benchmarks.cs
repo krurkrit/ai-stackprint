@@ -58,16 +58,16 @@ internal partial class ModelsView
                 Height = Sizes.Dot,
                 CornerRadius = new Avalonia.CornerRadius(Radius.Pill)
             }.Themed(Border.BackgroundProperty, color);
-            legend.Children.Add(Row(dot, Txt(s.Key, TextSize.Body, true), Txt(r.Variants[i], TextSize.Small, false, Muted)));
+            legend.Children.Add(Row(dot, Txt(s.Key, TextSize.Body, true), Txt(r.Variants[i], TextSize.Description, false, Muted)));
         }
 
         if (r.Missing.Count > 0)
         {
-            legend.Children.Add(Txt("No scores for " + string.Join(", ", r.Missing) + ".", TextSize.Caption, false, Muted));
+            legend.Children.Add(Txt("No scores for " + string.Join(", ", r.Missing) + ".", TextSize.Description, false, Muted));
         }
 
         legend.Children.Add(Txt("0% = worst, 100% = best. Shows each model's best run. Hover for values.",
-            TextSize.Caption, false, Muted).With(t => t.MaxWidth = Widths.LabelL * 1.5));
+            TextSize.Description, false, Muted).With(t => t.MaxWidth = Widths.LabelL * 1.5));
         legend.Children.Add(Btn("Data: Artificial Analysis", () => BenchmarksSection.Open(x, BenchmarkUpdate.Site), false, "open"));
         var body = new StackPanel
         {
@@ -83,7 +83,7 @@ internal partial class ModelsView
         var sp = new StackPanel
         {
             Spacing = Space.L,
-            Children = { Txt(text, TextSize.Small, false, Muted) }
+            Children = { Txt(text, TextSize.Description, false, Muted) }
         };
         if (button != null)
         {

@@ -74,7 +74,7 @@ internal static class DayBars
             {
                 // Like the pace chart: the day of the month, the month's short name on its 1st, and a tick across the 0 line
                 var day = bars[i].Day;
-                var label = Txt(day.Day == 1 ? day.ToString("MMM", CultureInfo.CurrentCulture) : day.Day.ToString(CultureInfo.CurrentCulture), TextSize.Tiny, false, Muted).With(t =>
+                var label = Txt(day.Day == 1 ? day.ToString("MMM", CultureInfo.CurrentCulture) : day.Day.ToString(CultureInfo.CurrentCulture), TextSize.ChartLabel, false, Muted).With(t =>
                 {
                     t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
                     t.Width = LabelWidth;
@@ -129,7 +129,7 @@ internal static class DayBars
         for (var i = axis.Sections; i >= 0; i--)
         {
             labels.RowDefinitions.Add(new RowDefinition(step, GridUnitType.Pixel));
-            var label = Txt(axis.Label(i, prefix) + suffix, TextSize.Tiny, false, Muted).With(t =>
+            var label = Txt(axis.Label(i, prefix) + suffix, TextSize.ChartLabel, false, Muted).With(t =>
             {
                 t.HorizontalAlignment = HorizontalAlignment.Right;
                 t.VerticalAlignment = VerticalAlignment.Center;

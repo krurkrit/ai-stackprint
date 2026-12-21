@@ -58,13 +58,13 @@ internal partial class UsageCard
         var max = bars.Max(v => v.Parts.Sum());
         if (max <= 0)
         {
-            return Txt(!cost ? "No tokens in this period." : "No cost to show: the models used in this period have no price.", TextSize.Small, false, Muted);
+            return Txt(!cost ? "No tokens in this period." : "No cost to show: the models used in this period have no price.", TextSize.Description, false, Muted);
         }
 
         return kept.Count == 0 ? DayBars.Build(bars, keys, cost) : new StackPanel
         {
             Spacing = Space.S,
-            Children = { DayBars.Build(bars, keys, cost, kept), Txt(DayBars.KeptNote, TextSize.Caption, false, Muted) }
+            Children = { DayBars.Build(bars, keys, cost, kept), Txt(DayBars.KeptNote, TextSize.Description, false, Muted) }
         };
     }
 
@@ -102,7 +102,7 @@ internal partial class UsageCard
                 Spacing = Space.XS,
                 Children =
                 {
-                    Row(Txt($"{l.Name} limit", TextSize.Small, true), Txt(stale ? "window has reset" : $"{l.UsedPercent:0.#}% used · resets {Reset(l.ResetsAt)}", TextSize.Small, false, Muted)),
+                    Row(Txt($"{l.Name} limit", TextSize.Badge, true), Txt(stale ? "window has reset" : $"{l.UsedPercent:0.#}% used · resets {Reset(l.ResetsAt)}", TextSize.Description, false, Muted)),
                     bar
                 }
             });
@@ -110,11 +110,11 @@ internal partial class UsageCard
         static string Win(WindowUse w) => $"{Fmt(w.Tokens)} tokens · {w.Messages:N0} messages" + (w.Cost is { } c ? " · " + Money(c) : "");
         var rows = new List<Control>
         {
-            Txt("Last 5 hours: " + Win(live.Last5h), TextSize.Small), Txt("Last 7 days: " + Win(live.Last7d), TextSize.Small)
+            Txt("Last 5 hours: " + Win(live.Last5h), TextSize.Description), Txt("Last 7 days: " + Win(live.Last7d), TextSize.Description)
         };
         if (live.Block != null && live.BlockStart is { } bs)
         {
-            rows.Add(Txt($"Current 5-hour block: {Win(live.Block)} · started {bs:HH:mm}, ends about {bs.AddHours(5):HH:mm}", TextSize.Small));
+            rows.Add(Txt($"Current 5-hour block: {Win(live.Block)} · started {bs:HH:mm}, ends about {bs.AddHours(5):HH:mm}", TextSize.Description));
         }
 
         foreach (var r in rows)
@@ -123,7 +123,7 @@ internal partial class UsageCard
         }
 
         sp.Children.Add(Txt(limits.Count > 0 ? "Percent and reset time are what the app wrote in its log; they update when the app runs. Tokens exclude cache reads."
-            : "A block starts at the first message after a 5-hour gap. Tokens exclude cache reads.", TextSize.Caption, false, Muted));
+            : "A block starts at the first message after a 5-hour gap. Tokens exclude cache reads.", TextSize.Description, false, Muted));
         return sp;
     }
 
@@ -154,7 +154,7 @@ internal partial class UsageCard
             Child = new StackPanel
             {
                 Spacing = Space.XXS,
-                Children = { Title(value, TextSize.Title).With(t => Quiet(t, value)), Txt(label, TextSize.Caption, false, Muted) }
+                Children = { Title(value, TextSize.Title).With(t => Quiet(t, value)), Txt(label, TextSize.Description, false, Muted) }
             }
         }
             .Themed(Border.BackgroundProperty, Subtle);
@@ -173,9 +173,9 @@ internal partial class UsageCard
     {
         var key = ModelCatalog.PricedAs(name);
         var note = key == null ? "no price" : !string.Equals(key, name, StringComparison.OrdinalIgnoreCase) ? "priced as " + key : null;
-        var t = Txt(name, TextSize.Small, true);
+        var t = Txt(name, TextSize.Badge, true);
         ToolTip.SetTip(t, "Open on the Models page");
-        return note == null ? t : new StackPanel { Children = { t, Txt(note, TextSize.Caption, false, Muted) } };
+        return note == null ? t : new StackPanel { Children = { t, Txt(note, TextSize.Description, false, Muted) } };
     }
 
     /// <summary>The Models page with this model's entry (the one it is priced as), or adding it when it has none.</summary>

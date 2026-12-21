@@ -25,7 +25,7 @@ internal static partial class DashboardView
         var head = Head();
         head.Children.Add(H1("Dashboard"));
 
-        var label = Txt(Finding, TextSize.Small, false, Muted).With(l => l.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center);
+        var label = Txt(Finding, TextSize.Description, false, Muted).With(l => l.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center);
         status = text => label.Text = text;
         // The loading block sits in the middle of the room under the title, both ways
         var block = new StackPanel

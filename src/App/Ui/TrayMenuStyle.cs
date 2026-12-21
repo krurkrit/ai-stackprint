@@ -21,8 +21,8 @@ internal static class TrayMenuStyle
         {
             new Setter(Layoutable.MinHeightProperty, Sizes.TrayRow),
             new Setter(TemplatedControl.PaddingProperty, new Avalonia.Thickness(Space.M, Space.XXS)),
-            new Setter(TemplatedControl.FontSizeProperty, W.Size(TextSize.Small)),
-            new Setter(TemplatedControl.FontWeightProperty, W.WeightOf(TextSize.Small)),
+            new Setter(TemplatedControl.FontSizeProperty, W.Size(TextSize.Description)),
+            new Setter(TemplatedControl.FontWeightProperty, W.WeightOf(TextSize.Description)),
         }
     };
 }

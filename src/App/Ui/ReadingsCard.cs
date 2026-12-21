@@ -34,7 +34,7 @@ internal static class ReadingsCard
             bars.Add((day, [v?.High ?? 0], tip));
         }
 
-        var line = Txt($"Highest percent of its limits seen each day · {ReadableLog.Plural(r.Readings, "reading")} kept", TextSize.Small, false, Muted);
+        var line = Txt($"Highest percent of its limits seen each day · {ReadableLog.Plural(r.Readings, "reading")} kept", TextSize.Description, false, Muted);
         var body = new StackPanel
         {
             Spacing = Space.L,

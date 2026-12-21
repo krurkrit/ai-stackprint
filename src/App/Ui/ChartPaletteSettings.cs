@@ -47,8 +47,8 @@ internal static partial class ChartPaletteSettings
         }
 
         g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-        g.Children.Add(ThemeColumns.Scope(false, Txt("Light theme", TextSize.Small, true)).With(t => Grid.SetColumn(t, 1)));
-        g.Children.Add(ThemeColumns.Scope(true, Txt("Dark theme", TextSize.Small, true)).With(t => Grid.SetColumn(t, 2)));
+        g.Children.Add(ThemeColumns.Scope(false, Txt("Light theme", TextSize.Badge, true)).With(t => Grid.SetColumn(t, 1)));
+        g.Children.Add(ThemeColumns.Scope(true, Txt("Dark theme", TextSize.Badge, true)).With(t => Grid.SetColumn(t, 2)));
         Add("Palette", dark => Palette(st, dark, change));
         Add("Generated colors", dark => Generated(st, dark, change));
         Add("Hue wheel", dark => Wheel(st, dark, change));
@@ -158,7 +158,7 @@ internal static partial class ChartPaletteSettings
         var count = palette.Length;
         if (W.ChartSlots <= count)
         {
-            return Txt("Other, in gray", TextSize.Small, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+            return Txt("Other, in gray", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
         }
 
         var wrap = new WrapPanel();

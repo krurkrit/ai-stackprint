@@ -28,6 +28,6 @@ internal static class PageIntro
         var help = IconBtn("info", title, () => { });
         help.Flyout = InfoFlyout.Make(HeaderHelp.Panel(title, details), PlacementMode.BottomEdgeAlignedLeft);
         help.VerticalAlignment = VerticalAlignment.Center;
-        return Row(Txt(line, TextSize.Small, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), help);
+        return Row(Txt(line, TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), help);
     }
 }

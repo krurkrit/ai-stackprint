@@ -58,7 +58,7 @@ internal partial class PermissionsView
             _keyQuery = t.Trim();
             FillKeys();
         });
-        var intro = Txt("Where each app gets its credentials. Values are never read, shown or saved; a keychain is named, not opened.", TextSize.Small, false, Muted);
+        var intro = Txt("Where each app gets its credentials. Values are never read, shown or saved; a keychain is named, not opened.", TextSize.Description, false, Muted);
         var bar = KeyBar().Build(_keyBox);
         FillKeys();
         return new StackPanel { Spacing = Space.L, Children = { intro, bar, _keyBody.Free() } };

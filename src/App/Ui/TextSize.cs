@@ -23,10 +23,6 @@ internal static class TextSize
     internal static TextStep MenuSection { get; private set; } = new(10, Services.FontRoles.MenuSection);   // side menu section labels
     internal static TextStep Path { get; private set; } = new(12, Services.FontRoles.Path);                  // paths, commands, config keys (code font)
 
-    // Old names, until every place in the views names its own role
-    internal static TextStep Tiny => ChartLabel;
-    internal static TextStep Caption => Description;
-    internal static TextStep Small => TableCell;
     internal const double Body = 14;                             // default (Fluent: body 1)
     internal static double Subtitle { get; private set; } = 16;  // card titles (Fluent: subtitle 2)
     internal static double Title { get; private set; } = 20;     // section titles inside a page (Fluent: subtitle 1)

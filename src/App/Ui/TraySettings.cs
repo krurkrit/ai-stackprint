@@ -47,7 +47,7 @@ internal static partial class TraySettings
 
             if (OperatingSystem.IsLinux())
             {
-                sp.Children.Add(Txt("Linux: the tray needs KDE, or GNOME's AppIndicator extension.", TextSize.Caption, false, Muted)
+                sp.Children.Add(Txt("Linux: the tray needs KDE, or GNOME's AppIndicator extension.", TextSize.Description, false, Muted)
                     .With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
             }
 
@@ -77,7 +77,7 @@ internal static partial class TraySettings
             st.WidgetOnTop = on;
             Save();
         }));
-        var value = Txt($"{st.WidgetOpacity}%", TextSize.Small).With(t =>
+        var value = Txt($"{st.WidgetOpacity}%", TextSize.Description).With(t =>
         {
             t.MinWidth = Widths.WidgetPercent;   // "100%" may be wider in some fonts: it grows instead of wrapping
             t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
@@ -103,7 +103,7 @@ internal static partial class TraySettings
         };
         var typed = TypedPercent(value, slider);
         var row = new DockPanel();   // the label, the slider and its value on one line
-        var name = Txt("Opacity", TextSize.Small).With(t =>
+        var name = Txt("Opacity", TextSize.Description).With(t =>
         {
             t.VerticalAlignment = VerticalAlignment.Center;
             t.Margin = new Thickness(0, 0, Space.M, 0);
@@ -173,7 +173,7 @@ internal static partial class TraySettings
         var apps = st.LimitsEnabled.Select(s.Def).OfType<AppDefinition>().Where(LimitsView.Has).ToList();
         if (apps.Count == 0)
         {
-            return Txt("Turn on live limits for an app first.", TextSize.Small, false, Muted);
+            return Txt("Turn on live limits for an app first.", TextSize.Description, false, Muted);
         }
 
         foreach (var d in apps)
@@ -289,8 +289,8 @@ internal static partial class TraySettings
     }
 
     /// <summary>A check box in the widget's text size.</summary>
-    private static CheckBox Box(string label, bool on, Action<bool> set) => Check(label, on, set).Styled(TextSize.Small);
+    private static CheckBox Box(string label, bool on, Action<bool> set) => Check(label, on, set).Styled(TextSize.Description);
 
     private static TextBlock Label(string text, bool top) =>
-        Txt(text, TextSize.Caption, false, Muted).With(t => t.Margin = new Thickness(0, top ? Space.S : 0, 0, 0));
+        Txt(text, TextSize.Description, false, Muted).With(t => t.Margin = new Thickness(0, top ? Space.S : 0, 0, 0));
 }

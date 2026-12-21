@@ -32,14 +32,14 @@ internal static partial class Dialogs
             Spacing = Space.L,
             Children =
             {
-                Txt("One file to move your setup to another computer or keep as a copy. No state, caches, logs or secrets; paths under your home folder are written as ~/.", TextSize.Small, false, Muted),
+                Txt("One file to move your setup to another computer or keep as a copy. No state, caches, logs or secrets; paths under your home folder are written as ~/.", TextSize.Description, false, Muted),
                 new WrapPanel
                 {
                     ItemSpacing = Space.XL,
                     Children = { Part("Settings", DataParts.Settings), Part("Models", DataParts.Models), Part("Apps", DataParts.Apps), Part("Projects", DataParts.Projects), Part("Usage archive", DataParts.Usage) }
                 },
                 Radios([("Only my changes", "c"), ("All values", "a")], "c", v => all = v == "a"),
-                Txt("Only my changes: what you changed from the defaults and the model data. All values: every setting and every model, as this version has them.", TextSize.Caption, false, Muted),
+                Txt("Only my changes: what you changed from the defaults and the model data. All values: every setting and every model, as this version has them.", TextSize.Description, false, Muted),
             }
         };
         w = Shell("Export", body, Btn("Cancel", () =>
@@ -61,10 +61,10 @@ internal static partial class Dialogs
         var body = new StackPanel { Spacing = Space.L };
         body.Children.Add(Txt(plan.AllValues
             ? "This file holds every value, not only changes. Each one goes over yours; values equal to this version's defaults or model data are not saved as your changes."
-            : "These values go over yours; everything else stays as it is. Each file is copied to backups/ first.", TextSize.Small, false, Muted));
+            : "These values go over yours; everything else stays as it is. Each file is copied to backups/ first.", TextSize.Description, false, Muted));
         if (plan.Changes.Count > 0)
         {
-            var rows = plan.Changes.Select(c => new TableRow([Txt(c.Part.ToString(), TextSize.Small, false, Muted), Txt(Label(c), TextSize.Small, true), Txt(c.Before ?? "–", TextSize.Small, false, Muted), Txt(c.After ?? "–", TextSize.Small)]));
+            var rows = plan.Changes.Select(c => new TableRow([Txt(c.Part.ToString(), TextSize.TableCell, false, Muted), Txt(Label(c), TextSize.Body, true), Txt(c.Before ?? "–", TextSize.TableCell, false, Muted), Txt(c.After ?? "–", TextSize.TableCell)]));
             body.Children.Add(new ScrollViewer
             {
                 MaxHeight = Heights.ViewerS,
@@ -74,7 +74,7 @@ internal static partial class Dialogs
 
         foreach (var missing in plan.MissingProjects)
         {
-            var state = Txt("Skipped", TextSize.Small, false, Muted);
+            var state = Txt("Skipped", TextSize.Description, false, Muted);
             var locate = Btn("Locate…", async () =>
             {
                 var r = await w!.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = $"Where is {Ctx.ProjectName(missing)}?" });
@@ -84,12 +84,12 @@ internal static partial class Dialogs
                     state.Text = "→ " + p;
                 }
             }, false, "folder_open");
-            body.Children.Add(Line("warning", WarningMark, Txt($"Project not found here: {missing}", TextSize.Small), locate, state));
+            body.Children.Add(Line("warning", WarningMark, Txt($"Project not found here: {missing}", TextSize.Description), locate, state));
         }
 
         foreach (var n in plan.Notes)
         {
-            body.Children.Add(Line("info", Muted, Txt(n, TextSize.Small, false, Muted)));
+            body.Children.Add(Line("info", Muted, Txt(n, TextSize.Description, false, Muted)));
         }
 
         var go = Btn("Import (backup first)", () =>

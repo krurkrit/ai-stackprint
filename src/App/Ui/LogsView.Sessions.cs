@@ -50,7 +50,7 @@ internal partial class LogsView
                 ? "No session of this app in this period."
                 : $"{sessions.Count:N0} sessions, by weekday. A dot is a session: its height is its {(_dotTokens ? "tokens" : "minutes in use, pauses over 30 minutes counted as 30")}, its size its tokens. Hover for what it was, click to open it."
                     + (sessions.Any(SessionDots.Kept) ? " Faded dots are kept by AI Stackprint: the tool no longer has the conversation." : "");
-            var head = LegendRow(Txt(what, TextSize.Small, false, Muted), Row(period, metric));
+            var head = LegendRow(Txt(what, TextSize.Description, false, Muted), Row(period, metric));
             if (sessions.Count == 0)
             {
                 return head;

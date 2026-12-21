@@ -22,7 +22,7 @@ internal static partial class DashboardView
         var plugins = x.S.Items.Where(i => i.Kind == "Plugin").ToList();
         if (plugins.Count == 0)
         {
-            return Txt("No plugins found.", TextSize.Small, false, Muted);
+            return Txt("No plugins found.", TextSize.Description, false, Muted);
         }
 
         var sp = new StackPanel { Spacing = Space.M };
@@ -31,14 +31,14 @@ internal static partial class DashboardView
             var n = plugins.Count(i => i.Provides.Contains(p.Key));
             if (n > 0)
             {
-                sp.Children.Add(Bar(Txt(p.Label, TextSize.Small, true), [(n, ChartKey(1))], n, plugins.Count, () => x.Browse("Plugin", null, "has:" + p.Key),
+                sp.Children.Add(Bar(Txt(p.Label, TextSize.Badge, true), [(n, ChartKey(1))], n, plugins.Count, () => x.Browse("Plugin", null, "has:" + p.Key),
                     $"{n} of {plugins.Count} plugins add {p.Label.ToLowerInvariant()}"));
             }
         }
 
         if (sp.Children.Count == 0)
         {
-            sp.Children.Add(Txt("No plugin additions found.", TextSize.Small, false, Muted));
+            sp.Children.Add(Txt("No plugin additions found.", TextSize.Description, false, Muted));
         }
 
         var keywords = plugins.SelectMany(i => i.Keywords).GroupBy(k => k, StringComparer.OrdinalIgnoreCase)
@@ -59,7 +59,7 @@ internal static partial class DashboardView
             {
                 Spacing = Space.S,
                 Margin = new Avalonia.Thickness(0, Space.M, 0, 0),
-                Children = { Txt("Top keywords", TextSize.Caption, true, Muted), wrap }
+                Children = { Txt("Top keywords", TextSize.Badge, true, Muted), wrap }
             });
         }
 

@@ -37,7 +37,7 @@ internal partial class UsageView(Ctx x)
         }
         var head = Head();
         head.Children.Add(H1("Usage"));
-        var intro = Txt("Tokens and estimated cost from the session logs of every app that keeps them. Cost is the app's own figure where its log has one, else an estimate from list prices; edit prices on the Models page.", TextSize.Small, false, Muted);
+        var intro = Txt("Tokens and estimated cost from the session logs of every app that keeps them. Cost is the app's own figure where its log has one, else an estimate from list prices; edit prices on the Models page.", TextSize.Description, false, Muted);
         if (_last != null)
         {
             _host.Content = Show(_last.Value.Apps, _last.Value.Readings);
@@ -83,7 +83,7 @@ internal partial class UsageView(Ctx x)
 
         if (kept)
         {
-            sp.Children.Add(Txt(DayBars.KeptNote, TextSize.Caption, false, Muted));
+            sp.Children.Add(Txt(DayBars.KeptNote, TextSize.Description, false, Muted));
         }
 
         return Section("board", "By day", sp);
@@ -96,8 +96,8 @@ internal partial class UsageView(Ctx x)
         var days = UsageHours.ByWeekday(all.SelectMany(a => a.Result.Hours ?? []), today.AddDays(1 - _days), today);
         Control body = days.Any(d => d.Any(v => v > 0))
             ? WorkHours.Build(days)
-            : Txt("No hourly use yet in this period.", TextSize.Small, false, Muted);
-        var note = Txt($"Tokens by hour of day on an average day of the last {_days} days (local time), all weekdays on the same scale. Hover a weekday for its busiest hour.", TextSize.Caption, false, Muted);
+            : Txt("No hourly use yet in this period.", TextSize.Description, false, Muted);
+        var note = Txt($"Tokens by hour of day on an average day of the last {_days} days (local time), all weekdays on the same scale. Hover a weekday for its busiest hour.", TextSize.Description, false, Muted);
         return Section("weather_sunny", "When you work", new StackPanel { Spacing = Space.L, Children = { body, note } });
     }
 
@@ -112,7 +112,7 @@ internal partial class UsageView(Ctx x)
         if (apps.Count == 0)
         {
             var empty = new StackPanel { Spacing = Space.XL };
-            empty.Children.Add(Days(Txt("No usage in this period. Apps that keep session logs (Claude Code, Codex, OpenCode and others) show up here.", TextSize.Small, false, Muted)));
+            empty.Children.Add(Days(Txt("No usage in this period. Apps that keep session logs (Claude Code, Codex, OpenCode and others) show up here.", TextSize.Description, false, Muted)));
             empty.Children.AddRange(ReadingCards(apps, readings));
             return empty;
         }
@@ -175,22 +175,22 @@ internal partial class UsageView(Ctx x)
             bars.Add((d, parts, d.ToString("yyyy-MM-dd") + (lines.Count > 0 ? "\n" + string.Join("\n", lines) : "\nNo usage")));
         }
 
-        var chart = bars.Max(b => b.Parts.Sum()) > 0 ? Days(legend, DayBars.Build(bars, series, archived: kept), kept.Count > 0) : Days(Txt("No tokens in this period.", TextSize.Small, false, Muted));
+        var chart = bars.Max(b => b.Parts.Sum()) > 0 ? Days(legend, DayBars.Build(bars, series, archived: kept), kept.Count > 0) : Days(Txt("No tokens in this period.", TextSize.Description, false, Muted));
 
         var appRows = apps.Select(a => new TableRow(
         [
-            AppName(a.App.Logo, a.App.Category, a.App.Name, Sizes.LogoS), Txt(UsageCard.Fmt(a.Tokens), TextSize.Small), Txt(UsageCard.Fmt(a.Result.Buckets.Sum(b => b.CacheRead)), TextSize.Small),
-            Txt(a.Cost is { } m ? UsageCard.Money(m) : "–", TextSize.Small), Txt(a.Result.Sessions.ToString("N0"), TextSize.Small)
+            AppName(a.App.Logo, a.App.Category, a.App.Name, Sizes.LogoS), Txt(UsageCard.Fmt(a.Tokens), TextSize.TableCell), Txt(UsageCard.Fmt(a.Result.Buckets.Sum(b => b.CacheRead)), TextSize.TableCell),
+            Txt(a.Cost is { } m ? UsageCard.Money(m) : "–", TextSize.TableCell), Txt(a.Result.Sessions.ToString("N0"), TextSize.TableCell)
         ], () => x.Go("Usage:" + a.App.Id)));
         var modelRows = all.GroupBy(b => b.Model).Select(g => (Name: g.Key, Tok: g.Sum(b => b.Input + b.Output + b.CacheWrite), Read: g.Sum(b => b.CacheRead), Cost: AppUsage.CostOf(g)))
             .OrderByDescending(m => m.Tok).Take(10)
-            .Select(m => new TableRow([UsageCard.ModelName(m.Name), Txt(UsageCard.Fmt(m.Tok), TextSize.Small), Txt(UsageCard.Fmt(m.Read), TextSize.Small), Txt(m.Cost is { } v ? UsageCard.Money(v) : "–", TextSize.Small)], () => x.Go(UsageCard.ModelRoute(m.Name))));
+            .Select(m => new TableRow([UsageCard.ModelName(m.Name), Txt(UsageCard.Fmt(m.Tok), TextSize.TableCell), Txt(UsageCard.Fmt(m.Read), TextSize.TableCell), Txt(m.Cost is { } v ? UsageCard.Money(v) : "–", TextSize.TableCell)], () => x.Go(UsageCard.ModelRoute(m.Name))));
 
         var data = ModelCatalog.Load().Updated;
         var stale = ModelDataUpdate.Stale(data, DateTime.UtcNow)
             ? $" Prices are from model data of {data}, over {ModelDataUpdate.StaleAfter.Days} days old: turn on Settings › Updates, or update AI Stackprint, for newer prices."
             : "";
-        var note = Txt("Tokens are input, output and cache writes; cache reads are counted apart. Models without a price are left out of the cost; a model row opens it on the Models page, to add or change its price." + stale, TextSize.Caption, false, Muted);
+        var note = Txt("Tokens are input, output and cache writes; cache reads are counted apart. Models without a price are left out of the cost; a model row opens it on the Models page, to add or change its price." + stale, TextSize.Description, false, Muted);
         var page = new StackPanel
         {
             Spacing = Space.XL,

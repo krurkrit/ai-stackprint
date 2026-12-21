@@ -24,7 +24,7 @@ internal static class WidgetCard
         var x = UsageWidget.SmallBtn("dismiss", "Close", close);
         DockPanel.SetDock(x, Dock.Right);
         head.Children.Add(x);
-        head.Children.Add(Txt(title, TextSize.Small, true).With(t => t.VerticalAlignment = VerticalAlignment.Center));
+        head.Children.Add(Txt(title, TextSize.Badge, true).With(t => t.VerticalAlignment = VerticalAlignment.Center));
         body.Width = BodyWidth;
         return new Border
         {

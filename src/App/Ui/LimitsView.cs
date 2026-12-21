@@ -81,7 +81,7 @@ internal static partial class LimitsView
             var why = known.Count == 0 ? "None of your apps reports its plan and limits."
                 : $"No limits here. Supported: {string.Join(", ", known)}.";
             numbers.ForEach(Place);
-            var note = Txt(why, TextSize.Small, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
+            var note = Txt(why, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
             host.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             Grid.SetRow(note, host.RowDefinitions.Count - 1);
             Grid.SetColumnSpan(note, 3);
@@ -132,7 +132,7 @@ internal static partial class LimitsView
         {
             if (await ProviderStatus.Outage(provider) is { } outage)
             {
-                host.Content = Txt("Provider reports: " + outage, TextSize.Small, true, WarningKey);
+                host.Content = Txt("Provider reports: " + outage, TextSize.Badge, true, WarningKey);
                 host.IsVisible = true;
             }
         }
@@ -157,7 +157,7 @@ internal static partial class LimitsView
             }
             if (!on)
             {
-                sp.Children.Add(Wrapped(Txt("Live limits off.", TextSize.Small, false, Muted), Btn("Turn on…", () => Consent(x, d), false, "data_pie").With(b => b.MinHeight = Sizes.CompactControl)));
+                sp.Children.Add(Wrapped(Txt("Live limits off.", TextSize.Description, false, Muted), Btn("Turn on…", () => Consent(x, d), false, "data_pie").With(b => b.MinHeight = Sizes.CompactControl)));
                 return sp;
             }
         }
@@ -172,7 +172,7 @@ internal static partial class LimitsView
 
             if (!compact && x.S.Settings.ShowAccount && st.Account is { } account)
             {
-                head.Add(Txt(account, TextSize.Caption, false, Muted).With(t =>
+                head.Add(Txt(account, TextSize.Description, false, Muted).With(t =>
                 {
                     if (st.SignInExpires is { } until)
                     {
@@ -183,7 +183,7 @@ internal static partial class LimitsView
 
             if (s.FromLogs)
             {
-                head.Add(Txt("from the app's own log", TextSize.Caption, false, Muted));
+                head.Add(Txt("from the app's own log", TextSize.Description, false, Muted));
             }
 
             // The age shares the plan's line
@@ -205,11 +205,11 @@ internal static partial class LimitsView
 
             if (s.Windows.Count == 0)
             {
-                sp.Children.Add(Txt(s.Note ?? "No limits reported.", TextSize.Small, false, Muted));
+                sp.Children.Add(Txt(s.Note ?? "No limits reported.", TextSize.Description, false, Muted));
             }
             else if (s.Note != null && !compact)
             {
-                sp.Children.Add(Txt(s.Note, TextSize.Caption, false, Muted));
+                sp.Children.Add(Txt(s.Note, TextSize.Description, false, Muted));
             }
 
             if (!compact && d.AccountOf == null && Pace(x, d, s) is { } pace)
@@ -222,7 +222,7 @@ internal static partial class LimitsView
             // A grid, not a row: the message is a sentence and wraps beside its icon in a narrow cell
             var mark = Icon(st.State is LimitState.Off ? "info" : "warning", IconSize.S).Themed(TextElement.ForegroundProperty, st.State is LimitState.Off ? Muted : WarningMark);
             mark.VerticalAlignment = VerticalAlignment.Top;
-            var message = Txt(st.Message, TextSize.Caption, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
+            var message = Txt(st.Message, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
             Grid.SetColumn(message, 1);
             sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = Space.M, Children = { mark, message } });
         }
@@ -280,7 +280,7 @@ internal static partial class LimitsView
         {
             Spacing = Space.XS,
             // compact: a third of the card is narrow, so the figures go under the name when they do not fit beside it
-            Children = { Wrapped(Txt(w.Name, TextSize.Small, true), Txt(text, TextSize.Caption, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap)), bar }
+            Children = { Wrapped(Txt(w.Name, TextSize.Badge, true), Txt(text, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap)), bar }
         };
     }
 }

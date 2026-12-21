@@ -54,7 +54,7 @@ internal sealed class DotBurst
         }
 
         var number = Title(total.ToString("N0"), TextSize.Title).With(t => t.HorizontalAlignment = HorizontalAlignment.Center);
-        var label = Txt(caption, TextSize.Tiny, false, Muted).With(t => t.HorizontalAlignment = HorizontalAlignment.Center);
+        var label = Txt(caption, TextSize.ChartLabel, false, Muted).With(t => t.HorizontalAlignment = HorizontalAlignment.Center);
         root.Children.Add(new StackPanel
         {
             VerticalAlignment = VerticalAlignment.Center,

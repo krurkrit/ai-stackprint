@@ -78,16 +78,16 @@ internal class HooksView(Ctx x)
         var rows = shown.Select(h => new TableRow(
         [
             Txt(h.EventLabel, TextSize.Body, true),
-            h.Apps.Count == 1 ? DetailPanel.AppLink(x, h.Apps[0], h.Apps[0]) : Txt(AppName(h), TextSize.Small),
+            h.Apps.Count == 1 ? DetailPanel.AppLink(x, h.Apps[0], h.Apps[0]) : Txt(AppName(h), TextSize.TableCell),
             Level(h.Level, h.Project != null ? $"{h.Level} · {Ctx.ProjectName(h.Project)}" : h.Level, h.LevelLabel),
-            h.Matcher is { Length: > 0 } m && m != "*" ? Mono(m, TextSize.Caption) : Txt("Every", TextSize.Caption, false, Muted),
-            (h.Type == "command" ? Mono(h.What, TextSize.Caption) : Txt(h.What, TextSize.Caption)).With(t =>
+            h.Matcher is { Length: > 0 } m && m != "*" ? Mono(m) : Txt("Every", TextSize.TableCell, false, Muted),
+            (h.Type == "command" ? Mono(h.What) : Txt(h.What, TextSize.TableCell)).With(t =>
             {
                 t.MaxLines = 3;
                 t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
                 ToolTip.SetTip(t, t.Text);
             }),
-            .. (notes ? [Txt(h.Note ?? "", TextSize.Caption, false, h.Warn ? WarningKey : Muted)] : Array.Empty<Control>()),
+            .. (notes ? [Txt(h.Note ?? "", TextSize.TableCell, false, h.Warn ? WarningKey : Muted)] : Array.Empty<Control>()),
             SourceCell.For(x, h.Plugin, h.Apps.FirstOrDefault() ?? "", h.File),
             IconBtn("open", "Open file", () => PathUtil.OpenFile(h.File))
         ]));

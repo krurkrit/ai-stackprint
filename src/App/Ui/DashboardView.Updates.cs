@@ -38,11 +38,11 @@ internal static partial class DashboardView
         var available = UpdateSummary.Of(r, UpdateStatus.Available);
         if (r.CheckedUtc == null)
         {
-            body.Children.Add(Txt("Check now asks the sources allowed in Settings › Updates for the latest versions.", TextSize.Small, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
+            body.Children.Add(Txt("Check now asks the sources allowed in Settings › Updates for the latest versions.", TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
         }
         else if (available.Count == 0)
         {
-            body.Children.Add(Txt("Everything that can be checked is up to date.", TextSize.Small));
+            body.Children.Add(Txt("Everything that can be checked is up to date.", TextSize.Description));
         }
         else
         {
@@ -50,14 +50,14 @@ internal static partial class DashboardView
             body.Children.Add(Table.Build([new Col("Name", "1.4*"), new Col("Kind", ".7*"), new Col("Version", "1*")], available.Take(FirstUpdates).Select(u => UpdateRow(x, u))));
             if (UpdateSummary.More(available, FirstUpdates) is { } more)
             {
-                body.Children.Add(Txt(more, TextSize.Caption, false, Muted));
+                body.Children.Add(Txt(more, TextSize.Description, false, Muted));
             }
         }
 
         var unknown = UpdateSummary.Of(r, UpdateStatus.Unknown);
         if (UpdateSummary.CannotCheck(unknown) is { } cannot)
         {
-            body.Children.Add(Txt(cannot, TextSize.Caption, false, Muted).With(c => ToolTip.SetTip(c, UpdateSummary.Why(unknown))));
+            body.Children.Add(Txt(cannot, TextSize.Description, false, Muted).With(c => ToolTip.SetTip(c, UpdateSummary.Why(unknown))));
         }
 
         foreach (var failed in r.Sources.Values.Where(s => !s.Ok))
@@ -78,7 +78,7 @@ internal static partial class DashboardView
         foreach (var ((kind, n), key) in kinds.Zip(keys))
         {
             var page = kind + "s";
-            sp.Children.Add(Bar(Txt(page, TextSize.Small, true), [(n, key)], n, max, () => x.BrowseUpdates(kind), $"Open {page}, showing the {UpdateSummary.Count(kind, n)} with a newer version"));
+            sp.Children.Add(Bar(Txt(page, TextSize.Badge, true), [(n, key)], n, max, () => x.BrowseUpdates(kind), $"Open {page}, showing the {UpdateSummary.Count(kind, n)} with a newer version"));
         }
 
         return sp;
@@ -90,9 +90,9 @@ internal static partial class DashboardView
         string Short(string? v) => u.Kind == "Skill" ? GitRepo.Short(v) : v ?? "–";
         return new TableRow(
         [
-            Txt(u.Name, TextSize.Small, true).With(t => t.TextTrimming = TextTrimming.CharacterEllipsis),
-            Txt(u.Kind, TextSize.Small, false, Muted),
-            Txt($"{Short(u.Installed)} → {Short(u.Latest)}", TextSize.Small, false, SuccessKey).With(t => t.TextWrapping = TextWrapping.Wrap)
+            Txt(u.Name, TextSize.Body, true).With(t => t.TextTrimming = TextTrimming.CharacterEllipsis),
+            Txt(u.Kind, TextSize.TableCell, false, Muted),
+            Txt($"{Short(u.Installed)} → {Short(u.Latest)}", TextSize.TableCell, false, SuccessKey).With(t => t.TextWrapping = TextWrapping.Wrap)
         ], () => OpenUpdate(x, u));
     }
 
@@ -120,7 +120,7 @@ internal static partial class DashboardView
     {
         var line = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = Space.S };
         line.Children.Add(Icon("warning", IconSize.XS).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark).With(i => i.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top));
-        line.Children.Add(Txt(message, TextSize.Caption, false, Muted).With(t =>
+        line.Children.Add(Txt(message, TextSize.Description, false, Muted).With(t =>
         {
             t.TextWrapping = TextWrapping.Wrap;
             Grid.SetColumn(t, 1);

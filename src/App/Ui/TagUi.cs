@@ -28,7 +28,7 @@ internal static class TagUi
         var wrap = new WrapPanel { ItemSpacing = Space.XS, LineSpacing = Space.XS };
         foreach (var t in tags)
         {
-            wrap.Children.Add(Label(Txt(t, TextSize.Caption, false, Muted)));
+            wrap.Children.Add(Label(Txt(t, TextSize.Description, false, Muted)));
         }
 
         return wrap;
@@ -95,7 +95,7 @@ internal static class TagUi
     public static Control Editor(Ctx x, string key, Action changed)
     {
         var mine = Tags.Of(x.S.Tags, key).ToList();
-        var panel = new StackPanel { Spacing = Space.S, Children = { Txt("Tags", TextSize.Caption, false, Muted) } };
+        var panel = new StackPanel { Spacing = Space.S, Children = { Txt("Tags", TextSize.Description, false, Muted) } };
         if (mine.Count > 0)
         {
             var chips = new WrapPanel { ItemSpacing = Space.XS, LineSpacing = Space.XS };
@@ -103,7 +103,7 @@ internal static class TagUi
             {
                 var remove = IconBtn("dismiss", "Remove tag " + tag, () => Change(x, () => Tags.Set(x.S.Tags, key, tag, false), changed));
                 remove.Padding = new Thickness(Space.XS);   // a small ×: the chip stays the height of a label
-                var row = (StackPanel)W.Row(Txt(tag, TextSize.Small).With(t => t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center), remove);
+                var row = (StackPanel)W.Row(Txt(tag, TextSize.Description).With(t => t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center), remove);
                 row.Spacing = Space.XXS;
                 chips.Children.Add(Label(row));
             }
@@ -144,7 +144,7 @@ internal static class TagUi
             }
         };
         panel.Children.Add(box);
-        panel.Children.Add(Txt("Your own labels, saved in AI Stackprint only: the files do not change.", TextSize.Caption, false, Muted));
+        panel.Children.Add(Txt("Your own labels, saved in AI Stackprint only: the files do not change.", TextSize.Description, false, Muted));
         return panel;
     }
 

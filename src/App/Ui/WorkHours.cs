@@ -37,7 +37,7 @@ internal static class WorkHours
             {
                 Spacing = Space.XS,
                 Background = Avalonia.Media.Brushes.Transparent,   // the tip works over the whole panel
-                Children = { Txt(name, TextSize.Small, false, Muted), new HourLine(days[w], max, $"{name}: {tip.Replace('\n', ',')}") }
+                Children = { Txt(name, TextSize.Description, false, Muted), new HourLine(days[w], max, $"{name}: {tip.Replace('\n', ',')}") }
             };
             ToolTip.SetTip(panel, tip);
             Grid.SetColumn(panel, w);
@@ -87,7 +87,7 @@ internal static class WorkHours
             context.DrawLine(new Pen(Brush(BorderKey), Stroke.Thin), new Point(0, bottom), new Point(w, bottom));
             foreach (var h in new[] { 0, Noon, Hours })
             {
-                var t = new FormattedText(h.ToString(CultureInfo.CurrentCulture), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Face(TextSize.Tiny), Size(TextSize.Tiny), Brush(Muted));
+                var t = new FormattedText(h.ToString(CultureInfo.CurrentCulture), CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Face(TextSize.ChartLabel), Size(TextSize.ChartLabel), Brush(Muted));
                 var x = Math.Clamp((w * h / Hours) - (t.Width / 2), 0, w - t.Width);
                 context.DrawText(t, new Point(x, bottom + LabelGap));
             }

@@ -78,7 +78,7 @@ internal static class MarkdownView
             case MdKind.Table when b.Rows is { Count: > 0 } rows:
                 var n = rows.Max(r => r.Count);
                 var cols = Enumerable.Range(0, n).Select(i => new Col(i < rows[0].Count ? Strip(rows[0][i]) : "", "1*")).ToArray();
-                return Table.Build(cols, rows.Skip(1).Select(r => new TableRow([.. Enumerable.Range(0, n).Select(i => (Control)Rich(i < r.Count ? r[i] : "", TextSize.Small, Body, link))])));
+                return Table.Build(cols, rows.Skip(1).Select(r => new TableRow([.. Enumerable.Range(0, n).Select(i => (Control)Rich(i < r.Count ? r[i] : "", TextSize.TableCell, Body, link))])));
             default:
                 return Rich(b.Text, TextSize.Body, Body, link);
         }

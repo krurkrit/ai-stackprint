@@ -39,7 +39,7 @@ internal sealed partial class SetupDiffView
         var list = new StackPanel();
         foreach (var (name, what, warn) in entries)
         {
-            var item = new Border { Padding = new Thickness(Space.M, Space.XS), Cursor = Hand, CornerRadius = new CornerRadius(Radius.S), Child = Row(Txt(name, TextSize.Body, name == _file), Txt(what, TextSize.Small, false, warn ? WarningKey : Muted)) };
+            var item = new Border { Padding = new Thickness(Space.M, Space.XS), Cursor = Hand, CornerRadius = new CornerRadius(Radius.S), Child = Row(Txt(name, TextSize.Body, name == _file), Txt(what, TextSize.Description, false, warn ? WarningKey : Muted)) };
             if (name == _file)
             {
                 item.Themed(Border.BackgroundProperty, Selected);

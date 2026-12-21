@@ -112,7 +112,7 @@ internal static partial class W
     /// <summary>Label, then the options; options wrap onto more lines in a narrow window instead of running off the edge.</summary>
     public static Control FilterRow(string label, params Control[] c)
     {
-        var name = Txt(label, TextSize.Small, false, Muted).With(t =>
+        var name = Txt(label, TextSize.Description, false, Muted).With(t =>
         {
             t.Width = Widths.LabelXS;
             t.VerticalAlignment = VerticalAlignment.Center;
@@ -143,7 +143,7 @@ internal static partial class W
     }
 
     /// <summary>Check box text with a muted count after it.</summary>
-    public static Control Counted(Control label, int n) => Row(label, Txt(n.ToString("N0"), TextSize.Small, false, Muted));
+    public static Control Counted(Control label, int n) => Row(label, Txt(n.ToString("N0"), TextSize.Badge, false, Muted));
 
     /// <summary>Search field with an icon; the same height as other inputs (<see cref="Theme.InputHeight"/>) unless <paramref name="minHeight"/> asks for more.</summary>
     public static TextBox SearchBox(string placeholder, double minHeight = 0) => new TextBox

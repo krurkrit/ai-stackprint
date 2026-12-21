@@ -55,7 +55,7 @@ internal partial class ContextSection(Ctx x)
             .Select(d => new AppDefinitionRef(d.Id, d.Name, d.Logo, d.Category)).ToList();
         if (apps.Count == 0)
         {
-            return Section("brain_circuit", "Loaded into context", Txt(NoFormat(chosen), TextSize.Small, false, Muted));
+            return Section("brain_circuit", "Loaded into context", Txt(NoFormat(chosen), TextSize.Description, false, Muted));
         }
 
         string start = _start!, home = PathUtil.Home;
@@ -97,7 +97,7 @@ internal partial class ContextSection(Ctx x)
         var launch = r.Files.Count(f => f.Load is LoadWhen.Always or LoadWhen.Imported);
         var total = r.Wanted;   // a chain Codex cuts shows as over the limit, not as exactly full
         sp.Children.Add(Row(AppName(app.Logo, app.Category, app.Name, Sizes.LogoS),
-            Txt(r.Files.Count == 0 ? "No instruction files here" : $"{ReadableLog.Plural(launch, "file")} at launch · {total:N0} {r.Unit} · ≈{total / 4:N0} tokens{Share(total / 4, app.Model)}", TextSize.Small, false, Muted)));
+            Txt(r.Files.Count == 0 ? "No instruction files here" : $"{ReadableLog.Plural(launch, "file")} at launch · {total:N0} {r.Unit} · ≈{total / 4:N0} tokens{Share(total / 4, app.Model)}", TextSize.Description, false, Muted)));
         if (r.Limit is { } limit && r.Files.Count > 0)
         {
             sp.Children.Add(Bar(r, limit));
@@ -105,7 +105,7 @@ internal partial class ContextSection(Ctx x)
 
         foreach (var f in r.Findings)
         {
-            sp.Children.Add(Row(Icon(f.Warning ? "warning" : "info", IconSize.S).Themed(TextElement.ForegroundProperty, f.Warning ? WarningMark : Muted), Txt(f.Text, TextSize.Small)));
+            sp.Children.Add(Row(Icon(f.Warning ? "warning" : "info", IconSize.S).Themed(TextElement.ForegroundProperty, f.Warning ? WarningMark : Muted), Txt(f.Text, TextSize.Description)));
         }
 
         if (r.Files.Count == 0)
@@ -122,7 +122,7 @@ internal partial class ContextSection(Ctx x)
                 running += r.Wants(f);
             }
 
-            var name = Txt(ShortPath(f.Path), TextSize.Small, true).With(t =>
+            var name = Txt(ShortPath(f.Path), TextSize.Badge, true).With(t =>
             {
                 t.FontFamily = Theme.Mono;
                 if (f.Via != null) { t.Margin = new Thickness(Space.XL, 0, 0, 0); }
@@ -134,8 +134,8 @@ internal partial class ContextSection(Ctx x)
 
             return new TableRow(
             [
-                Order(r, f), name, Txt(Label(f.Load), TextSize.Small), Txt($"{(r.Unit == "bytes" ? f.Bytes : f.Chars):N0}", TextSize.Small), Txt($"{f.Tokens:N0}", TextSize.Small, false, Muted),
-                Txt(counted ? $"{running:N0}" : "", TextSize.Small, false, counted && r.Limit is { } l ? LevelText(ContextUse.Of(running, l)) : Muted), Txt(f.Note ?? "", TextSize.Caption, false, Muted)
+                Order(r, f), name, Txt(Label(f.Load), TextSize.TableCell), Txt($"{(r.Unit == "bytes" ? f.Bytes : f.Chars):N0}", TextSize.TableCell), Txt($"{f.Tokens:N0}", TextSize.TableCell, false, Muted),
+                Txt(counted ? $"{running:N0}" : "", TextSize.TableCell, false, counted && r.Limit is { } l ? LevelText(ContextUse.Of(running, l)) : Muted), Txt(f.Note ?? "", TextSize.TableCell, false, Muted)
             ], () =>
             {
                 _preview = _preview == f.Path ? null : f.Path;

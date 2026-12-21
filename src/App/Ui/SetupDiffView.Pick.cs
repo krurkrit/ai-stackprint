@@ -20,7 +20,7 @@ internal sealed partial class SetupDiffView
     {
         if (_row is not { } row)
         {
-            return Txt(p.Title, TextSize.Small, true);
+            return Txt(p.Title, TextSize.Badge, true);
         }
 
         var other = p.Side == 0 ? _right : _left;
@@ -46,7 +46,7 @@ internal sealed partial class SetupDiffView
 
         if (choices.Count < 2 || choices.Find(c => c.Version == p.Version) is not { } current)
         {
-            return Txt(p.Title, TextSize.Small, true);
+            return Txt(p.Title, TextSize.Badge, true);
         }
 
         var picker = new ComboBox
@@ -55,9 +55,9 @@ internal sealed partial class SetupDiffView
             HorizontalAlignment = HorizontalAlignment.Left,
             ItemsSource = choices,
             SelectedItem = current,
-            ItemTemplate = new FuncDataTemplate<Choice>((c, _) => Row(Txt(c.Apps, TextSize.Small, true), Txt(c.Meta, TextSize.Caption, false, Muted),
-                c.Note == null ? new Border() : Txt(c.Note, TextSize.Caption, false, WarningKey))),
-            SelectionBoxItemTemplate = new FuncDataTemplate<Choice>((c, _) => Txt(c.Apps, TextSize.Small, true)),
+            ItemTemplate = new FuncDataTemplate<Choice>((c, _) => Row(Txt(c.Apps, TextSize.Badge, true), Txt(c.Meta, TextSize.Description, false, Muted),
+                c.Note == null ? new Border() : Txt(c.Note, TextSize.Description, false, WarningKey))),
+            SelectionBoxItemTemplate = new FuncDataTemplate<Choice>((c, _) => Txt(c.Apps, TextSize.Badge, true)),
         };
         var side = p.Side;
         picker.SelectionChanged += (_, _) =>

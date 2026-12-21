@@ -29,8 +29,8 @@ internal static partial class UpdateView
                     var r = await FetchModelData(x);
                     status.Content = ModelDataStatus(x);
                     result.Content = r.Ok
-                        ? Txt(r.Message, TextSize.Small, false, Muted)
-                        : Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark), Txt(r.Message, TextSize.Small, false, Muted));
+                        ? Txt(r.Message, TextSize.Description, false, Muted)
+                        : Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark), Txt(r.Message, TextSize.Description, false, Muted));
                 }, false, "arrow_sync"), result)
             }
         };
@@ -41,7 +41,7 @@ internal static partial class UpdateView
         var t = ModelCatalog.Load();
         var data = $"In use: data from {t.Updated ?? "an unknown date"} ({(t.Downloaded ? "downloaded" : "built into this version")}), {t.Models.Count:N0} models.";
         var last = x.S.State.ModelDataCheckedUtc is { } at ? $" Last check {at.ToLocalTime():yyyy-MM-dd HH:mm}: {x.S.State.ModelDataResult}" : " Not checked yet.";
-        return Txt(data + last, TextSize.Small, false, Muted);
+        return Txt(data + last, TextSize.Description, false, Muted);
     }
 
     /// <summary>One check; remembers when, what it found and the ETag of a saved copy. A failure keeps the copy in use.</summary>

@@ -23,13 +23,13 @@ internal static class LiveSessionsCard
                 [new Col("Project", "2*"), new Col("Model", "2*"), new Col("Context", "2*"), new Col("Last reply", "1*", true)],
                 found.Select(s => new TableRow(
                 [
-                    Txt(s.Project.Length > 0 ? s.Project : "–", TextSize.Small, true), Txt(s.Model, TextSize.Small), Fill(s),
-                    Txt(s.Modified.ToString("t"), TextSize.Small)
+                    Txt(s.Project.Length > 0 ? s.Project : "–", TextSize.Body, true), Txt(s.Model, TextSize.TableCell), Fill(s),
+                    Txt(s.Modified.ToString("t"), TextSize.TableCell)
                 ], () => x.OpenSession(d.Id, s.Path))))));
         return host;
     }
 
     private static TextBlock Fill(LiveSession s) => s.Percent is { } p
-        ? Txt($"{p:0}% of {UsageCard.Fmt(s.Window!.Value)}{(p >= LiveSession.WarnAt ? " · compacts soon" : "")}", TextSize.Small, false, p >= LiveSession.WarnAt ? WarningKey : W.Text)
-        : Txt($"{UsageCard.Fmt(s.Used)} tokens", TextSize.Small);
+        ? Txt($"{p:0}% of {UsageCard.Fmt(s.Window!.Value)}{(p >= LiveSession.WarnAt ? " · compacts soon" : "")}", TextSize.Description, false, p >= LiveSession.WarnAt ? WarningKey : W.Text)
+        : Txt($"{UsageCard.Fmt(s.Used)} tokens", TextSize.Description);
 }

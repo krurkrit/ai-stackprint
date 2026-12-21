@@ -37,7 +37,7 @@ internal static partial class ChartPaletteSettings
         var combo = AppearanceSection.Combo(names, _modes[mode].Name, n => change(() => g.Mode = _modes.First(m => m.Value.Name == n).Key));
         var values = new WrapPanel { ItemSpacing = Space.XL, LineSpacing = Space.M };
         void Value(string label, double min, double max, double step, string format, double value, Action<double> set) =>
-            values.Children.Add(Row(Txt(label, TextSize.Small, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), Number(min, max, step, format, value, v => change(() => set(v)))));
+            values.Children.Add(Row(Txt(label, TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), Number(min, max, step, format, value, v => change(() => set(v)))));
 
         if (mode is not (ChartColors.Gray or ChartColors.GoldenAngle))
         {
@@ -69,7 +69,7 @@ internal static partial class ChartPaletteSettings
         {
             Spacing = Space.M,
             Margin = new Thickness(Widths.Label + Space.XL, 0, 0, 0),   // under the color columns
-            Children = { Row(Txt("Generate colors", TextSize.Body, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), combo), Txt(_modes[mode].Note, TextSize.Caption, false, Muted) }
+            Children = { Row(Txt("Generate colors", TextSize.Body, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), combo), Txt(_modes[mode].Note, TextSize.Description, false, Muted) }
         };
         if (values.Children.Count > 0)
         {

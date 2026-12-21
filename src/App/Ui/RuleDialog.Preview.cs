@@ -21,10 +21,10 @@ internal sealed partial class RuleDialog
     private Alert? _instructions, _spend, _signIn;
     private List<AppUsage>? _usage;
     private bool _readingUsage;
-    private readonly TextBlock _previewHead = Txt("", TextSize.Small, true).With(t => t.TextWrapping = TextWrapping.Wrap);
+    private readonly TextBlock _previewHead = Txt("", TextSize.Badge, true).With(t => t.TextWrapping = TextWrapping.Wrap);
     private readonly StackPanel _toast = new() { Spacing = Space.XXS };
-    private readonly TextBlock _verdict = Txt("", TextSize.Caption, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
-    private readonly TextBlock _sent = Txt("", TextSize.Caption, false, Muted);
+    private readonly TextBlock _verdict = Txt("", TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
+    private readonly TextBlock _sent = Txt("", TextSize.Description, false, Muted);
     private List<string> _previewApps = [];
     private AlertPreview? _check;
 
@@ -82,8 +82,8 @@ internal sealed partial class RuleDialog
             var name = app == null ? "The app" : _x.AppName(app);
             _signIn = SignInAlerts.Make(_r, app ?? "", name, "");
             _previewHead.Text = app == null ? "If an app's provider refuses its saved sign-in" : $"If {name}'s provider refuses its saved sign-in";
-            _toast.Children.Add(Txt(_signIn.Title, TextSize.Small, true));
-            _toast.Children.Add(Txt(_signIn.Text, TextSize.Small).With(t => t.TextWrapping = TextWrapping.Wrap));
+            _toast.Children.Add(Txt(_signIn.Title, TextSize.Badge, true));
+            _toast.Children.Add(Txt(_signIn.Text, TextSize.Description).With(t => t.TextWrapping = TextWrapping.Wrap));
             _verdict.Text = $"Its button, {_signIn.Open}, opens the app's page with Sign in; the alert never runs the sign-in.";
             return;
         }
@@ -91,7 +91,7 @@ internal sealed partial class RuleDialog
         if (_r.Event != null)
         {
             _previewHead.Text = "With the next reading";
-            _toast.Children.Add(Txt($"Sends when the {AlertRuleText.Window(_r.Window).ToLowerInvariant()} resets: the use it reached, and the next reset.", TextSize.Small, false, Muted));
+            _toast.Children.Add(Txt($"Sends when the {AlertRuleText.Window(_r.Window).ToLowerInvariant()} resets: the use it reached, and the next reset.", TextSize.Description, false, Muted));
             _verdict.Text = "";
             return;
         }
@@ -99,7 +99,7 @@ internal sealed partial class RuleDialog
         if (_check == null)
         {
             _previewHead.Text = app == null ? "No app has live limits on" : $"No reading from {_x.AppName(app)} yet";
-            _toast.Children.Add(Txt("Turn on live limits for an app (Settings › Usage limits) to see what this rule would send with its reading.", TextSize.Small, false, Muted)
+            _toast.Children.Add(Txt("Turn on live limits for an app (Settings › Usage limits) to see what this rule would send with its reading.", TextSize.Description, false, Muted)
                 .With(t => t.TextWrapping = TextWrapping.Wrap));
             _verdict.Text = "";
             return;
@@ -108,18 +108,18 @@ internal sealed partial class RuleDialog
         _previewHead.Text = $"With {_x.AppName(app!)}'s reading at {(_check.At.Kind == DateTimeKind.Utc ? _check.At.ToLocalTime() : _check.At):HH:mm}: each line and group above says whether it is true now (point at it for the value)";
         if (_check.Alert is { } a)
         {
-            _toast.Children.Add(Txt(a.Title, TextSize.Small, true));
-            _toast.Children.Add(Txt(a.Text, TextSize.Small).With(t => t.TextWrapping = TextWrapping.Wrap));
+            _toast.Children.Add(Txt(a.Title, TextSize.Badge, true));
+            _toast.Children.Add(Txt(a.Text, TextSize.Description).With(t => t.TextWrapping = TextWrapping.Wrap));
             if (a.Note != null)
             {
-                _toast.Children.Add(Txt(a.Note, TextSize.Small, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
+                _toast.Children.Add(Txt(a.Note, TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
             }
 
             _verdict.Text = "It would send now, once per its window (unless it sent already, or outside its hours).";
         }
         else
         {
-            _toast.Children.Add(Txt("Nothing: its conditions are not true now.", TextSize.Small, false, Muted));
+            _toast.Children.Add(Txt("Nothing: its conditions are not true now.", TextSize.Description, false, Muted));
             _verdict.Text = "It would not send now.";
         }
     }
@@ -132,11 +132,11 @@ internal sealed partial class RuleDialog
         _previewHead.Text = _x.S.HealthReady ? "With the last projects' checks" : "Checking projects…";
         if (_instructions is { } a)
         {
-            _toast.Children.Add(Txt(a.Title, TextSize.Small, true));
-            _toast.Children.Add(Txt(a.Text, TextSize.Small).With(t => t.TextWrapping = TextWrapping.Wrap));
+            _toast.Children.Add(Txt(a.Title, TextSize.Badge, true));
+            _toast.Children.Add(Txt(a.Text, TextSize.Description).With(t => t.TextWrapping = TextWrapping.Wrap));
             if (a.Note != null)
             {
-                _toast.Children.Add(Txt(a.Note, TextSize.Small, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
+                _toast.Children.Add(Txt(a.Note, TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
             }
 
             _verdict.Text = count == 1 ? "It would send this now, once (and again if the files go over the limit)."
@@ -144,7 +144,7 @@ internal sealed partial class RuleDialog
         }
         else
         {
-            _toast.Children.Add(Txt("Nothing: no project's instruction files reach this share of an app's limit.", TextSize.Small, false, Muted)
+            _toast.Children.Add(Txt("Nothing: no project's instruction files reach this share of an app's limit.", TextSize.Description, false, Muted)
                 .With(t => t.TextWrapping = TextWrapping.Wrap));
             _verdict.Text = "It would not send now.";
         }
@@ -174,18 +174,18 @@ internal sealed partial class RuleDialog
         _spend = SpendAlerts.Make(_r, _usage, _x.AppName, today);
         if (_spend is { } a)
         {
-            _toast.Children.Add(Txt(a.Title, TextSize.Small, true));
-            _toast.Children.Add(Txt(a.Text, TextSize.Small).With(t => t.TextWrapping = TextWrapping.Wrap));
+            _toast.Children.Add(Txt(a.Title, TextSize.Badge, true));
+            _toast.Children.Add(Txt(a.Text, TextSize.Description).With(t => t.TextWrapping = TextWrapping.Wrap));
             if (a.Note != null)
             {
-                _toast.Children.Add(Txt(a.Note, TextSize.Small, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
+                _toast.Children.Add(Txt(a.Note, TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
             }
 
             _verdict.Text = $"It would send now, once per {SpendAlerts.PeriodName(_r.Window)} (unless it sent already, or outside its hours).";
         }
         else
         {
-            _toast.Children.Add(Txt("Nothing: the amount is not reached.", TextSize.Small, false, Muted));
+            _toast.Children.Add(Txt("Nothing: the amount is not reached.", TextSize.Description, false, Muted));
             _verdict.Text = "It would not send now.";
         }
     }
@@ -213,9 +213,9 @@ internal sealed partial class RuleDialog
     {
         Control mark = c.Met switch
         {
-            true => WithDot(Dot(SuccessMark), "true", TextSize.Caption),
-            false => WithDot(Ring(Muted), "false", TextSize.Caption).Themed(TextBlock.ForegroundProperty, Muted),
-            null => Txt("left out", TextSize.Caption, false, Muted)
+            true => WithDot(Dot(SuccessMark), "true", TextSize.Description),
+            false => WithDot(Ring(Muted), "false", TextSize.Description).Themed(TextBlock.ForegroundProperty, Muted),
+            null => Txt("left out", TextSize.Description, false, Muted)
         };
         ToolTip.SetTip(mark, (c.Met switch { true => "True: ", false => "False: ", null => "Left out: " }) + c.Now);
         return mark;

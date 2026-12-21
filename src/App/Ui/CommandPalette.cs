@@ -144,7 +144,7 @@ internal class CommandPalette(Ctx x, Panel layer, Action<string> go)
                 Padding = new Thickness(Space.L, Space.S),
                 Cursor = Hand,
                 Background = Brushes.Transparent,
-                Child = Row(Icon(en.Icon, IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, Muted), Txt(en.Title, TextSize.Body, true), Txt(en.Sub, TextSize.Caption, false, Muted))
+                Child = Row(Icon(en.Icon, IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, Muted), Txt(en.Title, TextSize.Body, true), Txt(en.Sub, TextSize.Description, false, Muted))
             };
             if (i == _pick)
             {
@@ -160,7 +160,7 @@ internal class CommandPalette(Ctx x, Panel layer, Action<string> go)
         }
         if (_shown.Count == 0)
         {
-            _list.Children.Add(Txt("Nothing found.", TextSize.Small, false, Muted).With(t => t.Margin = new Thickness(Space.L, Space.S)));
+            _list.Children.Add(Txt("Nothing found.", TextSize.Description, false, Muted).With(t => t.Margin = new Thickness(Space.L, Space.S)));
         }
     }
 

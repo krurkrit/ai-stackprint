@@ -42,7 +42,7 @@ internal static class HistoryDetails
         void Line(string head, Control value)
         {
             grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-            var h = Txt(head, TextSize.Small, false, Muted);
+            var h = Txt(head, TextSize.Description, false, Muted);
             Grid.SetRow(h, grid.RowDefinitions.Count - 1);
             Grid.SetRow(value, grid.RowDefinitions.Count - 1);
             Grid.SetColumn(value, 1);
@@ -67,7 +67,7 @@ internal static class HistoryDetails
         {
             Line(e.IsFolder ? "Folder" : "File", new StackPanel
             {
-                Children = { Text(e.Path, true), Txt(e.Copy == null ? "Nothing was there before" : "Backup: " + Path.Combine(c.Folder, e.Copy.Replace('/', Path.DirectorySeparatorChar)), TextSize.Small, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap) }
+                Children = { Text(e.Path, true), Txt(e.Copy == null ? "Nothing was there before" : "Backup: " + Path.Combine(c.Folder, e.Copy.Replace('/', Path.DirectorySeparatorChar)), TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap) }
             });
         }
 

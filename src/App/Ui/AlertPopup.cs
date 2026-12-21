@@ -74,10 +74,10 @@ internal sealed class AlertPopup : Window
             Children =
             {
                 new Image { Source = TrayIconArt.Logo(), Width = Sizes.NoticeIcon, Height = Sizes.NoticeIcon },
-                Txt("AI Stackprint", TextSize.Caption, false, Muted)
+                Txt("AI Stackprint", TextSize.Description, false, Muted)
             }
         };
-        var sp = new StackPanel { Spacing = Space.XXS, Children = { head, Txt(a.Title, TextSize.Small, true), Txt(a.Text, TextSize.Small, false, Muted) } };
+        var sp = new StackPanel { Spacing = Space.XXS, Children = { head, Txt(a.Title, TextSize.Badge, true), Txt(a.Text, TextSize.Description, false, Muted) } };
         if (a.Pause || a.Open != null)
         {
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Space.S, Margin = new Thickness(0, Space.XS, 0, 0) };

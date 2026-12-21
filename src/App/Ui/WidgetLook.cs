@@ -90,7 +90,7 @@ internal static class WidgetLook
             var ratio = ContrastRatio(fg, bg);
             if (ratio < Contrast.Minimum)
             {
-                sp.Children.Add(Txt($"Contrast {ratio:0.0}:1 — below the 7.1:1 minimum", TextSize.Tiny, false, Muted));
+                sp.Children.Add(Txt($"Contrast {ratio:0.0}:1 — below the 7.1:1 minimum", TextSize.Description, false, Muted));
             }
 
             host.Content = sp;
@@ -103,7 +103,7 @@ internal static class WidgetLook
     /// <summary>A label, then [■ #RRGGBB] (the swatch opens the picker) and reset.</summary>
     private static Control Field(string label, string value, Color fallback, bool dark, Action<string?> set)
     {
-        var name = Txt(label, TextSize.Small).With(t =>
+        var name = Txt(label, TextSize.Description).With(t =>
         {
             t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
             t.MinWidth = Widths.WidgetField;

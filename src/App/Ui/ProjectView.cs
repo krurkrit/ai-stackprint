@@ -118,7 +118,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
     private WrapPanel Apps(string project, IReadOnlySet<string> chosen)
     {
         var row = new WrapPanel { ItemSpacing = Space.L, LineSpacing = Space.S };
-        row.Children.Add(Txt("AI apps", TextSize.Small, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
+        row.Children.Add(Txt("AI apps", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
         foreach (var d in chosen.Select(x.S.Def).OfType<AppDefinition>().OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase))   // a hidden or removed app is left out
         {
             var id = d.Id;
@@ -205,8 +205,8 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
                 var i = g.First();
                 return new TableRow(
                 [
-                    ItemBrowser.PathCell(i.Path), Txt(string.Join(", ", g.Select(c => c.Source).Distinct()), TextSize.Small), AppDetailView.LevelCell(i),
-                    Txt(i.Description, TextSize.Small), HoldsCell.For(x, i),
+                    ItemBrowser.PathCell(i.Path), Txt(string.Join(", ", g.Select(c => c.Source).Distinct()), TextSize.TableCell), AppDetailView.LevelCell(i),
+                    Txt(i.Description, TextSize.TableCell), HoldsCell.For(x, i),
                     IconBtn("open", "Open file", () => PathUtil.OpenFile(i.Path))
                 ]);
             });

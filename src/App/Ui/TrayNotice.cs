@@ -53,7 +53,7 @@ internal sealed class TrayNotice : Window
             Children =
             {
                 new Image { Source = TrayIconArt.Logo(), Width = Sizes.NoticeIcon, Height = Sizes.NoticeIcon },
-                Txt("AI Stackprint", TextSize.Caption, false, Muted)
+                Txt("AI Stackprint", TextSize.Description, false, Muted)
             }
         };
         var buttons = new StackPanel
@@ -69,8 +69,8 @@ internal sealed class TrayNotice : Window
             Children =
             {
                 head.With(h => h.Margin = new Thickness(0, 0, 0, Space.XS)),
-                Txt("Still running in the tray", TextSize.Small, true),
-                Txt("Usage is still checked. Click the tray icon to open the window; Quit is in its menu.", TextSize.Small, false, Muted),
+                Txt("Still running in the tray", TextSize.Badge, true),
+                Txt("Usage is still checked. Click the tray icon to open the window; Quit is in its menu.", TextSize.Description, false, Muted),
                 buttons
             }
         };

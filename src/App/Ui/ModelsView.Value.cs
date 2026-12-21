@@ -79,12 +79,12 @@ internal partial class ModelsView
         };
         foreach (var (p, name) in order.Where(p => Slot(p) <= ChartSlots).Select(p => (p, Providers.Name(p))).Concat(order.Where(p => Slot(p) > ChartSlots).Take(1).Select(p => (p, "Other"))))
         {
-            legend.Children.Add(Row(Dot(ChartKey(Slot(p))), Txt(name, TextSize.Small, false, Muted)).With(r => r.Margin = new Thickness(0, 0, Space.L, 0)));
+            legend.Children.Add(Row(Dot(ChartKey(Slot(p))), Txt(name, TextSize.Description, false, Muted)).With(r => r.Margin = new Thickness(0, 0, Space.L, 0)));
         }
 
         if (map.Points.Any(p => p.Used))
         {
-            legend.Children.Add(Row(UsedRing(), Txt($"in your logs, last {UsedDays} days", TextSize.Small, false, Muted)));
+            legend.Children.Add(Row(UsedRing(), Txt($"in your logs, last {UsedDays} days", TextSize.Description, false, Muted)));
         }
 
         var side = new StackPanel
@@ -93,7 +93,7 @@ internal partial class ModelsView
             Width = Widths.LabelL * 1.5,
             Children = { Txt("Best value", TextSize.Body, true) }
         };
-        side.Children.Add(Txt(map.HasLine ? "Above the line: more score for the price." : "Needs at least three models to draw the line.", TextSize.Caption, false, Muted));
+        side.Children.Add(Txt(map.HasLine ? "Above the line: more score for the price." : "Needs at least three models to draw the line.", TextSize.Description, false, Muted));
         foreach (var p in ModelValue.Best(map, BestCount))
         {
             side.Children.Add(Line(p, ChartKey(Slot(p.Provider)), Text));
@@ -110,7 +110,7 @@ internal partial class ModelsView
         }
 
         side.Children.Add(Txt("Price assumes 3 input tokens per output token. Score is the best run. Pale points are below the line. Click to open.",
-            TextSize.Caption, false, Muted).With(t => (t.MaxWidth, t.HorizontalAlignment) = (Widths.LabelL * 1.5, Avalonia.Layout.HorizontalAlignment.Left)));
+            TextSize.Description, false, Muted).With(t => (t.MaxWidth, t.HorizontalAlignment) = (Widths.LabelL * 1.5, Avalonia.Layout.HorizontalAlignment.Left)));
         side.Children.Add(Btn("Data: Artificial Analysis", () => BenchmarksSection.Open(x, BenchmarkUpdate.Site), false, "open"));
         return new StackPanel
         {
@@ -132,13 +132,13 @@ internal partial class ModelsView
     /// <summary>A row of a side list: a dot, the model, its price and how far it is above (or below) the line; a click opens it in the Catalog.</summary>
     private Control Line(ValuePoint p, string dot, string gapKey)
     {
-        var gap = Txt($"{(p.Gap >= 0 ? "+" : "−")}{Math.Abs(p.Gap).ToString("0", CultureInfo.InvariantCulture)} pts", TextSize.Small, false, gapKey).With(t => (t.TextAlignment, t.MinWidth) = (TextAlignment.Right, Widths.WidgetLabel));
-        var price = Txt(ValueChart.Money(p.Price), TextSize.Small, false, Muted).With(t => (t.TextAlignment, t.MinWidth) = (TextAlignment.Right, Widths.WidgetLabel));
+        var gap = Txt($"{(p.Gap >= 0 ? "+" : "−")}{Math.Abs(p.Gap).ToString("0", CultureInfo.InvariantCulture)} pts", TextSize.Description, false, gapKey).With(t => (t.TextAlignment, t.MinWidth) = (TextAlignment.Right, Widths.WidgetLabel));
+        var price = Txt(ValueChart.Money(p.Price), TextSize.Description, false, Muted).With(t => (t.TextAlignment, t.MinWidth) = (TextAlignment.Right, Widths.WidgetLabel));
         var row = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto,Auto"),
             ColumnSpacing = Space.M,
-            Children = { Dot(dot), Txt(p.Key, TextSize.Small, true), price, gap }
+            Children = { Dot(dot), Txt(p.Key, TextSize.Badge, true), price, gap }
         };
         for (var i = 0; i < row.Children.Count; i++)
         {

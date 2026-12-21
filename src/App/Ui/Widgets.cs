@@ -52,7 +52,10 @@ internal static partial class W
     public static FontFamily? FontOf(TextStep step) => step.Role != null && RoleFonts.TryGetValue(step.Role, out var f) ? f.Family : null;
 
     /// <summary>The typeface for text drawn by hand (chart labels) at a step: its family and weight, or the Emphasis weight when <paramref name="bold"/>.</summary>
-    public static Typeface Face(TextStep step, bool bold = false) => new(FontOf(step) ?? Theme.Font, FontStyle.Normal, bold ? Emphasis : WeightOf(step));
+    public static Typeface Face(TextStep step, bool bold = false) => new(FontOf(step) ?? Theme.Font, FontStyle.Normal, bold && !OwnsWeight(step) ? Emphasis : WeightOf(step));
+
+    /// <summary>Table header and Badge are bold by their own font setting: the <c>bold</c> flag at a call does not replace its weight.</summary>
+    private static bool OwnsWeight(TextStep step) => step.Role == Services.FontRoles.TableHeader || step.Role == Services.FontRoles.Badge;
 
     /// <summary>Gives a control the size, family and weight of a step (a button or check box whose text is a note).</summary>
     public static T Styled<T>(this T c, TextStep step) where T : TemplatedControl
@@ -149,7 +152,11 @@ internal static partial class W
     /// <summary>Text at a 14-px-based size; bold = the Emphasis weight. It can be selected by dragging and copied, except inside a button or a clickable row (<see cref="CopyableText"/>).</summary>
     public static TextBlock Txt(string s, TextStep? step = null, bool bold = false, string key = Text) => TxtOf(s, step ?? TextSize.Body, bold, key);
 
-    private static TextBlock TxtOf(string s, TextStep size, bool bold, string key) =>
+    private static TextBlock TxtOf(string s, TextStep size, bool bold, string key) => OwnsWeight(size) ? TxtOwn(s, size, key) : TxtBold(s, size, bold, key);
+
+    private static TextBlock TxtOwn(string s, TextStep size, string key) => TxtBold(s, size, false, key);
+
+    private static TextBlock TxtBold(string s, TextStep size, bool bold, string key) =>
         new CopyableText
         {
             Text = s,
@@ -169,6 +176,9 @@ internal static partial class W
     public static SelectableTextBlock Sel(string s, TextStep? step = null, bool bold = false, string key = Text) => SelOf(s, step ?? TextSize.Body, bold, key);
 
     private static SelectableTextBlock SelOf(string s, TextStep size, bool bold, string key) =>
+        OwnsWeight(size) ? SelBold(s, size, false, key) : SelBold(s, size, bold, key);
+
+    private static SelectableTextBlock SelBold(string s, TextStep size, bool bold, string key) =>
         new SelectableTextBlock
         {
             Text = s,
@@ -220,7 +230,7 @@ internal static partial class W
         return t;
     }
 
-    public static TextBlock Mono(string s, TextStep? size = null) => Txt(s, (size ?? TextSize.Small).Size).With(t => t.FontFamily = Theme.Mono);   // code keeps the Code & logs font: only the size is the step's
+    public static TextBlock Mono(string s, TextStep? size = null) => Txt(s, size ?? TextSize.Path).With(t => t.FontFamily = FontOf(size ?? TextSize.Path) ?? Theme.Mono);   // a path, command or config key: the Path font setting
 
     /// <summary>Set by the main window: navigation for clickable breadcrumb parts.</summary>
     public static Action<string>? GoAction { get; set; }

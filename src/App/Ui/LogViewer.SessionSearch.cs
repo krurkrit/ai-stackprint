@@ -50,7 +50,7 @@ internal partial class LogViewer
         catch (OperationCanceledException) { }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            _results.Content = Panel(Txt("Cannot read: " + e.Message, TextSize.Caption, false, Muted));
+            _results.Content = Panel(Txt("Cannot read: " + e.Message, TextSize.Description, false, Muted));
         }
         finally
         {

@@ -137,7 +137,7 @@ internal partial class DetailPanel(Ctx x)
         if (It.Kind == "Skill")
         {
             try { doc = SkillDoc.Read(It.Path); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { sp.Children.Add(Txt("Cannot read: " + e.Message, TextSize.Small, false, Muted)); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { sp.Children.Add(Txt("Cannot read: " + e.Message, TextSize.Description, false, Muted)); }
         }
 
         if (It.Description != "")
@@ -164,14 +164,14 @@ internal partial class DetailPanel(Ctx x)
         {
             kv.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             var r = kv.RowDefinitions.Count - 1;
-            var a = Txt(k, TextSize.Small, false, Muted);
+            var a = Txt(k, TextSize.Description, false, Muted);
             Grid.SetRow(a, r);
             Grid.SetRow(v, r);
             Grid.SetColumn(v, 1);
             kv.Children.Add(a);
             kv.Children.Add(v);
         }
-        void AddText(string k, string? v) { if (!string.IsNullOrWhiteSpace(v)) { Add(k, Sel(v, TextSize.Small)); } }
+        void AddText(string k, string? v) { if (!string.IsNullOrWhiteSpace(v)) { Add(k, Sel(v, TextSize.Description)); } }
         Add("App", AppLink(x, It.App, It.Source));
         if (It.LevelLabel != null)
         {
@@ -199,7 +199,7 @@ internal partial class DetailPanel(Ctx x)
             }
         }
 
-        Add("Path", Sel(It.Path, TextSize.Caption).With(t => t.FontFamily = Theme.Mono));
+        Add("Path", Sel(It.Path, TextSize.Path).With(t => t.FontFamily = Theme.Mono));
         if (doc != null)
         {
             var chars = doc.Body.Length;

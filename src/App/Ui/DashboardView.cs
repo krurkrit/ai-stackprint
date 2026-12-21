@@ -77,7 +77,7 @@ internal static partial class DashboardView
         var groups = x.S.Items.Where(i => i.Kind == kind).GroupBy(i => i.App).OrderByDescending(g => g.Count()).ToList();
         if (groups.Count == 0)
         {
-            return Txt(kind == "Skill" ? "No skills found." : "No plugins found.", TextSize.Small, false, Muted);
+            return Txt(kind == "Skill" ? "No skills found." : "No plugins found.", TextSize.Description, false, Muted);
         }
 
         var max = groups.Max(g => g.Count());
@@ -107,7 +107,7 @@ internal static partial class DashboardView
         var author = ItemAuthor.For(items);   // a plugin's skills count for the plugin's author
         if (items.Count == 0)
         {
-            return Txt("No skills or plugins found.", TextSize.Small, false, Muted);
+            return Txt("No skills or plugins found.", TextSize.Description, false, Muted);
         }
 
         var groups = items.GroupBy(author).OrderByDescending(g => g.Count()).ToList();
@@ -124,7 +124,7 @@ internal static partial class DashboardView
         var sp = new StackPanel { Spacing = Space.M };
         foreach (var (name, skills, plugins, other) in top)
         {
-            sp.Children.Add(Bar(Txt(name, TextSize.Small, true).With(b => b.TextTrimming = TextTrimming.CharacterEllipsis), pluginsFirst ? [(plugins, pluginKey), (skills, skillKey)] : [(skills, skillKey), (plugins, pluginKey)], skills + plugins, max,
+            sp.Children.Add(Bar(Txt(name, TextSize.Badge, true).With(b => b.TextTrimming = TextTrimming.CharacterEllipsis), pluginsFirst ? [(plugins, pluginKey), (skills, skillKey)] : [(skills, skillKey), (plugins, pluginKey)], skills + plugins, max,
                 other ? null : () => x.Browse(skills >= plugins ? "Skill" : "Plugin", null, $"author:\"{name}\""), $"{name}\nSkills: {skills}\nPlugins: {plugins}"));
         }
 

@@ -118,7 +118,7 @@ internal partial class LogsView(Ctx x)
         };
         if (def != null)
         {
-            head.Children.Add(Txt("Looks in: " + string.Join("  ·  ", def.Logs.Where(l => PathUtil.OsMatches(l.Os)).Select(l => l.Path)) + "  ·  watching for changes · F5 reads again", TextSize.Caption, false, Muted));
+            head.Children.Add(Txt("Looks in: " + string.Join("  ·  ", def.Logs.Where(l => PathUtil.OsMatches(l.Os)).Select(l => l.Path)) + "  ·  watching for changes · F5 reads again", TextSize.Description, false, Muted));
         }
 
         var right = new StackPanel

@@ -33,7 +33,7 @@ internal partial class ReadableLog
         Control? above = null;
         if (_lines && i > 0 && !string.Equals(Steps[i - 1].Source, e.Source, StringComparison.OrdinalIgnoreCase))
         {
-            above = Txt($"{FileName(Steps[i - 1].Source)} ends · {FileName(e.Source)} starts", TextSize.Caption, false, Muted).With(t =>
+            above = Txt($"{FileName(Steps[i - 1].Source)} ends · {FileName(e.Source)} starts", TextSize.Description, false, Muted).With(t =>
             {
                 t.HorizontalAlignment = HorizontalAlignment.Center;
                 t.Margin = new Thickness(0, Space.M);

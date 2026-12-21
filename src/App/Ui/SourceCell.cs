@@ -19,7 +19,7 @@ internal static class SourceCell
             return path;
         }
 
-        var link = Txt("from plugin " + plugin.Split('@')[0], TextSize.Small, true, Accent);
+        var link = Txt("from plugin " + plugin.Split('@')[0], TextSize.Badge, true, Accent);
         if (x.S.Items.FirstOrDefault(i => i.Kind == "Plugin" && i.Name == plugin && i.App == app) is { } item)
         {
             link.Cursor = Hand;

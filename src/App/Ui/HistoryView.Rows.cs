@@ -92,9 +92,9 @@ internal partial class HistoryView
         Control[] cells =
         [
             Txt(c.When.ToString("t", CultureInfo.CurrentCulture), TextSize.Body),
-            Row(Icon(icon, IconSize.S).Themed(TextElement.ForegroundProperty, Muted), Txt(label, TextSize.Small)),
+            Row(Icon(icon, IconSize.S).Themed(TextElement.ForegroundProperty, Muted), Txt(label, TextSize.Description)),
             Txt(c.Apps, TextSize.Body, true),
-            new StackPanel { Children = { Txt(c.Item, TextSize.Body, true), Txt(c.What, TextSize.Small, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap) } },
+            new StackPanel { Children = { Txt(c.Item, TextSize.Body, true), Txt(c.What, TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap) } },
             NowCell(r.Why ?? "Unchanged since", warn),
             Actions(r)
         ];
@@ -114,7 +114,7 @@ internal partial class HistoryView
             cell.Children.Add(icon);
         }
 
-        cell.Children.Add(Txt(text, TextSize.Small, false, warn ? WarningKey : Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
+        cell.Children.Add(Txt(text, TextSize.Description, false, warn ? WarningKey : Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
         return cell;
     }
 
@@ -143,12 +143,12 @@ internal partial class HistoryView
         var rows = older.Select(o => (Func<TableRow>)(() => new TableRow(
         [
             Txt(o.When.ToString("d MMM yyyy", CultureInfo.CurrentCulture), TextSize.Body),
-            Txt(Kind(o.Kind).Label, TextSize.Small, false, Muted),
+            Txt(Kind(o.Kind).Label, TextSize.TableCell, false, Muted),
             Txt(o.Name, TextSize.Body, true).With(t => t.TextTrimming = TextTrimming.CharacterEllipsis),
             Btn("Open folder", () => PathUtil.OpenFolder(o.Folder), false, "folder_open").With(b => b.HorizontalAlignment = HorizontalAlignment.Right)
         ], () => PathUtil.OpenFolder(o.Folder)))).ToList();
         var note = Txt("Kept before this list existed: where each came from was not recorded, so they cannot be put back from here. Open the folder to copy one back yourself.",
-            TextSize.Small, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
+            TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
         return Section("archive", $"Older backups · {older.Count:N0}", new StackPanel { Spacing = Space.M, Children = { note, Table.Virtual(cols, rows) } });
     }
 }

@@ -26,7 +26,7 @@ internal partial class LogViewer
     }
 
     /// <summary>The results header: how many, then "3 of 120" once Enter or a click has gone to one.</summary>
-    private TextBlock Count(string total) => _count = Txt(total, TextSize.Caption, true).With(t => t.Tag = total);
+    private TextBlock Count(string total) => _count = Txt(total, TextSize.Badge, true).With(t => t.Tag = total);
 
     private const int RowsAtOnce = 100;   // result rows built at a time: a long list builds the rest when asked
     private readonly List<Func<Control>> _unbuilt = [];   // result rows not built yet, in order
@@ -102,13 +102,13 @@ internal partial class LogViewer
             Background = Avalonia.Media.Brushes.Transparent,
             Child = new StackPanel
             {
-                Children = { Txt(where, TextSize.Caption, false, Accent).With(t =>
+                Children = { Txt(where, TextSize.Description, false, Accent).With(t =>
                 {
                     t.FontFamily = Theme.Mono;
                     t.FontSize = Theme.MonoSize;
                     t.LineHeight = double.NaN;   // log text keeps the font's own spacing
                 }),
-                Table.Marked(Txt(text, TextSize.Caption), text, q.Spans(text)).With(t =>
+                Table.Marked(Txt(text, TextSize.Description), text, q.Spans(text)).With(t =>
                 {
                     t.FontFamily = Theme.Mono;
                     t.FontSize = Theme.MonoSize;

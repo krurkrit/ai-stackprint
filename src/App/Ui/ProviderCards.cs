@@ -31,15 +31,15 @@ internal static class ProviderCards
     {
         var cost = g.Id == Providers.Local ? "free" : g.Cost is { } c ? UsageCard.Money(c) : g.Tokens > 0 ? "no price" : "no logs read";
         var apps = Table.Build([new Col("App", "2*", Min: 110), new Col("How it signs in", "3*"), new Col("Route", "3*")],
-            [.. g.Apps.Select(a => new TableRow([Txt(a.AppName, TextSize.Small, true), Txt(a.Hows.Count > 0 ? string.Join(", ", a.Hows) : "—", TextSize.Small),
+            [.. g.Apps.Select(a => new TableRow([Txt(a.AppName, TextSize.Body, true), Txt(a.Hows.Count > 0 ? string.Join(", ", a.Hows) : "—", TextSize.TableCell),
                 Route(a.Route)]))], "");
         var max = Math.Max(1, g.Models.Max(m => m.Tokens));
         var color = Color(g.Id);
         var models = Table.Build([new Col("Model", "3*", Min: 140), new Col("Where seen", "4*"), new Col($"Tokens, {Days} days", "2*"), new Col("", "*", true)],
-            [.. g.Models.Select(m => new TableRow([Mono(m.Name), Txt(string.Join(", ", m.Where), TextSize.Small, false, Muted), Meter(m.Tokens, max, color),
-                Txt(m.Tokens > 0 ? UsageCard.Fmt(m.Tokens) : "—", TextSize.Small).With(t => t.HorizontalAlignment = HorizontalAlignment.Right)]))], "");
+            [.. g.Models.Select(m => new TableRow([Mono(m.Name), Txt(string.Join(", ", m.Where), TextSize.TableCell, false, Muted), Meter(m.Tokens, max, color),
+                Txt(m.Tokens > 0 ? UsageCard.Fmt(m.Tokens) : "—", TextSize.TableCell).With(t => t.HorizontalAlignment = HorizontalAlignment.Right)]))], "");
         return Section("cloud", g.Name, new StackPanel { Spacing = Space.L, Children = { apps, models } },
-            Row(Dot(color), Txt($"{Days} days · {cost}", TextSize.Small, false, Muted)));
+            Row(Dot(color), Txt($"{Days} days · {cost}", TextSize.Description, false, Muted)));
     }
 
     public static Border NotMatched(IReadOnlyList<ProviderModel> models) =>
@@ -48,16 +48,16 @@ internal static class ProviderCards
             Spacing = Space.L,
             Children =
             {
-                Txt("No provider in the model data for these names. Add one on Catalog to give it a provider and a price.", TextSize.Small, false, Muted),
+                Txt("No provider in the model data for these names. Add one on Catalog to give it a provider and a price.", TextSize.Description, false, Muted),
                 Table.Build([new Col("Model", "3*", Min: 140), new Col("Where seen", "5*")],
-                    [.. models.Select(m => new TableRow([Mono(m.Name), Txt(string.Join(", ", m.Where), TextSize.Small, false, Muted)]))], "")
+                    [.. models.Select(m => new TableRow([Mono(m.Name), Txt(string.Join(", ", m.Where), TextSize.TableCell, false, Muted)]))], "")
             }
         });
 
     /// <summary>"direct" muted, a route as an outlined label, an unknown route as —.</summary>
     public static Control Route(string? route) =>
-        route == null ? Txt("—", TextSize.Small, false, Muted).With(t => ToolTip.SetTip(t, "Where this app sends requests is not known to AI Stackprint."))
-        : route == RouteScan.Direct ? Txt(route, TextSize.Small, false, Muted)
+        route == null ? Txt("—", TextSize.Description, false, Muted).With(t => ToolTip.SetTip(t, "Where this app sends requests is not known to AI Stackprint."))
+        : route == RouteScan.Direct ? Txt(route, TextSize.Description, false, Muted)
         : TagUi.Labels([route])!;
 
     private static Control Meter(long n, long max, string color)

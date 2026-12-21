@@ -23,7 +23,7 @@ internal partial class ModelsView
             Spacing = Space.L,
             Children =
             {
-                Txt("Which apps use which provider, from the model names in config files and logs and each app's settings. Nothing is sent.", TextSize.Small, false, Muted),
+                Txt("Which apps use which provider, from the model names in config files and logs and each app's settings. Nothing is sent.", TextSize.Description, false, Muted),
                 host
             }
         };

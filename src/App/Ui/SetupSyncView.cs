@@ -107,7 +107,7 @@ internal sealed partial class SetupSyncView(Ctx x)
                 Avalonia.Threading.Dispatcher.UIThread.Post(Recompare);   // posted: not while the drop-down closes
             }
         };
-        return Row(Txt("Compare with", TextSize.Small, true), combo);
+        return Row(Txt("Compare with", TextSize.Badge, true), combo);
     }
 
     private FilterMenu AppFilter() => new("Apps", () => [.. AppIds().Select(id => (x.AppName(id), id, _grid!.Rows.Count(r => r.Cells.TryGetValue(id, out var c) && c.State is SyncCell.Same or SyncCell.Differs)))], _off, Redraw);
@@ -140,7 +140,7 @@ internal sealed partial class SetupSyncView(Ctx x)
 
                 Redraw();
             });
-        _chips.Content = Row(Txt("Show", TextSize.Small, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), chips);
+        _chips.Content = Row(Txt("Show", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), chips);
         _reset?.IsEnabled = !AtStart;
 
         var any = false;
@@ -155,7 +155,7 @@ internal sealed partial class SetupSyncView(Ctx x)
             }
         }
 
-        stack.Children.Add(any ? Legend() : Txt(grid.Rows.Count == 0 ? "Nothing to compare here: no app has an instruction file, skills or servers." : "No row to show. Turn on more of the filters above or clear the search.", TextSize.Small, false, Muted));
+        stack.Children.Add(any ? Legend() : Txt(grid.Rows.Count == 0 ? "Nothing to compare here: no app has an instruction file, skills or servers." : "No row to show. Turn on more of the filters above or clear the search.", TextSize.Description, false, Muted));
         return stack;
     }
 }

@@ -20,7 +20,7 @@ internal static partial class Dialogs
         var list = new StackPanel { Spacing = Space.S };
         foreach (var g in notes.Groups)
         {
-            list.Children.Add(Row(Txt(g.Title, TextSize.Body, true), Txt(g.Items.Count.ToString(), TextSize.Small, false, Muted)).With(r => r.Margin = new Thickness(0, Space.M, 0, 0)));
+            list.Children.Add(Row(Txt(g.Title, TextSize.Body, true), Txt(g.Items.Count.ToString(), TextSize.Description, false, Muted)).With(r => r.Margin = new Thickness(0, Space.M, 0, 0)));
             foreach (var item in g.Items)
             {
                 list.Children.Add(Txt("• " + item, TextSize.Body).With(t => t.TextWrapping = TextWrapping.Wrap));

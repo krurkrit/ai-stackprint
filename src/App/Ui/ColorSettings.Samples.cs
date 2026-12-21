@@ -33,7 +33,7 @@ internal static partial class ColorSettings
         }
     });
 
-    private static Control Mono(string text, string? fill, string? ring = null) => Frame(Txt(text, TextSize.Small).With(t => t.FontFamily = Theme.Mono), fill, ring);
+    private static Control Mono(string text, string? fill, string? ring = null) => Frame(Txt(text, TextSize.Description).With(t => t.FontFamily = Theme.Mono), fill, ring);
 
     private static Control Mark(string text, string textKey, string markKey) => Row(Dot(markKey), Txt(text, TextSize.Body, false, textKey));
 

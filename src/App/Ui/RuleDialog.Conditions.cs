@@ -45,7 +45,7 @@ internal sealed partial class RuleDialog
         {
             var item = g.Items[i];
             Control joiner = i == 0
-                ? Txt("When", TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center)
+                ? Txt("When", TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center)
                 : AlertHoursPick.Pick(_joiners, g.All != null ? 0 : 1, k => Join(g, k == 0));
             var body = item.IsGroup ? GroupBox(item, g, depth + 1) : Line(item, g, depth);
             lines.Children.Add(Joined(joiner, body));
@@ -70,7 +70,7 @@ internal sealed partial class RuleDialog
         var tail = Row(Mark(g), IconBtn("dismiss", "Remove the group", () => Change(() => parent.Items.Remove(g)), ErrorKey, danger: true));
         DockPanel.SetDock(tail, Dock.Right);
         head.Children.Add(tail);
-        head.Children.Add(Txt(g.All != null ? "Group · all of these" : "Group · any of these", TextSize.Caption, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
+        head.Children.Add(Txt(g.All != null ? "Group · all of these" : "Group · any of these", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
         return new Border
         {
             CornerRadius = new CornerRadius(Radius.M),
@@ -99,7 +99,7 @@ internal sealed partial class RuleDialog
         {
             var mins = new TextBox { Text = n.For is > 0 ? n.For.Value.ToString(CultureInfo.InvariantCulture) : "", PlaceholderText = "0", Width = Widths.ColLevel };
             mins.TextChanged += (_, _) => Value(() => n.For = int.TryParse(mins.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var f) && f != 0 ? f : null);
-            fields.Children.Add(Row(Txt("for", TextSize.Small, false, Muted), mins, Txt("min", TextSize.Small, false, Muted)));
+            fields.Children.Add(Row(Txt("for", TextSize.Description, false, Muted), mins, Txt("min", TextSize.Description, false, Muted)));
         }
 
         var tail = Row(Mark(n), Options(n, g, depth), IconBtn("dismiss", "Remove the condition", () => Change(() => g.Items.Remove(n)), ErrorKey, danger: true));
@@ -122,7 +122,7 @@ internal sealed partial class RuleDialog
         };
         if (choices == null)
         {
-            return Txt((m?.Unit(n) ?? "").Trim(), TextSize.Small, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+            return Txt((m?.Unit(n) ?? "").Trim(), TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
         }
 
         var current = n.Measure == "overPace" ? (n.Unit == "%" ? 1 : 0) : (n.Unit == "h" ? 1 : 0);

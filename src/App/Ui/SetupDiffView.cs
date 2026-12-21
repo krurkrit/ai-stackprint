@@ -80,7 +80,7 @@ internal sealed partial class SetupDiffView(Ctx x)
                 return Replaced();
             }
 
-            return Txt(_row == null ? "This item is not found any more. Go back and look again." : "Every app that has it holds the same copy.", TextSize.Small, false, Muted);
+            return Txt(_row == null ? "This item is not found any more. Go back and look again." : "Every app that has it holds the same copy.", TextSize.Description, false, Muted);
         }
 
         if (_left == int.MinValue)
@@ -95,7 +95,7 @@ internal sealed partial class SetupDiffView(Ctx x)
         _right = Math.Clamp(_right, -1, row.Versions.Count - 1);
         var stack = new StackPanel { Spacing = Space.XL };
         var who = _app != null ? x.AppName(_app) + " against " + (row.Reference != null ? x.AppName(row.Reference) + " (the reference)" : "the most common copy") : "";
-        stack.Children.Add(Txt($"{row.Kind} · {row.Versions.Sum(v => v.Apps.Count)} apps have it, in {row.Versions.Count} version{(row.Versions.Count == 1 ? "" : "s")}{(who.Length > 0 ? " · " + who : "")}", TextSize.Small, false, Muted));
+        stack.Children.Add(Txt($"{row.Kind} · {row.Versions.Sum(v => v.Apps.Count)} apps have it, in {row.Versions.Count} version{(row.Versions.Count == 1 ? "" : "s")}{(who.Length > 0 ? " · " + who : "")}", TextSize.Description, false, Muted));
         if (_copied != null)
         {
             stack.Children.Add(Copied());
@@ -117,7 +117,7 @@ internal sealed partial class SetupDiffView(Ctx x)
         var diff = Editors(row);   // built first: the tool bar depends on which view it is
         stack.Children.Add(Toolbar());
         stack.Children.Add(diff);
-        stack.Children.Add(Txt("Edit turns a side into a text editor; Done lines the rows up again. An arrow copies a change to the other side's text. Nothing is written until you press Save changes (or Save) and confirm: the old files are then copied to the backups folder.", TextSize.Caption, false, Muted)
+        stack.Children.Add(Txt("Edit turns a side into a text editor; Done lines the rows up again. An arrow copies a change to the other side's text. Nothing is written until you press Save changes (or Save) and confirm: the old files are then copied to the backups folder.", TextSize.Description, false, Muted)
             .With(t => t.TextWrapping = TextWrapping.Wrap));
         return stack;
     }
@@ -151,7 +151,7 @@ internal sealed partial class SetupDiffView(Ctx x)
     }
 
     private static Control Key(string brush, string text) => Row(new Border { Width = Sizes.Dot * 1.5, Height = Sizes.Dot * 1.5, CornerRadius = new CornerRadius(Radius.S) }.Themed(Border.BackgroundProperty, brush),
-        Txt(text, TextSize.Small, false, Muted));
+        Txt(text, TextSize.Description, false, Muted));
 
     private static WrapPanel Wrap(params Control[] c)
     {

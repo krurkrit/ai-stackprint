@@ -62,7 +62,7 @@ internal sealed partial class SetupDiffView
     private static Control Offer(string title, string text, params Control[] buttons) => Card(new StackPanel
     {
         Spacing = Space.M,
-        Children = { Txt(title, TextSize.Small, true), Txt(text, TextSize.Small, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap), Row(buttons) }
+        Children = { Txt(title, TextSize.Badge, true), Txt(text, TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap), Row(buttons) }
     });
 
     /// <summary>The other installed apps that read the same instruction file: they get the new one too.</summary>

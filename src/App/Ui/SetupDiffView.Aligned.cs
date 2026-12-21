@@ -100,14 +100,14 @@ internal sealed partial class SetupDiffView
             }
         }
 
-        bar.Children.Add(Row(Title(p), Edited(p) ? Txt("edited", TextSize.Caption, false, WarningKey) : (Control)new Border()).With(r => r.VerticalAlignment = VerticalAlignment.Center));
+        bar.Children.Add(Row(Title(p), Edited(p) ? Txt("edited", TextSize.Description, false, WarningKey) : (Control)new Border()).With(r => r.VerticalAlignment = VerticalAlignment.Center));
         return bar;
     }
 
     private Control SaveBar()
     {
         var sides = string.Join(" and ", _panes.Where(p => p != null && Edited(p)).Select(p => p!.Side == 0 ? "left" : "right"));
-        return Card(Row(Txt($"Changed, not saved yet: the {sides} copy.", TextSize.Small, true), Btn("Save changes", () => Fire.Forget(SaveAsync([.. _panes.Where(p => p != null && Edited(p))!])), true),
+        return Card(Row(Txt($"Changed, not saved yet: the {sides} copy.", TextSize.Badge, true), Btn("Save changes", () => Fire.Forget(SaveAsync([.. _panes.Where(p => p != null && Edited(p))!])), true),
             Btn("Discard", () =>
             {
                 _edits.Clear();
@@ -133,7 +133,7 @@ internal sealed partial class SetupDiffView
     private static void Gap(Grid grid, int row, int count)
     {
         grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-        var note = Txt($"{count:N0} unchanged line{(count == 1 ? "" : "s")}", TextSize.Caption, false, Muted).With(t => t.HorizontalAlignment = HorizontalAlignment.Center);
+        var note = Txt($"{count:N0} unchanged line{(count == 1 ? "" : "s")}", TextSize.Description, false, Muted).With(t => t.HorizontalAlignment = HorizontalAlignment.Center);
         var cell = new Border { Padding = new Thickness(0, Space.XS), Child = note }.Themed(Border.BackgroundProperty, Subtle);
         Grid.SetRow(cell, row);
         Grid.SetColumnSpan(cell, 5);
@@ -155,7 +155,7 @@ internal sealed partial class SetupDiffView
 
     private static Control Line(string text) => Mono(text.Length == 0 ? " " : text).With(t => t.TextWrapping = TextWrapping.NoWrap);
 
-    private static Control Num(int? n) => Txt(n?.ToString() ?? "", TextSize.Caption, false, Muted).With(t => t.HorizontalAlignment = HorizontalAlignment.Right);
+    private static Control Num(int? n) => Txt(n?.ToString() ?? "", TextSize.Description, false, Muted).With(t => t.HorizontalAlignment = HorizontalAlignment.Right);
 
     private static Border Cell(Control? child, string? brush = null)
     {

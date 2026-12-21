@@ -54,11 +54,11 @@ internal partial class LogViewer
         var errors = _readable?.Steps.Where(e => e.IsError).ToList() ?? [];
         if (errors.Count > 0)
         {
-            list.Children.Add(Txt($"Errors ({errors.Count:N0})", TextSize.Small, true, Muted));
+            list.Children.Add(Txt($"Errors ({errors.Count:N0})", TextSize.Badge, true, Muted));
             foreach (var e in errors)
             {
                 var step = e;
-                list.Children.Add(MarkRow("warning", Txt(Preview(e), TextSize.Small).With(t => t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis), () => RevealStep(step, smooth: true), close));
+                list.Children.Add(MarkRow("warning", Txt(Preview(e), TextSize.Description).With(t => t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis), () => RevealStep(step, smooth: true), close));
             }
         }
 
@@ -66,32 +66,32 @@ internal partial class LogViewer
         {
             if (errors.Count == 0)
             {
-                list.Children.Add(Txt("No errors in this file.", TextSize.Small, false, Muted));
+                list.Children.Add(Txt("No errors in this file.", TextSize.Description, false, Muted));
             }
 
             return list;
         }
 
         var marks = _marks?.All() ?? [];
-        list.Children.Add(Txt("Bookmarks and notes", TextSize.Small, true, Muted).With(t => t.Margin = new Thickness(0, errors.Count > 0 ? Space.S : 0, 0, 0)));
+        list.Children.Add(Txt("Bookmarks and notes", TextSize.Badge, true, Muted).With(t => t.Margin = new Thickness(0, errors.Count > 0 ? Space.S : 0, 0, 0)));
         if (_marks is not { CanMark: true })
         {
-            list.Children.Add(Txt("File too long to bookmark.", TextSize.Small, false, Muted));
+            list.Children.Add(Txt("File too long to bookmark.", TextSize.Description, false, Muted));
         }
         else if (marks.Count == 0)
         {
-            list.Children.Add(Txt("No bookmarks. Click a line, then Bookmark.", TextSize.Small, false, Muted));
+            list.Children.Add(Txt("No bookmarks. Click a line, then Bookmark.", TextSize.Description, false, Muted));
         }
 
         foreach (var b in marks)
         {
             var row = new StackPanel
             {
-                Children = { Txt($"{(IsSession(b.File) ? "" : "Sub-agent · ")}Line {b.Line:N0} · {b.Preview}", TextSize.Small).With(t => t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis) }
+                Children = { Txt($"{(IsSession(b.File) ? "" : "Sub-agent · ")}Line {b.Line:N0} · {b.Preview}", TextSize.Description).With(t => t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis) }
             };
             if (b.Note != null)
             {
-                row.Children.Add(Txt(b.Note, TextSize.Caption, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
+                row.Children.Add(Txt(b.Note, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
             }
 
             var (source, line) = (IsSession(b.File) ? null : b.File, b.Line);

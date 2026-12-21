@@ -64,7 +64,7 @@ internal partial class AppDetailView(Ctx x)
             return level;
         }
 
-        var project = Txt(Ctx.ProjectName(i.Project!), TextSize.Caption, false, Muted).With(t =>
+        var project = Txt(Ctx.ProjectName(i.Project!), TextSize.Description, false, Muted).With(t =>
         {
             t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
             t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
@@ -86,7 +86,7 @@ internal partial class AppDetailView(Ctx x)
             "Agent only" => "user-invocable: false — the agent loads it when relevant; hidden from your command list",
             _ => "The agent loads it when relevant, and you can invoke it yourself"
         };
-        return Txt(label, TextSize.Small).With(t => ToolTip.SetTip(t, tip));
+        return Txt(label, TextSize.Description).With(t => ToolTip.SetTip(t, tip));
     }
 
     private StackPanel Header(AppDefinition d, AppInfo? info, string parent)
@@ -140,13 +140,13 @@ internal partial class AppDetailView(Ctx x)
         };
         if (info?.Folder is { } f)
         {
-            sp.Children.Add(Row(Txt("Config folder", TextSize.Small, false, Muted), Mono(f)));
+            sp.Children.Add(Row(Txt("Config folder", TextSize.Description, false, Muted), Mono(f)));
         }
 
         if (d.Notes != null)
         {
             sp.Children.Add(Beside(Icon("info", IconSize.S).Themed(TextElement.ForegroundProperty, Muted),
-                Txt(d.Notes, TextSize.Small, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap)));
+                Txt(d.Notes, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap)));
         }
 
         return sp;
@@ -163,7 +163,7 @@ internal partial class AppDetailView(Ctx x)
         var manage = d.PluginCommands != null;
         var rows = plugins.Select(p => new TableRow(
         [
-            Table.NameDesc(p.Name, p.Description == "" ? p.Path : p.Description, true), LevelCell(p), p.Version is { Length: > 0 } v ? Txt(v, TextSize.Small) : Txt("–", TextSize.Small, false, Muted),
+            Table.NameDesc(p.Name, p.Description == "" ? p.Path : p.Description, true), LevelCell(p), p.Version is { Length: > 0 } v ? Txt(v, TextSize.TableCell) : Txt("–", TextSize.TableCell, false, Muted),
             Txt(items.Count(i => i.Plugin == p.Name && i.Kind == "Skill").ToString()),
             Row(IconBtn("copy", "Copy path", () => Toast.Copy(x.Owner, p.Path)), manage ? IconBtn("delete", "Remove plugin", () => AppActions.RemovePlugin(x, d, p)) : new Panel())
         ], () => x.Open(p)));
@@ -200,7 +200,7 @@ internal partial class AppDetailView(Ctx x)
         var query = SearchQuery.Empty;
         TableRow Row(Item s) => new(
         [
-            Table.NameDesc(s.Name, s.Description, marks: query), LevelCell(s), InvokeCell(s), Txt(From(s), TextSize.Small, false, Muted),
+            Table.NameDesc(s.Name, s.Description, marks: query), LevelCell(s), InvokeCell(s), Txt(From(s), TextSize.Description, false, Muted),
             W.Row(IconBtn("folder_open", "Open folder", () => PathUtil.OpenFolder(s.Path)), IconBtn("copy", "Copy path", () => Toast.Copy(x.Owner, s.Path)),
                 SkillManager.CannotRemove(s) == null ? IconBtn("delete", "Remove skill", () => AppActions.RemoveSkill(x, s)) : new Panel())
         ], () => x.Open(s));

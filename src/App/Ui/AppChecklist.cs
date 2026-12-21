@@ -20,7 +20,7 @@ internal static class AppChecklist
     {
         if (offered.Count == 0)
         {
-            return Txt("No AI app is installed. Install one, then rescan.", TextSize.Small, false, Muted);
+            return Txt("No AI app is installed. Install one, then rescan.", TextSize.Description, false, Muted);
         }
 
         var grid = new UniformGrid { Columns = 2 };

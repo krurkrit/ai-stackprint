@@ -59,7 +59,7 @@ internal partial class ContextSection
         var track = new Border { CornerRadius = new CornerRadius(Radius.S), ClipToBounds = true, Child = bar };
         var pct = limit == 0 ? 0 : 100.0 * used / limit;
         var caption = Txt((level == ContextLevel.Over ? $"{used:N0} of {limit:N0} {r.Unit} ({pct:0}%): over the limit. " : $"{used:N0} of {limit:N0} {r.Unit} ({pct:0}%). ") + r.LimitNote,
-            TextSize.Caption, false, LevelText(level)).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
+            TextSize.Description, false, LevelText(level)).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
         Control shown = track;
         if (used > limit)
         {
@@ -85,10 +85,10 @@ internal partial class ContextSection
         var n = Counted(r).IndexOf(f) + 1;
         if (n == 0)
         {
-            return Txt("–", TextSize.Small, false, Muted).With(t => ToolTip.SetTip(t, f.Load is LoadWhen.Always or LoadWhen.Imported ? "Loads, but not counted toward the limit" : "Not at launch"));
+            return Txt("–", TextSize.Description, false, Muted).With(t => ToolTip.SetTip(t, f.Load is LoadWhen.Always or LoadWhen.Imported ? "Loads, but not counted toward the limit" : "Not at launch"));
         }
 
         return Row(new Border { Width = Sizes.Dot, Height = Sizes.Dot, CornerRadius = new CornerRadius(Radius.XS), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }
-            .Themed(Border.BackgroundProperty, r.Limit == null ? Muted : SizeKeys(r)[n - 1]), Txt($"{n}", TextSize.Small));
+            .Themed(Border.BackgroundProperty, r.Limit == null ? Muted : SizeKeys(r)[n - 1]), Txt($"{n}", TextSize.Description));
     }
 }

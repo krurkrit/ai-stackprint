@@ -152,7 +152,7 @@ internal static partial class ColorSettings
         };
         if ((which < Status || value != null) && Note(current, dark, which) is { } note)   // a status or highlight color is warned about only once it is set: the app's own are not the user's to fix
         {
-            sp.Children.Add(Txt(note, TextSize.Tiny, false, Muted));
+            sp.Children.Add(Txt(note, TextSize.Description, false, Muted));
         }
 
         return sp;

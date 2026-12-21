@@ -27,7 +27,7 @@ internal partial class UsageView
         var first = today.AddDays(1 - _days);
         var map = UsageMap.Build(apps.SelectMany(a => a.Result.Buckets), first, today, HeatRows);
         Control body = map.Rows.Count == 0
-            ? Txt("No cost in this period.", TextSize.Small, false, Muted)
+            ? Txt("No cost in this period.", TextSize.Description, false, Muted)
             : new StackPanel { Spacing = Space.L, Children = { HeatGrid(map, first), HeatLegend(map), Sessions(apps, map) } };
         return Section("data_pie", "Where it went", body);
     }
@@ -49,7 +49,7 @@ internal partial class UsageView
         {
             var row = map.Rows[r];
             grid.RowDefinitions.Add(new RowDefinition(CellHeight, GridUnitType.Pixel));
-            var name = Txt(row.Name, TextSize.Small, false, Muted).With(t =>
+            var name = Txt(row.Name, TextSize.Description, false, Muted).With(t =>
             {
                 t.MaxWidth = LabelMax;
                 t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
@@ -77,7 +77,7 @@ internal partial class UsageView
         for (var d = 0; d < days; d += step)
         {
             var day = first.AddDays(d);
-            var label = Txt(day.Day == 1 ? day.ToString("MMM", CultureInfo.CurrentCulture) : day.Day.ToString(CultureInfo.CurrentCulture), TextSize.Tiny, false, Muted).With(t =>
+            var label = Txt(day.Day == 1 ? day.ToString("MMM", CultureInfo.CurrentCulture) : day.Day.ToString(CultureInfo.CurrentCulture), TextSize.ChartLabel, false, Muted).With(t =>
             {
                 t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
                 t.HorizontalAlignment = HorizontalAlignment.Left;
@@ -153,7 +153,7 @@ internal partial class UsageView
 
         var max = map.Money ? UsageCard.Money((decimal)map.Max) : UsageCard.Fmt((long)map.Max) + " tokens";
         var what = map.Money ? "Cost per project per day." : "Tokens per project per day (no model here has a price).";
-        return Row(Txt("Less", TextSize.Caption, false, Muted), sw, Txt($"More (up to {max} a day)", TextSize.Caption, false, Muted), Txt(what + " Click a day for its sessions.", TextSize.Caption, false, Muted));
+        return Row(Txt("Less", TextSize.Description, false, Muted), sw, Txt($"More (up to {max} a day)", TextSize.Description, false, Muted), Txt(what + " Click a day for its sessions.", TextSize.Description, false, Muted));
     }
 
     /// <summary>The sessions of the clicked cell: when, which app, how long, tokens; a row opens the session in the log viewer.</summary>
@@ -169,13 +169,13 @@ internal partial class UsageView
         var title = Txt($"{row.Name} · {c.Day.ToString("dddd d MMMM", CultureInfo.CurrentCulture)}", TextSize.Body, true);
         if (list.Count == 0)
         {
-            return new StackPanel { Spacing = Space.M, Children = { title, Txt("No session file of an app with readable logs covers this day (a database such as OpenCode's keeps many sessions in one file).", TextSize.Small, false, Muted) } };
+            return new StackPanel { Spacing = Space.M, Children = { title, Txt("No session file of an app with readable logs covers this day (a database such as OpenCode's keeps many sessions in one file).", TextSize.Description, false, Muted) } };
         }
 
         var rows = list.Select(p => new TableRow(
         [
-            Txt(p.Session.Start.ToString("t", CultureInfo.CurrentCulture), TextSize.Small), AppName(p.App.Logo, p.App.Category, p.App.Name, Sizes.LogoS),
-            Txt(Minutes(p.Session.Minutes), TextSize.Small), Txt(UsageCard.Fmt(p.Session.Tokens), TextSize.Small)
+            Txt(p.Session.Start.ToString("t", CultureInfo.CurrentCulture), TextSize.TableCell), AppName(p.App.Logo, p.App.Category, p.App.Name, Sizes.LogoS),
+            Txt(Minutes(p.Session.Minutes), TextSize.TableCell), Txt(UsageCard.Fmt(p.Session.Tokens), TextSize.TableCell)
         ], p.Session.Path == "" ? null : () => x.OpenSession(p.App.Id, p.Session.Path)));   // a day kept by the archive has no file to open
         return new StackPanel
         {

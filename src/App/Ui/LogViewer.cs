@@ -34,8 +34,8 @@ internal partial class LogViewer
         Padding = new Thickness(Space.M, Space.XS)
     };
     private readonly ContentControl _view = new(), _results = new();
-    private readonly TextBlock _status = Txt("", TextSize.Caption, false, Muted);
-    private readonly TextBlock _changed = Txt("", TextSize.Small, false, Muted);   // Lines changed: the session's added and removed lines
+    private readonly TextBlock _status = Txt("", TextSize.Description, false, Muted);
+    private readonly TextBlock _changed = Txt("", TextSize.Description, false, Muted);   // Lines changed: the session's added and removed lines
     private readonly Button _newer;        // "New lines": the file grew while Follow is off
     private readonly Border _jumping = new Border   // over the log while a search result is being shown: the loading icon, at once
     {

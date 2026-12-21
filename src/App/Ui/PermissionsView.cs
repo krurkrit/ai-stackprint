@@ -149,7 +149,7 @@ internal partial class PermissionsView(Ctx x)
     /// <summary>The kind, and after it the mark of a risky rule: a column of its own left a blank strip in front of every other row.</summary>
     private static Control KindCell(Permission p)
     {
-        var kind = Txt(p.Kind, TextSize.Small, true, p.Kind switch
+        var kind = Txt(p.Kind, TextSize.Badge, true, p.Kind switch
         {
             "Allow" when p.Risk == Permissions.Warning => WarningKey,   // a risky allow is not good news: green next to the warning mark read as "fine"
             "Allow" => SuccessKey,
@@ -168,7 +168,7 @@ internal partial class PermissionsView(Ctx x)
 
     private static Control RuleCell(Permission p)
     {
-        var rule = Mono(p.Rule, TextSize.Caption).With(t =>
+        var rule = Mono(p.Rule).With(t =>
         {
             t.TextWrapping = Avalonia.Media.TextWrapping.Wrap;
             ToolTip.SetTip(t, p.Rule);
@@ -176,7 +176,7 @@ internal partial class PermissionsView(Ctx x)
         return p.Note == null ? rule : new StackPanel
         {
             Spacing = Space.XXS,
-            Children = { rule, Txt(p.Note, TextSize.Caption, false, p.Risk == Permissions.Warning ? WarningKey : Muted) }
+            Children = { rule, Txt(p.Note, TextSize.Description, false, p.Risk == Permissions.Warning ? WarningKey : Muted) }
         };
     }
 

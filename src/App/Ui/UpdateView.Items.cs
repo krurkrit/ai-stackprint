@@ -89,7 +89,7 @@ internal static partial class UpdateView
         var lines = new StackPanel { Spacing = Space.XS };
         foreach (var (id, r) in report.Sources.Where(s => !s.Value.Ok))
         {
-            lines.Children.Add(Txt($"{id}: {r.Message}", TextSize.Caption, false, WarningKey));
+            lines.Children.Add(Txt($"{id}: {r.Message}", TextSize.Description, false, WarningKey));
         }
 
         return new StackPanel
@@ -101,10 +101,10 @@ internal static partial class UpdateView
                 Txt("AI Stackprint asks each source below, once a day, for the latest version of the apps it finds here. Claude Code plugins are checked against the marketplace copy on this computer: no network, and only as new as Claude Code's last marketplace refresh. " +
                     "A skill from a plugin follows its plugin; a skill cloned from GitHub is compared with its branch on GitHub. " +
                     "It reads installed versions from files and never runs an app to ask. " +
-                    "Apps, plugins and skills are never updated by themselves: Update asks first and shows the command.", TextSize.Small, false, Muted),
+                    "Apps, plugins and skills are never updated by themselves: Update asks first and shows the command.", TextSize.Description, false, Muted),
                 TraySettings.Labeled(daily, "Check apps, plugins and skills for newer versions once a day"),
                 hosts,
-                Row(Btn("Check now", () => CheckNow(x), false, "arrow_sync").With(b => b.IsEnabled = st.CheckItemUpdates && !x.S.CheckingUpdates), Txt(last, TextSize.Small, false, Muted)),
+                Row(Btn("Check now", () => CheckNow(x), false, "arrow_sync").With(b => b.IsEnabled = st.CheckItemUpdates && !x.S.CheckingUpdates), Txt(last, TextSize.Description, false, Muted)),
                 lines
             }
         };
@@ -116,7 +116,7 @@ internal static partial class UpdateView
         var on = new ToggleSwitch { IsChecked = st.UpdateHosts.Contains(host, StringComparer.OrdinalIgnoreCase), OnContent = "", OffContent = "" };
         on.IsCheckedChanged += (_, _) => Fire.Forget(AllowHost(x, host, on));
         var used = string.Join(", ", UpdateSources.All.Where(s => s.Host == host).Select(s => s.UsedFor));
-        return Row(on, Mono(host, TextSize.Small), Txt(used, TextSize.Small, false, Muted));
+        return Row(on, Mono(host), Txt(used, TextSize.Description, false, Muted));
     }
 
     /// <summary>Turning a host on explains what is asked first; Cancel puts the switch back. Turning it off drops it at once.</summary>

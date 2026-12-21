@@ -21,7 +21,7 @@ internal partial class ContextSection
     {
         var over = r.Files.Where(f => f.Path == path).Select(f => (File: f, From: r.OverFrom(f))).FirstOrDefault(o => o.From != null);
         var (title, body) = over.From is { } from ? (Over(app, r, over.File), Marked(path, r, from)) : ((Control?)null, Rendered(path));
-        var head = Row(Txt(ShortPath(path), TextSize.Small, true).With(t => t.FontFamily = Theme.Mono), IconBtn("open", "Open file", () => PathUtil.OpenFile(path)),
+        var head = Row(Txt(ShortPath(path), TextSize.Path, true).With(t => t.FontFamily = Theme.Mono), IconBtn("open", "Open file", () => PathUtil.OpenFile(path)),
             IconBtn("copy", "Copy path", () => Toast.Copy(x.Owner, path)));
         var sp = new StackPanel { Spacing = Space.M, Children = { head } };
         if (title != null)
@@ -44,7 +44,7 @@ internal partial class ContextSection
         var unit = r.Unit == "bytes" ? "byte" : "character";
         var text = $"In red: past {app.Name}'s {r.Limit:N0}-{unit} limit" + (f.Cut ? ", not loaded." : ".");
         return Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, ErrorMark),
-            Txt(text, TextSize.Small, false, ErrorKey).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
+            Txt(text, TextSize.Description, false, ErrorKey).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
     }
 
     /// <summary>The file as text, the part from <paramref name="from"/> (in the report's unit) tinted, scrolled so the first tinted line shows (in the middle, the loaded text above it).</summary>

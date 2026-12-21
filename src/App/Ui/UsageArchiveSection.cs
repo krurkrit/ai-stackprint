@@ -51,12 +51,12 @@ internal static class UsageArchiveSection
             Spacing = Space.L,
             Children =
             {
-                Txt("Keeps daily counts (tokens, replies, costs, projects, hours, sessions) after apps delete their logs. No prompts, replies, file names or paths. Nothing leaves this computer.", TextSize.Small, false, Muted),
+                Txt("Keeps daily counts (tokens, replies, costs, projects, hours, sessions) after apps delete their logs. No prompts, replies, file names or paths. Nothing leaves this computer.", TextSize.Description, false, Muted),
                 TraySettings.Labeled(on, "Keep usage counts"),
-                Row(Txt("Keep for", TextSize.Small, true), keep, Txt("Older days are deleted. The limit readings follow it at the next start.", TextSize.Small, false, Muted)),
+                Row(Txt("Keep for", TextSize.Badge, true), keep, Txt("Older days are deleted. The limit readings follow it at the next start.", TextSize.Description, false, Muted)),
                 saved,
                 archive == null ? new Panel() : Row(Btn("Open folder", () => OpenFolder(archive), false, "folder_open"), DangerBtn("Clear the archive…", () => Clear(x, Saved), "delete")),
-                Txt("Included in Settings › Export and import (tick “Usage archive”); an import never replaces a day you have more of.", TextSize.Caption, false, Muted)
+                Txt("Included in Settings › Export and import (tick “Usage archive”); an import never replaces a day you have more of.", TextSize.Description, false, Muted)
             }
         });
     }
@@ -65,7 +65,7 @@ internal static class UsageArchiveSection
     {
         if (x.Archive is not { } a)
         {
-            return Txt("The archive is not available here.", TextSize.Small, false, Muted);
+            return Txt("The archive is not available here.", TextSize.Description, false, Muted);
         }
 
         var ids = a.AppIds();
@@ -85,9 +85,9 @@ internal static class UsageArchiveSection
             Spacing = Space.S,
             Children =
             {
-                Txt(kept, TextSize.Small),
-                Txt($"Limit readings (Plan & limits): {LogViewer.Size(x.Limits.History.Bytes())} in {Path.Combine("cache", "limits")}", TextSize.Small, false, Muted),
-                Txt("Folder: " + a.Folder, TextSize.Caption, false, Muted)
+                Txt(kept, TextSize.Description),
+                Txt($"Limit readings (Plan & limits): {LogViewer.Size(x.Limits.History.Bytes())} in {Path.Combine("cache", "limits")}", TextSize.Description, false, Muted),
+                Txt("Folder: " + a.Folder, TextSize.Description, false, Muted)
             }
         };
     }

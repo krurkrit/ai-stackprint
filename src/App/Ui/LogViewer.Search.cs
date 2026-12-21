@@ -88,7 +88,7 @@ internal partial class LogViewer
         var p = Pattern();
         if (p == null || _file == null)
         {
-            _results.Content = string.IsNullOrEmpty(_query.Text) || _regex.IsChecked != true ? null : Panel(Txt("Invalid pattern.", TextSize.Caption, false, Muted));
+            _results.Content = string.IsNullOrEmpty(_query.Text) || _regex.IsChecked != true ? null : Panel(Txt("Invalid pattern.", TextSize.Description, false, Muted));
             if (_only.IsChecked == true)
             {
                 Render(false);
@@ -132,7 +132,7 @@ internal partial class LogViewer
                 [.. hits.Select((h, i) => (Func<Control>)(() => Hit($"Line {h.Line:N0}", h.Text, p, i)))]);
         }
         catch (OperationCanceledException) { }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _results.Content = Panel(Txt("Cannot read: " + e.Message, TextSize.Caption, false, Muted)); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _results.Content = Panel(Txt("Cannot read: " + e.Message, TextSize.Description, false, Muted)); }
         finally
         {
             if (_search == cts)

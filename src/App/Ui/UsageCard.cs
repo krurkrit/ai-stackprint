@@ -101,7 +101,7 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
             Render();
         }
         catch (OperationCanceledException) { }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _body.Content = Txt("Cannot read logs: " + e.Message, TextSize.Small, false, Muted); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _body.Content = Txt("Cannot read logs: " + e.Message, TextSize.Description, false, Muted); }
         finally
         {
             if (_cts == cts)
@@ -147,7 +147,7 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
         var b = r.Buckets;
         if (b.Count == 0)
         {
-            return Txt(r.Files == 0 ? "No session logs found for this app." : "No usage in this period.", TextSize.Small, false, Muted);
+            return Txt(r.Files == 0 ? "No session logs found for this app." : "No usage in this period.", TextSize.Description, false, Muted);
         }
 
         long inp = b.Sum(v => v.Input), outp = b.Sum(v => v.Output), cw = b.Sum(v => v.CacheWrite), cr = b.Sum(v => v.CacheRead);
@@ -224,30 +224,30 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
 
         var modelRows = b.GroupBy(v => v.Model).Select(g => (Name: g.Key, In: g.Sum(v => v.Input), Out: g.Sum(v => v.Output), CW: g.Sum(v => v.CacheWrite), CR: g.Sum(v => v.CacheRead), Cost: CostOf(g)))
             .OrderByDescending(m => m.In + m.Out + m.CW + m.CR).Take(10)
-            .Select(m => new TableRow([.. new Control?[] { ModelName(m.Name), Txt(Fmt(m.In), TextSize.Small), Txt(Fmt(m.Out), TextSize.Small), writes ? Txt(Fmt(m.CW), TextSize.Small) : null, Txt(Fmt(m.CR), TextSize.Small), priced ? Txt(m.Cost is { } c ? Money(c) : "–", TextSize.Small) : null }.OfType<Control>()], () => x.Go(ModelRoute(m.Name))));
+            .Select(m => new TableRow([.. new Control?[] { ModelName(m.Name), Txt(Fmt(m.In), TextSize.TableCell), Txt(Fmt(m.Out), TextSize.TableCell), writes ? Txt(Fmt(m.CW), TextSize.TableCell) : null, Txt(Fmt(m.CR), TextSize.TableCell), priced ? Txt(m.Cost is { } c ? Money(c) : "–", TextSize.TableCell) : null }.OfType<Control>()], () => x.Go(ModelRoute(m.Name))));
         var projectRows = b.GroupBy(v => v.Project).Select(g => (Name: g.Key, Msgs: g.Sum(v => v.Messages), Tok: g.Sum(v => v.Input + v.Output + v.CacheWrite), Cost: CostOf(g)))
             .OrderByDescending(p => p.Tok).Take(10)
-            .Select(p => new TableRow([.. new Control?[] { Txt(p.Name, TextSize.Small, true), Txt(p.Msgs.ToString("N0"), TextSize.Small), Txt(Fmt(p.Tok), TextSize.Small), priced ? Txt(p.Cost is { } c ? Money(c) : "–", TextSize.Small) : null }.OfType<Control>()]));
+            .Select(p => new TableRow([.. new Control?[] { Txt(p.Name, TextSize.Body, true), Txt(p.Msgs.ToString("N0"), TextSize.TableCell), Txt(Fmt(p.Tok), TextSize.TableCell), priced ? Txt(p.Cost is { } c ? Money(c) : "–", TextSize.TableCell) : null }.OfType<Control>()]));
 
         var notes = new StackPanel { Spacing = Space.XS };
         if (unpriced.Count > 0)
         {
-            notes.Children.Add(Txt("No price for: " + string.Join(", ", unpriced) + (priced ? ". Cost counts only models with a price." : ".") + " \"Add price\" opens the Models page to add the first; a model row there or here opens it too.", TextSize.Caption, false, Muted));
+            notes.Children.Add(Txt("No price for: " + string.Join(", ", unpriced) + (priced ? ". Cost counts only models with a price." : ".") + " \"Add price\" opens the Models page to add the first; a model row there or here opens it too.", TextSize.Description, false, Muted));
         }
 
         if (r.Capped)
         {
-            notes.Children.Add(Txt("Files over 8 MB: only the newest 8 MB of each is counted.", TextSize.Caption, false, Muted));
+            notes.Children.Add(Txt("Files over 8 MB: only the newest 8 MB of each is counted.", TextSize.Description, false, Muted));
         }
 
         if (r.Files >= LogReader.MaxFiles)
         {
-            notes.Children.Add(Txt($"Counts the newest {LogReader.MaxFiles} log files.", TextSize.Caption, false, Muted));
+            notes.Children.Add(Txt($"Counts the newest {LogReader.MaxFiles} log files.", TextSize.Description, false, Muted));
         }
 
         if (priced)
         {
-            notes.Children.Add(Txt("Cost is the app's own figure where its log has one, else an estimate from list prices: per reply, with the long-context price over a model's tier, the 1-hour cache price, and fast mode or US-only processing where the log records them. Cache read and write are counted apart from input.", TextSize.Caption, false, Muted));
+            notes.Children.Add(Txt("Cost is the app's own figure where its log has one, else an estimate from list prices: per reply, with the long-context price over a model's tier, the 1-hour cache price, and fast mode or US-only processing where the log records them. Cache read and write are counted apart from input.", TextSize.Description, false, Muted));
         }
 
         var edit = Btn(unpriced.Count > 0 ? "Add price" : "Edit prices", () => x.Go(unpriced.Count > 0 ? ModelRoute(unpriced.Min!) : "Models"), false, "edit").With(e => e.HorizontalAlignment = HorizontalAlignment.Left);

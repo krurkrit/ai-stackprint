@@ -37,7 +37,7 @@ internal static class KeysTable
         var file = r.Found.FirstOrDefault(f => f.Path != null)?.Path;
         Control action = file != null ? IconBtn("open", "Open " + Path.GetFileName(file), () => PathUtil.OpenFile(file)) : new Panel();
         Control[] cells = [How(r), Where(r), Now(r), Note(r), action];
-        return new TableRow(app ? [Txt(x.AppName(r.App), TextSize.Small, true), .. cells] : cells);
+        return new TableRow(app ? [Txt(x.AppName(r.App), TextSize.Body, true), .. cells] : cells);
     }
 
     public static string Text(Ctx x, KeyRow r) =>
@@ -51,21 +51,21 @@ internal static class KeysTable
         _ => "key"
     };
 
-    private static Control How(KeyRow r) => Beside(Muted_(Icon(HowIcon(r.How), IconSize.S)), Txt(r.Label, TextSize.Small).With(t => t.TextWrapping = TextWrapping.Wrap));
+    private static Control How(KeyRow r) => Beside(Muted_(Icon(HowIcon(r.How), IconSize.S)), Txt(r.Label, TextSize.Description).With(t => t.TextWrapping = TextWrapping.Wrap));
 
     /// <summary>Each place: the variable or file name in mono, and under it which kind of place (and the line of a profile or .env file).</summary>
     private static Control Where(KeyRow r)
     {
         if (r.Found.Count == 0)
         {
-            return Txt(r.Now == KeyScan.NotRead ? "Not opened" : "None found", TextSize.Caption, false, Muted);
+            return Txt(r.Now == KeyScan.NotRead ? "Not opened" : "None found", TextSize.Description, false, Muted);
         }
 
         var list = new StackPanel { Spacing = Space.XS };
         foreach (var f in r.Found)
         {
             var where = f.Line > 0 ? $"{f.Where} · line {f.Line}" : f.Where;
-            var text = new StackPanel { Children = { Mono(f.Path != null ? Short(f.Path) : f.Name, TextSize.Caption), Txt(where, TextSize.Caption, false, Muted) } };
+            var text = new StackPanel { Children = { Mono(f.Path != null ? Short(f.Path) : f.Name), Txt(where, TextSize.Description, false, Muted) } };
             if (f.Path != null)
             {
                 ToolTip.SetTip(text, f.Path);
@@ -77,7 +77,7 @@ internal static class KeysTable
         return list;
     }
 
-    private static Control Now(KeyRow r) => Txt(r.Now, TextSize.Small, true, r.Warn ? WarningKey : r.Now is KeyScan.SignedIn or KeyScan.Set ? SuccessKey : Muted);
+    private static Control Now(KeyRow r) => Txt(r.Now, TextSize.Badge, true, r.Warn ? WarningKey : r.Now is KeyScan.SignedIn or KeyScan.Set ? SuccessKey : Muted);
 
     private static Control Note(KeyRow r)
     {
@@ -86,7 +86,7 @@ internal static class KeysTable
             return new Panel();
         }
 
-        var text = Txt(r.Note, TextSize.Caption, false, r.Warn ? WarningKey : Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
+        var text = Txt(r.Note, TextSize.Description, false, r.Warn ? WarningKey : Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
         return r.Warn ? Beside(Icon("warning", IconSize.S).Themed(TextElement.ForegroundProperty, WarningMark), text) : text;
     }
 

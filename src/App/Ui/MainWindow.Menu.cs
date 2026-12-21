@@ -98,7 +98,7 @@ internal partial class MainWindow
     }
 
     private Control Section(string title) => _navOpen
-        ? Txt(title, TextSize.Tiny, false, Muted).With(t => t.Margin = new Thickness(Space.L, Space.XL, 0, Space.XS))
+        ? Txt(title, TextSize.MenuSection, false, Muted).With(t => t.Margin = new Thickness(Space.L, Space.XL, 0, Space.XS))
         : new Border
         {
             Height = Stroke.Thin,

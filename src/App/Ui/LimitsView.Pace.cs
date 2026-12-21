@@ -100,7 +100,7 @@ internal static partial class LimitsView
             note += $" The {sh2.Name} pace line shows once the {sh2.Name} limit has risen 10% between readings.";
         }
 
-        sp.Children.Add(Txt(note, TextSize.Caption, false, Muted));
+        sp.Children.Add(Txt(note, TextSize.Description, false, Muted));
         return sp;
     }
 
@@ -125,13 +125,13 @@ internal static partial class LimitsView
         return new StackPanel
         {
             Spacing = Space.L,
-            Children = { LegendRow(legend, sw), new PaceChart(z, true, weekly, week.End), Txt(note, TextSize.Caption, false, Muted) }
+            Children = { LegendRow(legend, sw), new PaceChart(z, true, weekly, week.End), Txt(note, TextSize.Description, false, Muted) }
         };
     }
 
     /// <summary>A window that has reset with no new one yet: what that means, with the switch on the same line.</summary>
     private static Control Reset(string window, Control? sw) =>
-        LegendRow(Txt($"The {window} window has reset: a new one starts with your next use.", TextSize.Small, false, Muted), sw);
+        LegendRow(Txt($"The {window} window has reset: a new one starts with your next use.", TextSize.Description, false, Muted), sw);
 
     private enum Mark { Good, Info, Warning }
 
@@ -145,7 +145,7 @@ internal static partial class LimitsView
             Mark.Info => Icon("info", IconSize.S).Themed(TextElement.ForegroundProperty, Accent),
             _ => Icon("warning", IconSize.S).Themed(TextElement.ForegroundProperty, WarningMark)
         }).With(m => m.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top));
-        line.Children.Add(Txt(state.Text, TextSize.Small).With(t =>
+        line.Children.Add(Txt(state.Text, TextSize.Description).With(t =>
         {
             t.TextWrapping = Avalonia.Media.TextWrapping.Wrap;
             Grid.SetColumn(t, 1);
@@ -157,7 +157,7 @@ internal static partial class LimitsView
             Child = new StackPanel
             {
                 Spacing = Space.XS,
-                Children = { Txt(label, TextSize.Small, false, Muted), Txt(value, TextSize.Title, true), line }
+                Children = { Txt(label, TextSize.Description, false, Muted), Txt(value, TextSize.Title, true), line }
             }
         }.Themed(Border.BackgroundProperty, Subtle);
     }
@@ -199,7 +199,7 @@ internal static partial class LimitsView
             Orientation = Avalonia.Layout.Orientation.Horizontal,
             Spacing = Space.S,
             Margin = new Thickness(0, 0, Space.XL, Space.XS),
-            Children = { swatch, Txt(name, TextSize.Small, false, Muted) }
+            Children = { swatch, Txt(name, TextSize.Description, false, Muted) }
         };
     }
 
@@ -234,7 +234,7 @@ internal static partial class LimitsView
             Orientation = Avalonia.Layout.Orientation.Horizontal,
             Spacing = Space.S,
             Margin = new Thickness(0, 0, Space.XL, Space.XS),
-            Children = { mark, Txt("Now", TextSize.Small, false, Muted) }
+            Children = { mark, Txt("Now", TextSize.Description, false, Muted) }
         };
     }
 

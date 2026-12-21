@@ -75,7 +75,7 @@ internal static partial class LimitsView
             CornerRadius = new CornerRadius(Radius.M),
             Padding = new Thickness(Space.L),
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
-            Child = new StackPanel { Spacing = Space.M, Children = { Txt(_labels[i], TextSize.Small, true), host } }
+            Child = new StackPanel { Spacing = Space.M, Children = { Txt(_labels[i], TextSize.Badge, true), host } }
         }.Themed(Border.BackgroundProperty, Subtle))];
 
         async Task Again()
@@ -125,11 +125,11 @@ internal static partial class LimitsView
     {
         var value = Quiet(Figure(f.Value).With(t => t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis), f.Value);
         ToolTip.SetTip(value, f.Value);   // a long model name is cut
-        var sp = new StackPanel { Spacing = Space.XS, Children = { value, Txt(f.Caption, TextSize.Caption, false, Muted) } };
+        var sp = new StackPanel { Spacing = Space.XS, Children = { value, Txt(f.Caption, TextSize.Description, false, Muted) } };
         if (f.Cost != null)
         {
             sp.Children.Add(Figure(f.Cost).With(t => t.Margin = new Thickness(0, Space.M, 0, 0)));
-            sp.Children.Add(Txt("estimated cost", TextSize.Caption, false, Muted));
+            sp.Children.Add(Txt("estimated cost", TextSize.Description, false, Muted));
         }
 
         if (busy)

@@ -40,5 +40,5 @@ internal partial class DetailPanel
         yield return ("Your changes", changes);
     }
 
-    private static Control Line(string text) => Sel(text, TextSize.Small);
+    private static Control Line(string text) => Sel(text, TextSize.Description);
 }

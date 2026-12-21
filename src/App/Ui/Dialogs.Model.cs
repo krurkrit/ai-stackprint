@@ -108,7 +108,7 @@ internal static partial class Dialogs
             Add(Label(ModelCatalog.Label(f)), input, reset);
         }
 
-        var error = Txt("", TextSize.Small, false, ErrorKey).With(t => t.IsVisible = false);
+        var error = Txt("", TextSize.Description, false, ErrorKey).With(t => t.IsVisible = false);
         var intro = row == null
             ? "A model the model data does not have, such as a cloud or local one. Prices are USD per 1M tokens; an empty value is unknown."
             : $"{row.Key} ({Providers.Name(row.Provider)}). Prices are USD per 1M tokens. A value you change is saved in models.json and used instead of the model data's; set it back, or empty it, to use the data again.";
@@ -128,7 +128,7 @@ internal static partial class Dialogs
         var body = new StackPanel
         {
             Spacing = Space.L,
-            Children = { Txt(intro, TextSize.Small, false, Muted), grid, error }
+            Children = { Txt(intro, TextSize.Description, false, Muted), grid, error }
         };
         w = Shell(row == null ? "Add model" : "Edit model", body, Btn("Cancel", () => w!.Close(false)).With(b => b.IsCancel = true), save);
         return w;
@@ -137,7 +137,7 @@ internal static partial class Dialogs
     private static DateTime? ParseDate(string? s) =>
         DateOnly.TryParseExact(s, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var d) ? d.ToDateTime(TimeOnly.MinValue) : null;
 
-    private static TextBlock Label(string s) => Txt(s, TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+    private static TextBlock Label(string s) => Txt(s, TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center);
 
     private static string Hint(string field, string? data) =>
         data != null ? data + " in the model data"

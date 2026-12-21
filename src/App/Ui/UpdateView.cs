@@ -41,7 +41,7 @@ internal static partial class UpdateView
             Children =
             {
                 Txt($"This is version {UpdateCheck.Label}. A check asks {UpdateCheck.Host} for the latest release of {UpdateCheck.Repo} and for its model data (sizes and prices of AI models); nothing about you or this computer is sent. " +
-                    "Off until you turn it on. A new version is downloaded from github.com only when you press Update (installed copies), or after the daily check with Update automatically on; it installs when you press Restart or quit the app, never on its own. Otherwise use the release page. The model data is saved for you alone.", TextSize.Small, false, Muted),
+                    "Off until you turn it on. A new version is downloaded from github.com only when you press Update (installed copies), or after the daily check with Update automatically on; it installs when you press Restart or quit the app, never on its own. Otherwise use the release page. The model data is saved for you alone.", TextSize.Description, false, Muted),
                 TraySettings.Labeled(daily, "Check GitHub for updates and model data once a day"),
                 auto,
                 WhatsNewSwitch(x),
@@ -115,16 +115,16 @@ internal static partial class UpdateView
             Remember(x, newer);
             StateStore.Save(x.S.State);
             result.Content = newer != null
-                ? Row(Txt($"{newer.Version} is available.", TextSize.Small), WhatsNewButton(x, newer), SelfUpdate.CanInstall
+                ? Row(Txt($"{newer.Version} is available.", TextSize.Description), WhatsNewButton(x, newer), SelfUpdate.CanInstall
                     ? Row(Btn("Update", () => Update(x, newer, false), true, "arrow_sync"), Btn("Release page", () => Open(x, newer), false, "open"))
                     : Btn("Release page", () => Open(x, newer), true, "open"))
-                : Txt(latest == null ? "No release has been published yet." : $"You have the latest version ({UpdateCheck.Label}).", TextSize.Small, false, Muted);
+                : Txt(latest == null ? "No release has been published yet." : $"You have the latest version ({UpdateCheck.Label}).", TextSize.Description, false, Muted);
         }
         catch (Exception e) when (e is HttpRequestException or System.Text.Json.JsonException or OperationCanceledException)
         {
             var why = e is OperationCanceledException ? "GitHub did not answer in time." : e.Message;
             result.Content = Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark),
-                Txt("Could not check: " + why, TextSize.Small, false, Muted), Btn("Retry", () => CheckNow(x, result), false, "arrow_sync"));
+                Txt("Could not check: " + why, TextSize.Description, false, Muted), Btn("Retry", () => CheckNow(x, result), false, "arrow_sync"));
         }
     }
 

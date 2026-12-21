@@ -55,7 +55,7 @@ internal sealed class SessionDots : Control
     private IBrush Brush(string key) => this.TryFindResource(key, ActualThemeVariant, out var b) && b is IBrush brush ? brush : Brushes.Gray;
 
     private FormattedText Label(string s, string key) =>
-        new(s, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, W.Face(TextSize.Tiny), W.Size(TextSize.Tiny), Brush(key));
+        new(s, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, W.Face(TextSize.ChartLabel), W.Size(TextSize.ChartLabel), Brush(key));
 
     private double ColumnWidth => (Bounds.Width - Left - Right) / Days;
 

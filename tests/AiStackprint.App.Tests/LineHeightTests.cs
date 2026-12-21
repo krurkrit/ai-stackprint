@@ -27,7 +27,7 @@ public sealed class LineHeightTests
     public void Body_text_and_titles_get_their_line_height()
     {
         Assert.Equal(W.Size(20), W.Txt("Body").LineHeight);
-        Assert.Equal(W.Size(16), W.Txt("Hint", TextSize.Small).LineHeight);
+        Assert.Equal(W.Size(16), W.Txt("Hint", TextSize.Description).LineHeight);
         Assert.Equal(W.Size(TextSize.Line(TextSize.Page)), W.Title("Page", TextSize.Page).LineHeight, 0.5);
     }
 }

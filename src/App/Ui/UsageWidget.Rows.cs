@@ -34,7 +34,7 @@ internal sealed partial class UsageWidget
         };
         DockPanel.SetDock(buttons, Dock.Right);
         head.Children.Add(buttons);
-        _time = Txt("", TextSize.Caption, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+        _time = Txt("", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
         head.Children.Add(_time);
         return head;
     }
@@ -47,7 +47,7 @@ internal sealed partial class UsageWidget
         var sp = new StackPanel();
         if (apps.Count == 0)
         {
-            sp.Children.Add(Txt("Turn on live limits in Settings › Usage limits", TextSize.Small, false, Muted));
+            sp.Children.Add(Txt("Turn on live limits in Settings › Usage limits", TextSize.Description, false, Muted));
             sp.Children.Add(LinkBtn("Open Settings", () => _h.Open("Settings:Usage limits")));
             return sp;
         }
@@ -63,7 +63,7 @@ internal sealed partial class UsageWidget
     private Control Block(WidgetApp a, bool first)
     {
         var title = new DockPanel();
-        var right = Txt(a.Stale ? $"as of {WidgetRows.Time(a.At)}" : a.Plan ?? "", TextSize.Caption, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+        var right = Txt(a.Stale ? $"as of {WidgetRows.Time(a.At)}" : a.Plan ?? "", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
         DockPanel.SetDock(right, Dock.Right);
         title.Children.Add(right);
         title.Children.Add(new Border
@@ -71,7 +71,7 @@ internal sealed partial class UsageWidget
             Background = Brushes.Transparent,
             Cursor = Hand,
             HorizontalAlignment = HorizontalAlignment.Left,
-            Child = Txt(a.Name, TextSize.Small, true)
+            Child = Txt(a.Name, TextSize.Badge, true)
         }.With(b => b.PointerReleased += (_, e) =>
         {
             e.Handled = true;
@@ -85,7 +85,7 @@ internal sealed partial class UsageWidget
 
         if (a.Stale && a.Status != null)
         {
-            sp.Children.Add(Txt(a.Status, TextSize.Caption, false, Muted).With(t => t.Margin = new Thickness(0, Space.S, 0, 0)));
+            sp.Children.Add(Txt(a.Status, TextSize.Description, false, Muted).With(t => t.Margin = new Thickness(0, Space.S, 0, 0)));
         }
 
         return first ? sp : new Border
@@ -106,7 +106,7 @@ internal sealed partial class UsageWidget
             ColumnSpacing = Space.M,
             Margin = new Thickness(0, Space.M, 0, 0)
         };
-        g.Children.Add(Txt(r.Window, TextSize.Small, false, Muted).With(t =>
+        g.Children.Add(Txt(r.Window, TextSize.Description, false, Muted).With(t =>
         {
             t.VerticalAlignment = VerticalAlignment.Center;
             t.TextWrapping = TextWrapping.NoWrap;
@@ -117,7 +117,7 @@ internal sealed partial class UsageWidget
             b.MinWidth = Widths.WidgetBar;
             Grid.SetColumn(b, 1);
         }));
-        g.Children.Add(Txt($"{Math.Round(r.Used):0}%", TextSize.Small, true).With(t =>
+        g.Children.Add(Txt($"{Math.Round(r.Used):0}%", TextSize.Badge, true).With(t =>
         {
             t.HorizontalAlignment = HorizontalAlignment.Right;
             t.VerticalAlignment = VerticalAlignment.Center;
@@ -139,7 +139,7 @@ internal sealed partial class UsageWidget
                 line.Children.Add(icon);
             }
 
-            line.Children.Add(Txt(r.Line, TextSize.Caption, false, warns ? WarningKey : Muted).With(t =>
+            line.Children.Add(Txt(r.Line, TextSize.Description, false, warns ? WarningKey : Muted).With(t =>
             {
                 t.TextWrapping = TextWrapping.NoWrap;
                 t.TextTrimming = TextTrimming.CharacterEllipsis;   // the widget has a fixed width: a longer line ends in "…", whole in the tooltip
@@ -174,7 +174,7 @@ internal sealed partial class UsageWidget
     {
         var b = new Button
         {
-            Content = Txt(text, TextSize.Small, false, Link),
+            Content = Txt(text, TextSize.Description, false, Link),
             Padding = new Thickness(0, Space.XS),
             Background = Brushes.Transparent,
             BorderThickness = new Thickness(0),

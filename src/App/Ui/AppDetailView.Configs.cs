@@ -56,7 +56,7 @@ internal partial class AppDetailView
             var searched = cfg.Where(i => words.All(w => $"{i.Name} {i.Description} {i.Path} {LevelLabel(i)}".Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
             var rows = bar.Apply(searched, cfg).Select(i => new TableRow(
             [
-                ItemBrowser.PathCell(i.Path), LevelCell(i), Txt(i.Description, TextSize.Small), HoldsCell.For(x, i),
+                ItemBrowser.PathCell(i.Path), LevelCell(i), Txt(i.Description, TextSize.TableCell), HoldsCell.For(x, i),
                 Row(IconBtn("open", "Open file", () => PathUtil.OpenFile(i.Path)), IconBtn("folder_open", "Open folder", () => PathUtil.OpenFolder(i.Path)), IconBtn("copy", "Copy path", () => Toast.Copy(x.Owner, i.Path)))
             ], () =>
             {

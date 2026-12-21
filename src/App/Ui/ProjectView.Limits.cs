@@ -33,12 +33,12 @@ internal partial class ProjectView
             var level = u.Level;
             var icon = Dot(level switch { ContextLevel.Over => ErrorMark, ContextLevel.Near => WarningMark, _ => SuccessMark });
             var text = $"{x.AppName(u.AppId)}: {u.Used:N0} of {u.Limit:N0} {u.Unit} ({u.Percent:0}%)" + (level == ContextLevel.Over ? ", over the limit" : "");
-            lines.Children.Add(Row(icon, Txt(text, TextSize.Small, false, level == ContextLevel.Fine ? Text : ContextSection.LevelText(level))).With(r => r.VerticalAlignment = VerticalAlignment.Center));
+            lines.Children.Add(Row(icon, Txt(text, TextSize.Description, false, level == ContextLevel.Fine ? Text : ContextSection.LevelText(level))).With(r => r.VerticalAlignment = VerticalAlignment.Center));
         }
 
         if (uses.Count == 0)
         {
-            lines.Children.Add(Txt("No instruction file here counts against a known size limit.", TextSize.Small, false, Muted));
+            lines.Children.Add(Txt("No instruction file here counts against a known size limit.", TextSize.Description, false, Muted));
         }
 
         return Section("brain_circuit", "Instructions", lines, open);

@@ -90,7 +90,7 @@ internal static partial class Table
         };
         if (desc != "")
         {
-            sp.Children.Add(Marked(Txt(desc, TextSize.Caption, false, Muted), desc, marks?.Marks("desc"))
+            sp.Children.Add(Marked(Txt(desc, TextSize.Description, false, Muted), desc, marks?.Marks("desc"))
                 .With(t =>
                 {
                     t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;

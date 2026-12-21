@@ -22,7 +22,7 @@ internal static class HeaderHelp
         {
             list.Children.Add(new StackPanel
             {
-                Children = { Txt(head, TextSize.Body, true), Txt(body, TextSize.Small, false, Text) }
+                Children = { Txt(head, TextSize.Body, true), Txt(body, TextSize.Description, false, Text) }
             });
         }
 

@@ -73,7 +73,7 @@ internal partial class HistoryView(Ctx x)
             _query = t.Trim();
             Fill();
         });
-        _size = Txt(_data == null ? "" : SizeText(_data.Size), TextSize.Small, false, Muted).With(t => t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center);
+        _size = Txt(_data == null ? "" : SizeText(_data.Size), TextSize.Description, false, Muted).With(t => t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center);
         var folder = Row(_size, Btn("Open the backups folder", () => PathUtil.OpenFolder(DataFolder.Backups), false, "folder_open"));
         var page = Page(head, Bar().Build(_box), folder, _list.Free());
         Load();

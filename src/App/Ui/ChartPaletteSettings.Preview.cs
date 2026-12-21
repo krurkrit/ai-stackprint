@@ -70,7 +70,7 @@ internal static partial class ChartPaletteSettings
         {
             Spacing = Space.M,
             Width = HueWheel.Size,
-            Children = { top, Txt("Generated colors", TextSize.Small, false, Muted), next, wheel }
+            Children = { top, Txt("Generated colors", TextSize.Description, false, Muted), next, wheel }
         };
 
         void Draw()
@@ -91,7 +91,7 @@ internal static partial class ChartPaletteSettings
 
             if (next.Children.Count == 0)
             {
-                next.Children.Add(Txt("Other, in gray", TextSize.Small, false, Muted));
+                next.Children.Add(Txt("Other, in gray", TextSize.Description, false, Muted));
             }
 
             wheel.Child = HueWheel.Build(slots, mine.Count, st.ChartColors, null, at);
@@ -135,6 +135,6 @@ internal static partial class ChartPaletteSettings
     private static StackPanel Labeled(string label, Control c) => new()
     {
         Spacing = Space.XS,
-        Children = { Txt(label, TextSize.Small, false, Muted), c }
+        Children = { Txt(label, TextSize.Description, false, Muted), c }
     };
 }

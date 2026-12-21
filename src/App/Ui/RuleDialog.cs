@@ -23,12 +23,12 @@ internal sealed partial class RuleDialog
     private readonly Ctx _x;
     private readonly AlertRule _r;
     private readonly Window _w = new();
-    private readonly TextBlock _reads = Txt("", TextSize.Caption, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
-    private readonly TextBlock _problem = Txt("", TextSize.Small, false, ErrorKey).With(t => t.TextWrapping = TextWrapping.Wrap);
+    private readonly TextBlock _reads = Txt("", TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
+    private readonly TextBlock _problem = Txt("", TextSize.Description, false, ErrorKey).With(t => t.TextWrapping = TextWrapping.Wrap);
     private readonly Button _save;
     private readonly List<Control> _onceRow = [];
     private readonly ContentControl _apps = new();
-    private readonly TextBlock _already = Txt("", TextSize.Caption, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
+    private readonly TextBlock _already = Txt("", TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
 
     /// <param name="draft">A rule filled in elsewhere ("Alert me…" on a limits card) that is not saved yet: the dialog is Add rule.</param>
     public RuleDialog(Ctx x, AlertRule? rule, bool draft = false)
@@ -88,7 +88,7 @@ internal sealed partial class RuleDialog
     {
         form.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
         var row = form.RowDefinitions.Count - 1;
-        var l = Txt(label, TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+        var l = Txt(label, TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center);
         if (row > 0)
         {
             l.Margin = c.Margin = new Avalonia.Thickness(0, Space.M, 0, 0);   // the gap above a row goes with it when the row is hidden
@@ -126,7 +126,7 @@ internal sealed partial class RuleDialog
     private Control HoursPick()
     {
         var own = new ContentControl();
-        var global = Txt(AlertRuleText.Hours(_x.S.Settings.AlertHours), TextSize.Small, false, Muted);
+        var global = Txt(AlertRuleText.Hours(_x.S.Settings.AlertHours), TextSize.Description, false, Muted);
         void Show()
         {
             own.Content = _r.Hours is { } h ? AlertHoursPick.Build(h, Refresh) : null;

@@ -22,7 +22,7 @@ internal partial class ReadableLog
             parts.Add(StepMoney(cost));
         }
 
-        var caption = Txt(u.Model + " · " + string.Join(" · ", parts), TextSize.Caption, false, Muted).With(t =>
+        var caption = Txt(u.Model + " · " + string.Join(" · ", parts), TextSize.Description, false, Muted).With(t =>
         {
             t.HorizontalAlignment = HorizontalAlignment.Right;
             t.Margin = new Thickness(0, Space.XXS, 0, 0);

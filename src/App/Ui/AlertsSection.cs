@@ -45,7 +45,7 @@ internal static class AlertsSection
 
             var on = st.AlertRules.Count(r => r.On);
             var restore = Btn("Restore the default rules…", () => _ = Restore(x, Fill));
-            var count = Txt($"{st.AlertRules.Count} rules · {on} on · {AlertRuleCheck.MaxRules} at most", TextSize.Caption, false, Muted);
+            var count = Txt($"{st.AlertRules.Count} rules · {on} on · {AlertRuleCheck.MaxRules} at most", TextSize.Description, false, Muted);
             DockPanel.SetDock(restore, Dock.Right);
             rules.Children.Add(new DockPanel { Margin = new Thickness(0, Space.S, 0, 0), Children = { restore, count.With(c => c.VerticalAlignment = VerticalAlignment.Center) } });
             add.IsEnabled = st.AlertRules.Count < AlertRuleCheck.MaxRules;
@@ -58,7 +58,7 @@ internal static class AlertsSection
             Spacing = Space.L,
             Children =
             {
-                Wrap(Txt("Alerts once per window. Pace rules need a known limit length and reset (e.g. Claude Code, Codex CLI).", TextSize.Small, false, Muted)),
+                Wrap(Txt("Alerts once per window. Pace rules need a known limit length and reset (e.g. Claude Code, Codex CLI).", TextSize.Description, false, Muted)),
                 rules
             }
         }, add);
@@ -68,15 +68,15 @@ internal static class AlertsSection
             Spacing = Space.M,
             Children =
             {
-                Wrap(Txt("Local notifications only. Needs the tray or an open window. Follows Do Not Disturb.", TextSize.Small, false, Muted)),
+                Wrap(Txt("Local notifications only. Needs the tray or an open window. Follows Do Not Disturb.", TextSize.Description, false, Muted)),
                 TraySettings.Switch("Send alerts", st.AlertsEnabled, on =>
                 {
                     st.AlertsEnabled = on;
                     Save();
                     TraySettings.Dim(rulesCard, on);
                 }),
-                Row(Txt("Active hours", TextSize.Small), AlertHoursPick.Build(st.AlertHours, Save)),
-                Wrap(Txt("Alerts due outside these hours are skipped, not sent later. Rules can set their own hours.", TextSize.Caption, false, Muted))
+                Row(Txt("Active hours", TextSize.Description), AlertHoursPick.Build(st.AlertHours, Save)),
+                Wrap(Txt("Alerts due outside these hours are skipped, not sent later. Rules can set their own hours.", TextSize.Description, false, Muted))
             }
         }, PauseButton(x));
         return new StackPanel { Spacing = Space.XL, Children = { alerts, rulesCard } };
@@ -112,15 +112,15 @@ internal static class AlertsSection
         };
         var text = new StackPanel { Spacing = Space.XXS };
         text.Children.Add(Txt(r.Name.Length > 0 ? r.Name : "Rule", TextSize.Body, true));
-        text.Children.Add(Wrap(Txt(Unbroken(AlertRuleText.Sentence(r) + (r.Hours is { } h ? $" · {AlertRuleText.Hours(h)}" : "")), TextSize.Small)));
+        text.Children.Add(Wrap(Txt(Unbroken(AlertRuleText.Sentence(r) + (r.Hours is { } h ? $" · {AlertRuleText.Hours(h)}" : "")), TextSize.Description)));
         if (r.Overrides is { } o && st.AlertRules.FirstOrDefault(a => a.Id == o) is { } replaced)
         {
-            text.Children.Add(Wrap(Txt($"Replaces \"{Name(replaced)}\" for {x.AppName(r.App)}", TextSize.Caption, false, Muted)));
+            text.Children.Add(Wrap(Txt($"Replaces \"{Name(replaced)}\" for {x.AppName(r.App)}", TextSize.Description, false, Muted)));
         }
 
         if (!string.IsNullOrWhiteSpace(r.Note))
         {
-            text.Children.Add(Wrap(Txt($"Note: \"{r.Note}\"", TextSize.Caption, false, Muted)));
+            text.Children.Add(Wrap(Txt($"Note: \"{r.Note}\"", TextSize.Description, false, Muted)));
         }
 
         var scope = Chip(r.App == AlertRules.AllApps ? "All apps" : x.AppName(r.App));

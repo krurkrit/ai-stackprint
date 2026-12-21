@@ -21,10 +21,10 @@ internal partial class ContextSection
             .OrderBy(ShortPath, StringComparer.OrdinalIgnoreCase).ToList();
         var rows = files.Select(p => new TableRow(
         [
-            Txt(ShortPath(p), TextSize.Small, true).With(t => t.FontFamily = Theme.Mono),
+            Txt(ShortPath(p), TextSize.Body, true).With(t => t.FontFamily = Theme.Mono),
             .. apps.Select(a => a.Report.Files.FirstOrDefault(f => string.Equals(f.Path, p, StringComparison.OrdinalIgnoreCase)) is { } f
-                ? Txt(Short(f.Load), TextSize.Small, false, f.Load == LoadWhen.Ignored ? Muted : Text)
-                : Txt("", TextSize.Small))
+                ? Txt(Short(f.Load), TextSize.TableCell, false, f.Load == LoadWhen.Ignored ? Muted : Text)
+                : Txt("", TextSize.TableCell))
         ]));
         var cols = new[] { new Col("File", "3*") }.Concat(apps.Select(a => new Col(a.App.Name, "1*", false, 90))).ToArray();
         return Table.Build(cols, rows);

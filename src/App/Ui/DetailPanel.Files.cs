@@ -39,7 +39,7 @@ internal partial class DetailPanel
 
         if (_tab == "Content" && Current is { } cur)
         {
-            crumbs.Add(Txt(Rel(cur), TextSize.Small, false, Muted).With(t => t.FontFamily = Theme.Mono));
+            crumbs.Add(Txt(Rel(cur), TextSize.Path, false, Muted).With(t => t.FontFamily = Theme.Mono));
             if (FileView.IsMarkdown(cur))
             {
                 crumbs.Add(Btn(_raw ? "Rendered" : "Source", () =>
@@ -61,7 +61,7 @@ internal partial class DetailPanel
         }
         else if (Current is not { } file)
         {
-            body = Txt("Nothing to show for this item.", TextSize.Small, false, Muted);
+            body = Txt("Nothing to show for this item.", TextSize.Description, false, Muted);
         }
         else
         {
@@ -89,13 +89,13 @@ internal partial class DetailPanel
         var files = SkillDoc.Files(Root);
         if (files.Count == 0)
         {
-            return Txt("No files in this folder.", TextSize.Small, false, Muted);
+            return Txt("No files in this folder.", TextSize.Description, false, Muted);
         }
 
         var rows = files.Select(f =>
         {
             var full = Path.Combine(Root, f.Rel);
-            return new TableRow([Mono(f.Rel, TextSize.Small), Txt(LogViewer.Size(f.Size), TextSize.Small, false, Muted)], () => Open(full), full == Current);
+            return new TableRow([Mono(f.Rel), Txt(LogViewer.Size(f.Size), TextSize.TableCell, false, Muted)], () => Open(full), full == Current);
         });
         return Table.Build([new Col("File", "*"), new Col("Size", "90", true)], rows);
     }

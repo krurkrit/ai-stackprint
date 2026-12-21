@@ -49,7 +49,7 @@ internal static class Levels
     public static Control Help()
     {
         var list = HeaderHelp.Panel("Levels", Order.Select(l => (l, _short[l])));
-        list.Children.Insert(0, Txt("Highest priority first. A higher level wins for the same key.", TextSize.Caption, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));   // a note under the title
+        list.Children.Insert(0, Txt("Highest priority first. A higher level wins for the same key.", TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));   // a note under the title
         return list;
     }
 }

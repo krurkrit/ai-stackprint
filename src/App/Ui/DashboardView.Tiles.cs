@@ -44,7 +44,7 @@ internal static partial class DashboardView
             Child = bar,
             VerticalAlignment = VerticalAlignment.Center
         }.With(b => Grid.SetColumn(b, 1)));
-        g.Children.Add(Txt(total.ToString("N0"), TextSize.Small, false, Muted).With(t =>
+        g.Children.Add(Txt(total.ToString("N0"), TextSize.Description, false, Muted).With(t =>
         {
             Grid.SetColumn(t, 2);
             t.HorizontalAlignment = HorizontalAlignment.Right;
@@ -84,18 +84,18 @@ internal static partial class DashboardView
         }
         else if (c.Since == null)
         {
-            body = Txt("Changes show here from the next scan on.", TextSize.Small, false, Muted);
+            body = Txt("Changes show here from the next scan on.", TextSize.Description, false, Muted);
         }
         else if (c.Changes.Count == 0)
         {
-            body = Txt("Nothing was added, removed or edited.", TextSize.Small, false, Muted);
+            body = Txt("Nothing was added, removed or edited.", TextSize.Description, false, Muted);
         }
         else
         {
             var rows = c.Changes.OrderBy(ch => ch.What).ThenBy(ch => ch.Name, StringComparer.OrdinalIgnoreCase).Take(12).Select(ch => new TableRow(
             [
-                Chip(ch.What, ch.What switch { "Added" => SuccessMark, "Removed" => ErrorMark, _ => WarningMark }), Txt(ch.Kind == "Config" ? "Config file" : ch.Kind, TextSize.Small, false, Muted),
-                Txt(ch.Name, TextSize.Small, true), Txt(x.S.Def(ch.App)?.Name ?? ch.App, TextSize.Small, false, Muted), Txt(ch.Detail ?? "", TextSize.Caption, false, Muted)
+                Chip(ch.What, ch.What switch { "Added" => SuccessMark, "Removed" => ErrorMark, _ => WarningMark }), Txt(ch.Kind == "Config" ? "Config file" : ch.Kind, TextSize.TableCell, false, Muted),
+                Txt(ch.Name, TextSize.Body, true), Txt(x.S.Def(ch.App)?.Name ?? ch.App, TextSize.TableCell, false, Muted), Txt(ch.Detail ?? "", TextSize.TableCell, false, Muted)
             ], ch.What == "Removed" ? null : ch.Kind is "MCP server" or "LSP server" ? () => x.Go("Mcp") : ch.Kind == "Hook" ? () => x.Go("Hooks") : () => { if (x.S.Items.FirstOrDefault(i => i.Path == ch.Path && i.Name == ch.Name) is { } it) { x.Open(it); } }));
             body = new StackPanel
             {
@@ -104,7 +104,7 @@ internal static partial class DashboardView
             };
             if (c.Changes.Count > 12)
             {
-                ((StackPanel)body).Children.Add(Txt($"… and {c.Changes.Count - 12} more", TextSize.Caption, false, Muted));
+                ((StackPanel)body).Children.Add(Txt($"… and {c.Changes.Count - 12} more", TextSize.Description, false, Muted));
             }
         }
         return Section("arrow_sync", title, body).With(b => b.Name = ChangesName);

@@ -255,7 +255,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `SourceCell` ("from plugin X" link above a file path, for servers and hooks)
   - `StepContext` (one open file: its bookmarks and the links from a step)
   - `Table` (`.Build`: building the table; `Scrollable` keeps a table as wide as its scroll viewer, so star columns do not push the last ones off the card)
-  - `TextStep` (a size of the type scale with the font setting it belongs to, so `TextSize.Small`/`Caption`/`Tiny` bring Notes and Fine print's family and weight to the text helpers; converts to and from a number)
+  - `TextStep` (a size of the type scale with the font setting it belongs to, so every `TextSize` step with a role (`Description`, `TableCell`, `TableHeader`, `Badge`, `ChartLabel`, `MenuSection`, `Path`) brings that role's family and weight to the text helpers; converts to and from a number)
   - `Theme` (colors + fonts; `.Mine`: the user's area, text, border and link colors over the theme's own, and Fluent's palette from them; `.Chart`: the built-in chart palettes, each theme's palette and the chart slots made from them, `SlotKey` making more on demand; `.Keys`: the color keys and Fluent palette; `.Inputs`: one height for text boxes, drop-downs, check boxes and radios, text gaps from the font's line height)
   - `Toast`
   - `Tokens` (sizes, spacing, radii, type, motion durations: see `docs/design-system.md`)

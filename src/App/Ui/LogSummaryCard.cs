@@ -140,17 +140,17 @@ internal class LogSummaryCard
         };
         if (s.TopTools.Count > 0)
         {
-            sp.Children.Add(Txt("Top tools: " + string.Join(" · ", s.TopTools.Select(t => $"{t.Tool} {t.Count:N0}")), TextSize.Small, false, Muted));
+            sp.Children.Add(Txt("Top tools: " + string.Join(" · ", s.TopTools.Select(t => $"{t.Tool} {t.Count:N0}")), TextSize.Description, false, Muted));
         }
 
         if (s.Largest.Count > 0)
         {
-            sp.Children.Add(Txt("Largest: " + string.Join(" · ", s.Largest.Select(f => $"{Path.GetFileName(f.Path)} {LogViewer.Size(f.Size)}")), TextSize.Small, false, Muted));
+            sp.Children.Add(Txt("Largest: " + string.Join(" · ", s.Largest.Select(f => $"{Path.GetFileName(f.Path)} {LogViewer.Size(f.Size)}")), TextSize.Description, false, Muted));
         }
 
         if (s.Files == 0)
         {
-            sp.Children.Add(Txt("No log files in this period.", TextSize.Small, false, Muted));
+            sp.Children.Add(Txt("No log files in this period.", TextSize.Description, false, Muted));
         }
 
         return sp;

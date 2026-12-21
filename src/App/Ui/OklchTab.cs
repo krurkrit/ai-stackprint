@@ -64,7 +64,7 @@ internal sealed partial class OklchTab : StackPanel
             Children.Add(row);
         }
 
-        Children.Add(Txt("Striped: a screen can't show it with the other two as they are; the color then keeps the most chroma it can.", TextSize.Small, false, Muted)
+        Children.Add(Txt("Striped: a screen can't show it with the other two as they are; the color then keeps the most chroma it can.", TextSize.Description, false, Muted)
             .With(t => t.TextWrapping = TextWrapping.Wrap));
         Read(view.Color);
         view.ColorChanged += (_, e) =>
@@ -81,7 +81,7 @@ internal sealed partial class OklchTab : StackPanel
     {
         if (e.NameScope.Find<TabControl>("PART_TabControl") is { } tabs && !tabs.Items.OfType<TabItem>().Any(t => t.Content is OklchTab))
         {
-            tabs.Items.Add(new TabItem { Header = Txt("OKLCH", TextSize.Small, true), Content = new OklchTab(view) });
+            tabs.Items.Add(new TabItem { Header = Txt("OKLCH", TextSize.Badge, true), Content = new OklchTab(view) });
         }
     };
 

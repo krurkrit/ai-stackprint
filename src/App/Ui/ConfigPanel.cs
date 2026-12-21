@@ -23,7 +23,7 @@ internal class ConfigPanel : StackPanel
         Orientation = Orientation.Horizontal,
         Spacing = Space.M
     };
-    private readonly TextBlock _status = Txt("", TextSize.Caption, false, Muted).With(t =>
+    private readonly TextBlock _status = Txt("", TextSize.Description, false, Muted).With(t =>
     {
         t.VerticalAlignment = VerticalAlignment.Center;
         t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
@@ -40,8 +40,8 @@ internal class ConfigPanel : StackPanel
         Spacing = Space.M;
         if (Directory.Exists(path))
         {
-            Children.Add(Txt("Folder contents", TextSize.Caption, false, Muted));
-            Children.Add(Mono(Entries(path), TextSize.Caption));
+            Children.Add(Txt("Folder contents", TextSize.Description, false, Muted));
+            Children.Add(Mono(Entries(path)));
             return;
         }
         _code = new CodeView(path) { Height = Heights.ViewerS };

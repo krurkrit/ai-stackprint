@@ -47,7 +47,7 @@ internal static partial class TraySettings
         text.Children.Add(Txt(label, TextSize.Body));
         if (note != null)
         {
-            text.Children.Add(Txt(note, TextSize.Caption, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
+            text.Children.Add(Txt(note, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
         }
 
         d.Children.Add(text);

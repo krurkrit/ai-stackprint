@@ -32,7 +32,7 @@ internal static partial class UpdateView
             var list = await SelfUpdate.EarlierAsync();
             if (list.Count == 0)
             {
-                host.Content = Txt("No earlier version is published on GitHub.", TextSize.Small, false, Muted);
+                host.Content = Txt("No earlier version is published on GitHub.", TextSize.Description, false, Muted);
                 return;
             }
 
@@ -45,7 +45,7 @@ internal static partial class UpdateView
 #pragma warning restore S2221
         {
             host.Content = Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark),
-                Txt("Could not read the releases: " + e.Message, TextSize.Small, false, Muted), Btn("Retry", () => Fire.Forget(LoadEarlierAsync(x, host)), false, "arrow_sync"));
+                Txt("Could not read the releases: " + e.Message, TextSize.Description, false, Muted), Btn("Retry", () => Fire.Forget(LoadEarlierAsync(x, host)), false, "arrow_sync"));
         }
     }
 
@@ -76,7 +76,7 @@ internal static partial class UpdateView
     private static async Task DownloadBackAsync(Ctx x, Version target, string from)
     {
         using var cts = new CancellationTokenSource();
-        var percent = Txt("Downloading… 0%", TextSize.Small, false, Muted);
+        var percent = Txt("Downloading… 0%", TextSize.Description, false, Muted);
         var body = Pin();
         body.Content = Card(Head("arrow_reset", $"Going back to AI Stackprint {target}…", Accent), Row(Busy.Loading("", 14), percent), Row(Btn("Cancel", () =>
         {
@@ -97,7 +97,7 @@ internal static partial class UpdateView
             x.S.State.WentBackFrom = from;
             StateStore.Save(x.S.State);
             body.Content = Card(Head("arrow_reset", "Ready, restart to go back", SuccessMark),
-                Txt($"AI Stackprint {target} is downloaded. Restart now, or it installs when you quit the app. Your settings and data stay.", TextSize.Small, false, Muted)
+                Txt($"AI Stackprint {target} is downloaded. Restart now, or it installs when you quit the app. Your settings and data stay.", TextSize.Description, false, Muted)
                     .With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap),
                 Row(Btn("Restart", () =>
                 {
@@ -119,7 +119,7 @@ internal static partial class UpdateView
 
     private static void BackFailed(ContentControl body, string why) =>
         body.Content = Card(Head("warning", "Could not go back", WarningMark),
-            Txt(why, TextSize.Small, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap),
+            Txt(why, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap),
             Row(Btn("Close", () => Toast.Unpin(_notice))));
 
     /// <summary>The first start of the older version: it says so once, and offers the version that was left (which clears the skip).</summary>
@@ -127,7 +127,7 @@ internal static partial class UpdateView
     {
         var body = Pin();
         body.Content = Card(Head("arrow_reset", $"AI Stackprint went back to {current}", Accent),
-            Txt($"{from} is skipped: it will not be installed on its own.", TextSize.Small, false, Muted),
+            Txt($"{from} is skipped: it will not be installed on its own.", TextSize.Description, false, Muted),
             Row(Btn($"Update to {from}", () =>
             {
                 x.S.State.SkippedVersion = null;

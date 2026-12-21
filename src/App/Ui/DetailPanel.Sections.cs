@@ -60,7 +60,7 @@ internal partial class DetailPanel
         return parts.Children.Count == 0 ? new Panel() : new StackPanel
         {
             Spacing = Space.S,
-            Children = { Txt("Contains", TextSize.Small, false, Muted), parts }
+            Children = { Txt("Contains", TextSize.Description, false, Muted), parts }
         };
     }
 
@@ -69,7 +69,7 @@ internal partial class DetailPanel
         var sp = new StackPanel
         {
             Spacing = Space.S,
-            Children = { Txt("Checks", TextSize.Small, false, Muted) }
+            Children = { Txt("Checks", TextSize.Description, false, Muted) }
         };
         foreach (var x in f)
         {
@@ -80,7 +80,7 @@ internal partial class DetailPanel
                 Children =
             {
                 Icon(x.Warning ? "warning" : "info", IconSize.S).Themed(TextElement.ForegroundProperty, x.Warning ? WarningMark : Muted).With(i => i.VerticalAlignment = VerticalAlignment.Top),
-                Txt(x.Text, TextSize.Small).With(t => Grid.SetColumn(t, 1))
+                Txt(x.Text, TextSize.Description).With(t => Grid.SetColumn(t, 1))
             }
             });
         }

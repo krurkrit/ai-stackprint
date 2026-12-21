@@ -24,7 +24,7 @@ internal sealed partial class SetupDiffView
         public FilterMenu? Menu;   // which apps' files are written (a version several apps hold)
         public readonly List<(Button Button, int Line, bool ToRight)> Marks = [];
         public Button? Save, Discard, Done;
-        public TextBlock Note = Txt("", TextSize.Caption, false, WarningKey);
+        public TextBlock Note = Txt("", TextSize.Description, false, WarningKey);
     }
 
     /// <summary>"" for an instruction file; a skill's file name otherwise.</summary>

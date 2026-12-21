@@ -73,9 +73,9 @@ internal static partial class ColorSettings
             ColumnSpacing = Space.XL
         };
         g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-        g.Children.Add(ThemeColumns.Scope(false, Txt("Light theme", TextSize.Small, true)).With(t => Grid.SetColumn(t, 1)));
-        g.Children.Add(ThemeColumns.Scope(true, Txt("Dark theme", TextSize.Small, true)).With(t => Grid.SetColumn(t, 2)));
-        g.Children.Add(Txt("Preview", TextSize.Small, false, Muted).With(t => Grid.SetColumn(t, 3)));
+        g.Children.Add(ThemeColumns.Scope(false, Txt("Light theme", TextSize.Badge, true)).With(t => Grid.SetColumn(t, 1)));
+        g.Children.Add(ThemeColumns.Scope(true, Txt("Dark theme", TextSize.Badge, true)).With(t => Grid.SetColumn(t, 2)));
+        g.Children.Add(Txt("Preview", TextSize.Description, false, Muted).With(t => Grid.SetColumn(t, 3)));
         foreach (var (group, rows) in _groups)
         {
             g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));

@@ -30,8 +30,8 @@ internal partial class AddAppDialog : Window
 
     private readonly TextBox _name = new() { PlaceholderText = "e.g. My Agent" };
     private readonly TextBox _folder = new() { PlaceholderText = "e.g. ~/.myapp" };
-    private readonly TextBlock _status = Txt("", TextSize.Caption, false, Muted);
-    private readonly TextBlock _refused = Txt("", TextSize.Small, false, ErrorKey).With(t => t.IsVisible = false);
+    private readonly TextBlock _status = Txt("", TextSize.Description, false, Muted);
+    private readonly TextBlock _refused = Txt("", TextSize.Description, false, ErrorKey).With(t => t.IsVisible = false);
     private readonly ComboBox _cat = new()
     {
         ItemsSource = AppCategories.Order,   // the same kinds, A to Z, as the Category menu and help on the Apps page
@@ -111,7 +111,7 @@ internal partial class AddAppDialog : Window
                     Content = sections
                 },
                 _refused,
-                Txt("Saved to apps.json in the same lists. Project and Local paths are relative to each project folder; ~ is your home folder.", TextSize.Caption, false, Muted)
+                Txt("Saved to apps.json in the same lists. Project and Local paths are relative to each project folder; ~ is your home folder.", TextSize.Description, false, Muted)
                     .With(t => t.TextWrapping = TextWrapping.Wrap)
             }
         };
@@ -125,7 +125,7 @@ internal partial class AddAppDialog : Window
     {
         var row = form.RowDefinitions.Count;
         form.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-        var text = Txt(label, TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Top);
+        var text = Txt(label, TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Top);
         text.Margin = new Avalonia.Thickness(0, Space.S, 0, 0);   // level with the text in the box beside it
         Grid.SetRow(text, row);
         Grid.SetRow(input, row);
@@ -144,11 +144,11 @@ internal partial class AddAppDialog : Window
         var head = new DockPanel();
         DockPanel.SetDock(add, Dock.Right);
         head.Children.Add(add);
-        head.Children.Add(Row(Txt(title, TextSize.Small, true), Txt($"\"{list}\"", TextSize.Caption, false, Muted)).With(r => r.VerticalAlignment = VerticalAlignment.Center));
+        head.Children.Add(Row(Txt(title, TextSize.Badge, true), Txt($"\"{list}\"", TextSize.Description, false, Muted)).With(r => r.VerticalAlignment = VerticalAlignment.Center));
         return new StackPanel
         {
             Spacing = Space.XS,
-            Children = { head, Txt(hint, TextSize.Caption, false, Muted), rows }
+            Children = { head, Txt(hint, TextSize.Description, false, Muted), rows }
         };
     }
 

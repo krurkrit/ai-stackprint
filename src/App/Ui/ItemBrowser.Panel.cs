@@ -191,7 +191,7 @@ internal partial class ItemBrowser
         var tb = new TextBlock
         {
             FontFamily = Theme.Mono,
-            FontSize = Size(TextSize.Caption),
+            FontSize = Size(TextSize.Description),
             TextWrapping = Avalonia.Media.TextWrapping.Wrap,
             MaxLines = 4,
             TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis

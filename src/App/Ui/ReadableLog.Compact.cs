@@ -40,7 +40,7 @@ internal partial class ReadableLog
             ColumnSpacing = Space.L,
             VerticalAlignment = VerticalAlignment.Center
         };
-        var time = Txt(e.Time?.ToString("HH:mm:ss") ?? "", TextSize.Caption, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+        var time = Txt(e.Time?.ToString("HH:mm:ss") ?? "", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
         var name = Row(Icon(icon, IconSize.S).Themed(TextElement.ForegroundProperty, key == ErrorKey ? ErrorMark : key), L(who, true, key).With(t => t.TextTrimming = TextTrimming.CharacterEllipsis));
         var line = OneLine(e);
         var text = Txt(line, TextSize.Body, false, e.IsError ? ErrorKey : e.Role is "user" or "assistant" ? Text : Muted).With(t =>
@@ -56,7 +56,7 @@ internal partial class ReadableLog
         var right = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Space.M, VerticalAlignment = VerticalAlignment.Center };
         if (e.Usage != null && ModelCatalog.Cost(e.Usage) is { } cost)
         {
-            right.Children.Add(Txt(StepMoney(cost), TextSize.Caption, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
+            right.Children.Add(Txt(StepMoney(cost), TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
         }
 
         Grid.SetColumn(right, 3);

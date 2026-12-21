@@ -116,7 +116,7 @@ internal sealed class SkillFilter
             res.Add(() =>
             {
                 var cells = new Control[cols];
-                cells[0] = Row(Motion.Chevron(Icon("chevron_down", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, Muted), "skills:" + key, open), Title(key, TextSize.Body), Txt(count.ToString("N0"), TextSize.Small, false, Muted));
+                cells[0] = Row(Motion.Chevron(Icon("chevron_down", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, Muted), "skills:" + key, open), Title(key, TextSize.Body), Txt(count.ToString("N0"), TextSize.Description, false, Muted));
                 Grid.SetColumnSpan(cells[0], cols);   // the group title runs across the table
                 for (var c = 1; c < cols; c++)
                 {

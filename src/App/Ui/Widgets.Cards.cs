@@ -126,13 +126,13 @@ internal static partial class W
 
     /// <summary>Success status as green text: no pill, no border.</summary>
     public static Control Status(string s) =>
-        Txt(s, TextSize.Caption, true, SuccessText).With(t =>
+        Txt(s, TextSize.Badge, true, SuccessText).With(t =>
         {
             t.HorizontalAlignment = HorizontalAlignment.Left;
             t.VerticalAlignment = VerticalAlignment.Center;
         });
 
-    public static TextBlock DotText(string s, string key) => WithDot(Dot(key), s, TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+    public static TextBlock DotText(string s, string key) => WithDot(Dot(key), s, TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center);
 
     /// <summary>
     /// Dot as the first inline of the text, standing on the baseline, so it lines up with the letters at any font or size.
@@ -156,7 +156,7 @@ internal static partial class W
     public static Control Level(string level, string? text = null, string? appWord = null)
     {
         // One TextBlock: it gets the column width and trims instead of overlapping the next column
-        var t = Txt(text ?? level, TextSize.Small).With(x =>
+        var t = Txt(text ?? level, TextSize.TableCell).With(x =>
         {
             x.TextWrapping = TextWrapping.NoWrap;
             x.TextTrimming = TextTrimming.CharacterEllipsis;
@@ -170,7 +170,7 @@ internal static partial class W
     /// <param name="quiet">The chip counts zero: its text is muted, like every zero count.</param>
     public static Control Chip(string s, string? dotKey = null, bool quiet = false)
     {
-        Control body = dotKey == null ? Txt(s, TextSize.Caption, true, quiet ? Muted : Text) : WithDot(Dot(dotKey), s, TextSize.Caption, true);
+        Control body = dotKey == null ? Txt(s, TextSize.Badge, true, quiet ? Muted : Text) : WithDot(Dot(dotKey), s, TextSize.Badge, true);
         return new Border
         {
             CornerRadius = new CornerRadius(Radius.Pill),

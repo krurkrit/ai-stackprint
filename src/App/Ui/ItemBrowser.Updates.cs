@@ -75,12 +75,12 @@ internal partial class ItemBrowser
     {
         if (i.Plugin != null)
         {
-            return Txt($"plugin {i.Plugin}" + (PluginOf(i)?.Version is { Length: > 0 } v ? " " + v : ""), TextSize.Small).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
+            return Txt($"plugin {i.Plugin}" + (PluginOf(i)?.Version is { Length: > 0 } v ? " " + v : ""), TextSize.Description).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
         }
 
         return RepoOf(i) is { } repo
-            ? Txt(GitSkillUpdates.SourceOf(repo), TextSize.Small).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap)
-            : Txt("none recorded", TextSize.Small, false, Muted);
+            ? Txt(GitSkillUpdates.SourceOf(repo), TextSize.Description).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap)
+            : Txt("none recorded", TextSize.Description, false, Muted);
     }
 
     /// <summary>The installed version; when a newer one is listed, "2.5.0 → 2.5.1" in the success color; one that cannot be checked says why in a tip.</summary>
@@ -91,11 +91,11 @@ internal partial class ItemBrowser
         string Short(string? v) => git ? GitRepo.Short(v) : v ?? "–";
         if (u is { Available: true })
         {
-            return Txt($"{Short(u.Installed)} → {Short(u.Latest)}", TextSize.Small, false, SuccessKey).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
+            return Txt($"{Short(u.Installed)} → {Short(u.Latest)}", TextSize.Description, false, SuccessKey).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
         }
 
         var shown = i.Kind == "Plugin" ? i.Version : u?.Installed ?? (i.Kind == "Skill" ? PluginOf(i)?.Version ?? RepoOf(i)?.Commit : null);
-        return (shown is { Length: > 0 } s ? Txt(git || RepoOf(i) != null ? GitRepo.Short(s) : s, TextSize.Small) : Txt("–", TextSize.Small, false, Muted)).With(t =>   // "–" like every empty value
+        return (shown is { Length: > 0 } s ? Txt(git || RepoOf(i) != null ? GitRepo.Short(s) : s, TextSize.Description) : Txt("–", TextSize.Description, false, Muted)).With(t =>   // "–" like every empty value
         {
             if (u is { Status: UpdateStatus.Unknown })
             {

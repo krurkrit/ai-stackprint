@@ -17,9 +17,9 @@ internal static class CreditsSection
         var rows = Credits.All().Select(c => new TableRow(
         [
             Beside(LogoOr(c.Logo, GroupIcon(c.Group), Sizes.LogoM), Txt(c.Name, TextSize.Body, true).With(t => t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center)),
-            Txt(c.Group, TextSize.Small, false, Muted),
-            Txt(c.License, TextSize.Small),
-            Txt(c.Use, TextSize.Small, false, Muted),
+            Txt(c.Group, TextSize.TableCell, false, Muted),
+            Txt(c.License, TextSize.TableCell),
+            Txt(c.Use, TextSize.TableCell, false, Muted),
             IconBtn("open", "Open " + c.Url, () => Open(x, c.Url))
         ], () => Open(x, c.Url)));
         var table = Table.Build([Cols.Name("Name", "1.4*"), Cols.Type("Group"), Cols.Type("License"), new Col("Used for", "3*"), Cols.Action()], rows);
@@ -30,7 +30,7 @@ internal static class CreditsSection
             Children =
             {
                 UpdateCheck.Label.Contains('-', StringComparison.Ordinal) ? new Border() : Row(Txt($"Version {UpdateCheck.Label}", TextSize.Body, true), Btn($"What's new in {UpdateCheck.Label}", () => UpdateView.ShowNotes(x, UpdateCheck.Label, notes), false, "sparkle")),
-                Txt($"AI Stackprint {UpdateCheck.Label} is free software under the MIT License, built on the projects below. Thank you to their authors. Fonts aren't bundled. Logos belong to their owners.", TextSize.Small, false, Muted),
+                Txt($"AI Stackprint {UpdateCheck.Label} is free software under the MIT License, built on the projects below. Thank you to their authors. Fonts aren't bundled. Logos belong to their owners.", TextSize.Description, false, Muted),
                 table
             }
         });

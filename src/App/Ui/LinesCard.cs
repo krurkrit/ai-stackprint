@@ -30,7 +30,7 @@ internal static class LinesCard
         body.Children.Add(Kinds(all.Select(p => p.Edit), off));
         if (edits.Count == 0)
         {
-            body.Children.Add(Txt(all.Count == 0 ? "No edits by an agent in this period." : "No edits of these kinds in this period.", TextSize.Small, false, Muted));
+            body.Children.Add(Txt(all.Count == 0 ? "No edits by an agent in this period." : "No edits of these kinds in this period.", TextSize.Description, false, Muted));
             body.Children.Add(Notes());
             return Section("code", "Lines changed", body, kindMenu);
         }
@@ -60,7 +60,7 @@ internal static class LinesCard
             [.. LinesChanged.ByProject(edits).Select(p =>
             {
                 var c = AppUsage.CostOf(apps.SelectMany(a => a.Result.Buckets).Where(b => string.Equals(b.Project, p.Project, StringComparison.OrdinalIgnoreCase)));
-                return new TableRow([Txt(p.Project, TextSize.Small), Plus(p.Total.Added), Minus(p.Total.Removed), Num(p.Total.Files.ToString("N0")),
+                return new TableRow([Txt(p.Project, TextSize.TableCell), Plus(p.Total.Added), Minus(p.Total.Removed), Num(p.Total.Files.ToString("N0")),
                     Num(c is { } m ? UsageCard.Money(m) : "–"), Num(LinesChanged.PerHundredAdded(c, p.Total.Added) is { } v ? UsageCard.Money(v) : "–")]);
             })]));
         body.Children.Add(Title("By session", TextSize.Body));
@@ -72,8 +72,8 @@ internal static class LinesCard
             {
                 var span = spans.GetValueOrDefault(s.Session);
                 var app = appOf[s.Session];
-                return new TableRow([Txt(span is { } sp ? sp.Start.ToString("MMM d HH:mm") : Path.GetFileNameWithoutExtension(s.Session), TextSize.Small, false, Link),
-                    Txt(s.Project, TextSize.Small), Txt(app.Name, TextSize.Small), Plus(s.Total.Added), Minus(s.Total.Removed), Num(s.Total.Files.ToString("N0")),
+                return new TableRow([Txt(span is { } sp ? sp.Start.ToString("MMM d HH:mm") : Path.GetFileNameWithoutExtension(s.Session), TextSize.TableCell, false, Link),
+                    Txt(s.Project, TextSize.TableCell), Txt(app.Name, TextSize.TableCell), Plus(s.Total.Added), Minus(s.Total.Removed), Num(s.Total.Files.ToString("N0")),
                     Num(span is { } t ? UsageCard.Fmt(t.Tokens) : "–")], () => x.OpenSession(app.Id, s.Session));
             })]));
         return Section("code", "Lines changed", body, kindMenu);
@@ -91,7 +91,7 @@ internal static class LinesCard
                 BorderThickness = new Thickness(Stroke.Thin),
                 CornerRadius = new CornerRadius(Radius.M),
                 Padding = new Thickness(Space.L, Space.S),
-                Child = new StackPanel { Spacing = Space.XXS, Children = { Txt(kind, TextSize.Small, shown, shown ? Text : Muted), Row(Plus(t.Added), Minus(t.Removed)) } }
+                Child = new StackPanel { Spacing = Space.XXS, Children = { Txt(kind, TextSize.Description, shown, shown ? Text : Muted), Row(Plus(t.Added), Minus(t.Removed)) } }
             }.Themed(Border.BorderBrushProperty, shown ? Accent : BorderKey));
         }
         return row;
@@ -102,8 +102,8 @@ internal static class LinesCard
         Spacing = Space.XS,
         Children =
         {
-            Txt("Lines the agent added and removed in files, from its successful edits in the session logs still on disk. Rejected or failed edits are not counted; your own edits and text in its replies are not seen.", TextSize.Caption, false, Muted),
-            Txt("Edits made with shell commands (sed, a script, cat > file) are not counted: the log has the command, not the change.", TextSize.Caption, false, WarningKey)
+            Txt("Lines the agent added and removed in files, from its successful edits in the session logs still on disk. Rejected or failed edits are not counted; your own edits and text in its replies are not seen.", TextSize.Description, false, Muted),
+            Txt("Edits made with shell commands (sed, a script, cat > file) are not counted: the log has the command, not the change.", TextSize.Description, false, WarningKey)
         }
     };
 
@@ -111,5 +111,5 @@ internal static class LinesCard
 
     public static TextBlock Minus(int n) => Num("−" + n.ToString("N0"), ErrorKey);
 
-    private static TextBlock Num(string s, string key = Text) => Txt(s, TextSize.Small, false, key).With(t => t.HorizontalAlignment = HorizontalAlignment.Right);
+    private static TextBlock Num(string s, string key = Text) => Txt(s, TextSize.Description, false, key).With(t => t.HorizontalAlignment = HorizontalAlignment.Right);
 }

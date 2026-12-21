@@ -49,7 +49,7 @@ internal sealed partial class SetupDiffView
     }
     private SideDiff _side = SideDiff.None;
     private IReadOnlyList<DiffRow> _rows = [];
-    private readonly TextBlock _count = Txt("", TextSize.Small, false, Muted);
+    private readonly TextBlock _count = Txt("", TextSize.Description, false, Muted);
     private DispatcherTimer? _timer;
     private bool _setting, _syncing;
     private int _at = -1;
@@ -134,11 +134,11 @@ internal sealed partial class SetupDiffView
             head.Children.Add(edit);
         }
 
-        head.Children.Add(Row(Title(p), p.New ? Txt("not created yet", TextSize.Caption, false, WarningKey) : (Control)new Border()).With(r => r.VerticalAlignment = VerticalAlignment.Center));
+        head.Children.Add(Row(Title(p), p.New ? Txt("not created yet", TextSize.Description, false, WarningKey) : (Control)new Border()).With(r => r.VerticalAlignment = VerticalAlignment.Center));
         var body = new Grid();
         if (p.Placeholder != null)
         {
-            body.Children.Add(Txt(p.Placeholder, TextSize.Small, false, Muted).With(t => t.Margin = new Thickness(Space.M)));
+            body.Children.Add(Txt(p.Placeholder, TextSize.Description, false, Muted).With(t => t.Margin = new Thickness(Space.M)));
         }
         else
         {

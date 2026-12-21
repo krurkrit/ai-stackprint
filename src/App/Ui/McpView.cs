@@ -78,16 +78,16 @@ internal class McpView(Ctx x)
         var rows = shown.Select(s => new TableRow(
         [
             TagUi.WithTags(Txt(s.Name, TextSize.Body, true), Tags.Of(x.S.Tags, Tags.Key(s))),
-            s.Apps.Count == 1 ? DetailPanel.AppLink(x, s.Apps[0], s.Apps[0]) : Txt(AppName(s), TextSize.Small),
+            s.Apps.Count == 1 ? DetailPanel.AppLink(x, s.Apps[0], s.Apps[0]) : Txt(AppName(s), TextSize.TableCell),
             Level(s.Level, s.Project != null ? $"{s.Level} · {Ctx.ProjectName(s.Project)}" : s.Level, s.LevelLabel),
-            Txt(s.Kind, TextSize.Small),
-            Mono(s.What, TextSize.Caption).With(t =>
+            Txt(s.Kind, TextSize.TableCell),
+            Mono(s.What).With(t =>
             {
                 t.MaxLines = 3;
                 t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
                 ToolTip.SetTip(t, t.Text);
             }),   // a long command shows 3 lines; the whole command is in the tooltip and copies with a right-click
-            .. (notes ? [Txt(s.Note ?? "", TextSize.Caption, false, s.Warn ? WarningKey : Muted)] : Array.Empty<Control>()),
+            .. (notes ? [Txt(s.Note ?? "", TextSize.TableCell, false, s.Warn ? WarningKey : Muted)] : Array.Empty<Control>()),
             SourceCell.For(x, s.Plugin, s.Apps.FirstOrDefault() ?? "", s.File),
             IconBtn("open", "Open file", () => PathUtil.OpenFile(s.File))
         ], Menu: () => TagUi.Menu(x, Tags.Key(s), Fill)));

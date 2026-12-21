@@ -34,7 +34,7 @@ internal partial class ReadableLog
             ColumnSpacing = Space.L,
             Margin = new Thickness(0, 0, 0, Space.XXS)
         };
-        static Control Mono(string text, string key, bool bold = false) => Txt(text, TextSize.Small, bold, key).With(t =>
+        static Control Mono(string text, string key, bool bold = false) => Txt(text, TextSize.Description, bold, key).With(t =>
         {
             t.FontFamily = Theme.Mono;
             t.FontSize = Theme.MonoSize;

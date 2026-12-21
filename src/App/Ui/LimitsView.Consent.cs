@@ -97,15 +97,15 @@ internal static partial class LimitsView
                     SettingsStore.Save(st);
                 }
             };
-            return new TableRow([AppName(d.Logo, d.Category, d.Name), Txt(LimitProviders.Find(d.Limits)!.Host, TextSize.Small, false, Muted), sw]);
+            return new TableRow([AppName(d.Logo, d.Category, d.Name), Txt(LimitProviders.Find(d.Limits)!.Host, TextSize.TableCell, false, Muted), sw]);
         });
         return Section("top_speed", "Usage limits", new StackPanel
         {
             Spacing = Space.L,
             Children =
         {
-            Txt("Plan and limits using each app's sign-in, asked from its provider. Off until you turn it on per app. Codex limits also come from its log, with no call.", TextSize.Small, false, Muted),
-            Row(Txt("Refresh every", TextSize.Body, false, Muted), every, Txt("minutes (at least 1); pages show the last reading in between", TextSize.Caption, false, Muted)),
+            Txt("Plan and limits using each app's sign-in, asked from its provider. Off until you turn it on per app. Codex limits also come from its log, with no call.", TextSize.Description, false, Muted),
+            Row(Txt("Refresh every", TextSize.Body, false, Muted), every, Txt("minutes (at least 1); pages show the last reading in between", TextSize.Description, false, Muted)),
             TraySettings.Switch("Show the signed-in account", st.ShowAccount, on =>
             {
                 st.ShowAccount = on;

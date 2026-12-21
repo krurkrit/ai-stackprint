@@ -33,7 +33,7 @@ internal static class AlertHoursPick
                 changed();
             }
         });
-        var times = Row(from, Txt("and", TextSize.Small, false, Muted), to, dayPick);
+        var times = Row(from, Txt("and", TextSize.Description, false, Muted), to, dayPick);
         var mode = Math.Max(0, Array.IndexOf(_modeIds, h.Mode));
         TraySettings.Dim(times, mode > 0);
         var modePick = Pick(_modes, mode, i =>

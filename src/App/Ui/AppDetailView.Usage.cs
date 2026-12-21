@@ -42,7 +42,7 @@ internal partial class AppDetailView
 
         if (cards.Count == 1)
         {
-            cards.Add(Txt("No usage data: no limits or token counts.", TextSize.Small, false, Muted));
+            cards.Add(Txt("No usage data: no limits or token counts.", TextSize.Description, false, Muted));
         }
 
         return Page([.. cards]);

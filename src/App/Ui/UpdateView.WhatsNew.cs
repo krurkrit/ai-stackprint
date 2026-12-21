@@ -83,12 +83,12 @@ internal static partial class UpdateView
         var parts = new List<Control>
         {
             Head("sparkle", $"AI Stackprint updated to {n.Version}", Accent),
-            Txt($"Installed from {from}", TextSize.Small, false, Muted)
+            Txt($"Installed from {from}", TextSize.Description, false, Muted)
         };
-        parts.AddRange(shown.Select(s => Txt("• " + s, TextSize.Small).With(t => t.TextWrapping = TextWrapping.Wrap)));
+        parts.AddRange(shown.Select(s => Txt("• " + s, TextSize.Description).With(t => t.TextWrapping = TextWrapping.Wrap)));
         if (more.Count > 0)
         {
-            parts.Add(Txt("and " + string.Join(", ", more), TextSize.Small, false, Muted));
+            parts.Add(Txt("and " + string.Join(", ", more), TextSize.Description, false, Muted));
         }
 
         var body = Pin();

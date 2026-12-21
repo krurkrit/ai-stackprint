@@ -34,10 +34,10 @@ internal static partial class Dialogs
         var body = new StackPanel
         {
             Spacing = Space.M,
-            Children = { Txt(intro, TextSize.Small, false, Muted), new ScrollViewer
+            Children = { Txt(intro, TextSize.Description, false, Muted), new ScrollViewer
             {
                 MaxHeight = Heights.Viewer,
-                Content = Mono(text, TextSize.Small)
+                Content = Mono(text)
             } }
         };
         w = Shell(title, body, Btn("Cancel", () => w!.Close(false)).With(b => b.IsCancel = true), Btn(ok, () => w!.Close(true), true));
@@ -76,7 +76,7 @@ internal static partial class Dialogs
         var text = new TextBox { Text = initial };
         var go = Btn(ok, () => { if (!string.IsNullOrWhiteSpace(text.Text)) { w!.Close(true); } }, true);
         go.IsDefault = true;
-        w = Shell(title, new StackPanel { Spacing = Space.M, Children = { Txt(intro, TextSize.Small, false, Muted), text } },
+        w = Shell(title, new StackPanel { Spacing = Space.M, Children = { Txt(intro, TextSize.Description, false, Muted), text } },
             Btn("Cancel", () => w!.Close(false)).With(b => b.IsCancel = true), go);
         w.Opened += (_, _) =>
         {
@@ -100,14 +100,14 @@ internal static partial class Dialogs
         var body = new StackPanel
         {
             Spacing = Space.M,
-            Children = { Txt(intro, TextSize.Small, false, Muted) }
+            Children = { Txt(intro, TextSize.Description, false, Muted) }
         };
         if (textLabel != null)
         {
             body.Children.Add(text);
         }
 
-        body.Children.Add(Txt(choiceLabel, TextSize.Caption, false, Muted));
+        body.Children.Add(Txt(choiceLabel, TextSize.Description, false, Muted));
         body.Children.Add(pick);
         var go = Btn(ok, () => { if (textLabel == null || !string.IsNullOrWhiteSpace(text.Text)) { w!.Close(true); } }, true);
         go.IsDefault = true;

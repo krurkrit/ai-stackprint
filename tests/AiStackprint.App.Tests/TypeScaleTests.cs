@@ -27,7 +27,7 @@ public class TypeScaleTests
     {
         Apply();
         using var _ = new Reset();
-        Assert.Equal([10, 12, 16, 20, 24, 24], new double[] { TextSize.Tiny, TextSize.Small, TextSize.Subtitle, TextSize.Title, TextSize.Page, TextSize.Display });
+        Assert.Equal([10, 12, 16, 20, 24, 24], new double[] { TextSize.ChartLabel, TextSize.Description, TextSize.Subtitle, TextSize.Title, TextSize.Page, TextSize.Display });
         Assert.Equal(16, W.Title("Skills").FontSize);                    // a card title: 16, not scaled again by Headings
         Assert.Equal(14, W.Sel("Skills", TextSize.Body, true).FontSize);  // bold text at Body size stays Body size
         Assert.Equal(24, W.PageTitle("Apps").FontSize);
@@ -43,8 +43,8 @@ public class TypeScaleTests
         Apply(s => s.Fonts[FontRoles.Body].Size.Value = 18);
         Assert.Equal(20, W.Title("Skills").FontSize);
         Assert.Equal(28, W.PageTitle("Apps").FontSize);
-        Assert.Equal(16, W.Size(TextSize.Small));
-        Assert.Equal(14, W.Size(TextSize.Tiny));
+        Assert.Equal(16, W.Size(TextSize.Description));
+        Assert.Equal(14, W.Size(TextSize.ChartLabel));
     }
 
     [AvaloniaFact]
@@ -62,7 +62,7 @@ public class TypeScaleTests
     }
 
     [AvaloniaFact]
-    public void Notes_and_Fine_print_weight_and_family_reach_the_text_of_their_size_and_nothing_else()
+    public void Description_and_Chart_label_weight_and_family_reach_the_text_of_their_size_and_nothing_else()
     {
         using var _ = new Reset();
         Apply(s =>
@@ -70,19 +70,29 @@ public class TypeScaleTests
             s.Fonts[FontRoles.Description].Weight = new() { Mode = Models.FontMode.Set, Value = 600 };
             s.Fonts[FontRoles.ChartLabel].Family = new() { Mode = Models.FontMode.Set, Value = "Roboto" };
         });
-        Assert.Equal(FontWeight.SemiBold, W.Txt("hint", TextSize.Small).FontWeight);
-        Assert.Equal(FontWeight.SemiBold, W.Txt("hint", TextSize.Caption).FontWeight);   // Caption is Small
-        Assert.Equal(FontWeight.SemiBold, W.Sel("hint", TextSize.Small).FontWeight);
-        Assert.Equal(FontWeight.SemiBold, W.WithDot(new Avalonia.Controls.Border(), "ok", TextSize.Small).FontWeight);
+        Assert.Equal(FontWeight.SemiBold, W.Txt("hint", TextSize.Description).FontWeight);
+        Assert.Equal(FontWeight.SemiBold, W.Sel("hint", TextSize.Description).FontWeight);
+        Assert.Equal(FontWeight.SemiBold, W.WithDot(new Avalonia.Controls.Border(), "ok", TextSize.Description).FontWeight);
         Assert.Equal(FontWeight.Normal, W.Txt("body").FontWeight);                          // Body text is not a note
-        Assert.Equal(FontWeight.Normal, W.Txt("tick", TextSize.Tiny).FontWeight);            // Fine print kept its weight
-        Assert.Contains("Roboto", W.Txt("tick", TextSize.Tiny).FontFamily.Name);
-        Assert.DoesNotContain("Roboto", W.Txt("hint", TextSize.Small).FontFamily.Name);
-        Assert.Equal(W.Emphasis, W.Txt("name", TextSize.Small, true).FontWeight);            // bold still means Emphasis
-        Assert.Equal(Theme.Mono, W.Mono("path", TextSize.Small).FontFamily);                  // code keeps the Code & logs font
-        Assert.Equal(FontWeight.SemiBold, W.Face(TextSize.Small).Weight);                    // chart labels drawn by hand
-        var button = new Avalonia.Controls.Button().Styled(TextSize.Small);
-        Assert.Equal((FontWeight.SemiBold, W.Size(TextSize.Small)), (button.FontWeight, button.FontSize));
+        Assert.Equal(FontWeight.Normal, W.Txt("tick", TextSize.ChartLabel).FontWeight);            // Chart label kept its weight
+        Assert.Contains("Roboto", W.Txt("tick", TextSize.ChartLabel).FontFamily.Name);
+        Assert.DoesNotContain("Roboto", W.Txt("hint", TextSize.Description).FontFamily.Name);
+        Assert.Equal(W.Emphasis, W.Txt("name", TextSize.Description, true).FontWeight);            // bold still means Emphasis
+        Assert.Equal(Theme.Mono, W.Mono("path", TextSize.Path).FontFamily);                  // code keeps the Code & logs font
+        Assert.Equal(FontWeight.SemiBold, W.Face(TextSize.Description).Weight);                    // chart labels drawn by hand
+        var button = new Avalonia.Controls.Button().Styled(TextSize.Description);
+        Assert.Equal((FontWeight.SemiBold, W.Size(TextSize.Description)), (button.FontWeight, button.FontSize));
+    }
+
+    [AvaloniaFact]
+    public void Table_header_and_Badge_keep_their_own_weight_when_bold_and_Path_keeps_the_code_family()
+    {
+        using var _ = new Reset();
+        Apply(s => s.Fonts[FontRoles.Badge].Weight = new() { Mode = Models.FontMode.Set, Value = 300 });
+        Assert.Equal(FontWeight.Light, W.Txt("new", TextSize.Badge, true).FontWeight);        // bold does not replace the Badge weight
+        Assert.Equal(FontWeight.SemiBold, W.Txt("Name", TextSize.TableHeader, true).FontWeight);
+        Assert.Equal(Theme.Mono, W.Mono("~/.claude").FontFamily);
+        Assert.Equal(W.Size(TextSize.Path), W.Mono("~/.claude").FontSize);
     }
 
     private sealed class Reset : IDisposable

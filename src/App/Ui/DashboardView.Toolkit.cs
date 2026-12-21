@@ -34,7 +34,7 @@ internal static partial class DashboardView
             HorizontalAlignment = HorizontalAlignment.Right,
             Children =
             {
-                Txt("Level", TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center),
+                Txt("Level", TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center),
                 Levels.InfoButton().With(i =>
                 {
                     i.Padding = new Avalonia.Thickness(Space.XXS, 0, 0, 0);   // as snug as the text around it, nothing before the colon: "Level ⓘ: User"
@@ -42,7 +42,7 @@ internal static partial class DashboardView
                     i.MinHeight = 0;
                     i.VerticalAlignment = VerticalAlignment.Center;
                 }),
-                Txt(": " + string.Join(", ", flow.Levels.Select(l => l.Name)), TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center),
+                Txt(": " + string.Join(", ", flow.Levels.Select(l => l.Name)), TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center),
             }
         };
         var key = new StackPanel { Spacing = Space.XXS, VerticalAlignment = VerticalAlignment.Center, Children = { kinds, levels } };   // top right, the kinds first, the levels under them

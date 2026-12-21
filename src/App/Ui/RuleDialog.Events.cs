@@ -108,7 +108,7 @@ internal sealed partial class RuleDialog
 
         if (_r.Event == AlertRuleCheck.SignInEvent)
         {
-            fields.Children.Add(Txt("the app", TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center));
+            fields.Children.Add(Txt("the app", TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center));
         }
 
         fields.Children.Add(MeasurePick(null, true));
@@ -123,9 +123,9 @@ internal sealed partial class RuleDialog
 
         var note = Txt((_r.Event == AlertRuleCheck.SignInEvent
                 ? "When the provider refuses the saved sign-in, so live limits stop; not when the access token merely expired (the app renews it the next time it runs) or no sign-in was found. Once per sign-in: again only after a good reading. "
-                : "") + "An event stands alone: pick a measure instead to join conditions with AND / OR.", TextSize.Caption, false, Muted)
+                : "") + "An event stands alone: pick a measure instead to join conditions with AND / OR.", TextSize.Description, false, Muted)
             .With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
-        return Joined(Txt("When", TextSize.Small).With(t => t.VerticalAlignment = VerticalAlignment.Center), new StackPanel { Spacing = Space.S, Children = { fields, note } });
+        return Joined(Txt("When", TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center), new StackPanel { Spacing = Space.S, Children = { fields, note } });
     }
 
     /// <summary>"[− 80 +] % of an app's limit": the share of an app's limit the instruction files reach.</summary>
@@ -147,7 +147,7 @@ internal sealed partial class RuleDialog
                 Refresh();
             }
         };
-        return Row(box, Txt("% of an app's limit", TextSize.Small, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
+        return Row(box, Txt("% of an app's limit", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
     }
 
     /// <summary>"$ [− 20 +] per [day]": the estimated cost and its period.</summary>
@@ -170,7 +170,7 @@ internal sealed partial class RuleDialog
             }
         };
         var period = AlertHoursPick.Pick(_periods, _r.Window == SpendAlerts.Month ? 1 : 0, i => Value(() => _r.Window = _periods[i]));
-        static TextBlock Word(string s) => Txt(s, TextSize.Small, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+        static TextBlock Word(string s) => Txt(s, TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
         ShowProjects();
         return Row(Word("$"), box, Word("per"), period, Word("in"), _projects.Free());
     }

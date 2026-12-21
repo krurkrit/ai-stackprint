@@ -41,10 +41,10 @@ internal partial class AppsView
 
         if (string.IsNullOrEmpty(u.Installed))
         {
-            return Txt("–", TextSize.Small, false, Muted).With(t => ToolTip.SetTip(t, u.Why ?? u.Status));
+            return Txt("–", TextSize.Description, false, Muted).With(t => ToolTip.SetTip(t, u.Why ?? u.Status));
         }
 
-        var version = Mono(u.Installed, TextSize.Caption);
+        var version = Mono(u.Installed);
         if (!u.Available)
         {
             return version;

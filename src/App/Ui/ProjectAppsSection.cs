@@ -22,7 +22,7 @@ internal static class ProjectAppsSection
             Spacing = Space.L,
             Children =
             {
-                Txt("Default apps for new projects. A project page shows only what its apps read. Existing projects keep their choice.", TextSize.Small, false, Muted),
+                Txt("Default apps for new projects. A project page shows only what its apps read. Existing projects keep their choice.", TextSize.Description, false, Muted),
                 AppChecklist.Build(offered, on, () =>
                 {
                     st.ProjectApps = [.. offered.Where(a => on.Contains(a.Id)).Select(a => a.Id)];

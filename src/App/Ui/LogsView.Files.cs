@@ -33,7 +33,7 @@ internal partial class LogsView
             return new TableRow(
             [
                 check, Table.NameDesc(f.Modified.ToString("yyyy-MM-dd HH:mm"), f.Label + " · " + Path.GetFileName(f.Path)),   // people know when, not the file name
-                Txt(LogViewer.Size(f.Size), TextSize.Small),
+                Txt(LogViewer.Size(f.Size), TextSize.TableCell),
                 IconBtn("delete", "Move to Recycle Bin / Trash", () => Delete([f]))
             ], () => Open(def, f), f.Path == _file?.Path);
         });

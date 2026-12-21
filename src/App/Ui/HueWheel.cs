@@ -52,7 +52,7 @@ internal static class HueWheel
             {
                 Width = LabelBox,
                 Height = LabelBox,
-                Child = Txt($"{deg}°", TextSize.Tiny, false, Muted).With(t =>
+                Child = Txt($"{deg}°", TextSize.ChartLabel, false, Muted).With(t =>
                 {
                     t.HorizontalAlignment = HorizontalAlignment.Center;
                     t.VerticalAlignment = VerticalAlignment.Center;
@@ -151,7 +151,7 @@ internal static class HueWheel
                 dot.Children.Add(new TextBlock
                 {
                     Text = $"{i + 1}",
-                    FontSize = W.Size(TextSize.Tiny),
+                    FontSize = W.Size(TextSize.ChartLabel),
                     FontWeight = W.Emphasis,   // a number in a dot: bold, in the Fine print family
                     Foreground = new SolidColorBrush(BestText(c, Theme.AccentTexts.Light, Theme.AccentTexts.Dark)),
                     HorizontalAlignment = HorizontalAlignment.Center,

@@ -159,7 +159,7 @@ internal sealed partial class FilterBar<T>
         if (_groupHost != null && _group is { } g)
         {
             _groupHost.IsVisible = _groupOffered.Count > 0;
-            _groupHost.Content = _groupOffered.Count == 0 ? null : W.Row(Txt("Group by", TextSize.Small, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center),
+            _groupHost.Content = _groupOffered.Count == 0 ? null : W.Row(Txt("Group by", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center),
                 GroupChoice(g.On));
         }
 
@@ -212,7 +212,7 @@ internal sealed partial class FilterBar<T>
         _summary.Inlines = inlines;
     }
 
-    private static TextBlock Small(string text) => Txt(text, TextSize.Small, false, Muted);
+    private static TextBlock Small(string text) => Txt(text, TextSize.Description, false, Muted);
 
     private double Natural(string values) => Width(Small(values));
 
@@ -245,7 +245,7 @@ internal sealed partial class FilterBar<T>
 
     private static TextBlock LabelOf(string label)
     {
-        var name = Txt(label + ": ", TextSize.Small, false, W.Text).With(t => t.FontWeight = Emphasis);
+        var name = Txt(label + ": ", TextSize.Description, false, W.Text).With(t => t.FontWeight = Emphasis);
         DockPanel.SetDock(name, Dock.Left);
         return name;
     }
@@ -308,7 +308,7 @@ internal sealed partial class FilterBar<T>
             first = new DockPanel { MinWidth = Widths.Search, Children = { help, first } };
         }
 
-        _summary = Txt("", TextSize.Small, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
+        _summary = Txt("", TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
         _parts = new WrapPanel { ItemSpacing = Space.XL, LineSpacing = Space.XS };
         var lines = new StackPanel { Children = { _parts, _summary } };
         lines.SizeChanged += (_, e) =>

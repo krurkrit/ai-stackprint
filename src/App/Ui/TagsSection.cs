@@ -20,12 +20,12 @@ internal static class TagsSection
         var rows = all.Select(t => new TableRow(
         [
             TagUi.Labels([t.Tag])!,
-            Txt(Tags.UsedOn(x.S.Tags, t.Tag), TextSize.Small),
+            Txt(Tags.UsedOn(x.S.Tags, t.Tag), TextSize.TableCell),
             W.Row(IconBtn("edit", "Rename tag", () => Fire.Forget(RenameAsync(x, t.Tag))), IconBtn("delete", "Delete tag", () => Fire.Forget(DeleteAsync(x, t.Tag))))
         ])).ToList();
         var table = Table.Build([new Col("Tag", "2*", Min: 120), new Col("Used on", "3*"), Cols.Actions()], rows,
             "No tags yet. Right-click a skill, plugin, server or project, or use the Tags box in a skill's or plugin's details.");
-        var note = Txt("Your own labels, saved in AI Stackprint only: no app's files change. They travel with Export and import.", TextSize.Small, false, Muted);
+        var note = Txt("Your own labels, saved in AI Stackprint only: no app's files change. They travel with Export and import.", TextSize.Description, false, Muted);
         return Section("tag", $"Tags · {all.Count}", new StackPanel { Spacing = Space.L, Children = { note, table } });
     }
 

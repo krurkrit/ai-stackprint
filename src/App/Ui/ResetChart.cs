@@ -83,7 +83,7 @@ internal sealed class ResetChart : Control
     private IBrush Brush(string key) => this.TryFindResource(key, ActualThemeVariant, out var b) && b is IBrush brush ? brush : Brushes.Gray;
 
     private FormattedText Text(string s, string key, bool bold = false) =>
-        new(s, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, W.Face(TextSize.Caption, bold), W.Size(TextSize.Caption), Brush(key));
+        new(s, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, W.Face(TextSize.Description, bold), W.Size(TextSize.Description), Brush(key));
 
     private double PerDay => (Bounds.Width - Left - Right) / ViewDays;
     private double Day(DateTime t) => (t - _p.Start).TotalDays;

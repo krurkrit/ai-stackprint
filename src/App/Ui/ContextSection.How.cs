@@ -22,7 +22,7 @@ internal partial class ContextSection
         }
 
         var how = new StackPanel { Spacing = Space.M };
-        how.Children.Add(Txt($"How {app.Name} reads", TextSize.Small, true));
+        how.Children.Add(Txt($"How {app.Name} reads", TextSize.Badge, true));
         foreach (var (topic, text) in lines)
         {
             how.Children.Add(new StackPanel
@@ -30,8 +30,8 @@ internal partial class ContextSection
                 Spacing = Space.XXS,
                 Children =
                 {
-                    Txt(topic, TextSize.Caption, true),
-                    Txt(text, TextSize.Caption, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap)
+                    Txt(topic, TextSize.Badge, true),
+                    Txt(text, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap)
                 }
             });
         }

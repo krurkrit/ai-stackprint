@@ -78,26 +78,26 @@ internal static class BenchmarksSection
             Children =
             {
                 Txt($"Compares models on the Models page, using Artificial Analysis ({BenchmarkUpdate.Host}). Needs a free key. Off until you add one. " +
-                "Downloads once a day at most and sends only the key, only to that host. The key stays on this computer and is never logged or exported; only its last 4 characters are shown.", TextSize.Small, false, Muted),
-                Row(Btn("Artificial Analysis", () => Open(x, BenchmarkUpdate.Site + "/data-api"), false, "open"), Txt("Get a free key from your account there.", TextSize.Small, false, Muted)),
+                "Downloads once a day at most and sends only the key, only to that host. The key stays on this computer and is never logged or exported; only its last 4 characters are shown.", TextSize.Description, false, Muted),
+                Row(Btn("Artificial Analysis", () => Open(x, BenchmarkUpdate.Site + "/data-api"), false, "open"), Txt("Get a free key from your account there.", TextSize.Description, false, Muted)),
                 TraySettings.Labeled(on, "Download benchmark scores once a day"),
                 keyRow,
-                Txt(saved ? $"Key saved: {Masked(x.S.State.BenchmarkKey!)}" : "No key saved.", TextSize.Small, false, Muted),
+                Txt(saved ? $"Key saved: {Masked(x.S.State.BenchmarkKey!)}" : "No key saved.", TextSize.Description, false, Muted),
                 Row(Btn("Refresh now", async () =>
                 {
                     if (!Ready(x))
                     {
-                        result.Content = Txt("Turn the switch on and save a key first.", TextSize.Small, false, Muted);
+                        result.Content = Txt("Turn the switch on and save a key first.", TextSize.Description, false, Muted);
                         return;
                     }
 
                     result.Content = Busy.Loading($"Asking {BenchmarkUpdate.Host}…");
                     var r = await Fetch(x);
                     result.Content = r.Ok
-                        ? Txt(r.Message, TextSize.Small, false, Muted)
-                        : Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark), Txt(r.Message, TextSize.Small, false, Muted));
+                        ? Txt(r.Message, TextSize.Description, false, Muted)
+                        : Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark), Txt(r.Message, TextSize.Description, false, Muted));
                 }, false, "arrow_sync"), result),
-                Txt(last, TextSize.Small, false, Muted)
+                Txt(last, TextSize.Description, false, Muted)
             }
         });
     }

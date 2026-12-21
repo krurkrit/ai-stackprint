@@ -76,7 +76,7 @@ internal static partial class Table
         };
         for (var c = 0; c < cols.Length; c++)
         {
-            var text = Txt(cols[c].Head, TextSize.Caption, true, Muted).With(t =>
+            var text = Txt(cols[c].Head, TextSize.TableHeader, true, Muted).With(t =>
             {
                 t.VerticalAlignment = VerticalAlignment.Center;
                 t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;

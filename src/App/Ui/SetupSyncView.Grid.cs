@@ -19,8 +19,8 @@ internal sealed partial class SetupSyncView
         return p;
     }
 
-    private static Control Legend() => Wrap(Dot(SyncCell.Same), Txt("same as the reference", TextSize.Small, false, Muted), Dot(SyncCell.Differs), Txt("a different copy", TextSize.Small, false, Muted),
-        Dot(SyncCell.Missing), Txt("no copy", TextSize.Small, false, Muted));
+    private static Control Legend() => Wrap(Dot(SyncCell.Same), Txt("same as the reference", TextSize.Description, false, Muted), Dot(SyncCell.Differs), Txt("a different copy", TextSize.Description, false, Muted),
+        Dot(SyncCell.Missing), Txt("no copy", TextSize.Description, false, Muted));
 
     /// <summary>A cell's mark: a green circle (same), an amber circle (different), an empty ring (none).</summary>
     private static Control Dot(SyncCell state)
@@ -85,7 +85,7 @@ internal sealed partial class SetupSyncView
                 t.TextTrimming = TextTrimming.CharacterEllipsis;
                 ToolTip.SetTip(t, row.Name);
             }), r + 1, 0);
-            Put(g, Txt(Status(row, columns), TextSize.Small, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), r + 1, 1);
+            Put(g, Txt(Status(row, columns), TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), r + 1, 1);
             for (var c = 0; c < columns.Count; c++)
             {
                 Put(g, Cell(row, columns[c]), r + 1, c + 2);

@@ -75,16 +75,16 @@ internal static partial class LimitsView
 
         legend.Children.Add(ResetKey());
         var body = new StackPanel { Spacing = Space.L };
-        body.Children.Add(Txt($"{lines.Count} limit reset{(lines.Count == 1 ? "" : "s")} to use before {(lines.Count == 1 ? "it expires" : "they expire")}: use one when you reach the cap, before its line.", TextSize.Small, false, Muted));
+        body.Children.Add(Txt($"{lines.Count} limit reset{(lines.Count == 1 ? "" : "s")} to use before {(lines.Count == 1 ? "it expires" : "they expire")}: use one when you reach the cap, before its line.", TextSize.Description, false, Muted));
         body.Children.Add(legend);
         body.Children.Add(new StackPanel { Children = { chart, bar } });
         for (var i = 0; i < lines.Count; i++)
         {
-            body.Children.Add(Txt(Describe(lines[i], i + 1, lines.Count, now), TextSize.Small));
+            body.Children.Add(Txt(Describe(lines[i], i + 1, lines.Count, now), TextSize.Description));
         }
 
         body.Children.Add(Txt("A reset used before the cap gives back only what you had used. Assumes a reset empties the weekly and the 5-hour limit and keeps the weekly reset date. "
-            + $"The list comes from {LimitProviders.Find(d.Limits)!.Host} with your live limits, and this app never uses a reset for you. Scroll sideways with the bar, or Shift and the wheel.", TextSize.Caption, false, Muted));
+            + $"The list comes from {LimitProviders.Find(d.Limits)!.Host} with your live limits, and this app never uses a reset for you. Scroll sideways with the bar, or Shift and the wheel.", TextSize.Description, false, Muted));
         return Section("arrow_reset", "Limit resets", body);
     }
 
@@ -118,7 +118,7 @@ internal static partial class LimitsView
                     HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center
                 }.Themed(Border.BackgroundProperty, WarningMark)
             },
-            Txt("Reset expires", TextSize.Small, false, Muted)
+            Txt("Reset expires", TextSize.Description, false, Muted)
         }
     };
 }

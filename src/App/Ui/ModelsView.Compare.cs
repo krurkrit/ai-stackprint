@@ -178,7 +178,7 @@ internal partial class ModelsView
         var models = _picked.Select(k => _rows.FirstOrDefault(r => r.Key == k)).OfType<ModelRow>().ToList();
         if (models.Count < ModelCompare.MinModels)
         {
-            _results.Content = Txt($"Pick {ModelCompare.MinModels} to {ModelCompare.MaxModels} models, or use compare in the Catalog.", TextSize.Small, false, Muted);
+            _results.Content = Txt($"Pick {ModelCompare.MinModels} to {ModelCompare.MaxModels} models, or use compare in the Catalog.", TextSize.Description, false, Muted);
             return;
         }
 
@@ -197,10 +197,10 @@ internal partial class ModelsView
                 Height = Sizes.Dot,
                 CornerRadius = new CornerRadius(Radius.Pill)
             }.Themed(Border.BackgroundProperty, ChartKey(i + 1));
-            legend.Children.Add(Row(dot, Txt(models[i].Key, TextSize.Body, true), Txt(Providers.Name(models[i].Provider), TextSize.Small, false, Muted)));
+            legend.Children.Add(Row(dot, Txt(models[i].Key, TextSize.Body, true), Txt(Providers.Name(models[i].Provider), TextSize.Description, false, Muted)));
         }
 
-        legend.Children.Add(Txt("0% = worst, 100% = best (largest size, lowest price). Log scale. Hover for values.", TextSize.Caption, false, Muted)
+        legend.Children.Add(Txt("0% = worst, 100% = best (largest size, lowest price). Log scale. Hover for values.", TextSize.Description, false, Muted)
             .With(t => t.MaxWidth = Widths.LabelL * 1.5));
         var body = new StackPanel
         {
@@ -237,8 +237,8 @@ internal partial class ModelsView
         {
             var values = models.Select(m => m.Values.GetValueOrDefault(f)).ToList();
             var best = Best(f, values);   // every model with the best value is marked
-            return new TableRow([Txt(ModelCatalog.Label(f), TextSize.Small, false, Muted),
-                .. values.Select(v => Txt(v == null ? "–" : Format(f, v), TextSize.Small, v == best, v == best ? Accent : v == null ? Muted : W.Text))]);
+            return new TableRow([Txt(ModelCatalog.Label(f), TextSize.TableCell, false, Muted),
+                .. values.Select(v => Txt(v == null ? "–" : Format(f, v), TextSize.TableCell, v == best, v == best ? Accent : v == null ? Muted : W.Text))]);
         });
         return Table.Build([.. cols], rows);
     }

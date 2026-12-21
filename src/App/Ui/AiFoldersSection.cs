@@ -39,8 +39,8 @@ internal static class AiFoldersSection
         var folders = AiFolders.List(project, defs, x.S.Items);
         var rows = folders.Select(f => new TableRow(
         [
-            Mono(f.Name, TextSize.Small), Txt(string.Join(", ", f.Apps), TextSize.Small, false, Muted), Txt(Inside(f), TextSize.Small),
-            Txt(f.Capped ? $"{f.Files}+" : f.Files.ToString(), TextSize.Small), Txt(LogViewer.Size(f.Bytes), TextSize.Small, false, Muted),
+            Mono(f.Name), Txt(string.Join(", ", f.Apps), TextSize.TableCell, false, Muted), Txt(Inside(f), TextSize.TableCell),
+            Txt(f.Capped ? $"{f.Files}+" : f.Files.ToString(), TextSize.TableCell), Txt(LogViewer.Size(f.Bytes), TextSize.TableCell, false, Muted),
             IconBtn("folder_open", "Open folder", () => PathUtil.OpenFolder(f.Path))
         ]));
         var table = Table.Build([Cols.Name("Folder", "1*"), new Col("Apps", "2*"), new Col("Inside", "3*"), Cols.Count("Files"), Cols.Count("Size"), Cols.Action()], rows, "No AI folders in this project.");
@@ -53,7 +53,7 @@ internal static class AiFoldersSection
         var parts = applying.Where(i => i.Kind is "Command" or "Agent").OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase).ThenBy(i => i.Source, StringComparer.OrdinalIgnoreCase).ThenBy(i => Array.IndexOf(Levels.Order, i.Level)).ThenBy(i => i.Kind)
             .Select(i => new TableRow(
             [
-                Txt(i.Name, TextSize.Body, true), Txt(i.Source, TextSize.Small), AppDetailView.LevelCell(i), Txt(i.Kind, TextSize.Small), Txt(i.Description, TextSize.Small, false, Muted),
+                Txt(i.Name, TextSize.Body, true), Txt(i.Source, TextSize.TableCell), AppDetailView.LevelCell(i), Txt(i.Kind, TextSize.TableCell), Txt(i.Description, TextSize.TableCell, false, Muted),
                 IconBtn("open", "Open file", () => PathUtil.OpenFile(i.Path))
             ])).ToList();
         var list = Table.Build([Cols.Name("Name", "1.4*"), Cols.App(), Cols.Level(), Cols.Type(), new Col("Description", "3*"), Cols.Action()], parts, "No commands or agents apply here.");

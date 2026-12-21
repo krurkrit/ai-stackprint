@@ -155,7 +155,7 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
         var rows = shown.Select(r => (Func<TableRow>)(() => new TableRow(
         [
             r.Added ? Row(Txt(r.Key, TextSize.Body, true), Chip("Yours")) : Txt(r.Key, TextSize.Body, true),
-            Txt(Providers.Name(r.Provider), TextSize.Small, false, Muted),
+            Txt(Providers.Name(r.Provider), TextSize.TableCell, false, Muted),
             .. ModelCatalog.Fields.Where(f => f != "price.cacheWrite1h").Select(f => Value(r, f)),
             Row(IconBtn("data_pie", "Compare with other models", () => Compare(r)), IconBtn("edit", "Edit", () => Edit(r, null)), r.Added || r.Changed.Count > 0
                 ? IconBtn(r.Added ? "delete" : "arrow_reset", r.Added ? "Remove this model" : "Reset to the model data", () => Reset(r))
@@ -181,7 +181,7 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
     private static TextBlock Value(ModelRow r, string field)
     {
         var v = r.Values.GetValueOrDefault(field);
-        var t = Txt(v == null ? "–" : Format(field, v), TextSize.Small, false, r.Changed.Contains(field) ? Accent : v == null ? Muted : W.Text);
+        var t = Txt(v == null ? "–" : Format(field, v), TextSize.Description, false, r.Changed.Contains(field) ? Accent : v == null ? Muted : W.Text);
         if (r.Changed.Contains(field))
         {
             var data = r.Data.GetValueOrDefault(field);

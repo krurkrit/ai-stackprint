@@ -39,7 +39,7 @@ internal partial class LogViewer
         catch (ArgumentException) { p = null; }
         if (p == null)
         {
-            _results.Content = _regex.IsChecked == true ? Panel(Txt("Invalid pattern.", TextSize.Caption, false, Muted)) : null;
+            _results.Content = _regex.IsChecked == true ? Panel(Txt("Invalid pattern.", TextSize.Description, false, Muted)) : null;
             return;
         }
 #pragma warning disable S2930 // disposed in the finally below when done or replaced
@@ -60,7 +60,7 @@ internal partial class LogViewer
             foreach (var (f, hits) in found)
             {
                 var head = $"{f.Modified:yyyy-MM-dd HH:mm} · {f.Label} · {hits.Count}{(hits.Count >= MaxHitsPerFile ? "+" : "")}";
-                rows.Add(() => Txt(head, TextSize.Caption, true, Muted).With(t => t.Margin = new Avalonia.Thickness(Space.XS, Space.M, 0, Space.XXS)));
+                rows.Add(() => Txt(head, TextSize.Badge, true, Muted).With(t => t.Margin = new Avalonia.Thickness(Space.XS, Space.M, 0, Space.XXS)));
                 foreach (var h in hits)
                 {
                     var file = f;

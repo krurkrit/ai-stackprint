@@ -81,9 +81,9 @@ internal class SettingsView(Ctx x)
                     st.HiddenApps.Add(d.Id);
                 }
             });
-            var status = hidden ? Txt("Not scanned", TextSize.Small, false, Muted) : info?.Installed == true ? Status("Installed") : Txt("Not found", TextSize.Small, false, Muted);
+            var status = hidden ? Txt("Not scanned", TextSize.Description, false, Muted) : info?.Installed == true ? Status("Installed") : Txt("Not found", TextSize.Description, false, Muted);
             var origin = d.Origin == AppOrigin.Custom ? "Custom" : "Built-in";
-            return new TableRow([AppName(d.Logo, d.Category, d.Name), Txt(AppsView.Cap(d.Category), TextSize.Small, false, Muted), Txt(origin, TextSize.Small, false, Muted), status, shown]);
+            return new TableRow([AppName(d.Logo, d.Category, d.Name), Txt(AppsView.Cap(d.Category), TextSize.TableCell, false, Muted), Txt(origin, TextSize.TableCell, false, Muted), status, shown]);
         });
         var table = Table.Build([Cols.Name("App"), Cols.Type("Category"), Cols.Type("Source"), Cols.Status(), Cols.Type("Visibility")], rows);
 
@@ -91,7 +91,7 @@ internal class SettingsView(Ctx x)
         {
             Spacing = Space.L,
             Children = {
-            Txt("Hidden apps are skipped when scanning and left out of the dashboard, lists and projects. Saved to " + SettingsStore.File, TextSize.Small, false, Muted),
+            Txt("Hidden apps are skipped when scanning and left out of the dashboard, lists and projects. Saved to " + SettingsStore.File, TextSize.Description, false, Muted),
             TraySettings.Labeled(notInstalled, "Hide apps that are not installed"), table }
         });
     }

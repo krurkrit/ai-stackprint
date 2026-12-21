@@ -74,10 +74,10 @@ internal static partial class AppearanceSection
             Control l = Txt(label, TextSize.Body, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
             if (note != null)
             {
-                l = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { l, Txt(note, TextSize.Caption, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap) } };   // what the row is for, in one line under its name
+                l = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { l, Txt(note, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap) } };   // what the row is for, in one line under its name
             }
 
-            var v = hint == null ? c : Row(c, Txt(hint, TextSize.Caption, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
+            var v = hint == null ? c : Row(c, Txt(hint, TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
             Grid.SetRow(l, r);
             Grid.SetRow(v, r);
             Grid.SetColumn(v, 1);

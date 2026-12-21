@@ -158,7 +158,7 @@ internal partial class ReadableLog
             Padding = new Thickness(Space.M, Space.XXS),
             MinHeight = 0,
             HorizontalAlignment = HorizontalAlignment.Left
-        }.Styled(TextSize.Caption);
+        }.Styled(TextSize.Description);
         toggle.Click += (_, _) =>
         {
             formatted = !formatted;
@@ -183,7 +183,7 @@ internal partial class ReadableLog
             Padding = new Thickness(Space.M, Space.XXS),
             MinHeight = 0,
             HorizontalAlignment = HorizontalAlignment.Left
-        }.Styled(TextSize.Caption);
+        }.Styled(TextSize.Description);
         toggle.Click += (_, _) =>
         {
             source = !source;

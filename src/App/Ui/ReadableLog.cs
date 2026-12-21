@@ -92,7 +92,7 @@ internal partial class ReadableLog
 
         if (s.Entries.Count > cap)
         {
-            _shownNote = Txt($"Showing the last {cap:N0} of {s.Entries.Count:N0} {(lines ? "lines" : "steps")}.", TextSize.Caption, false, Muted);
+            _shownNote = Txt($"Showing the last {cap:N0} of {s.Entries.Count:N0} {(lines ? "lines" : "steps")}.", TextSize.Description, false, Muted);
             _list.Children.Add(_shownNote);
         }
 

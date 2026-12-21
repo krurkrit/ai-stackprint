@@ -66,7 +66,7 @@ internal partial class AppsView(Ctx x)
     {
         var rows = x.S.ShadowedApps.Select(d => new TableRow(
         [
-            Txt(d.Name, TextSize.Body, true), Mono(d.Id, TextSize.Caption),
+            Txt(d.Name, TextSize.Body, true), Mono(d.Id),
             DangerBtn("Remove", () => AppActions.RemoveApp(x, d), "delete").With(b => b.MinHeight = Sizes.CompactControl)
         ]));
         var body = new StackPanel
@@ -74,7 +74,7 @@ internal partial class AppsView(Ctx x)
             Spacing = Space.M,
             Children =
             {
-                Txt("AI Stackprint now supports these tools itself, so the built-in apps are used and your entries in apps.json are not.", TextSize.Small, false, Muted),
+                Txt("AI Stackprint now supports these tools itself, so the built-in apps are used and your entries in apps.json are not.", TextSize.Description, false, Muted),
                 Table.Build([new Col("App", "1.4*"), new Col("Id in apps.json", "2*"), new Col("", "Auto")], rows)
             }
         };
@@ -115,8 +115,8 @@ internal partial class AppsView(Ctx x)
     {
         TableRow Row(Models.AppInfo a) => new(
         [
-            AppName(a.Logo, a.Category, a.Name).With(n => { if (!a.Installed) { n.Opacity = 0.6; } }), Txt(Cap(a.Category), TextSize.Small, false, Muted),
-            a.Installed ? Status("Installed") : Txt("Not found", TextSize.Small, false, Muted),
+            AppName(a.Logo, a.Category, a.Name).With(n => { if (!a.Installed) { n.Opacity = 0.6; } }), Txt(Cap(a.Category), TextSize.Description, false, Muted),
+            a.Installed ? Status("Installed") : Txt("Not found", TextSize.Description, false, Muted),
             .. (upd ? [UpdateCell(a)] : Array.Empty<Control>()),
             .. counts.Select(c => Shown(c.Of(a), a.Installed))
         ], () => x.Go("App:" + a.Id));
@@ -134,7 +134,7 @@ internal partial class AppsView(Ctx x)
             var cells = new Control[cols];
             cells[0] = W.Row(Motion.Chevron(Icon("chevron_down", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, Muted), "apps:" + key, open),
                 ByCat ? Icon(Icons.ForCategory(first.Category), IconSize.S) : new Panel(), Title(name, TextSize.Body),
-                Txt(ByStat ? $"{g.Count()}" : $"{g.Count(a => a.Installed)} installed", TextSize.Small, false, Muted));   // how many are here, not how many the app could know; said, so "0" above a Not found row reads right
+                Txt(ByStat ? $"{g.Count()}" : $"{g.Count(a => a.Installed)} installed", TextSize.Description, false, Muted));   // how many are here, not how many the app could know; said, so "0" above a Not found row reads right
             Grid.SetColumnSpan(cells[0], cols);   // the group title runs across the table
             for (var c = 1; c < cols; c++)
             {
