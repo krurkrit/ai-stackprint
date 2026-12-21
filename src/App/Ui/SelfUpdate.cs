@@ -29,7 +29,12 @@ internal static class SelfUpdate
     public static Version? Downloaded { get; internal set; }
 
     /// <summary>The newer package's version for this copy; null when there is none.</summary>
-    public static Task<Version?> FindAsync() => Updater.FindAsync();
+    public static async Task<Version?> FindAsync()
+    {
+        var found = await Updater.FindAsync();
+        UpdateLog.Write(found == null ? "Looked for an update: none found" : $"Found {found}");
+        return found;
+    }
 
     /// <summary>The earlier versions still published on GitHub, newest first.</summary>
     public static Task<IReadOnlyList<Version>> EarlierAsync() => Updater.EarlierAsync();
@@ -40,14 +45,28 @@ internal static class SelfUpdate
     /// <summary>Downloads the package <see cref="FindAsync()"/> found, reporting 0-100. Nothing changes on disk until <see cref="Restart"/> or quitting.</summary>
     public static async Task DownloadAsync(Version version, Action<int> progress, CancellationToken ct = default)
     {
-        await Updater.DownloadAsync(progress, ct);
+        UpdateLog.Write($"Downloading {version}");
+        try
+        {
+            await Updater.DownloadAsync(progress, ct);
+        }
+#pragma warning disable S2221 // Velopack reports a failed download as a plain System.Exception: it is logged and passed on
+        catch (Exception e)
+#pragma warning restore S2221
+        {
+            UpdateLog.Write($"Download of {version} failed", e);
+            throw;
+        }
+
         Downloaded = version;
+        UpdateLog.Write($"Downloaded {version}: installs on Restart or when the app quits");
     }
 
     /// <summary>Closes the app, applies the downloaded package and starts the new version.</summary>
     public static void Restart()
     {
         Downloaded = null;   // the updater is started here: not again when the app ends
+        UpdateLog.Write("Restart asked: handing over to the updater");
         Updater.Restart();
     }
 
@@ -59,16 +78,18 @@ internal static class SelfUpdate
             return;
         }
 
+        var version = Downloaded;
         Downloaded = null;
         try
         {
+            UpdateLog.Write($"The app quit with {version} downloaded: starting the updater");
             Updater.ApplyOnExit();
         }
 #pragma warning disable S2221 // Velopack reports a missing updater as a plain System.Exception: quitting goes on, and Velopack applies the package at the next start
-        catch (Exception)
+        catch (Exception e)
 #pragma warning restore S2221
         {
-            // nothing to show: the window is gone
+            UpdateLog.Write($"Could not start the updater for {version}", e);   // nothing to show: the window is gone
         }
     }
 }
