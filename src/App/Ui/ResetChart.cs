@@ -116,7 +116,7 @@ internal sealed class ResetChart : Control
             WeeklyPaces(c, bottom, right);
             ResetPaces(c);
             ResetLines(c, bottom, right);
-            UseLine.Draw(c, _p.Points, X, Y, Brush(UseKey));
+            UseLine.Draw(c, _p.Points, X, Y, Brush(UseKey), Y(0));
             using (c.PushOpacity(NowOpacity))
             {
                 c.DrawLine(new Pen(Brush(W.Muted), Stroke.Thin), new Point(X(_p.Now), Top), new Point(X(_p.Now), bottom));

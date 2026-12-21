@@ -32,10 +32,10 @@ internal sealed partial class PaceChart : Control
     internal static double HeightFor(double width) => Math.Clamp(width * Aspect, Heights.Chart, MaxHeightFor);
 
     /// <summary>
-    /// The same in both views: your use, "Now" and the forecast in chart color 1, the weekly pace in the success mark, the 5-hour pace (and
+    /// The same in both views: your use, "Now" and the forecast in chart color 1, the weekly pace in the danger mark, the 5-hour pace (and
     /// its band) in chart color 2; the line says what (use solid, pace dashed and thin, forecast dotted).
     /// </summary>
-    public const string WeekKey = W.SuccessMark;
+    public const string WeekKey = W.ErrorMark;
 
     public static readonly string FiveKey = W.ChartKey(2);
 
@@ -209,5 +209,5 @@ internal sealed partial class PaceChart : Control
     }
 
     /// <summary>Your use: the readings joined up; the stretch from the reset to the first reading (not measured) is thin.</summary>
-    private void Use(DrawingContext c) => UseLine.Draw(c, _p.Points, X, Y, Brush(UseKey));
+    private void Use(DrawingContext c) => UseLine.Draw(c, _p.Points, X, Y, Brush(UseKey), Y(0));
 }
