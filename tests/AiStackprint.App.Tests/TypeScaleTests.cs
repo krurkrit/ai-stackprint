@@ -37,7 +37,7 @@ public class TypeScaleTests
     public void A_role_set_in_Appearance_reaches_its_text_and_Body_scales_all_of_them()
     {
         using var _ = new Reset();
-        Apply(s => s.Fonts[FontRoles.Page].Size = new() { Mode = Models.FontMode.Set, Value = 30 });
+        Apply(s => s.Fonts[FontRoles.PageTitle].Size = new() { Mode = Models.FontMode.Set, Value = 30 });
         Assert.Equal(30, W.PageTitle("Apps").FontSize);
         Assert.Equal(24, W.Figure("1.2M").FontSize);   // Numbers did not change
         Apply(s => s.Fonts[FontRoles.Body].Size.Value = 18);
@@ -53,8 +53,8 @@ public class TypeScaleTests
         using var _ = new Reset();
         Apply(s =>
         {
-            s.Fonts[FontRoles.Page].Weight = new() { Mode = Models.FontMode.Set, Value = 300 };
-            s.Fonts[FontRoles.Numbers].Weight = new() { Mode = Models.FontMode.Set, Value = 500 };
+            s.Fonts[FontRoles.PageTitle].Weight = new() { Mode = Models.FontMode.Set, Value = 300 };
+            s.Fonts[FontRoles.Figure].Weight = new() { Mode = Models.FontMode.Set, Value = 500 };
         });
         Assert.Equal(FontWeight.Light, W.PageTitle("Apps").FontWeight);
         Assert.Equal(FontWeight.Medium, W.Figure("1.2M").FontWeight);
@@ -67,8 +67,8 @@ public class TypeScaleTests
         using var _ = new Reset();
         Apply(s =>
         {
-            s.Fonts[FontRoles.Notes].Weight = new() { Mode = Models.FontMode.Set, Value = 600 };
-            s.Fonts[FontRoles.Fine].Family = new() { Mode = Models.FontMode.Set, Value = "Roboto" };
+            s.Fonts[FontRoles.Description].Weight = new() { Mode = Models.FontMode.Set, Value = 600 };
+            s.Fonts[FontRoles.ChartLabel].Family = new() { Mode = Models.FontMode.Set, Value = "Roboto" };
         });
         Assert.Equal(FontWeight.SemiBold, W.Txt("hint", TextSize.Small).FontWeight);
         Assert.Equal(FontWeight.SemiBold, W.Txt("hint", TextSize.Caption).FontWeight);   // Caption is Small

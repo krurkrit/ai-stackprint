@@ -43,7 +43,7 @@ The reference for how AI Stackprint looks. Colors and fonts are defined in `Them
 
 ### Type (`TextSize`, at the 14 px base)
 
-The six steps below Body (Tiny, Small/Caption, Subtitle, Title, Page, Display) are set from the font roles in Settings › Appearance (`TextSize.Apply`: Fine print, Notes, Headings, a quarter above Headings, Page title, Numbers); with the default settings they are the sizes in the table, scaled with Body. Body is a constant.
+The steps below Body (Description, Table cell, Table header, Badge, Chart label, Menu section, Path, Subtitle, Title, Page, Display; `Tiny`, `Small` and `Caption` are old names) are set from the font roles in Settings › Appearance (`TextSize.Apply`: the role of the same name; Card title, a quarter above Card title, Page title, Figure); with the default settings they are the sizes in the table, scaled with Body. Body is a constant.
 
 | Token | px | Weight | Use |
 |---|---|---|---|

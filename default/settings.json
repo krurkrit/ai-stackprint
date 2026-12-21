@@ -13,16 +13,21 @@
   // Fonts: family, size and weight per setting. A setting may have a parent (none = no "parent"). A field with no "mode" is its own value ("set") without a parent
   // and the parent's value ("link") with one; "adjust" is the parent's plus "value" (size and weight). Limits (min/max/step or options) are the app's (FontRoles);
   // a setting may override them with "limit".
-  "fonts": {
-    "body":     { "family": { "value": "Inter" }, "size": { "value": 14 }, "weight": { "value": 400 } },   // Inter falls back to Noto Sans, then the platform font
-    "emphasis": { "parent": "body",     "weight": { "mode": "adjust", "value": 200 } },                    // names and labels: 600 (semibold, as Fluent UI 2)
-    "heading":  { "parent": "emphasis", "size": { "mode": "adjust", "value": 2 }, "weight": { "mode": "adjust", "value": 100 } },   // card titles: 16 px, one weight step above emphasis (700); section titles are a quarter larger
-    "page":     { "parent": "heading",  "size": { "mode": "adjust", "value": 8 } },                              // the title at the top of each page: 24 px, family and weight as Headings
-    "numbers":  { "parent": "heading",  "size": { "mode": "adjust", "value": 8 } },                              // big figures on cards: 24 px, family and weight as Headings
-    "notes":    { "parent": "body",     "size": { "mode": "adjust", "value": -2 } },                             // hints, captions, table cells, legends: 12 px (size only)
-    "fine":     { "parent": "body",     "size": { "mode": "adjust", "value": -4 } },                             // axis ticks and badges: 10 px (size only)
-    "menu":     { "parent": "body",     "weight": { "mode": "adjust", "value": 100 } },                    // side menu items: 500
-    "log":      { "family": { "value": "JetBrains Mono" }, "size": { "value": 14 }, "weight": { "value": 400 } }   // logs and the config editor
+  "fonts": {   // one per role, named for where it is used; a role links to a parent or adjusts it (size: points, weight: steps of 100)
+    "body":        { "family": { "value": "Inter" }, "size": { "value": 14 }, "weight": { "value": 400 } },   // text, buttons and inputs; Inter falls back to Noto Sans, then the platform font
+    "name":        { "parent": "body",        "weight": { "mode": "adjust", "value": 200 } },                  // item names in rows, tables and lists: 600 (semibold, as Fluent UI 2)
+    "description": { "parent": "body",        "size": { "mode": "adjust", "value": -2 } },                     // hints, captions, legends, the line under a name: 12 px
+    "pageTitle":   { "parent": "cardTitle",   "size": { "mode": "adjust", "value": 8 } },                      // the title at the top of each page: 24 px
+    "cardTitle":   { "parent": "name",        "size": { "mode": "adjust", "value": 2 }, "weight": { "mode": "adjust", "value": 100 } },   // card and dialog titles: 16 px, 700; section titles are a quarter larger
+    "figure":      { "parent": "cardTitle",   "size": { "mode": "adjust", "value": 8 } },                      // big numbers on cards: 24 px
+    "tableHeader": { "parent": "description", "weight": { "mode": "adjust", "value": 200 } },                  // column headers: 12 px, 600
+    "tableCell":   { "parent": "description" },                                                                 // text in table cells: 12 px
+    "badge":       { "parent": "description", "weight": { "mode": "adjust", "value": 200 } },                  // chips, status pills and counts: 12 px, 600
+    "chartLabel":  { "parent": "body",        "size": { "mode": "adjust", "value": -4 } },                     // axis ticks and graph times: 10 px
+    "menuItem":    { "parent": "body",        "weight": { "mode": "adjust", "value": 100 } },                  // side menu items: 500
+    "menuSection": { "parent": "chartLabel" },                                                                  // side menu section labels: 10 px
+    "code":        { "family": { "value": "JetBrains Mono" }, "size": { "value": 14 }, "weight": { "value": 400 } },   // logs and the config editor
+    "path":        { "parent": "code",        "size": { "mode": "adjust", "value": -2 } }                      // paths, commands and config keys: 12 px, in the code font
   },
   "logLineNumbers": false,           // logs only; the config editor always shows them
   "fadeSeconds": 10,                 // new log lines, steps and search results stay highlighted this long, 1 to 60 seconds

@@ -9,14 +9,24 @@ namespace AiStackprint.Ui;
 // The scales follow Fluent UI 2 (spacing ramp, corner radii, type ramp, icon sizes, control heights); docs/design-system.md lists them side by side.
 
 /// <summary>
-/// Type scale (px at the 14 px base). The six steps below Body are set by <see cref="Apply"/> from the font settings (Settings › Appearance) when the appearance is
+/// Type scale (px at the 14 px base). The steps below Body are set by <see cref="Apply"/> from the font settings (Settings › Appearance) when the appearance is
 /// applied, as the size they have at a 14 px Body, so <see cref="W.Size"/> scales them with Body; with the default settings they are Fluent's.
 /// </summary>
 internal static class TextSize
 {
-    internal static TextStep Tiny { get; private set; } = new(10, Services.FontRoles.Fine);      // dense labels: axis ticks, badges (Fluent: caption 2)
-    internal static TextStep Caption => Small;                   // captions, chips, hints (Fluent: caption 1)
-    internal static TextStep Small { get; private set; } = new(12, Services.FontRoles.Notes);   // secondary text, table cells, legends (Fluent has no 13: secondary text is caption 1)
+    // Steps with a font setting of their own (px at the 14 px base; <see cref="Apply"/> sets them from Settings › Appearance)
+    internal static TextStep Description { get; private set; } = new(12, Services.FontRoles.Description);   // hints, captions, legends, the line under a name (Fluent: caption 1)
+    internal static TextStep TableCell { get; private set; } = new(12, Services.FontRoles.TableCell);       // text in table cells
+    internal static TextStep TableHeader { get; private set; } = new(12, Services.FontRoles.TableHeader);   // column headers
+    internal static TextStep Badge { get; private set; } = new(12, Services.FontRoles.Badge);               // chips, status pills, counts
+    internal static TextStep ChartLabel { get; private set; } = new(10, Services.FontRoles.ChartLabel);     // axis ticks, graph times (Fluent: caption 2)
+    internal static TextStep MenuSection { get; private set; } = new(10, Services.FontRoles.MenuSection);   // side menu section labels
+    internal static TextStep Path { get; private set; } = new(12, Services.FontRoles.Path);                  // paths, commands, config keys (code font)
+
+    // Old names, until every place in the views names its own role
+    internal static TextStep Tiny => ChartLabel;
+    internal static TextStep Caption => Description;
+    internal static TextStep Small => TableCell;
     internal const double Body = 14;                             // default (Fluent: body 1)
     internal static double Subtitle { get; private set; } = 16;  // card titles (Fluent: subtitle 2)
     internal static double Title { get; private set; } = 20;     // section titles inside a page (Fluent: subtitle 1)
@@ -24,18 +34,24 @@ internal static class TextSize
     internal static double Display { get; private set; } = 32;   // big numbers on cards (Fluent: title 1)
 
     /// <summary>
-    /// Sets the six steps from the font settings, each as its size at a 14 px Body (<see cref="W.Size"/> scales it back): Subtitle is Headings, Title a quarter
-    /// larger, Page is Page title, Display is Numbers, Small is Notes and Tiny is Fine print. With the default settings they are Fluent's 16, 20, 24, 24, 12 and 10.
+    /// Sets the six steps from the font settings, each as its size at a 14 px Body (<see cref="W.Size"/> scales it back): Subtitle is Card title, Title a quarter
+    /// larger, Page is Page title and Display is Figure; the others are the roles of the same name. With the default settings they are Fluent's 16, 20, 24, 24, 12 and 10.
     /// </summary>
     internal static void Apply(Services.FontRuleSet fonts, double body)
     {
         double Of(string role) => fonts.Resolve(role).Size * 14 / body;
-        Tiny = new(Of(Services.FontRoles.Fine), Services.FontRoles.Fine);
-        Small = new(Of(Services.FontRoles.Notes), Services.FontRoles.Notes);
-        Subtitle = Of(Services.FontRoles.Heading);
+        TextStep Step(string role) => new(Of(role), role);
+        Description = Step(Services.FontRoles.Description);
+        TableCell = Step(Services.FontRoles.TableCell);
+        TableHeader = Step(Services.FontRoles.TableHeader);
+        Badge = Step(Services.FontRoles.Badge);
+        ChartLabel = Step(Services.FontRoles.ChartLabel);
+        MenuSection = Step(Services.FontRoles.MenuSection);
+        Path = Step(Services.FontRoles.Path);
+        Subtitle = Of(Services.FontRoles.CardTitle);
         Title = Math.Round(Subtitle * 1.25, 1);
-        Page = Of(Services.FontRoles.Page);
-        Display = Of(Services.FontRoles.Numbers);
+        Page = Of(Services.FontRoles.PageTitle);
+        Display = Of(Services.FontRoles.Figure);
     }
 
     /// <summary>

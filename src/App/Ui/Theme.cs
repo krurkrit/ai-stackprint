@@ -114,23 +114,27 @@ internal static partial class Theme
         Motion.Enabled = s.Animations;
         app.RequestedThemeVariant = s.Theme switch { "Light" => ThemeVariant.Light, "Dark" => ThemeVariant.Dark, _ => ThemeVariant.Default };
         var f = new FontRuleSet(s.Fonts);
-        ResolvedFont body = f.Resolve(FontRoles.Body), head = f.Resolve(FontRoles.Heading), log = f.Resolve(FontRoles.Log);
+        ResolvedFont body = f.Resolve(FontRoles.Body), head = f.Resolve(FontRoles.CardTitle), log = f.Resolve(FontRoles.Code);
         Font = Stack(body.Family);
         Mono = MonoStack(log.Family);
         MonoSize = log.Size;
         MonoWeight = (FontWeight)log.Weight;
-        ResolvedFont emphasis = f.Resolve(FontRoles.Emphasis), menu = f.Resolve(FontRoles.Menu);
+        ResolvedFont emphasis = f.Resolve(FontRoles.Name), menu = f.Resolve(FontRoles.MenuItem);
         W.HeadingFont = head.Family == body.Family ? null : Stack(head.Family);
         W.EmphasisFont = emphasis.Family == body.Family ? null : Stack(emphasis.Family);
         W.MenuFont = menu.Family == body.Family ? null : Stack(menu.Family);
         W.EmphasisScale = emphasis.Size / body.Size;
         W.MenuScale = menu.Size / body.Size;
         W.HeadingWeight = (FontWeight)head.Weight;
-        ResolvedFont page = f.Resolve(FontRoles.Page), numbers = f.Resolve(FontRoles.Numbers);
+        ResolvedFont page = f.Resolve(FontRoles.PageTitle), numbers = f.Resolve(FontRoles.Figure);
         (W.PageWeight, W.NumbersWeight) = ((FontWeight)page.Weight, (FontWeight)numbers.Weight);
-        ResolvedFont notes = f.Resolve(FontRoles.Notes), fine = f.Resolve(FontRoles.Fine);
-        (W.NotesWeight, W.FineWeight) = ((FontWeight)notes.Weight, (FontWeight)fine.Weight);
-        (W.NotesFont, W.FineFont) = (notes.Family == body.Family ? null : Stack(notes.Family), fine.Family == body.Family ? null : Stack(fine.Family));
+        W.RoleFonts.Clear();
+        foreach (var role in FontRoles.All)
+        {
+            var r = f.Resolve(role.Key);
+            W.RoleFonts[role.Key] = ((FontWeight)r.Weight, role.Mono ? MonoStack(r.Family) : r.Family == body.Family ? null : Stack(r.Family));
+        }
+
         (W.PageFont, W.NumbersFont) = (page.Family == body.Family ? null : Stack(page.Family), numbers.Family == body.Family ? null : Stack(numbers.Family));
         W.MenuWeight = (FontWeight)menu.Weight;
         app.Resources["ContentControlThemeFontFamily"] = Font;

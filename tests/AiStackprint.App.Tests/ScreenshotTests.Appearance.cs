@@ -42,8 +42,8 @@ public sealed partial class ScreenshotTests
         {
             Style(theme);
             var s = State();
-            s.Settings.Fonts["page"].Size = new Models.FontNumberRule { Mode = Models.FontMode.Set, Value = 28 };
-            s.Settings.Fonts["notes"].Size = new Models.FontNumberRule { Mode = Models.FontMode.Adjust, Value = -1 };
+            s.Settings.Fonts["pageTitle"].Size = new Models.FontNumberRule { Mode = Models.FontMode.Set, Value = 28 };
+            s.Settings.Fonts["description"].Size = new Models.FontNumberRule { Mode = Models.FontMode.Adjust, Value = -1 };
             Theme.Appearance(Avalonia.Application.Current!, s.Settings);
             var w = new Window { Width = 1180, Height = 900 };
             w.Content = new ScrollViewer { Content = new Border { Padding = new Avalonia.Thickness(Space.Page), Child = AppearanceSection.Build(Context(s, w)) }.Themed(Border.BackgroundProperty, W.MainKey) };

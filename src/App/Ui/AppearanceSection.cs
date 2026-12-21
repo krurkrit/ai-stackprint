@@ -98,11 +98,11 @@ internal static partial class AppearanceSection
             Grid.SetColumnSpan(c, 3);
             grid.Children.Add(c);
         }
-        void Group(string name)
+        void Group(string name, bool sub = false)   // a title across the page; a sub-group is a muted label under the group's title
         {
             Add("", new Panel());
             grid.Children.RemoveAt(grid.Children.Count - 2);
-            grid.Children.Add(Title(name, TextSize.Body).With(t =>
+            grid.Children.Add((sub ? Txt(name, TextSize.Description, true, Muted) : Title(name, TextSize.Body)).With(t =>
             {
                 Grid.SetRow(t, grid.RowDefinitions.Count - 1);
                 Grid.SetColumnSpan(t, 3);
@@ -110,10 +110,16 @@ internal static partial class AppearanceSection
         }
 
         Group("Fonts");
+        var lastGroup = "";
         var set = new FontRuleSet(st.Fonts);
         var controls = new List<FontSetting>();
         foreach (var role in FontRoles.All)
         {
+            if (role.Group != lastGroup)
+            {
+                Group(lastGroup = role.Group, true);
+            }
+
             var list = role.Mono ? [.. monos.Concat(monoKnown).Distinct(StringComparer.OrdinalIgnoreCase)] : installed;
             var fs = new FontSetting(set, role.Key, list, edited =>
             {

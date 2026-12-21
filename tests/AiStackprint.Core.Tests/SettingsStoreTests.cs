@@ -77,7 +77,7 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.DoesNotContain(names, n => !defaults.ContainsKey(n));
         var d = SettingsStore.Defaults();
         Assert.Equal(("System", "Inter", 14d, 400, 600, 700, 500, 10, 1),
-            (d.Theme, d.Font().Family, d.Font().Size, d.Font().Weight, d.Font(FontRoles.Emphasis).Weight, d.Font(FontRoles.Heading).Weight, d.Font(FontRoles.Menu).Weight, d.FadeSeconds, d.LimitsRefreshMinutes));
+            (d.Theme, d.Font().Family, d.Font().Size, d.Font().Weight, d.Font(FontRoles.Name).Weight, d.Font(FontRoles.CardTitle).Weight, d.Font(FontRoles.MenuItem).Weight, d.FadeSeconds, d.LimitsRefreshMinutes));
         Assert.Null(FontRuleSet.Validate(d.Fonts));
         Assert.Null(d.Extra);
     }
@@ -100,7 +100,7 @@ public sealed class SettingsStoreTests : IDisposable
     {
         System.IO.File.WriteAllText(File, """{ "version": 1, "theme": "Dark" }""");
         var s = SettingsStore.Load(File);
-        Assert.Equal(("Dark", 14d, "JetBrains Mono"), (s.Theme, s.Font().Size, s.Font(FontRoles.Log).Family));
+        Assert.Equal(("Dark", 14d, "JetBrains Mono"), (s.Theme, s.Font().Size, s.Font(FontRoles.Code).Family));
     }
 
     [Fact]

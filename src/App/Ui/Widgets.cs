@@ -1,7 +1,6 @@
 // Copyright (c) AI Stackprint contributors.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
-using AiStackprint.Services;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -43,17 +42,14 @@ internal static partial class W
     public static FontWeight NumbersWeight { get; set; } = FontWeight.Bold;
     public static FontFamily? PageFont { get; set; }
     public static FontFamily? NumbersFont { get; set; }
-    /// <summary>Notes and Fine print (<c>TextSize.Small</c>, <c>Caption</c> and <c>Tiny</c>): weight and family from their font settings (null family: Body's).</summary>
-    public static FontWeight NotesWeight { get; set; } = FontWeight.Normal;
-    public static FontWeight FineWeight { get; set; } = FontWeight.Normal;
-    public static FontFamily? NotesFont { get; set; }
-    public static FontFamily? FineFont { get; set; }
+    /// <summary>The weight and family (null: Body's) of every font setting, by role key; set by <see cref="Theme.Appearance"/>.</summary>
+    public static Dictionary<string, (FontWeight Weight, FontFamily? Family)> RoleFonts { get; } = [];
 
-    /// <summary>The weight a text of this step has when it is not bold: Body's, or the weight of its own font setting (Notes, Fine print).</summary>
-    public static FontWeight WeightOf(TextStep step) => step.Role == FontRoles.Notes ? NotesWeight : step.Role == FontRoles.Fine ? FineWeight : Body;
+    /// <summary>The weight a text of this step has when it is not bold: Body's, or the weight of the step's own font setting (Description, Table cell, Chart label...).</summary>
+    public static FontWeight WeightOf(TextStep step) => step.Role != null && RoleFonts.TryGetValue(step.Role, out var f) ? f.Weight : Body;
 
     /// <summary>The family of a step's own font setting, or null when it uses Body's.</summary>
-    public static FontFamily? FontOf(TextStep step) => step.Role == FontRoles.Notes ? NotesFont : step.Role == FontRoles.Fine ? FineFont : null;
+    public static FontFamily? FontOf(TextStep step) => step.Role != null && RoleFonts.TryGetValue(step.Role, out var f) ? f.Family : null;
 
     /// <summary>The typeface for text drawn by hand (chart labels) at a step: its family and weight, or the Emphasis weight when <paramref name="bold"/>.</summary>
     public static Typeface Face(TextStep step, bool bold = false) => new(FontOf(step) ?? Theme.Font, FontStyle.Normal, bold ? Emphasis : WeightOf(step));

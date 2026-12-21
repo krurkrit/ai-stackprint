@@ -14,13 +14,18 @@ internal static partial class AppearanceSection
 {
     private static Control RoleSample(string key) => key switch
     {
-        _ when key == FontRoles.Emphasis => Txt("release-notes", TextSize.Body, true),
-        _ when key == FontRoles.Heading => Title("Skills"),
-        _ when key == FontRoles.Page => PageTitle("Appearance"),
-        _ when key == FontRoles.Numbers => Figure("1.2M"),
-        _ when key == FontRoles.Notes => Txt("Last scanned 08:41", TextSize.Small),
-        _ when key == FontRoles.Fine => Txt("30 days · 0 · 500", TextSize.Tiny),
-        _ when key == FontRoles.Menu => Txt("Dashboard").With(t =>
+        _ when key == FontRoles.Name => Txt("release-notes", TextSize.Body, true),
+        _ when key == FontRoles.CardTitle => Title("Skills"),
+        _ when key == FontRoles.PageTitle => PageTitle("Appearance"),
+        _ when key == FontRoles.Figure => Figure("1.2M"),
+        _ when key == FontRoles.Description => Txt("Last scanned 08:41", TextSize.Description),
+        _ when key == FontRoles.TableHeader => Txt("Last used", TextSize.TableHeader, true),
+        _ when key == FontRoles.TableCell => Txt("3 days ago", TextSize.TableCell),
+        _ when key == FontRoles.Badge => Txt("Project", TextSize.Badge, true),
+        _ when key == FontRoles.ChartLabel => Txt("30 days · 0 · 500", TextSize.ChartLabel),
+        _ when key == FontRoles.MenuSection => Txt("APPS", TextSize.MenuSection),
+        _ when key == FontRoles.Path => Txt("~/.claude/settings.json", TextSize.Path).With(t => t.FontFamily = Theme.Mono),
+        _ when key == FontRoles.MenuItem => Txt("Dashboard").With(t =>
         {
             t.FontSize = Size(TextSize.Body * MenuScale);
             t.FontWeight = MenuWeight;
@@ -29,7 +34,7 @@ internal static partial class AppearanceSection
                 t.FontFamily = MenuFont;
             }
         }),
-        _ when key == FontRoles.Log => Txt("08:41:07  tool_use").With(t =>
+        _ when key == FontRoles.Code => Txt("08:41:07  tool_use").With(t =>
         {
             t.FontFamily = Theme.Mono;
             t.FontSize = Theme.MonoSize;

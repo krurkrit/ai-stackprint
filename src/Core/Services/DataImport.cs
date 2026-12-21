@@ -45,6 +45,11 @@ public static partial class DataImport
             throw new ImportRefusedException("This export comes from a newer AI Stackprint. Update this app to import it.");
         }
 
+        if (data["settings"] is JsonObject imported)
+        {
+            FontRoleMigration.Apply(imported);   // an export from before the font roles were renamed
+        }
+
         var changes = new List<ImportChange>();
         var notes = new List<string>();
         var missing = new List<string>();

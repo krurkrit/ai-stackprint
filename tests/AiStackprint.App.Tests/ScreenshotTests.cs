@@ -240,10 +240,10 @@ public sealed partial class ScreenshotTests : IDisposable
             var w = Open(rows, 900, 420);
             Shot(w, $"fonts-default-{theme.ToLowerInvariant()}");
 
-            set.SetMode(FontRoles.Emphasis, FontProp.Weight, FontMode.Set);      // own weight
-            set.SetMode(FontRoles.Menu, FontProp.Size, FontMode.Adjust);         // adjusted size (the offset)
-            set.SetNumber(FontRoles.Menu, FontProp.Size, 2);
-            set.SetParent(FontRoles.Heading, "");                                 // no parent: every field its own value
+            set.SetMode(FontRoles.Name, FontProp.Weight, FontMode.Set);      // own weight
+            set.SetMode(FontRoles.MenuItem, FontProp.Size, FontMode.Adjust);         // adjusted size (the offset)
+            set.SetNumber(FontRoles.MenuItem, FontProp.Size, 2);
+            set.SetParent(FontRoles.CardTitle, "");                                 // no parent: every field its own value
             controls.ForEach(c => c.Refresh());
             Shot(w, $"fonts-edited-{theme.ToLowerInvariant()}");
             w.Close();

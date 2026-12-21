@@ -7,7 +7,7 @@ using Xunit;
 
 namespace AiStackprint.Core.Tests;
 
-/// <summary>The font roles named for what they are for (Page title, Numbers, Notes, Fine print): their defaults keep the old type scale, and their limits let them reach it.</summary>
+/// <summary>The font roles named for where they are used (Page title, Card title, Figure, Description, Chart label...): their defaults keep the old type scale, and their limits let them reach it.</summary>
 public class FontRolesTests
 {
     private static FontRuleSet Defaults() => new(SettingsStore.Defaults().Fonts);
@@ -16,19 +16,19 @@ public class FontRolesTests
     public void With_the_default_settings_every_role_has_the_size_the_type_scale_always_had()
     {
         var f = Defaults();
-        Assert.Equal([16.0, 24.0, 24.0, 12.0, 10.0], new[] { FontRoles.Heading, FontRoles.Page, FontRoles.Numbers, FontRoles.Notes, FontRoles.Fine }.Select(k => f.Resolve(k).Size));
-        Assert.Equal(14, f.Resolve(FontRoles.Emphasis).Size);
+        Assert.Equal([16.0, 24.0, 24.0, 12.0, 10.0], new[] { FontRoles.CardTitle, FontRoles.PageTitle, FontRoles.Figure, FontRoles.Description, FontRoles.ChartLabel }.Select(k => f.Resolve(k).Size));
+        Assert.Equal(14, f.Resolve(FontRoles.Name).Size);
     }
 
     [Fact]
     public void Page_title_and_Numbers_follow_the_weight_and_family_of_Headings_and_Notes_and_Fine_print_follow_Body()
     {
         var f = Defaults();
-        Assert.Equal(f.Resolve(FontRoles.Heading).Weight, f.Resolve(FontRoles.Page).Weight);
-        Assert.Equal(f.Resolve(FontRoles.Heading).Weight, f.Resolve(FontRoles.Numbers).Weight);
-        Assert.Equal(f.Resolve(FontRoles.Body).Family, f.Resolve(FontRoles.Page).Family);
-        Assert.Equal(400, f.Resolve(FontRoles.Notes).Weight);
-        Assert.Equal(400, f.Resolve(FontRoles.Fine).Weight);
+        Assert.Equal(f.Resolve(FontRoles.CardTitle).Weight, f.Resolve(FontRoles.PageTitle).Weight);
+        Assert.Equal(f.Resolve(FontRoles.CardTitle).Weight, f.Resolve(FontRoles.Figure).Weight);
+        Assert.Equal(f.Resolve(FontRoles.Body).Family, f.Resolve(FontRoles.PageTitle).Family);
+        Assert.Equal(400, f.Resolve(FontRoles.Description).Weight);
+        Assert.Equal(400, f.Resolve(FontRoles.ChartLabel).Weight);
     }
 
     [Fact]
@@ -37,10 +37,10 @@ public class FontRolesTests
         var s = SettingsStore.Defaults();
         s.Fonts[FontRoles.Body].Size.Value = 18;
         var f = new FontRuleSet(s.Fonts);
-        Assert.Equal([20.0, 28.0, 28.0, 16.0, 14.0], new[] { FontRoles.Heading, FontRoles.Page, FontRoles.Numbers, FontRoles.Notes, FontRoles.Fine }.Select(k => f.Resolve(k).Size));
+        Assert.Equal([20.0, 28.0, 28.0, 16.0, 14.0], new[] { FontRoles.CardTitle, FontRoles.PageTitle, FontRoles.Figure, FontRoles.Description, FontRoles.ChartLabel }.Select(k => f.Resolve(k).Size));
         s.Fonts[FontRoles.Body].Size.Value = 12;
         f = new FontRuleSet(s.Fonts);
-        Assert.Equal([14.0, 22.0, 22.0, 10.0, 8.0], new[] { FontRoles.Heading, FontRoles.Page, FontRoles.Numbers, FontRoles.Notes, FontRoles.Fine }.Select(k => f.Resolve(k).Size));
+        Assert.Equal([14.0, 22.0, 22.0, 10.0, 8.0], new[] { FontRoles.CardTitle, FontRoles.PageTitle, FontRoles.Figure, FontRoles.Description, FontRoles.ChartLabel }.Select(k => f.Resolve(k).Size));
     }
 
     [Fact]

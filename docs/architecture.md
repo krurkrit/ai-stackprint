@@ -41,7 +41,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `Credits` (+ `Credit`; rows of `default/credits.json`: the open-source projects the app uses)
   - `DataExport` (one file of your settings, model changes, custom apps and projects) + `DataImport` (preview of an export, then backup and merge; `.Apply`) + `ImportLabels` (the preview's words for settings keys and model values: "Check for updates", "Input price")
   - `DataFolder` (`~/.ai-stackprint`: settings and lists, `cache/`, `logs/`, `backups/`; moves an older version's files on start)
-  - `FontRoles` (each font setting: label, its definition, which of family, size and weight it uses, its limits; Body, Emphasis, Headings, Page title, Numbers, Notes, Fine print, Side menu, Code & logs) + `FontRuleSet` (how each field gets its value: own or from a parent; `.Edit`: loops; `.Json`: the saved form) + `FontRule` (in Models)
+  - `FontRoles` (each font setting: label, its definition, which of family, size and weight it uses, its limits, its group; Body, Name, Description, Page title, Card title, Figure, Table header, Table cell, Badge, Chart label, Menu item, Menu section, Log and code, Path) + `FontRoleMigration` (renames the font keys of earlier versions, in settings.json and in an import) + `FontRuleSet` (how each field gets its value: own or from a parent; `.Edit`: loops; `.Json`: the saved form) + `FontRule` (in Models)
   - `GitIgnore` (+ `IgnoreResult`; does git ignore a file: .gitignore, info/exclude, global excludes; no git process)
   - `Glob` (rule-file patterns) + `ProjectFiles` (a project's file list)
   - `Hooks.Antigravity` (Antigravity CLI's hooks.json)

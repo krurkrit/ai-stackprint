@@ -116,7 +116,7 @@ public sealed class DataTransferTests : IDisposable
         var here = Files("here");
         var s = SettingsStore.Load(here.Settings);
         s.SetSize(13);
-        s.SetWeight(600, FontRoles.Menu);
+        s.SetWeight(600, FontRoles.MenuItem);
         SettingsStore.Save(s, here.Settings);
         var before = File.ReadAllText(here.Settings);
         ModelCatalog.Save(_models, here.Models, "claude-opus-5-5", new Dictionary<string, string?> { ["price.output"] = "30" });
@@ -124,7 +124,7 @@ public sealed class DataTransferTests : IDisposable
         var backup = DataImport.Apply(Plan(Export(there), here), here, new Dictionary<string, string>(), _now, _models)!;
         Assert.Equal(before, File.ReadAllText(Path.Combine(backup, "settings.json")));
         s = SettingsStore.Load(here.Settings);
-        Assert.Equal((16d, 600), (s.Font().Size, s.Font(FontRoles.Menu).Weight));   // the import's value wins; mine that it lacks stay
+        Assert.Equal((16d, 600), (s.Font().Size, s.Font(FontRoles.MenuItem).Weight));   // the import's value wins; mine that it lacks stay
         Assert.Equal("""{"price":{"input":5,"output":30}}""", ModelCatalog.ReadOverrides(here.Models)!["claude-opus-5-5"]!.ToJsonString());
     }
 

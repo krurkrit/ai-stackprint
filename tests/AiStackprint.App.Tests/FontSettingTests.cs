@@ -38,7 +38,7 @@ public class FontSettingTests
         Assert.All(modes, b => Assert.False(b.IsEnabled));
         Assert.Equal(14m, All<NumericUpDown>(c).Single().Value);
         var combos = All<ComboBox>(c);
-        Assert.Equal(["None", "Code & logs"], combos[0].ItemsSource!.Cast<string>());   // the others lead back to Body: a loop
+        Assert.Equal(["None", "Log and code", "Path"], combos[0].ItemsSource!.Cast<string>());   // the others lead back to Body: a loop
         Assert.Equal("Inter", (string)combos[1].SelectedItem!);
         Assert.Equal("Normal (400)", (string)combos[2].SelectedItem!);
     }
@@ -46,15 +46,15 @@ public class FontSettingTests
     [AvaloniaFact]
     public void An_adjusted_weight_shows_its_offset_and_the_mode_button_goes_on_to_own_value()
     {
-        var (set, c, calls) = Make(FontRoles.Emphasis);
+        var (set, c, calls) = Make(FontRoles.Name);
         Assert.Equal(4, All<ComboBox>(c).Count + All<NumericUpDown>(c).Count);   // parent, family, size and weight: every role shows all four
         var offset = All<NumericUpDown>(c).Single(n => n.IsEnabled);
         Assert.Equal(200m, offset.Value);
         Assert.Equal("Body Normal (400) +200 = 600", ToolTip.GetTip(offset));
 
         Ui.Click(ModeButton(c, "Adjust Body"));
-        Assert.Equal(FontMode.Set, set.Mode(FontRoles.Emphasis, FontProp.Weight));
-        Assert.Equal(600d, set.Number(FontRoles.Emphasis, FontProp.Weight));   // the look stays
+        Assert.Equal(FontMode.Set, set.Mode(FontRoles.Name, FontProp.Weight));
+        Assert.Equal(600d, set.Number(FontRoles.Name, FontProp.Weight));   // the look stays
         Assert.Single(calls);
         Assert.Equal("SemiBold (600)", (string)All<ComboBox>(c)[2].SelectedItem!);
     }
@@ -62,22 +62,22 @@ public class FontSettingTests
     [AvaloniaFact]
     public void A_linked_field_shows_the_parents_value_and_cannot_be_edited()
     {
-        var (_, c, _) = Make(FontRoles.Heading);
+        var (_, c, _) = Make(FontRoles.CardTitle);
         var family = All<ComboBox>(c)[1];
         Assert.False(family.IsEnabled);
         Assert.Contains("Inter", family.SelectedItem!.ToString());
-        Assert.Single(All<Button>(c), b => ToolTip.GetTip(b) as string == "Use Emphasis");   // the family follows it; the size adds 2 and the weight 100
-        Assert.Equal(2, All<Button>(c).Count(b => ToolTip.GetTip(b) as string == "Adjust Emphasis"));
+        Assert.Single(All<Button>(c), b => ToolTip.GetTip(b) as string == "Use Name");   // the family follows it; the size adds 2 and the weight 100
+        Assert.Equal(2, All<Button>(c).Count(b => ToolTip.GetTip(b) as string == "Adjust Name"));
     }
 
     [AvaloniaFact]
     public void Choosing_no_parent_makes_every_field_its_own_value()
     {
-        var (set, c, calls) = Make(FontRoles.Heading);
+        var (set, c, calls) = Make(FontRoles.CardTitle);
         All<ComboBox>(c)[0].SelectedItem = "None";
-        Assert.Equal("", set.Parent(FontRoles.Heading));
-        Assert.All(new[] { FontProp.Family, FontProp.Weight }, p => Assert.Equal(FontMode.Set, set.Mode(FontRoles.Heading, p)));
-        Assert.Equal(700, set.Resolve(FontRoles.Heading).Weight);   // the same look
+        Assert.Equal("", set.Parent(FontRoles.CardTitle));
+        Assert.All(new[] { FontProp.Family, FontProp.Weight }, p => Assert.Equal(FontMode.Set, set.Mode(FontRoles.CardTitle, p)));
+        Assert.Equal(700, set.Resolve(FontRoles.CardTitle).Weight);   // the same look
         Assert.NotEmpty(calls);
         Assert.All(All<Button>(c).Where(b => ToolTip.GetTip(b) as string == "Set"), b => Assert.False(b.IsEnabled));
     }

@@ -139,10 +139,10 @@ public partial class FontRuleSetTests
         Assert.Null(FontRuleSet.Validate(d.Fonts));
         Assert.Equal(FontRoles.All.Select(r => r.Key).Order(), d.Fonts.Keys.Order());
         Assert.Equal(("Inter", 14d, 400), (d.Font().Family, d.Font().Size, d.Font().Weight));
-        Assert.Equal(600, d.Font(FontRoles.Emphasis).Weight);
-        Assert.Equal(("Inter", 700), (d.Font(FontRoles.Heading).Family, d.Font(FontRoles.Heading).Weight));
-        Assert.Equal(500, d.Font(FontRoles.Menu).Weight);
-        Assert.Equal(("JetBrains Mono", 14d, 400), (d.Font(FontRoles.Log).Family, d.Font(FontRoles.Log).Size, d.Font(FontRoles.Log).Weight));
+        Assert.Equal(600, d.Font(FontRoles.Name).Weight);
+        Assert.Equal(("Inter", 700), (d.Font(FontRoles.CardTitle).Family, d.Font(FontRoles.CardTitle).Weight));
+        Assert.Equal(500, d.Font(FontRoles.MenuItem).Weight);
+        Assert.Equal(("JetBrains Mono", 14d, 400), (d.Font(FontRoles.Code).Family, d.Font(FontRoles.Code).Size, d.Font(FontRoles.Code).Weight));
     }
 
     [Fact]
@@ -151,7 +151,7 @@ public partial class FontRuleSetTests
         var file = Path.Combine(_dir, "settings.json");
         File.WriteAllText(file, """{ "version": 1, "theme": "Dark", "fontFamily": "Roboto", "fontSize": 16, "emphasisWeight": 500, "menuWeight": 600 }""");
         var s = SettingsStore.Load(file);
-        Assert.Equal(("Inter", 14d, 600), (s.Font().Family, s.Font().Size, s.Font(FontRoles.Emphasis).Weight));   // the defaults: 0.x settings are not carried over
+        Assert.Equal(("Inter", 14d, 600), (s.Font().Family, s.Font().Size, s.Font(FontRoles.Name).Weight));   // the defaults: 0.x settings are not carried over
         Assert.Null(s.Extra);
 
         SettingsStore.Save(s, file);
@@ -163,11 +163,11 @@ public partial class FontRuleSetTests
     {
         var file = Path.Combine(_dir, "settings.json");
         var s = SettingsStore.Defaults();
-        new FontRuleSet(s.Fonts).SetMode(FontRoles.Emphasis, FontProp.Weight, FontMode.Set);
+        new FontRuleSet(s.Fonts).SetMode(FontRoles.Name, FontProp.Weight, FontMode.Set);
         SettingsStore.Save(s, file);
-        var weight = JsonNode.Parse(File.ReadAllText(file))!["fonts"]!["emphasis"]!["weight"]!;
+        var weight = JsonNode.Parse(File.ReadAllText(file))!["fonts"]!["name"]!["weight"]!;
         Assert.Equal("""{"mode":"set","value":600}""", weight.ToJsonString());
-        Assert.Equal(FontMode.Set, new FontRuleSet(SettingsStore.Load(file).Fonts).Mode(FontRoles.Emphasis, FontProp.Weight));
+        Assert.Equal(FontMode.Set, new FontRuleSet(SettingsStore.Load(file).Fonts).Mode(FontRoles.Name, FontProp.Weight));
     }
 
     [Fact]
@@ -175,11 +175,11 @@ public partial class FontRuleSetTests
     {
         var d = SettingsStore.Defaults();
         var set = new FontRuleSet(d.Fonts);
-        Assert.Null(d.Fonts[FontRoles.Emphasis].Size.Mode);
-        Assert.Equal(FontMode.Link, set.Mode(FontRoles.Emphasis, FontProp.Size));
+        Assert.Null(d.Fonts[FontRoles.Name].Size.Mode);
+        Assert.Equal(FontMode.Link, set.Mode(FontRoles.Name, FontProp.Size));
         Assert.Equal(FontMode.Set, set.Mode(FontRoles.Body, FontProp.Size));
-        Assert.Equal(FontMode.Adjust, set.Mode(FontRoles.Emphasis, FontProp.Weight));
-        set.SetParent(FontRoles.Body, FontRoles.Log);   // the fields it had as own values stay so: a new parent changes nothing about how Body looks
+        Assert.Equal(FontMode.Adjust, set.Mode(FontRoles.Name, FontProp.Weight));
+        set.SetParent(FontRoles.Body, FontRoles.Code);   // the fields it had as own values stay so: a new parent changes nothing about how Body looks
         Assert.Equal(FontMode.Set, set.Mode(FontRoles.Body, FontProp.Size));
         Assert.Equal(14d, set.Resolve(FontRoles.Body).Size);
     }
@@ -190,27 +190,27 @@ public partial class FontRuleSetTests
         var file = Path.Combine(_dir, "settings.json");
         var s = SettingsStore.Defaults();
         var set = new FontRuleSet(s.Fonts);
-        set.SetParent(FontRoles.Heading, "");                                    // own values now; a default parent turned off
-        set.SetMode(FontRoles.Emphasis, FontProp.Weight, FontMode.Link);        // the default is "adjust": a different mode is written
-        set.SetMode(FontRoles.Menu, FontProp.Size, FontMode.Set);               // a linked field made its own: written
+        set.SetParent(FontRoles.CardTitle, "");                                    // own values now; a default parent turned off
+        set.SetMode(FontRoles.Name, FontProp.Weight, FontMode.Link);        // the default is "adjust": a different mode is written
+        set.SetMode(FontRoles.MenuItem, FontProp.Size, FontMode.Set);               // a linked field made its own: written
         SettingsStore.Save(s, file);
         var fonts = JsonNode.Parse(File.ReadAllText(file))!["fonts"]!;
-        Assert.Equal("""{"parent":"","family":{"value":"Inter"},"size":{"mode":"set","value":16},"weight":{"mode":"set","value":700}}""", fonts["heading"]!.ToJsonString());
-        Assert.Equal("""{"weight":{"mode":"link"}}""", fonts["emphasis"]!.ToJsonString());
-        Assert.Equal("""{"size":{"mode":"set","value":14}}""", fonts["menu"]!.ToJsonString());
+        Assert.Equal("""{"parent":"","family":{"value":"Inter"},"size":{"mode":"set","value":16},"weight":{"mode":"set","value":700}}""", fonts["cardTitle"]!.ToJsonString());
+        Assert.Equal("""{"weight":{"mode":"link"}}""", fonts["name"]!.ToJsonString());
+        Assert.Equal("""{"size":{"mode":"set","value":14}}""", fonts["menuItem"]!.ToJsonString());
         var back = SettingsStore.Load(file);
         var again = new FontRuleSet(back.Fonts);
-        Assert.Equal(("Inter", 16d, 700), (back.Font(FontRoles.Heading).Family, back.Font(FontRoles.Heading).Size, back.Font(FontRoles.Heading).Weight));
-        Assert.Equal(FontMode.Link, again.Mode(FontRoles.Emphasis, FontProp.Weight));
-        Assert.Equal(400, back.Font(FontRoles.Emphasis).Weight);
-        Assert.Equal(FontMode.Set, again.Mode(FontRoles.Menu, FontProp.Size));
+        Assert.Equal(("Inter", 16d, 700), (back.Font(FontRoles.CardTitle).Family, back.Font(FontRoles.CardTitle).Size, back.Font(FontRoles.CardTitle).Weight));
+        Assert.Equal(FontMode.Link, again.Mode(FontRoles.Name, FontProp.Weight));
+        Assert.Equal(400, back.Font(FontRoles.Name).Weight);
+        Assert.Equal(FontMode.Set, again.Mode(FontRoles.MenuItem, FontProp.Size));
     }
 
     [Fact]
     public void A_file_with_a_loop_or_a_bad_parent_falls_back_to_the_default_fonts()
     {
         var file = Path.Combine(_dir, "settings.json");
-        File.WriteAllText(file, """{ "version": 1, "theme": "Dark", "fonts": { "body": { "parent": "heading", "size": { "mode": "link" } } } }""");
+        File.WriteAllText(file, """{ "version": 1, "theme": "Dark", "fonts": { "body": { "parent": "cardTitle", "size": { "mode": "link" } } } }""");
         var s = SettingsStore.Load(file);
         Assert.Equal("Dark", s.Theme);
         Assert.Null(FontRuleSet.Validate(s.Fonts));
@@ -222,12 +222,12 @@ public partial class FontRuleSetTests
     {
         var file = Path.Combine(_dir, "settings.json");
         var s = SettingsStore.Defaults();
-        new FontRuleSet(s.Fonts).SetParent(FontRoles.Heading, "");   // a default parent turned off must stay off
+        new FontRuleSet(s.Fonts).SetParent(FontRoles.CardTitle, "");   // a default parent turned off must stay off
         SettingsStore.Save(s, file);
         var saved = JsonNode.Parse(File.ReadAllText(file))!.AsObject()["fonts"]!.AsObject();
-        Assert.Equal(["heading"], saved.Select(k => k.Key));
+        Assert.Equal(["cardTitle"], saved.Select(k => k.Key));
         var back = SettingsStore.Load(file);
-        Assert.Equal("", new FontRuleSet(back.Fonts).Parent(FontRoles.Heading));
-        Assert.Equal(700, back.Font(FontRoles.Heading).Weight);
+        Assert.Equal("", new FontRuleSet(back.Fonts).Parent(FontRoles.CardTitle));
+        Assert.Equal(700, back.Font(FontRoles.CardTitle).Weight);
     }
 }

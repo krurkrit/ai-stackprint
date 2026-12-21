@@ -56,6 +56,7 @@ public static class SettingsStore
         }
 
         AlertRuleMigration.Apply(mine, _defaults.Value);
+        FontRoleMigration.Apply(mine);
         foreach (var k in _obsoleteKeys)
         {
             mine.Remove(k);
