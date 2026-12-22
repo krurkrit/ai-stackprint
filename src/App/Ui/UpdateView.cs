@@ -40,7 +40,7 @@ internal static partial class UpdateView
             Spacing = Space.L,
             Children =
             {
-                Txt($"This is version {UpdateCheck.Label}. A check asks {UpdateCheck.Host} for the latest release of {UpdateCheck.Repo} and for its model data (sizes and prices of AI models); nothing about you or this computer is sent. " +
+                Txt($"This is version {UpdateCheck.Label}. A check asks {UpdateCheck.Host} for the latest release in this app's GitHub repository and for its model data (sizes and prices of AI models); nothing about you or this computer is sent. " +
                     "Off until you turn it on. A new version is downloaded from github.com only when you press Update (installed copies), or after the daily check with Update automatically on; it installs when you press Restart or quit the app, never on its own. Otherwise use the release page. The model data is saved for you alone.", TextSize.Description, false, Muted),
                 TraySettings.Labeled(daily, "Check GitHub for updates and model data once a day"),
                 auto,
