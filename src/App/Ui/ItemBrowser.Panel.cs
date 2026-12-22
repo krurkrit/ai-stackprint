@@ -190,7 +190,7 @@ internal partial class ItemBrowser
 
         var tb = new TextBlock
         {
-            FontFamily = Theme.Mono,
+            FontFamily = PathFont,
             FontSize = Size(TextSize.Description),
             TextWrapping = Avalonia.Media.TextWrapping.Wrap,
             MaxLines = 4,

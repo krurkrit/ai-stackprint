@@ -21,7 +21,7 @@ How text is chosen, sized and weighted. The size and weight tables are also in `
 | Big figure on a card | `Figure(s)` | Numbers | `TextSize.Display`, the Numbers font setting |
 | Page title | `H1(s)` or `H1(parent, go, name)` (`PageTitle(s)`) | Page title | `TextSize.Page`, the Page title font setting; parent part is muted and clickable |
 | Selectable text (copy by drag) | `Sel(s, size, bold)` | Body or Heading | not inside a click target |
-| Path, command, code value | `Mono(s)` (`TextSize.Path`) | Path | `Theme.Mono` |
+| Path, command, code value | `Mono(s)` (`TextSize.Path`); other controls set `W.PathFont` | Path | `W.PathFont` |
 | Name with a muted line under it | `Table.NameDesc(name, desc)` | Body/Emphasis + Caption | description is one line, ellipsis |
 | Code viewer or editor | `CodeView` | n/a | `Theme.Mono`, `Theme.MonoSize` |
 
@@ -38,7 +38,7 @@ Numbers made only of digits and separators (up to 24 characters) automatically g
 | Page title | `Page`, Heading |
 | Card title (`W.Section`) | `Subtitle`, Heading |
 | Section title inside a page | `Title` or `Subtitle` (`Title(...)`), Heading |
-| Table header | `TableHeader` (its own weight), Muted, one line with ellipsis, tooltip = full header |
+| Table header | `TableHeader` (its own weight), Muted, one line with ellipsis, tooltip with the full header only when cut off |
 | Table main value | `Body`, Emphasis; other cells `TableCell` |
 | Side menu item | `Body`, `menuWeight`; section label `MenuSection`, Muted |
 | Big number on a tile | `Display`, Heading |

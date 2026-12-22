@@ -21,7 +21,7 @@ internal partial class ContextSection
     {
         var over = r.Files.Where(f => f.Path == path).Select(f => (File: f, From: r.OverFrom(f))).FirstOrDefault(o => o.From != null);
         var (title, body) = over.From is { } from ? (Over(app, r, over.File), Marked(path, r, from)) : ((Control?)null, Rendered(path));
-        var head = Row(Txt(ShortPath(path), TextSize.Path, true).With(t => t.FontFamily = Theme.Mono), IconBtn("open", "Open file", () => PathUtil.OpenFile(path)),
+        var head = Row(Txt(ShortPath(path), TextSize.Path, true).With(t => t.FontFamily = PathFont), IconBtn("open", "Open file", () => PathUtil.OpenFile(path)),
             IconBtn("copy", "Copy path", () => Toast.Copy(x.Owner, path)));
         var sp = new StackPanel { Spacing = Space.M, Children = { head } };
         if (title != null)

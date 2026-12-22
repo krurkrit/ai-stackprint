@@ -230,7 +230,10 @@ internal static partial class W
         return t;
     }
 
-    public static TextBlock Mono(string s, TextStep? size = null) => Txt(s, size ?? TextSize.Path).With(t => t.FontFamily = FontOf(size ?? TextSize.Path) ?? Theme.Mono);   // a path, command or config key: the Path font setting
+    /// <summary>The family of the Path font setting: every path, command and config key uses it (Body's unless changed); logs and code use <see cref="Theme.Mono"/>.</summary>
+    public static FontFamily PathFont => FontOf(TextSize.Path) ?? Theme.Font;
+
+    public static TextBlock Mono(string s, TextStep? size = null) => Txt(s, size ?? TextSize.Path).With(t => t.FontFamily = PathFont);   // a path, command or config key
 
     /// <summary>Set by the main window: navigation for clickable breadcrumb parts.</summary>
     public static Action<string>? GoAction { get; set; }

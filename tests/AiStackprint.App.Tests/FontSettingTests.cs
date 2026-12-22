@@ -38,7 +38,7 @@ public class FontSettingTests
         Assert.All(modes, b => Assert.False(b.IsEnabled));
         Assert.Equal(14m, All<NumericUpDown>(c).Single().Value);
         var combos = All<ComboBox>(c);
-        Assert.Equal(["None", "Log and code", "Path"], combos[0].ItemsSource!.Cast<string>());   // the others lead back to Body: a loop
+        Assert.Equal(["None", "Log and code"], combos[0].ItemsSource!.Cast<string>());   // the others lead back to Body: a loop
         Assert.Equal("Inter", (string)combos[1].SelectedItem!);
         Assert.Equal("Normal (400)", (string)combos[2].SelectedItem!);
     }

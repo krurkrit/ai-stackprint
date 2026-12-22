@@ -27,7 +27,7 @@
     "menuItem":    { "parent": "body",        "weight": { "mode": "adjust", "value": 100 } },                  // side menu items: 500
     "menuSection": { "parent": "chartLabel" },                                                                  // side menu section labels: 10 px
     "code":        { "family": { "value": "JetBrains Mono" }, "size": { "value": 14 }, "weight": { "value": 400 } },   // logs and the config editor
-    "path":        { "parent": "code",        "size": { "mode": "adjust", "value": -2 } }                      // paths, commands and config keys: 12 px, in the code font
+    "path":        { "parent": "body",        "size": { "mode": "adjust", "value": -2 } }                      // paths, commands and config keys: 12 px, in the Body font
   },
   "logLineNumbers": false,           // logs only; the config editor always shows them
   "fadeSeconds": 10,                 // new log lines, steps and search results stay highlighted this long, 1 to 60 seconds

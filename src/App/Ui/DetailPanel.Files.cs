@@ -39,7 +39,7 @@ internal partial class DetailPanel
 
         if (_tab == "Content" && Current is { } cur)
         {
-            crumbs.Add(Txt(Rel(cur), TextSize.Path, false, Muted).With(t => t.FontFamily = Theme.Mono));
+            crumbs.Add(Txt(Rel(cur), TextSize.Path, false, Muted).With(t => t.FontFamily = PathFont));
             if (FileView.IsMarkdown(cur))
             {
                 crumbs.Add(Btn(_raw ? "Rendered" : "Source", () =>

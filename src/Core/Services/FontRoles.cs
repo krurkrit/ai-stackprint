@@ -73,6 +73,8 @@ public static class FontRoles
         new(Body, "Body", _text, _weights, false, "Inter", "Text, buttons and inputs", "Text"),
         new(Name, "Name", _text, _weights, false, "Inter", "Item names in rows, tables and lists", "Text"),
         new(Description, "Description", _notes, _weights, false, "Inter", "Hints, captions, legends and the line under a name", "Text"),
+        new(Path, "Path", _path, _weights, false, "Inter", "Paths, commands and config keys", "Text"),
+        new(Code, "Log and code", _code, _weights, true, "JetBrains Mono", "Logs and the editor", "Text"),
         new(PageTitle, "Page title", _page, _weights, false, "Inter", "Title of each page", "Titles"),
         new(CardTitle, "Card title", _title, _weights, false, "Inter", "Card and dialog titles", "Titles"),
         new(Figure, "Figure", _numbers, _weights, false, "Inter", "Big numbers on cards", "Titles"),
@@ -82,8 +84,6 @@ public static class FontRoles
         new(ChartLabel, "Chart label", _fine, _weights, false, "Inter", "Axis ticks and graph times", "Tables and labels"),
         new(MenuItem, "Menu item", _text, _weights, false, "Inter", "Side menu items", "Menu"),
         new(MenuSection, "Menu section", _fine, _weights, false, "Inter", "Side menu section labels", "Menu"),
-        new(Code, "Log and code", _code, _weights, true, "JetBrains Mono", "Logs and the editor", "Code"),
-        new(Path, "Path", _path, _weights, true, "JetBrains Mono", "Paths, commands and config keys", "Code"),
     ];
 
     public static FontRole? Find(string key) => All.FirstOrDefault(r => r.Key == key);

@@ -32,7 +32,7 @@ public sealed class FontRoleMigrationTests : IDisposable
         Assert.Equal(13, f.Resolve(FontRoles.TableCell).Size);     // the one rule applies to both roles it split into
         Assert.Equal(18, f.Resolve(FontRoles.CardTitle).Size);
         Assert.Equal(16, f.Resolve(FontRoles.Code).Size);
-        Assert.Equal(14, f.Resolve(FontRoles.Path).Size);           // Code −2
+        Assert.Equal(12, f.Resolve(FontRoles.Path).Size);           // Body −2
         Assert.Equal(FontRoles.CardTitle, f.Parent(FontRoles.Description));   // a parent is rewritten, so the block is not reset for naming one that no longer exists
         Assert.DoesNotContain(s.Fonts.Keys, k => k is "emphasis" or "heading" or "notes" or "fine" or "menu" or "page" or "numbers" or "log");
     }

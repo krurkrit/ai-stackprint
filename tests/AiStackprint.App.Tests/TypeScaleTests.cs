@@ -78,20 +78,20 @@ public class TypeScaleTests
         Assert.Contains("Roboto", W.Txt("tick", TextSize.ChartLabel).FontFamily.Name);
         Assert.DoesNotContain("Roboto", W.Txt("hint", TextSize.Description).FontFamily.Name);
         Assert.Equal(W.Emphasis, W.Txt("name", TextSize.Description, true).FontWeight);            // bold still means Emphasis
-        Assert.Equal(Theme.Mono, W.Mono("path", TextSize.Path).FontFamily);                  // code keeps the Code & logs font
+        Assert.Equal(Theme.Font, W.Mono("path", TextSize.Path).FontFamily);                  // paths use the Body font
         Assert.Equal(FontWeight.SemiBold, W.Face(TextSize.Description).Weight);                    // chart labels drawn by hand
         var button = new Avalonia.Controls.Button().Styled(TextSize.Description);
         Assert.Equal((FontWeight.SemiBold, W.Size(TextSize.Description)), (button.FontWeight, button.FontSize));
     }
 
     [AvaloniaFact]
-    public void Table_header_and_Badge_keep_their_own_weight_when_bold_and_Path_keeps_the_code_family()
+    public void Table_header_and_Badge_keep_their_own_weight_when_bold_and_Path_keeps_the_Body_family()
     {
         using var _ = new Reset();
         Apply(s => s.Fonts[FontRoles.Badge].Weight = new() { Mode = Models.FontMode.Set, Value = 300 });
         Assert.Equal(FontWeight.Light, W.Txt("new", TextSize.Badge, true).FontWeight);        // bold does not replace the Badge weight
         Assert.Equal(FontWeight.SemiBold, W.Txt("Name", TextSize.TableHeader, true).FontWeight);
-        Assert.Equal(Theme.Mono, W.Mono("~/.claude").FontFamily);
+        Assert.Equal(Theme.Font, W.Mono("~/.claude").FontFamily);
         Assert.Equal(W.Size(TextSize.Path), W.Mono("~/.claude").FontSize);
     }
 

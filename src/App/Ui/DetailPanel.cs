@@ -199,7 +199,7 @@ internal partial class DetailPanel(Ctx x)
             }
         }
 
-        Add("Path", Sel(It.Path, TextSize.Path).With(t => t.FontFamily = Theme.Mono));
+        Add("Path", Sel(It.Path, TextSize.Path).With(t => t.FontFamily = PathFont));
         if (doc != null)
         {
             var chars = doc.Body.Length;

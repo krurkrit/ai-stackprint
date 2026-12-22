@@ -124,7 +124,7 @@ internal partial class ContextSection(Ctx x)
 
             var name = Txt(ShortPath(f.Path), TextSize.Badge, true).With(t =>
             {
-                t.FontFamily = Theme.Mono;
+                t.FontFamily = PathFont;
                 if (f.Via != null) { t.Margin = new Thickness(Space.XL, 0, 0, 0); }
             });
             if (f.Via != null)

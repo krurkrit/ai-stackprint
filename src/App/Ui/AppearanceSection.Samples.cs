@@ -24,7 +24,7 @@ internal static partial class AppearanceSection
         _ when key == FontRoles.Badge => Txt("Project", TextSize.Badge, true),
         _ when key == FontRoles.ChartLabel => Txt("30 days · 0 · 500", TextSize.ChartLabel),
         _ when key == FontRoles.MenuSection => Txt("APPS", TextSize.MenuSection),
-        _ when key == FontRoles.Path => Txt("~/.claude/settings.json", TextSize.Path).With(t => t.FontFamily = Theme.Mono),
+        _ when key == FontRoles.Path => Txt("~/.claude/settings.json", TextSize.Path).With(t => t.FontFamily = PathFont),
         _ when key == FontRoles.MenuItem => Txt("Dashboard").With(t =>
         {
             t.FontSize = Size(TextSize.Body * MenuScale);

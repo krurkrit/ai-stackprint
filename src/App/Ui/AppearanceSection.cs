@@ -57,8 +57,6 @@ internal static partial class AppearanceSection
         }
 
         var installed = _installed.Value;
-        var monoKnown = new[] { "JetBrains Mono", "Cascadia Mono", "Cascadia Code", "Consolas", "Fira Code", "Fira Mono", "Source Code Pro", "Menlo", "Monaco", "SF Mono", "DejaVu Sans Mono", "Ubuntu Mono", "Courier New" };
-        var monos = installed.Where(f => monoKnown.Contains(f, StringComparer.OrdinalIgnoreCase) || f.Contains("Mono", StringComparison.OrdinalIgnoreCase) || f.Contains("Code", StringComparison.OrdinalIgnoreCase)).ToList();
 
         var grid = new Grid
         {
@@ -121,8 +119,7 @@ internal static partial class AppearanceSection
                 Group(lastGroup, true);
             }
 
-            var list = role.Mono ? [.. monos.Concat(monoKnown).Distinct(StringComparer.OrdinalIgnoreCase)] : installed;
-            var fs = new FontSetting(set, role.Key, list, edited =>
+            var fs = new FontSetting(set, role.Key, installed, edited =>
             {
                 Change(() => { });
                 foreach (var other in controls.Where(c => c != edited)) { other.Refresh(); }   // what links to the changed setting moved too
@@ -214,7 +211,7 @@ internal static partial class AppearanceSection
         var have = installedOnly ?? fonts;
         bool Has(string f) => f == first || have.Contains(f, StringComparer.OrdinalIgnoreCase);
         var names = fonts.ToList();
-        if (!names.Contains(current) && !names.Contains(fallback))
+        if (!names.Contains(current))
         {
             names.Insert(0, current);
         }
