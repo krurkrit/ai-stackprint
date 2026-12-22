@@ -125,19 +125,11 @@ public sealed class ColorSettingsTests
     }
 
     [AvaloniaFact]
-    public void A_status_text_below_7_1_to_1_shows_a_hint_and_a_mark_needs_only_3_to_1()
+    public void A_low_contrast_color_shows_no_warning()
     {
         var st = SettingsStore.Defaults();
-        Assert.DoesNotContain(Ui.Texts(Ui.Show(ColorSettings.Build(st, change => change()))), t => t.StartsWith("Contrast ", StringComparison.Ordinal));   // the defaults need no hint
-        st.Light.ErrorText = "#B0B0B0";   // pale gray on white: far under 7.1:1
-        st.Light.ErrorMark = "#B0B0B0";   // and under 3:1 too
-        st.Light.WarningMark = "#767676";   // 4.5:1: enough for a mark, not for text
-        var window = Ui.Show(ColorSettings.Build(st, change => change()));
-        var texts = Ui.Texts(window);
-
-        Assert.Contains(texts, t => t.StartsWith("Contrast ", StringComparison.Ordinal) && t.EndsWith("below the 7.1:1 minimum", StringComparison.Ordinal));
-        Assert.Contains(texts, t => t.StartsWith("Contrast ", StringComparison.Ordinal) && t.EndsWith("below the 3:1 minimum", StringComparison.Ordinal));
-        Assert.True(texts.Count(t => t.StartsWith("Contrast ", StringComparison.Ordinal)) == 2, string.Join(" | ", texts.Where(t => t.StartsWith("Contrast ", StringComparison.Ordinal))));   // the warning mark at 4.5:1 shows none
+        st.Light.ErrorText = "#B0B0B0";   // pale gray on white
+        Assert.DoesNotContain(Ui.Texts(Ui.Show(ColorSettings.Build(st, change => change()))), t => t.StartsWith("Contrast ", StringComparison.Ordinal));
     }
 
     [AvaloniaFact]

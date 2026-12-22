@@ -2,7 +2,6 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 using AiStackprint.Models;
-using AiStackprint.Services;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -73,25 +72,18 @@ internal static class WidgetLook
                 save();
                 Build();
             }).With(c => c.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left));
-            sp.Children.Add(Field("Background", st.WidgetBackground, background, isDark, v =>
+            sp.Children.Add(Field("Background", st.WidgetBackground, background, v =>
             {
                 st.WidgetBackground = v ?? "";
                 save();
                 Build();
             }));
-            sp.Children.Add(Field("Text", st.WidgetText, text, isDark, v =>
+            sp.Children.Add(Field("Text", st.WidgetText, text, v =>
             {
                 st.WidgetText = v ?? "";
                 save();
                 Build();
             }));
-            var fg = Theme.ParseHex(st.WidgetText) ?? text;
-            var bg = Theme.ParseHex(st.WidgetBackground) ?? background;
-            var ratio = ContrastRatio(fg, bg);
-            if (ratio < Contrast.Minimum)
-            {
-                sp.Children.Add(Txt($"Contrast {ratio:0.0}:1 — below the 7.1:1 minimum", TextSize.Description, false, Muted));
-            }
 
             host.Content = sp;
         }
@@ -101,14 +93,14 @@ internal static class WidgetLook
     }
 
     /// <summary>A label, then [■ #RRGGBB] (the swatch opens the picker) and reset.</summary>
-    private static Control Field(string label, string value, Color fallback, bool dark, Action<string?> set)
+    private static Control Field(string label, string value, Color fallback, Action<string?> set)
     {
         var name = Txt(label, TextSize.Description).With(t =>
         {
             t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
             t.MinWidth = Widths.WidgetField;
         });
-        var editor = ColorSettings.Editor(string.IsNullOrEmpty(value) ? null : value, fallback, dark, -1, set, withOpacity: false);
+        var editor = ColorSettings.Editor(string.IsNullOrEmpty(value) ? null : value, fallback, set, withOpacity: false);
         var row = new DockPanel();
         DockPanel.SetDock(name, Dock.Left);
         row.Children.Add(name);

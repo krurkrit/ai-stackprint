@@ -16,6 +16,18 @@ internal static class InfoFlyout
 
     public static Flyout Make(Control content, PlacementMode placement)
     {
+        Flyout? flyout = null;
+        flyout = Bare(new StackPanel
+        {
+            Spacing = Space.XL,
+            Children = { Dialogs.Header((content as InfoPanel)?.Heading ?? "", () => flyout!.Hide()), content }
+        }, placement);
+        return flyout;
+    }
+
+    /// <summary>A pop-up that is a dialog card with its shadow around <paramref name="content"/>, with no heading of its own.</summary>
+    public static Flyout Bare(Control content, PlacementMode placement)
+    {
         var right = placement is PlacementMode.BottomEdgeAlignedRight or PlacementMode.TopEdgeAlignedRight;
         var flyout = new Flyout
         {
@@ -25,11 +37,7 @@ internal static class InfoFlyout
             VerticalOffset = Space.XS - Sizes.ShadowRoom
         };
         flyout.FlyoutPresenterClasses.Add(PresenterClass);
-        flyout.Content = Dialogs.Card(new StackPanel
-        {
-            Spacing = Space.XL,
-            Children = { Dialogs.Header((content as InfoPanel)?.Heading ?? "", flyout.Hide), content }
-        });
+        flyout.Content = Dialogs.Card(content);
         return flyout;
     }
 }

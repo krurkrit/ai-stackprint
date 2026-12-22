@@ -9,7 +9,7 @@ using static AiStackprint.Ui.W;
 
 namespace AiStackprint.Ui;
 
-/// <summary>One color's editor: the hex box with its swatch and picker, opacity, reset and the contrast note.</summary>
+/// <summary>One color's editor: the hex box with its swatch and picker, opacity, reset and reset.</summary>
 internal static partial class ColorSettings
 {
     /// <summary>
@@ -24,9 +24,9 @@ internal static partial class ColorSettings
 
     private static string Hex(Color c) => c.A == 255 ? $"#{c.R:X2}{c.G:X2}{c.B:X2}" : $"#{c.A:X2}{c.R:X2}{c.G:X2}{c.B:X2}";
 
-    /// <summary>[■ #RRGGBB] (the swatch inside the box opens the picker)[−  opacity %  +][↺] plus a contrast note. Opacity is its own 0–100% setting; the stored value is #RRGGBB or #AARRGGBB.</summary>
+    /// <summary>[■ #RRGGBB] (the swatch inside the box opens the picker)[−  opacity %  +][↺]. Opacity is its own 0–100% setting; the stored value is #RRGGBB or #AARRGGBB.</summary>
     /// <param name="withOpacity">false: no opacity box (the color is always opaque); the widget's colors.</param>
-    internal static StackPanel Editor(string? value, Color fallback, bool dark, int which, Action<string?> set, bool withOpacity = true)
+    internal static StackPanel Editor(string? value, Color fallback, Action<string?> set, bool withOpacity = true)
     {
         var current = Theme.ParseHex(value) ?? fallback;
         var box = new TextBox
@@ -118,7 +118,11 @@ internal static partial class ColorSettings
             sw.Click += (_, _) => view.Color = sc;
             swatches.Children.Add(sw);
         }
-        var flyout = new Flyout { Content = new StackPanel { Children = { view, swatches } } };
+        Flyout? flyout = null;
+        var apply = Btn("Apply", () => flyout!.Hide(), true);
+        apply.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right;   // buttons sit at the right end of the pop-up
+        apply.Margin = new Thickness(0, Space.M, 0, 0);
+        flyout = InfoFlyout.Bare(new StackPanel { Children = { view, swatches, apply } }, PlacementMode.BottomEdgeAlignedLeft);
         PickerEscape.Add(flyout, view);   // Esc: back to the color it had, nothing saved
         flyout.Closed += (_, _) =>
         {
@@ -150,11 +154,6 @@ internal static partial class ColorSettings
             Spacing = Space.XS,
             Children = { withOpacity ? Row(box, opacity, reset) : Row(box, reset) }
         };
-        if ((which < Status || value != null) && Note(current, dark, which) is { } note)   // a status or highlight color is warned about only once it is set: the app's own are not the user's to fix
-        {
-            sp.Children.Add(Txt(note, TextSize.Description, false, Muted));
-        }
-
         return sp;
     }
 

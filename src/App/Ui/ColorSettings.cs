@@ -12,7 +12,7 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// Appearance › Colors: surfaces, text and lines, controls, status, highlights and diff lines for Light and Dark, each column in its own theme, then a preview of each
-/// as saved. Hex box + swatches, reset, contrast hint.
+/// as saved. Hex box + swatches, reset.
 /// </summary>
 internal static partial class ColorSettings
 {
@@ -102,7 +102,7 @@ internal static partial class ColorSettings
         {
             var dark = t == 1;
             var colors = dark ? st.Dark : st.Light;
-            var cell = ThemeColumns.Scope(dark, Editor(r.Get(colors), Default(dark, r.Which), dark, r.Which, v => change(() => r.Set(colors, v)), r.Opacity));
+            var cell = ThemeColumns.Scope(dark, Editor(r.Get(colors), Default(dark, r.Which), v => change(() => r.Set(colors, v)), r.Opacity));
             Grid.SetRow(cell, row);
             Grid.SetColumn(cell, t + 1);
             g.Children.Add(cell);
@@ -121,13 +121,13 @@ internal static partial class ColorSettings
     [
         ("Card", "Cards, lists, panels and text boxes; each column here shows its theme's card."),
         ("Main area, side menu, top bar", "The page behind the cards, the menu on the left and the bar at the top."),
-        ("Text, muted text", "Body text, and labels and notes. Keep 7.1:1 on the card: a note shows below that."),
+        ("Text, muted text", "Body text, and labels and notes."),
         ("Border", "Dividers and the borders of text boxes and drop-downs."),
         ("Link", "Links; empty follows the accent."),
         ("Accent", "Buttons, links and the selected menu item."),
         ("Hover", "Rows and buttons under the pointer."),
         ("Selection", "Selected text in logs, editors and text boxes."),
-        ("Status", "Text for Installed, warnings and errors (7.1:1 on the card), and the marks beside them: icons, dots and bars (3:1)."),
+        ("Status", "Text for Installed, warnings and errors, and the marks beside them: icons, dots and bars."),
         ("Danger button", "Remove, Delete and Clear; its hover and pressed shades are made from it."),
         ("Highlights", "New log lines, steps and search results while they fade (the fill, and the ring around it), and changed, added and removed lines in a diff."),
         ("Code and terminal", "The syntax colors of code, logs and configs, and the colors of terminal output in logs: a set for each theme, from the ones the app ships."),
@@ -168,27 +168,4 @@ internal static partial class ColorSettings
 
     private static string Rgb(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
 
-    /// <summary><paramref name="c"/> as seen over <paramref name="under"/> (its opacity blended in).</summary>
-    private static Color Opaque(Color c, Color under) => Color.FromUInt32(Services.Contrast.Blend(c.ToUInt32(), under.ToUInt32()));
-
-    private const double MarkMinimum = 3;   // icons, dots and bars (WCAG non-text contrast)
-
-    /// <summary>Contrast against what the color is used with; a hint below the minimum (7.1:1, a mark 3:1), never a block.</summary>
-    private static string? Note(Color c, bool dark, int which)
-    {
-        var d = Theme.Defaults(dark);
-        var minimum = which is >= Status + 3 and < Status + 6 ? MarkMinimum : Services.Contrast.Minimum;
-        var ratio = which switch
-        {
-            0 => Math.Max(ContrastRatio(Theme.AccentTexts.Light, c), ContrastRatio(Theme.AccentTexts.Dark, c)),   // button text on the accent (the app picks the better one)
-            2 or Lines or >= Lines + 2 => ContrastRatio(d.Text, Opaque(c, d.Background)),   // text on top of the selection, a new log line, a changed, added or removed line
-            >= Card and < TextColor => ContrastRatio(d.Text, Opaque(c, d.Background)),   // the theme's text on this area
-            TextColor or TextColor + 1 or TextColor + 3 or (>= Status and < Status + 6) => ContrastRatio(Opaque(c, d.Background), d.Background),   // this text, or this mark, on the theme's card
-            Status + 6 => Math.Max(ContrastRatio(Colors.White, c), ContrastRatio(Theme.AccentTexts.Dark, c)),   // button text on the danger fill (the app picks the better one)
-            _ => 99   // a border, the ring: no minimum
-        };
-        return ratio >= minimum ? null
-            : which == 0 ? $"Contrast {ratio:0.0}:1 — buttons use a deeper shade of it to reach 7.1:1"   // Theme.Keys moves the button fill (Contrast.AtLeast)
-            : $"Contrast {ratio:0.0}:1 — below the {minimum:0.#}:1 minimum";
-    }
 }

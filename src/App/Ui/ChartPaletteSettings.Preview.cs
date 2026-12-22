@@ -37,16 +37,7 @@ internal static partial class ChartPaletteSettings
         g.Children.Add(picker);
         g.Children.Add(preview);
         g.Children.Add(action);
-        var flyout = new Flyout
-        {
-            Content = Dialogs.Card(g),
-            Placement = PlacementMode.BottomEdgeAlignedLeft,
-            // the card has room around it for its shadow: moved by that room, the card itself sits just below the swatch and level with it
-            HorizontalOffset = -Sizes.ShadowRoom,
-            VerticalOffset = Space.XS - Sizes.ShadowRoom
-        };
-        flyout.FlyoutPresenterClasses.Add(InfoFlyout.PresenterClass);   // no fill, border or padding of its own: only the card shows
-        return flyout;
+        return InfoFlyout.Bare(g, PlacementMode.BottomEdgeAlignedLeft);
     }
 
     /// <summary>
