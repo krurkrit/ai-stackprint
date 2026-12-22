@@ -81,7 +81,9 @@ internal static partial class Table
                 t.VerticalAlignment = VerticalAlignment.Center;
                 t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
                 t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;   // one line; a squeezed column shows "Pa…", not a letter per line
-                ToolTip.SetTip(t, cols[c].Head == "" ? null : cols[c].Head);
+                // the full name only where the column cuts it off: a tooltip that repeats what you can read says nothing
+                var full = cols[c].Head;
+                t.SizeChanged += (_, _) => ToolTip.SetTip(t, t.TextLayout.TextLines.Any(l => l.HasCollapsed) ? full : null);
             });
             Control cell = text;
             if (cols[c].HelpOpen is { } open)
