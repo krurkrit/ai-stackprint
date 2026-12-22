@@ -1,11 +1,11 @@
 {
   "$schema": "./models.schema.json",
   "version": 1,
-  "updated": "2026-12-14",
+  "updated": "2026-12-20",
   "source": {
     "name": "LiteLLM model_prices_and_context_window.json",
     "url": "https://github.com/BerriAI/litellm",
-    "commit": "343ab6a568a4d18fea10dcbc9dceedcc00d31f91",
+    "commit": "c5c31c528f0072d0fe29edadb8787780a028516a",
     "license": "MIT"
   },
   "models": {
@@ -652,6 +652,14 @@
       "webSearch": 0.014,
       "source": "https://aistudio.google.com/docs/pricing#gemini-4-carbon"
     },
+    "gemini-4-helium-eap": {
+      "provider": "gemini",
+      "contextWindow": 1048576,
+      "maxOutput": 1048576,
+      "price": { "input": 1.5, "output": 7.5, "cacheRead": 0.075 },
+      "webSearch": 0.014,
+      "source": "https://ai.google.dev/gemini-api/docs/pricing#gemini-helium"
+    },
     "gemini-4-hydrogen": {
       "provider": "gemini",
       "contextWindow": 1048576,
@@ -713,6 +721,14 @@
       "maxOutput": 8192,
       "price": { "input": 0.35, "output": 1.05 },
       "source": "https://cloud.google.com/vertex-ai/generative-ai/docs/learn/models#foundation_models"
+    },
+    "gemini-helium": {
+      "provider": "gemini",
+      "contextWindow": 1048576,
+      "maxOutput": 1048576,
+      "price": { "input": 1.5, "output": 7.5, "cacheRead": 0.075 },
+      "webSearch": 0.014,
+      "source": "https://ai.google.dev/gemini-api/docs/pricing#gemini-helium"
     },
     "gemini-omni-1.1-flash": {
       "provider": "gemini",
@@ -976,36 +992,20 @@
       "contextWindow": 128000,
       "maxOutput": 16384,
       "price": { "input": 0.15, "output": 0.6, "cacheRead": 0.075 },
-      "webSearch": 0.025
-    },
-    "gpt-4o-mini-search-preview-2025-03-11": {
-      "provider": "openai",
-      "contextWindow": 128000,
-      "maxOutput": 16384,
-      "price": { "input": 0.15, "output": 0.6, "cacheRead": 0.075 },
       "webSearch": 0.025,
       "retires": "2026-07-23",
       "successor": "gpt-5.6-terra",
-      "retiresSource": "https://developers.openai.com/api/docs/deprecations",
-      "source": "https://developers.openai.com/api/docs/models/gpt-4o-mini-search-preview"
+      "retiresSource": "https://developers.openai.com/api/docs/deprecations"
     },
     "gpt-4o-search-preview": {
       "provider": "openai",
       "contextWindow": 128000,
       "maxOutput": 16384,
       "price": { "input": 2.5, "output": 10, "cacheRead": 1.25 },
-      "webSearch": 0.025
-    },
-    "gpt-4o-search-preview-2025-03-11": {
-      "provider": "openai",
-      "contextWindow": 128000,
-      "maxOutput": 16384,
-      "price": { "input": 2.5, "output": 10, "cacheRead": 1.25 },
       "webSearch": 0.025,
       "retires": "2026-07-23",
       "successor": "gpt-5.6-terra",
-      "retiresSource": "https://developers.openai.com/api/docs/deprecations",
-      "source": "https://developers.openai.com/api/docs/models/gpt-4o-search-preview"
+      "retiresSource": "https://developers.openai.com/api/docs/deprecations"
     },
     "gpt-5": {
       "provider": "openai",
@@ -1365,6 +1365,16 @@
       "webSearch": 0.01,
       "source": "https://developers.openai.com/api/docs/pricing"
     },
+    "gpt-6-luna-healthcare": {
+      "provider": "openai",
+      "contextWindow": 922000,
+      "maxOutput": 128000,
+      "price": { "input": 0.1, "output": 0.5, "cacheRead": 0.01, "cacheWrite": 0.125 },
+      "above": [ { "tokens": 272000, "input": 0.2, "output": 0.75, "cacheRead": 0.02, "cacheWrite": 0.25 } ],
+      "multipliers": { "us": 1.1 },
+      "webSearch": 0.01,
+      "source": "https://api.openai.com/v1/models"
+    },
     "gpt-6-rosalind": {
       "provider": "openai",
       "contextWindow": 922000,
@@ -1413,6 +1423,16 @@
       "multipliers": { "us": 1.1 },
       "webSearch": 0.01,
       "source": "https://developers.openai.com/api/docs/pricing"
+    },
+    "gpt-6.1-terra-healthcare": {
+      "provider": "openai",
+      "contextWindow": 922000,
+      "maxOutput": 128000,
+      "price": { "input": 1, "output": 5, "cacheRead": 0.05, "cacheWrite": 1.25 },
+      "above": [ { "tokens": 272000, "input": 2, "output": 7.5, "cacheRead": 0.1, "cacheWrite": 2.5 } ],
+      "multipliers": { "us": 1.1 },
+      "webSearch": 0.01,
+      "source": "https://api.openai.com/v1/models"
     },
     "gpt-6.2-astra": {
       "provider": "openai",
@@ -1473,6 +1493,16 @@
       "multipliers": { "us": 1.1 },
       "webSearch": 0.01,
       "source": "https://developers.openai.com/api/docs/pricing"
+    },
+    "gpt-6.3-astra-healthcare": {
+      "provider": "openai",
+      "contextWindow": 922000,
+      "maxOutput": 128000,
+      "price": { "input": 8, "output": 40, "cacheRead": 0.4, "cacheWrite": 10 },
+      "above": [ { "tokens": 272000, "input": 16, "output": 60, "cacheRead": 0.8, "cacheWrite": 20 } ],
+      "multipliers": { "us": 1.1 },
+      "webSearch": 0.01,
+      "source": "https://api.openai.com/v1/models"
     },
     "gpt-audio": {
       "provider": "openai",
@@ -1933,6 +1963,13 @@
       "above": [ { "tokens": 128000, "input": 0, "output": 0 } ],
       "source": "https://aistudio.google.com"
     },
+    "lyria-4": {
+      "provider": "gemini",
+      "contextWindow": 1048576,
+      "maxOutput": 65536,
+      "price": { "input": 0, "output": 0 },
+      "source": "https://ai.google.dev/gemini-api/docs/pricing"
+    },
     "magistral-medium-latest": {
       "provider": "mistral",
       "contextWindow": 262144,
@@ -2015,6 +2052,34 @@
       "maxOutput": 262144,
       "price": { "input": 0.15, "output": 0.15, "cacheRead": 0.015 },
       "source": "https://mistral.ai/pricing"
+    },
+    "mistral-5-0-flash": {
+      "provider": "mistral",
+      "contextWindow": 1048576,
+      "maxOutput": 256000,
+      "price": { "input": 0.21, "output": 0.6, "cacheRead": 0.025 },
+      "source": "https://docs.mistral.ai/models/mistral-5-flash"
+    },
+    "mistral-5-0-nano": {
+      "provider": "mistral",
+      "contextWindow": 1048576,
+      "maxOutput": 256000,
+      "price": { "input": 0.105, "output": 0.3, "cacheRead": 0.0125 },
+      "source": "https://docs.mistral.ai/models/mistral-5-nano"
+    },
+    "mistral-5-flash": {
+      "provider": "mistral",
+      "contextWindow": 1048576,
+      "maxOutput": 256000,
+      "price": { "input": 0.21, "output": 0.6, "cacheRead": 0.025 },
+      "source": "https://docs.mistral.ai/models/mistral-5-flash"
+    },
+    "mistral-5-nano": {
+      "provider": "mistral",
+      "contextWindow": 1048576,
+      "maxOutput": 256000,
+      "price": { "input": 0.105, "output": 0.3, "cacheRead": 0.0125 },
+      "source": "https://docs.mistral.ai/models/mistral-5-nano"
     },
     "mistral-code-agent-latest": {
       "provider": "mistral",
