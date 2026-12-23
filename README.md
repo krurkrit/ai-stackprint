@@ -7,21 +7,55 @@
 
 See every AI tool on your computer in one place: the apps, their plugins, skills, commands, agents, MCP servers, hooks, permissions, config files and logs, by level (System, Local, Project, User). Track token usage, cost and live usage limits. A desktop app for Windows, macOS and Linux; free and open source (MIT).
 
-![The Usage page: tokens and cost by day, when you work, and where it went](docs/images/usage.png)
+![Dashboard: what each app has installed, by kind and level, with usage and live limits](docs/images/dashboard.png)
 
-## What it does
-- **Inventory.** Finds 45 AI tools and what they have installed: coding agents (Claude Code, Codex CLI, Gemini CLI, GitHub Copilot, Cline, OpenCode …), editors (Cursor, Windsurf, Zed, Kiro …), orchestrators, chat apps and local model runtimes. Lists plugins, skills, commands, agents, MCP and LSP servers, hooks and permission rules, each with its level and project.
-- **Usage.** Tokens and estimated cost per day, model and project, read from the tools' own session logs. Keeps daily counts after a tool deletes its old logs (usage archive), and the highest limit percent per day for tools that keep no token counts.
-- **Live limits (opt-in).** The plan's 5-hour and weekly limits for Claude Code, Codex CLI, Cursor, Gemini CLI and GitHub Copilot, with the pace to the next reset, a tray icon, a small widget that can stay on top, and alerts.
-- **Health.** Warnings and guidelines for skills, plugins and project instruction files, and how much of the context window each project's files use.
-- **Logs.** Every session and log file, searchable, with a viewer that follows the newest file.
-- **Models.** Prices and context sizes of the main models, comparisons, and price against benchmark score.
-- **Manage.** Add or remove skills, install or remove plugins with the tool's own CLI, edit config files: always after a confirm dialog, with a backup first.
+## Features
+| Feature | What you get |
+|---|---|
+| **[Dashboard](#dashboard)** | Every app, plugin, skill, command, agent and server in one picture, with today's usage and live limits. |
+| **[Apps](#apps)** | 45 AI tools recognized: coding agents (Claude Code, Codex CLI, Gemini CLI, GitHub Copilot, Cline, OpenCode …), editors (Cursor, Windsurf, Zed, Kiro …), orchestrators, chat apps and local model runtimes. |
+| **Plugins, skills, commands, agents, servers, hooks** | A searchable list of each, with its app, level and project. Add or remove skills, install or remove plugins with the tool's own CLI. |
+| **Agents sync** | Compare instruction files and skills between apps and copy a change across. |
+| **Permissions** | What each app may do, and how it signs in. |
+| **[Usage](#usage)** | Tokens and estimated cost by day, app, model and project, and lines changed. Daily counts are kept after a tool deletes its old logs. |
+| **[Live limits](#weekly-limit) (opt-in)** | The 5-hour and weekly limits of Claude Code, Codex CLI, Cursor, Gemini CLI and GitHub Copilot, with your pace and a forecast to the reset, a tray icon, a small widget and alerts. |
+| **[Models](#models)** | Prices and context sizes, a side-by-side comparison, and benchmark score against cost per task. |
+| **[Logs](#logs)** | Every session and log file, searchable, with a viewer that follows the newest file. |
+| **Health** | Warnings and guidelines for skills, plugins and instruction files, and how much of the context window each project's files use. |
 
-<p>
-  <img src="docs/images/logs-dark.png" alt="The Logs page: every session of Claude Code, by weekday" width="49%">
-  <img src="docs/images/models-value-dark.png" alt="Models: price against benchmark score" width="49%">
-</p>
+Changes to your files always need a confirm dialog, and a backup is made first.
+
+### Dashboard
+The picture at the top of this page: how many plugins, skills, commands, agents and servers each app has, and at which level.
+
+### Apps
+The tools found on this computer and what each one has installed.
+
+![Apps: the list of AI tools with their status and counts](docs/images/apps.png)
+
+### Usage
+Read from the tools' own session logs; nothing is uploaded.
+
+![Usage: tokens by day for each app, totals, estimated cost and lines changed](docs/images/usage.png)
+
+#### Weekly limit
+Claude Code's weekly limit against an even pace, with a forecast to the reset.
+
+![Usage, Claude Code: weekly and 5-hour limits with pace and forecast](docs/images/usage-claude-weekly-limit.png)
+
+### Models
+**Compare** puts up to four models side by side: sizes, prices and a radar chart.
+
+![Models, Compare: three models side by side](docs/images/models-compare.png)
+
+**Value** plots benchmark score against cost per task. The Pareto line joins the models that nothing as cheap beats. It needs your own free [Artificial Analysis](https://artificialanalysis.ai/) key.
+
+![Models, Value: benchmark score against cost per task with the Pareto line](docs/images/models-value.png)
+
+### Logs
+Sessions by weekday, a summary of prompts, tool calls and tokens, and every file.
+
+![Logs: Claude Code sessions by weekday, with a summary](docs/images/logs.png)
 
 ## Privacy
 - **Read-only by default.** Scanning only reads files; nothing on disk changes unless you confirm it in a dialog.
