@@ -22,6 +22,7 @@ public class UiState
     public string? BenchmarkResult { get; set; }        // what it found, as shown in Settings
     public List<string> ComparedModels { get; set; } = [];   // models in the Compare tab's slots of the Models page, in slot order
     public List<Bookmark> Bookmarks { get; set; } = [];     // steps starred or noted in the log viewer: machine-only, never exported
+    public List<string>? ValueRuns { get; set; }            // runs picked on the Value chart of the Models page; null: the best run of each model
     public string ModelsTab { get; set; } = "Catalog";      // the tab the Models page was left on: Catalog, Compare or Value
     public string AppearanceTab { get; set; } = "General";  // the tab Settings › Appearance was left on: General or Colors (a change there rebuilds the page on it)
     public string ProjectTab { get; set; } = "Overview";    // the tab a project page was left on: Overview, Skills, Commands, Files or Servers (every project opens on it)

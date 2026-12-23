@@ -49,7 +49,7 @@ public sealed partial class ScreenshotTests
             };
         }
 
-        BenchmarkStore.Save([.. _valueModels.Select(m => new Benchmark(m.Name, m.Name, "", m.Score, null, null, null, null, null, null, null))], BenchmarkStore.CacheFile);
+        BenchmarkStore.Save([.. _valueModels.Select(m => new Benchmark(m.Name, m.Name, "", m.Score, null, null, null, null, null, null, ((3 * m.Input) + m.Output) / 40))], BenchmarkStore.CacheFile);
         var file = Path.Combine(_tmp, "models-value.json");
         var edits = new ModelEdits(() => ModelCatalog.Rows(data, file), (k, v) => ModelCatalog.Save(data, file, k, v), (k, f) => ModelCatalog.Reset(file, k, f));
         foreach (var theme in _themes)
@@ -74,7 +74,7 @@ public sealed partial class ScreenshotTests
             w.Content = new Border { Child = new ModelsView(x, edits, _ => { }).Build(null) }.Themed(Border.BackgroundProperty, W.MainKey);
             w.Show();
             Ui.WaitUntil(() => w.GetVisualDescendants().OfType<ValueChart>().Any());
-            Ui.WaitUntil(() => Ui.Texts(w).Contains("Models you used"));   // claude-opus-5-5 is in the made-up logs
+            Ui.WaitUntil(() => Ui.Texts(w).Contains("claude-opus-5-5"));   // a row of "Models you used": it is in the made-up logs
             Shot(w, $"models-value-{theme.ToLowerInvariant()}");
             w.Close();
         }

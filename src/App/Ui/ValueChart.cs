@@ -13,21 +13,48 @@ using Avalonia.Media;
 namespace AiStackprint.Ui;
 
 /// <summary>
-/// Models › Value: a dot per model, price (log scale, USD per 1M tokens) across, intelligence score up, the trend line dashed through them. A dot in its provider's
-/// color (pale when below the line), a ring round the models in your logs; a tip names the model and a click opens it in the Catalog.
+/// Models › Value: cost per task (log scale, USD) across, intelligence score up, the top left quarter shaded green (more score for less money). A dot per picked
+/// run in its provider's color with its name beside it, a ring round the models in your logs; the Pareto line, dotted, runs through the best of all runs, picked
+/// or not. A click joins the runs of that model at its effort levels; a model with one run opens in the Catalog.
 /// </summary>
-internal sealed class ValueChart : Control
+internal sealed partial class ValueChart : Control
 {
-    private const double Left = 40, Right = 12, Top = 14, Bottom = 24, ChartWidth = 600, PlotHeight = 320, Dot = 5.5, Ring = 9, Reach = 10, BelowOpacity = 0.55, LineOpacity = 0.7;
-    private const double Dash = 5, Gap = 4;
+    private const double Left = 40, Right = 12, Top = 14, Bottom = 24, ChartWidth = 600, PlotHeight = 420, Dot = 5.5, Ring = 9, Reach = 10, UnpickedOpacity = 0.35, DullOpacity = 0.35;
+    internal const double Dash = 1, Gap = 3;   // the Pareto line's dots, also in the legend
+
+    /// <summary>The label of each quarter of the plot, and whether it is the right and the lower one.</summary>
+    internal static readonly (string Name, bool Right, bool Low)[] QuarterNames =
+    [
+        ("High score, low cost", false, false), ("High score, high cost", true, false),
+        ("Low score, low cost", false, true), ("Low score, high cost", true, true)
+    ];
+
+    private const byte ZoneFrom = 70, ZoneTo = 10;   // the green zone's opacity at the top left corner and at its far corner
 
     private readonly ValueMap _map;
     private readonly Func<string, int> _color;
     private readonly Action<ValuePoint> _open;
     private readonly double _x0, _x1, _y0, _y1;
-    private readonly double[] _priceTicks;
+    private readonly double[] _costTicks;
     private readonly double[] _scoreTicks;
     private ValuePoint? _over;
+    private string? _joined;
+    private IReadOnlySet<string> _picked;
+
+    /// <summary>Joins the effort levels of <paramref name="model"/> and scrolls the chart into view: a table row under the chart shows where it is.</summary>
+    public void Show(string model)
+    {
+        _joined = model;
+        Joined?.Invoke(_joined);
+        InvalidateVisual();
+        this.BringIntoView();
+    }
+
+    /// <summary>The model whose effort levels are joined, or null.</summary>
+    internal string? JoinedModel => _joined;
+
+    /// <summary>Told the model whose effort levels are joined, or null.</summary>
+    public Action<string?>? Joined { get; set; }
 
     /// <param name="color">The color slot (1..8) of a provider.</param>
     public ValueChart(ValueMap map, Func<string, int> color, Action<ValuePoint> open)
@@ -35,19 +62,20 @@ internal sealed class ValueChart : Control
         _map = map;
         _color = color;
         _open = open;
-        var lo = map.Points.Min(p => p.Price);
-        var hi = map.Points.Max(p => p.Price);
-        _priceTicks = Ticks(lo / 1.6, hi * 1.6);
-        _x0 = Math.Log10(_priceTicks[0]);
-        _x1 = Math.Log10(_priceTicks[^1]);
+        _picked = map.BestRuns();
+        var lo = map.Points.Min(p => p.Cost);
+        var hi = map.Points.Max(p => p.Cost);
+        _costTicks = Ticks(lo / 1.6, hi * 1.6);
+        _x0 = Math.Log10(_costTicks[0]);
+        _x1 = Math.Log10(_costTicks[^1]);
         _y0 = Math.Floor((map.Points.Min(p => p.Score) - 2) / 10) * 10;
         _y1 = Math.Max(_y0 + 10, Math.Ceiling((map.Points.Max(p => p.Score) + 2) / 10) * 10);
         _scoreTicks = [.. Enumerable.Range(0, (int)((_y1 - _y0) / 10) + 1).Select(i => _y0 + (i * 10))];
         ActualThemeVariantChanged += (_, _) => InvalidateVisual();
-        Avalonia.Automation.AutomationProperties.SetName(this, $"{map.Points.Count} models, price against intelligence score");
+        Avalonia.Automation.AutomationProperties.SetName(this, $"{map.Points.Count} model runs, intelligence score against cost per task");
     }
 
-    /// <summary>The 1-2-5 prices (…, 0.5, 1, 2, 5, 10, …) that cover a range, the first below and the last above its ends.</summary>
+    /// <summary>The 1-2-5 steps (…, 0.5, 1, 2, 5, 10, …) that cover a range, the first below and the last above its ends.</summary>
     internal static double[] Ticks(double lo, double hi)
     {
         var ticks = new List<double>();
@@ -70,69 +98,36 @@ internal sealed class ValueChart : Control
 
     private double PlotWidth => Bounds.Width - Left - Right;
 
-    private double X(double price) => Left + ((Math.Log10(price) - _x0) / (_x1 - _x0) * PlotWidth);
+    private double X(double cost) => Left + ((Math.Log10(cost) - _x0) / (_x1 - _x0) * PlotWidth);
 
     private double Y(double score) => Top + ((1 - ((score - _y0) / (_y1 - _y0))) * PlotHeight);
 
-    private Point At(ValuePoint p) => new(X(p.Price), Y(p.Score));
+    private Point At(ValuePoint p) => new(X(p.Cost), Y(p.Score));
 
-    internal static string Money(double price) => "$" + price.ToString(price % 1 == 0 ? "0" : "0.00", CultureInfo.InvariantCulture);
-
-    public override void Render(DrawingContext context)
-    {
-        if (Bounds.Width <= Left + Right)
-        {
-            return;
-        }
-
-        var grid = new Pen(Brush(W.BorderKey), Stroke.Thin);
-        var bottom = Top + PlotHeight;
-        foreach (var t in _priceTicks)
-        {
-            context.DrawLine(grid, new Point(X(t), Top), new Point(X(t), bottom));
-            var l = Label(Money(t), W.Muted);
-            context.DrawText(l, new Point(X(t) - (l.Width / 2), bottom + Space.XS));
-        }
-
-        foreach (var s in _scoreTicks)
-        {
-            context.DrawLine(grid, new Point(Left, Y(s)), new Point(Bounds.Width - Right, Y(s)));
-            var l = Label(s.ToString("0", CultureInfo.InvariantCulture), W.Muted);
-            context.DrawText(l, new Point(Left - Space.S - l.Width, Y(s) - (l.Height / 2)));
-        }
-
-        if (_map.HasLine)
-        {
-            using (context.PushOpacity(LineOpacity))
-            {
-                var pen = new Pen(Brush(W.Muted), Stroke.Medium, new DashStyle([Dash, Gap], 0));
-                context.DrawLine(pen, new Point(X(_priceTicks[0]), Y(_map.Fit(_priceTicks[0]))), new Point(X(_priceTicks[^1]), Y(_map.Fit(_priceTicks[^1]))));
-            }
-        }
-
-        var ring = new Pen(Brush(W.Text), Stroke.Medium);
-        foreach (var p in _map.Points)
-        {
-            var c = At(p);
-            if (p.Used)
-            {
-                context.DrawEllipse(null, ring, c, Ring, Ring);
-            }
-
-            using (context.PushOpacity(!_map.HasLine || p.Gap >= 0 ? 1 : BelowOpacity))
-            {
-                context.DrawEllipse(Brush(W.ChartKey(_color(p.Provider))), p == _over ? new Pen(Brush(W.Text), Stroke.Thin) : null, c, Dot, Dot);
-            }
-        }
-    }
+    internal static string Money(double cost) => "$" + cost.ToString(cost % 1 == 0 ? "0" : cost >= 0.1 ? "0.00" : "0.###", CultureInfo.InvariantCulture);
 
     private ValuePoint? Nearest(Point at) =>
-        _map.Points.Select(p => (P: p, D: (At(p) - at).X * (At(p) - at).X + (At(p) - at).Y * (At(p) - at).Y)).Where(t => t.D <= Reach * Reach).OrderBy(t => t.D).Select(t => t.P).FirstOrDefault();
+        Visible.Select(p => (P: p, D: (At(p) - at).X * (At(p) - at).X + (At(p) - at).Y * (At(p) - at).Y)).Where(t => t.D <= Reach * Reach).OrderBy(t => t.D).Select(t => t.P).FirstOrDefault();
 
-    internal static string Tip(ValuePoint p, bool line) =>
-        $"{p.Key} · {Providers.Name(p.Provider)}\n{Money(p.Price)} per 1M tokens · score {p.Score.ToString("0.#", CultureInfo.InvariantCulture)}" +
-        (line ? $"\n{(p.Gap >= 0 ? "Above" : "Below")} the line by {Math.Abs(p.Gap).ToString("0", CultureInfo.InvariantCulture)} points" : "") +
-        (p.Used ? "\nIn your logs" : "") + "\nClick to open in the Catalog";
+    internal static string Tip(ValuePoint p) =>
+        $"{p.Name} · {Providers.Name(p.Provider)}\n{Money(p.Cost)} per task · score {p.Score.ToString("0.#", CultureInfo.InvariantCulture)}\n" +
+        (p.Gap <= 0 ? "On the Pareto line" : $"Under the Pareto line by {p.Gap.ToString("0", CultureInfo.InvariantCulture)} points") +
+        (p.Used ? "\nIn your logs" : "");
+
+    /// <summary>A click joins the model's runs (again: no longer); a model with one run opens in the Catalog, when it is there.</summary>
+    internal void Pick(ValuePoint p)
+    {
+        if (_map.Runs(p.Model).Count > 1)
+        {
+            _joined = _joined == p.Model ? null : p.Model;
+            Joined?.Invoke(_joined);
+            InvalidateVisual();
+        }
+        else if (p.Key != null)
+        {
+            _open(p);
+        }
+    }
 
     protected override void OnPointerMoved(PointerEventArgs e)
     {
@@ -145,7 +140,7 @@ internal sealed class ValueChart : Control
 
         _over = hit;
         Cursor = hit == null ? null : W.Hand;
-        ToolTip.SetTip(this, hit == null ? null : Tip(hit, _map.HasLine));
+        ToolTip.SetTip(this, hit == null ? null : Tip(hit));
         InvalidateVisual();
     }
 
@@ -163,7 +158,7 @@ internal sealed class ValueChart : Control
         base.OnPointerReleased(e);
         if (e.InitialPressMouseButton == MouseButton.Left && Nearest(e.GetPosition(this)) is { } p)
         {
-            _open(p);
+            Pick(p);
         }
     }
 }

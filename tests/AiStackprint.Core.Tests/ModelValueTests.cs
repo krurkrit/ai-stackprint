@@ -13,57 +13,41 @@ public sealed class ModelValueTests
         new(key, provider, new Dictionary<string, string?> { ["price.input"] = input, ["price.output"] = output }.Where(p => p.Value != null).ToDictionary(p => p.Key, p => p.Value!),
             new Dictionary<string, string>(), new HashSet<string>(), false);
 
-    private static Benchmark Bench(string slug, double? intelligence) => new(slug, slug, "", intelligence, null, null, null, null, null, null, null);
+    private static Benchmark Bench(string slug, double? intelligence, double? cost, string? name = null) => new(slug, name ?? slug, "Google", intelligence, null, null, null, null, null, null, cost);
 
     [Fact]
-    public void The_price_is_three_input_tokens_to_one_output_token()
+    public void The_Pareto_line_holds_the_runs_that_nothing_as_cheap_beats()
     {
-        Assert.Equal(6.0, ModelValue.Blend(4, 12));   // (3 × 4 + 12) / 4 = 6
+        List<Benchmark> bench = [Bench("cheap", 40, 1), Bench("under", 30, 2), Bench("tie", 40, 3), Bench("top", 60, 10), Bench("dear", 50, 20)];
+
+        var map = ModelValue.Build([], bench, new HashSet<string>());
+
+        Assert.Equal(["cheap", "top"], map.Front.Select(p => p.Name));
+        Assert.Equal(10, map.Points.Single(p => p.Name == "under").Gap);
+        Assert.Equal(10, map.Points.Single(p => p.Name == "dear").Gap);
     }
 
     [Fact]
-    public void A_line_runs_through_the_models_and_the_gap_is_the_distance_above_it()
+    public void Runs_without_a_score_or_a_cost_are_left_out()
     {
-        // score = 40 + 10 × log10(price), except "bargain" which is 8 points above it
-        List<ModelRow> rows = [Row("a", "x", "1", "1"), Row("b", "x", "10", "10"), Row("c", "y", "100", "100"), Row("bargain", "y", "10", "10")];
-        List<Benchmark> bench = [Bench("a", 40), Bench("b", 50), Bench("c", 60), Bench("bargain", 58)];
+        List<Benchmark> bench = [Bench("a", 55, 1), Bench("no-cost", 70, null), Bench("no-score", null, 1), Bench("free", 30, 0)];
 
-        var map = ModelValue.Build(rows, bench, new HashSet<string> { "b" });
-
-        Assert.True(map.HasLine);
-        Assert.Equal(4, map.Points.Count);
-        var bargain = map.Points.Single(p => p.Key == "bargain");
-        Assert.True(bargain.Gap > 0);
-        Assert.Equal(58, map.Fit(10) + bargain.Gap, 6);   // gap = score - the line at its price
-        Assert.Equal(["bargain"], ModelValue.Best(map, 5).Select(p => p.Key));   // the only one above the line
-        Assert.True(map.Points.Single(p => p.Key == "b").Used);
-        Assert.False(map.Points.Single(p => p.Key == "a").Used);
-        Assert.Equal(0, map.Points.Sum(p => p.Gap), 6);   // a least-squares line leaves the gaps summing to zero
+        Assert.Equal(["a"], ModelValue.Build([], bench, new HashSet<string>()).Points.Select(p => p.Name));
     }
 
     [Fact]
-    public void Models_without_a_price_or_a_score_are_left_out_and_two_points_make_no_line()
+    public void Runs_of_one_model_are_joined_and_catalog_models_are_marked()
     {
-        List<ModelRow> rows = [Row("priced", "x", "2", "8"), Row("free", "x", "0", "0"), Row("no-price", "x", null, null), Row("no-score", "x", "1", "1"), Row("other", "y", "5", "5")];
-        List<Benchmark> bench = [Bench("priced", 55), Bench("free", 30), Bench("no-price", 40), Bench("other", 60), Bench("no-score", null)];
+        List<ModelRow> rows = [Row("gpt-6", "openai", "2", "6")];
+        List<Benchmark> bench = [Bench("gpt-6-high", 65, 5, "GPT-6 (High)"), Bench("gpt-6-low", 50, 1, "GPT-6 (Low, Default Fallback)"), Bench("other", 40, 2, "Other")];
 
-        var map = ModelValue.Build(rows, bench, new HashSet<string>());
+        var map = ModelValue.Build(rows, bench, new HashSet<string> { "gpt-6" });
 
-        Assert.Equal(["priced", "other"], map.Points.Select(p => p.Key));
-        Assert.False(map.HasLine);
-        Assert.All(map.Points, p => Assert.Equal(0, p.Gap));
-        Assert.Empty(ModelValue.Best(map, 5));
-    }
-
-    [Fact]
-    public void A_model_run_at_several_efforts_counts_with_its_best_run()
-    {
-        List<ModelRow> rows = [Row("gpt-6", "openai", "2", "6"), Row("gpt-6-mini", "openai", "1", "2"), Row("x", "z", "10", "10")];
-        List<Benchmark> bench = [Bench("gpt-6-low", 50), Bench("gpt-6-high", 65), Bench("gpt-6-mini-high", 45), Bench("x", 70)];
-
-        var map = ModelValue.Build(rows, bench, new HashSet<string>());
-
-        Assert.Equal(65, map.Points.Single(p => p.Key == "gpt-6").Score);
-        Assert.Equal(45, map.Points.Single(p => p.Key == "gpt-6-mini").Score);   // "gpt-6-mini-high" is not counted for "gpt-6"
+        Assert.Equal(["Low", "High"], map.Runs("GPT-6").Select(p => p.Effort));
+        Assert.Equal(["GPT-6 (High)", "Other"], map.BestRuns().Order(StringComparer.Ordinal));
+        Assert.All(map.Runs("GPT-6"), p => Assert.Equal(("gpt-6", "openai", true), (p.Key!, p.Provider, p.Used)));
+        var other = map.Points.Single(p => p.Name == "Other");
+        Assert.Null(other.Key);
+        Assert.Equal("gemini", other.Provider);   // from the creator, Google
     }
 }

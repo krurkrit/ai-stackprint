@@ -3,9 +3,15 @@
 
 namespace AiStackprint.Services;
 
-/// <summary>The chart's points and the trend line through them (score = <see cref="Intercept"/> + <see cref="Slope"/> × log10 price); no line with fewer than 3 points.</summary>
-public sealed record ValueMap(List<ValuePoint> Points, double Slope, double Intercept, bool HasLine)
+/// <summary>The chart's points, cheapest first.</summary>
+public sealed record ValueMap(List<ValuePoint> Points)
 {
-    /// <summary>The score the trend line gives at a price.</summary>
-    public double Fit(double price) => Intercept + (Slope * Math.Log10(price));
+    /// <summary>The Pareto line: the runs that nothing as cheap or cheaper beats on score, cheapest first.</summary>
+    public List<ValuePoint> Front => [.. Points.Where(p => p.Gap <= 0)];
+
+    /// <summary>The highest-scoring run of every model: what the chart shows until you pick.</summary>
+    public HashSet<string> BestRuns() => [.. Points.GroupBy(p => p.Model).Select(g => g.MaxBy(p => p.Score)!.Name)];
+
+    /// <summary>The runs of one model, cheapest first.</summary>
+    public List<ValuePoint> Runs(string model) => [.. Points.Where(p => p.Model == model)];
 }
