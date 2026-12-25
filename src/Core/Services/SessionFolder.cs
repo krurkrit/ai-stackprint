@@ -20,6 +20,7 @@ public static class SessionFolder
     private const int Lines = 50;
 
     private static readonly ConcurrentDictionary<string, string> _folders = new(StringComparer.Ordinal);   // a session keeps the folder it started in
+    private static readonly ConcurrentDictionary<string, (long Ticks, long Length)> _silent = new(StringComparer.Ordinal);
 
     /// <summary>The project's folder, <see cref="Chat"/>, or null when the log does not say (a text log).</summary>
     public static string? Of(LogFile f)
@@ -36,10 +37,18 @@ public static class SessionFolder
 
         if (!_folders.TryGetValue(f.Path, out var cwd))
         {
+            // A log that names no folder is asked again only when it has changed: a new session may not have written it yet
+            var stamp = (f.Modified.Ticks, f.Size);
+            if (_silent.TryGetValue(f.Path, out var had) && had == stamp)
+            {
+                return null;
+            }
+
             cwd = Read(f.Path);
             if (cwd == null)
             {
-                return null;   // asked again next time: a new session may not have written it yet
+                _silent[f.Path] = stamp;
+                return null;
             }
 
             _folders[f.Path] = cwd;

@@ -10,7 +10,7 @@ namespace AiStackprint.Services;
 /// <summary>
 /// The name an app's own side menu shows for a session, by log file. Claude: the desktop app's session records, else the title written
 /// near the end of the log (your own before the AI's). Codex: <c>session_index.jsonl</c> beside its sessions folder. Read-only; names are
-/// shown, never saved or exported. Make one per list: the records are read once, on the first name asked for.
+/// shown, never saved or exported. Make one per list: it looks at the records once, on the first name asked for. What a file said is kept until the file changes.
 /// </summary>
 public sealed class SessionNames
 {
@@ -18,6 +18,8 @@ public sealed class SessionNames
     private const int Longest = 120;
 
     private static readonly ConcurrentDictionary<string, (long Ticks, long Length, string? Name)> _titles = new(StringComparer.Ordinal);
+    private static readonly ConcurrentDictionary<string, (long Ticks, long Length, (string Id, string Name)? Entry)> _records = new(StringComparer.Ordinal);
+    private static readonly ConcurrentDictionary<string, (long Ticks, long Length, Dictionary<string, string> Names)> _indexes = new(StringComparer.Ordinal);
 
     private readonly Dictionary<string, Dictionary<string, string>> _codex = new(StringComparer.Ordinal);
     private Dictionary<string, string>? _desktop;
@@ -54,22 +56,35 @@ public sealed class SessionNames
             return names;
         }
 
-        names = _codex[home] = new(StringComparer.OrdinalIgnoreCase);
-        var index = Path.Combine(home, "session_index.jsonl");
-        if (home.Length == 0 || !File.Exists(index))
-        {
-            return names;
-        }
+        return _codex[home] = home.Length == 0 ? [] : Index(Path.Combine(home, "session_index.jsonl"));
+    }
 
+    private static Dictionary<string, string> Index(string path)
+    {
+        var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         try
         {
-            foreach (var line in LogReader.Utf8Lines(index, Tail * 16))
+            var file = new FileInfo(path);
+            if (!file.Exists)
+            {
+                return names;
+            }
+
+            if (_indexes.TryGetValue(path, out var had) && had.Ticks == file.LastWriteTimeUtc.Ticks && had.Length == file.Length)
+            {
+                return had.Names;
+            }
+
+            var (ticks, length) = (file.LastWriteTimeUtc.Ticks, file.Length);
+            foreach (var line in LogReader.Utf8Lines(path, Tail * 16))
             {
                 if (Parse(line) is { } e && e.Str("id") is { Length: > 0 } id && Clean(e.Str("thread_name")) is { } name)
                 {
                     names[id] = name;
                 }
             }
+
+            _indexes[path] = (ticks, length, names);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
 
@@ -91,9 +106,12 @@ public sealed class SessionNames
 
             foreach (var root in roots.Select(r => Path.Combine(r, "claude-code-sessions")).Where(Directory.Exists))
             {
-                foreach (var file in Directory.EnumerateFiles(root, "local_*.json", SearchOption.AllDirectories))
+                foreach (var file in new DirectoryInfo(root).EnumerateFiles("local_*.json", SearchOption.AllDirectories))   // the listing has each file's stamp
                 {
-                    Record(file, names);
+                    if (Record(file) is { } r)
+                    {
+                        names[r.Id] = r.Name;
+                    }
                 }
             }
         }
@@ -102,17 +120,24 @@ public sealed class SessionNames
         return names;
     }
 
-    private static void Record(string file, Dictionary<string, string> names)
+    private static (string Id, string Name)? Record(FileInfo file)
     {
+        if (_records.TryGetValue(file.FullName, out var had) && had.Ticks == file.LastWriteTimeUtc.Ticks && had.Length == file.Length)
+        {
+            return had.Entry;
+        }
+
         try
         {
-            using var doc = JsonDocument.Parse(File.ReadAllBytes(file));
-            if (doc.RootElement.Str("cliSessionId") is { Length: > 0 } id && Clean(doc.RootElement.Str("title")) is { } name)
-            {
-                names[id] = name;
-            }
+            using var doc = JsonDocument.Parse(File.ReadAllBytes(file.FullName));
+            (string, string)? entry = doc.RootElement.Str("cliSessionId") is { Length: > 0 } id && Clean(doc.RootElement.Str("title")) is { } name ? (id, name) : null;
+            _records[file.FullName] = (file.LastWriteTimeUtc.Ticks, file.Length, entry);
+            return entry;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { }   // one bad record: the others still name theirs
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
+        {
+            return null;   // one bad record: the others still name theirs
+        }
     }
 
     /// <summary>The title lines of a Claude log, repeated near its end; kept until the file changes.</summary>

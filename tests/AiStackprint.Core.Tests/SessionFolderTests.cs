@@ -25,6 +25,17 @@ public sealed class SessionFolderTests : IDisposable
     private static string Claude(string cwd) => JsonSerializer.Serialize(new { type = "user", cwd });
 
     [Fact]
+    public void A_log_that_named_no_folder_is_asked_again_once_it_has_grown()
+    {
+        var log = Log("late.jsonl", "{}");
+        Assert.Null(SessionFolder.Of(log));
+        var folder = Path.Combine(PathUtil.Home, "work", "late");
+        File.AppendAllText(log.Path, Claude(folder) + "\n");
+
+        Assert.Equal(folder, SessionFolder.Of(log with { Size = new FileInfo(log.Path).Length }));
+    }
+
+    [Fact]
     public void The_folder_the_session_ran_in_is_its_project()
     {
         var folder = Path.Combine(PathUtil.Home, "work", "shop");
