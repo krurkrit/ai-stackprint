@@ -67,6 +67,43 @@ public sealed class LogsViewTests : IDisposable
     private static int Named(Window w, string name) => Ui.Texts(w).Count(t => t == name || t.EndsWith("· " + name, StringComparison.Ordinal));
 
     [AvaloniaFact]
+    public void Sessions_are_listed_under_their_project_and_a_click_folds_the_group()
+    {
+        File.WriteAllText(Path.Combine(_tmp, "s1.jsonl"), """{"type":"custom-title","customTitle":"Fix the build","cwd":"C:/work/shop"}""" + "\n");
+        File.WriteAllText(Path.Combine(_tmp, "s2.jsonl"), """{"type":"custom-title","customTitle":"Older one","cwd":"C:/work/notes"}""" + "\n");
+        File.SetLastWriteTimeUtc(Path.Combine(_tmp, "s2.jsonl"), DateTime.UtcNow.AddDays(-1));
+        var def = new AppDefinition { Id = "app", Name = "Test app", Category = "cli", Logs = [new LogSource { Path = _tmp, Pattern = "*.jsonl" }] };
+        var s = new AppState { Defs = [def], Apps = [new AppInfo("app", "Test app", "cli", null, true, null)] };
+        var w = new Window { Width = 1200, Height = 700 };
+        w.Content = new LogsView(new Ctx(s, w, _ => { }, () => { })).Build("app");
+        w.Show();
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("Older one"));
+        var texts = Ui.Texts(w).ToList();
+        Assert.True(texts.IndexOf("shop") < texts.IndexOf("notes"));   // newest project first
+
+        Ui.ClickText(w, "notes");
+
+        Ui.WaitUntil(() => !Ui.Texts(w).Contains("Older one"));
+        w.Close();
+    }
+
+    [AvaloniaFact]
+    public void A_session_the_app_named_is_listed_and_headed_by_that_name()
+    {
+        File.WriteAllText(Path.Combine(_tmp, "s1.jsonl"), """{"type":"custom-title","customTitle":"Fix the build"}""" + "\n");
+        var def = new AppDefinition { Id = "app", Name = "Test app", Category = "cli", Logs = [new LogSource { Path = _tmp, Pattern = "*.jsonl" }] };
+        var s = new AppState { Defs = [def], Apps = [new AppInfo("app", "Test app", "cli", null, true, null)] };
+        var w = new Window { Width = 1200, Height = 700 };
+        w.Content = new LogsView(new Ctx(s, w, _ => { }, () => { })).Build("app");
+        w.Show();
+
+        Ui.WaitUntil(() => Ui.Texts(w).Count(t => t == "Fix the build") == 2);   // the row and the viewer's title
+
+        Assert.Contains("Session", Ui.Texts(w));
+        w.Close();
+    }
+
+    [AvaloniaFact]
     public void An_app_with_a_usage_parser_gets_Every_session_and_another_page_can_open_a_session_in_the_viewer()
     {
         var (w, view) = Page(5, "claude-session");
@@ -169,7 +206,7 @@ public sealed class LogsViewTests : IDisposable
         Assert.Contains("log01.log ends · log00.log starts", seen);   // where they meet
         Assert.Contains("Error 4", seen);   // the level chip with its count
         Assert.Contains(seen, t => t.Contains("at trace 0", StringComparison.Ordinal));   // the line under the message belongs to it
-        Assert.Contains("Raw", Ui.ButtonTexts(w));   // the switch back to the file as written
+        Assert.NotNull(Ui.View(w, "Raw"));   // the switch back to the file as written
         var popup = view.MarksList();   // the Bookmarks button's list: the errors first
         var listed = Ui.Texts(popup);
         Assert.Contains("Errors (4)", listed);

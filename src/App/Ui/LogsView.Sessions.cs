@@ -59,7 +59,7 @@ internal partial class LogsView
             return new StackPanel
             {
                 Spacing = Space.L,
-                Children = { head, new SessionDots(sessions, _dotTokens, s => OpenDot(def, s)) }
+                Children = { head, new SessionDots(sessions, _dotTokens, _names, s => OpenDot(def, s)) }
             };
         });
     }

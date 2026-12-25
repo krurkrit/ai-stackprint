@@ -17,16 +17,38 @@ internal static class LiveSessionsCard
     {
         var host = new ContentControl();
         var projects = x.S.Projects.ToList();
-        Busy.Into(host, "Reading running sessions…", _ => LiveSessions.Find(LogReader.Find(d, projects, usage: true), DateTime.Now), found => found.Count == 0
+        Busy.Into(host, "Reading running sessions…", _ =>
+        {
+            var names = new SessionNames();
+            return LiveSessions.Find(LogReader.Find(d, projects, usage: true), DateTime.Now).Select(s => (Session: s, Name: names.Of(s.Path))).ToList();
+        }, found => found.Count == 0
             ? new Panel().With(_ => host.IsVisible = false)   // nothing running: no card, and no gap
-            : Section("chat_multiple", "Running sessions", Table.Build(
-                [new Col("Project", "2*"), new Col("Model", "2*"), new Col("Context", "2*"), new Col("Last reply", "1*", true)],
-                found.Select(s => new TableRow(
-                [
-                    Txt(s.Project.Length > 0 ? s.Project : "–", TextSize.Body, true), Txt(s.Model, TextSize.TableCell), Fill(s),
-                    Txt(s.Modified.ToString("t"), TextSize.TableCell)
-                ], () => x.OpenSession(d.Id, s.Path))))));
+            : Running(x, d, found));
         return host;
+    }
+
+    /// <summary>The Session column only when the app has named one of them.</summary>
+    private static Border Running(Ctx x, AppDefinition d, List<(LiveSession Session, string? Name)> found)
+    {
+        var named = found.Any(f => f.Name != null);
+        Col[] cols = [new("Project", "2*"), new("Model", "2*"), new("Context", "2*"), new("Last reply", "1*", true)];
+        return Section("chat_multiple", "Running sessions", Table.Build(
+            named ? [new Col("Session", "3*"), .. cols] : cols,
+            found.Select(f =>
+            {
+                var s = f.Session;
+                List<Control> cells =
+                [
+                    Txt(s.Project.Length > 0 ? s.Project : "–", TextSize.Body, !named), Txt(s.Model, TextSize.TableCell), Fill(s),
+                    Txt(s.Modified.ToString("t"), TextSize.TableCell)
+                ];
+                if (named)
+                {
+                    cells.Insert(0, Txt(f.Name ?? "–", TextSize.Body, true));
+                }
+
+                return new TableRow([.. cells], () => x.OpenSession(d.Id, s.Path));
+            })));
     }
 
     private static TextBlock Fill(LiveSession s) => s.Percent is { } p

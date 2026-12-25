@@ -81,6 +81,10 @@ internal static class Ui
     public static List<string> ButtonTexts(Visual root) =>
         [.. root.GetVisualDescendants().OfType<Button>().Where(b => b.IsEffectivelyVisible).Select(b => b.Content as string ?? string.Join("|", Texts(b)))];
 
+    /// <summary>A view button of the log viewer (an icon), by the name it has for screen readers: Conversation, Compact, Raw.</summary>
+    public static Avalonia.Controls.Primitives.ToggleButton View(Visual root, string name) =>
+        root.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().First(b => Avalonia.Automation.AutomationProperties.GetName(b) == name);
+
     public static void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(Avalonia.Controls.Button.ClickEvent));
 
     /// <summary>A tool bar's filter menu (<see cref="AiStackprint.Ui.FilterMenu"/>) by its label.</summary>

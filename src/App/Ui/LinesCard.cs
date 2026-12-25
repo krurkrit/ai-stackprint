@@ -70,13 +70,14 @@ internal static class LinesCard
         body.Children.Add(Title("By session", TextSize.Body));
         var spans = apps.SelectMany(a => a.Result.Spans ?? []).GroupBy(s => s.Path, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
         var appOf = all.GroupBy(p => p.Edit.Session, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First().App.App, StringComparer.OrdinalIgnoreCase);
+        var names = new SessionNames();
         body.Children.Add(Table.Build([new Col("Session", "2*", Min: 110), new Col("Project", "2*"), new Col("App", "2*"), new Col("Added", "*", true), new Col("Removed", "*", true),
                 new Col("Files", "*", true), new Col("Tokens", "*", true)],
             [.. LinesChanged.BySession(edits).Take(20).Select(s =>
             {
                 var span = spans.GetValueOrDefault(s.Session);
                 var app = appOf[s.Session];
-                return new TableRow([Txt(span is { } sp ? sp.Start.ToString("MMM d HH:mm") : Path.GetFileNameWithoutExtension(s.Session), TextSize.TableCell, false, Link),
+                return new TableRow([Txt(names.Of(s.Session) ?? (span is { } sp ? sp.Start.ToString("MMM d HH:mm") : Path.GetFileNameWithoutExtension(s.Session)), TextSize.TableCell, false, Link),
                     Txt(s.Project, TextSize.TableCell), Txt(app.Name, TextSize.TableCell), Plus(s.Total.Added), Minus(s.Total.Removed), Num(s.Total.Files.ToString("N0")),
                     Num(span is { } t ? UsageCard.Fmt(t.Tokens) : "–")], () => x.OpenSession(app.Id, s.Session));
             })]));

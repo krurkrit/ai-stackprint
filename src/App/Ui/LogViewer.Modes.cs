@@ -15,16 +15,17 @@ internal partial class LogViewer
     private Control ModeSwitch(Action rebuild)
     {
         var group = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = Space.XXS };
-        void Add(string text, string tip, bool on, Action set)
+        void Add(string text, string icon, string tip, bool on, Action set)
         {
             var b = new ToggleButton
             {
-                Content = text,
+                Content = W.Icon(icon, IconSize.S),
                 IsChecked = on,
                 Padding = new Thickness(Space.L, Space.XS),
                 VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center
             };
-            ToolTip.SetTip(b, tip);
+            ToolTip.SetTip(b, text + ": " + tip);   // an icon alone: the tip names it
+            Avalonia.Automation.AutomationProperties.SetName(b, text);
             b.IsCheckedChanged += (_, _) =>
             {
                 if (b.IsChecked != true || on)
@@ -42,22 +43,22 @@ internal partial class LogViewer
 
         if (IsLines)
         {
-            Add("Lines", "Show one row per log line, with level colors", ShowReadable, () => Readable = true);
+            Add("Lines", "text_bullet_list", "show one row per log line, with level colors", ShowReadable, () => Readable = true);
         }
         else
         {
-            Add("Conversation", "Show the session as cards", ShowReadable && !Compact, () =>
+            Add("Conversation", "chat_multiple", "show the session as cards", ShowReadable && !Compact, () =>
             {
                 Readable = true;
                 Compact = false;
             });
-            Add("Compact", "One line per step; click a line for the full step", IsCompact, () =>
+            Add("Compact", "text_bullet_list", "one line per step; click a line for the full step", IsCompact, () =>
             {
                 Readable = true;
                 Compact = true;
             });
         }
-        Add("Raw", "Show the file as written", !ShowReadable, () => Readable = false);
+        Add("Raw", "code", "show the file as written", !ShowReadable, () => Readable = false);
 
         return group;
     }

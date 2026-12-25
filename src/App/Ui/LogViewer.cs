@@ -120,6 +120,15 @@ internal partial class LogViewer
     private bool IsLines => LineLogs.Is(_file?.Format);
     private bool ShowReadable => Readable && CanRead;
 
+    /// <summary>The app's name for the session (the file name is then in its tip), else the file name.</summary>
+    private static TextBlock Heading(LogFile f)
+    {
+        var file = Path.GetFileName(f.Path);
+        var title = Title(new SessionNames().Of(f.Path) ?? file, TextSize.Subtitle);
+        ToolTip.SetTip(title, file);
+        return title;
+    }
+
     public Control Build(LogFile? f, Action rebuild)
     {
         if (f?.Path != _file?.Path)
@@ -141,26 +150,33 @@ internal partial class LogViewer
         }
 
         var mode = CanRead ? ModeSwitch(rebuild) : null;
-        // Search, the view switch, then the file buttons. Follow is a switch on the Files card. F5 reloads (no Reload button: the folder is watched).
-        var tools = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Left };
-        foreach (var c in new Control?[] { _query.Free(), _case.Free(), _regex.Free(), Several ? _all.Free() : null, ShowReadable ? null : _only.Free(), mode, ExportButton(), BookmarksButton(),
-                     IconBtn("open", "Open file", () => PathUtil.OpenFile(f.Path)), IconBtn("folder_open", "Open folder", () => PathUtil.OpenFolder(f.Path)) })
+        // One row: search and what it searches at the left; the view (icons), then the file buttons, at the right. Follow is a switch on the Files card.
+        // F5 reloads (no Reload button: the folder is watched).
+        static WrapPanel Bar(params Control?[] controls)
         {
-            if (c != null)
+            var bar = new WrapPanel();
+            foreach (var c in controls.OfType<Control>())
             {
-                tools.Children.Add(c.With(k =>
+                bar.Children.Add(c.With(k =>
                 {
                     k.Margin = new Thickness(0, 0, Space.S, Space.S);
                     k.Height = Theme.InputHeight;
                 }));   // one height for every control in the row
             }
+
+            return bar;
         }
+
+        var tools = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = Space.L };
+        tools.Children.Add(Bar(_query.Free(), _case.Free(), _regex.Free(), Several ? _all.Free() : null, ShowReadable ? null : _only.Free()));
+        tools.Children.Add(Bar(mode, ExportButton(), BookmarksButton(),
+            IconBtn("open", "Open file", () => PathUtil.OpenFile(f.Path)), IconBtn("folder_open", "Open folder", () => PathUtil.OpenFolder(f.Path))).With(b => Grid.SetColumn(b, 1)));
 
         var head = new StackPanel
         {
             Spacing = Space.M,
             Margin = new Thickness(0, 0, 0, Space.S),
-            Children = { Row(Title(Path.GetFileName(f.Path), TextSize.Subtitle), _changed.Free().With(s => s.VerticalAlignment = VerticalAlignment.Center), _status.Free().With(s => s.VerticalAlignment = VerticalAlignment.Center)), tools }
+            Children = { Row(Heading(f), _changed.Free().With(s => s.VerticalAlignment = VerticalAlignment.Center), _status.Free().With(s => s.VerticalAlignment = VerticalAlignment.Center)), tools }
         };
 
         var body = new Grid

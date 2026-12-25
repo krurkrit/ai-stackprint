@@ -25,16 +25,18 @@ internal sealed class SessionDots : Control
     private readonly List<SessionUse> _sessions;
     private readonly bool _tokens;
     private readonly Action<SessionUse> _open;
+    private readonly SessionNames _names;
     private readonly AxisScale _axis;
     private readonly double _maxTokens;
     private SessionUse? _over;
 
     /// <param name="tokens">The height is tokens; false: minutes.</param>
-    public SessionDots(List<SessionUse> sessions, bool tokens, Action<SessionUse> open)
+    public SessionDots(List<SessionUse> sessions, bool tokens, SessionNames names, Action<SessionUse> open)
     {
         _sessions = sessions;
         _tokens = tokens;
         _open = open;
+        _names = names;
         _axis = AxisScale.For(sessions.Count == 0 ? 1 : sessions.Max(Value), whole: tokens);
         _maxTokens = sessions.Count == 0 ? 0 : sessions.Max(s => s.Tokens);
         ActualThemeVariantChanged += (_, _) => InvalidateVisual();
@@ -127,7 +129,7 @@ internal sealed class SessionDots : Control
 
         _over = hit;
         Cursor = hit == null || Kept(hit) ? null : W.Hand;
-        ToolTip.SetTip(this, hit == null ? null : $"{hit.Start.ToString("ddd d MMM HH:mm", CultureInfo.CurrentCulture)} · {UsageView.Minutes(hit.Minutes)} · {UsageCard.Fmt(hit.Tokens)} tokens · {UsageMap.Name(hit.Project)}\n" + (Kept(hit) ? "Kept by AI Stackprint: the conversation is gone" : "Click to open"));
+        ToolTip.SetTip(this, hit == null ? null : $"{hit.Start.ToString("ddd d MMM HH:mm", CultureInfo.CurrentCulture)} · {UsageView.Minutes(hit.Minutes)} · {UsageCard.Fmt(hit.Tokens)} tokens · {UsageMap.Name(hit.Project)}\n" + (_names.Of(hit.Path) is { } name ? name + "\n" : "") + (Kept(hit) ? "Kept by AI Stackprint: the conversation is gone" : "Click to open"));
         InvalidateVisual();
     }
 

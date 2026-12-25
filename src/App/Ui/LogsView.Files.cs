@@ -16,28 +16,11 @@ internal partial class LogsView
     private void FillTable(AppDefinition def)
     {
         var shown = _files.Take(Math.Max(_rows, _files.FindIndex(f => f.Path == _file?.Path) + 1)).ToList();   // newest first; the open file is always listed
-        var rows = shown.Select(f =>
-        {
-            var check = new CheckBox { IsChecked = _checked.Contains(f.Path) };
-            check.IsCheckedChanged += (_, _) =>
-            {
-                if (check.IsChecked == true)
-                {
-                    _checked.Add(f.Path);
-                }
-                else
-                {
-                    _checked.Remove(f.Path);
-                }
-            };
-            return new TableRow(
-            [
-                check, Table.NameDesc(f.Modified.ToString("yyyy-MM-dd HH:mm"), f.Label + " · " + Path.GetFileName(f.Path)),   // people know when, not the file name
-                Txt(LogViewer.Size(f.Size), TextSize.TableCell),
-                IconBtn("delete", "Move to Recycle Bin / Trash", () => Delete([f]))
-            ], () => Open(def, f), f.Path == _file?.Path);
-        });
-        var table = Table.Build([new Col("", "32"), new Col("Updated", "*"), new Col("Size", "76", true), new Col("", "40")], rows,
+        var named = shown.Any(f => _names.Of(f.Path) != null);
+        var folders = shown.ToDictionary(f => f.Path, SessionFolder.Of);
+        var grouped = folders.Values.Any(v => v != null);   // text logs only: a plain list
+        var cols = new[] { new Col("", "32"), new Col(named || grouped ? "Session" : "Updated", "*"), new Col("Size", "76", true), new Col("", "40") };
+        var table = Table.Build(cols, grouped ? Grouped(def, shown, folders) : shown.Select(f => FileRow(def, f)),
             "No log files found." + (def.Logs.Any(l => l.Level == "Project") && x.S.Projects.Count == 0 ? " This app logs per project: add a project folder." : ""));
         var rest = _files.Count - shown.Count;
         _table.Content = rest == 0 ? table : new StackPanel
@@ -49,6 +32,31 @@ internal partial class LogsView
                 FillTable(def);
             }) }
         };
+    }
+
+    private TableRow FileRow(AppDefinition def, LogFile f)
+    {
+        var check = new CheckBox { IsChecked = _checked.Contains(f.Path) };
+        check.IsCheckedChanged += (_, _) =>
+        {
+            if (check.IsChecked == true)
+            {
+                _checked.Add(f.Path);
+            }
+            else
+            {
+                _checked.Remove(f.Path);
+            }
+        };
+        var when = f.Modified.ToString("yyyy-MM-dd HH:mm");
+        var what = f.Label + " · " + Path.GetFileName(f.Path);
+        var name = _names.Of(f.Path);
+        return new TableRow(
+        [
+            check, name == null ? Table.NameDesc(when, what) : Table.NameDesc(name, when + " · " + what),   // people know the app's name for it, else when; not the file name
+            Txt(LogViewer.Size(f.Size), TextSize.TableCell),
+            IconBtn("delete", "Move to Recycle Bin / Trash", () => Delete([f]))
+        ], () => Open(def, f), f.Path == _file?.Path);
     }
 
     /// <summary>Rows built at first: an app can have hundreds of log files, and every row is several controls rebuilt on each change the watcher sees.</summary>
@@ -78,6 +86,11 @@ internal partial class LogsView
         }
 
         _file = f;
+        if (reveal)
+        {
+            Unfold(f);
+        }
+
         if (f.Path != _files.FirstOrDefault()?.Path)
         {
             _viewer.Follow = false;   // an older file: stop following (the switch's handler sees no change)

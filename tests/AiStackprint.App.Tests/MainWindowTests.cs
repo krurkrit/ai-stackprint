@@ -180,7 +180,7 @@ public sealed class MainWindowTests : IDisposable
     {
         foreach (var text in texts)
         {
-            if (w.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.IsEffectivelyVisible && (b.Content as string == text || b.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == text))) is { } b)
+            if (w.GetVisualDescendants().OfType<Button>().FirstOrDefault(b => b.IsEffectivelyVisible && (b.Content as string == text || Avalonia.Automation.AutomationProperties.GetName(b) == text || b.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == text))) is { } b)
             {
                 Ui.Click(b);
                 Settle(w);
@@ -248,7 +248,7 @@ public sealed class MainWindowTests : IDisposable
         Ui.WaitUntil(() => Ui.Texts(w).Any(t => t.EndsWith("· session.jsonl", StringComparison.Ordinal)));
         Ui.ClickText(w, t => t.EndsWith("· session.jsonl", StringComparison.Ordinal));
         Settle(w);
-        ToggleButton Mode(string name) => w.GetVisualDescendants().OfType<ToggleButton>().First(b => b.Content as string == name);
+        ToggleButton Mode(string name) => Ui.View(w, name);
         Assert.Contains("Hi there", Ui.Texts(w));   // Conversation (cards) is the default
         Mode("Compact").IsChecked = true;
         Settle(w);

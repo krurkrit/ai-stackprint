@@ -95,7 +95,7 @@ public sealed class LogSearchGoToTests : IDisposable
         var w = Page();
         if (compact)
         {
-            Ui.ClickText(w, "Compact");
+            Ui.View(w, "Compact").IsChecked = true;
             Ui.WaitUntil(() => Ui.Texts(w).Any(t => t.Contains("filler 0", StringComparison.Ordinal)));
         }
 
@@ -114,7 +114,7 @@ public sealed class LogSearchGoToTests : IDisposable
         var w = Page();
         if (compact)
         {
-            Ui.ClickText(w, "Compact");
+            Ui.View(w, "Compact").IsChecked = true;
             Ui.WaitUntil(() => Ui.Texts(w).Any(t => t.Contains("filler 0", StringComparison.Ordinal)));
         }
 

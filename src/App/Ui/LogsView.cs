@@ -25,6 +25,7 @@ internal partial class LogsView(Ctx x)
     private LogFile? _file;
     private List<LogFile> _files = [];
     private readonly HashSet<string> _checked = [];
+    private SessionNames _names = new();   // what each app calls its sessions; made again with each listing
     private LogViewer _viewer = new(x);
     private LogSummaryCard _summary = new();
     private ContentControl _table = new();

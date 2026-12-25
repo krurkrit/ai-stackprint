@@ -172,15 +172,29 @@ internal partial class UsageView
             return new StackPanel { Spacing = Space.M, Children = { title, Txt("No session file of an app with readable logs covers this day (a database such as OpenCode's keeps many sessions in one file).", TextSize.Description, false, Muted) } };
         }
 
-        var rows = list.Select(p => new TableRow(
-        [
-            Txt(p.Session.Start.ToString("t", CultureInfo.CurrentCulture), TextSize.TableCell), AppName(p.App.Logo, p.App.Category, p.App.Name, Sizes.LogoS),
-            Txt(Minutes(p.Session.Minutes), TextSize.TableCell), Txt(UsageCard.Fmt(p.Session.Tokens), TextSize.TableCell)
-        ], p.Session.Path == "" ? null : () => x.OpenSession(p.App.Id, p.Session.Path)));   // a day kept by the archive has no file to open
+        var names = new SessionNames();
+        var called = list.Select(p => names.Of(p.Session.Path)).ToList();
+        var named = called.Any(n => n != null);   // the Session column only when an app has named one of them
+        var rows = list.Select((p, i) =>
+        {
+            List<Control> cells =
+            [
+                Txt(p.Session.Start.ToString("t", CultureInfo.CurrentCulture), TextSize.TableCell), AppName(p.App.Logo, p.App.Category, p.App.Name, Sizes.LogoS),
+                Txt(Minutes(p.Session.Minutes), TextSize.TableCell), Txt(UsageCard.Fmt(p.Session.Tokens), TextSize.TableCell)
+            ];
+            if (named)
+            {
+                cells.Insert(1, Txt(called[i] ?? "–", TextSize.TableCell));
+            }
+
+            return new TableRow([.. cells], p.Session.Path == "" ? null : () => x.OpenSession(p.App.Id, p.Session.Path));   // a day kept by the archive has no file to open
+        });
         return new StackPanel
         {
             Spacing = Space.M,
-            Children = { title, Table.Build([new Col("Started", "1*"), new Col("App", "2*"), new Col("In use", "1*", true), new Col("Tokens", "1*", true)], rows) }
+            Children = { title, Table.Build(named
+                ? [new Col("Started", "1*"), new Col("Session", "3*"), new Col("App", "2*"), new Col("In use", "1*", true), new Col("Tokens", "1*", true)]
+                : [new Col("Started", "1*"), new Col("App", "2*"), new Col("In use", "1*", true), new Col("Tokens", "1*", true)], rows) }
         };
     }
 

@@ -57,9 +57,11 @@ internal partial class LogViewer
 
             var rows = new List<Func<Control>>();
             var index = 0;
+            var names = new SessionNames();
             foreach (var (f, hits) in found)
             {
-                var head = $"{f.Modified:yyyy-MM-dd HH:mm} · {f.Label} · {hits.Count}{(hits.Count >= MaxHitsPerFile ? "+" : "")}";
+                var called = names.Of(f.Path);
+                var head = $"{(called == null ? "" : called + " · ")}{f.Modified:yyyy-MM-dd HH:mm} · {f.Label} · {hits.Count}{(hits.Count >= MaxHitsPerFile ? "+" : "")}";
                 rows.Add(() => Txt(head, TextSize.Badge, true, Muted).With(t => t.Margin = new Avalonia.Thickness(Space.XS, Space.M, 0, Space.XXS)));
                 foreach (var h in hits)
                 {
