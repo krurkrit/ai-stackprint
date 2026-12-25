@@ -6,12 +6,12 @@ using System.Text.RegularExpressions;
 namespace AiStackprint.Services;
 
 /// <summary>
-/// A SKILL.md (or other Markdown file) split into front matter and body, for the detail panel and the skill checks.
+/// A SKILL.md (or other Markdown file) split into front matter and body, for the item page and the skill checks.
 /// Front matter keys are flattened: "metadata.author"; lists become "a, b". Read-only.
 /// </summary>
 public partial record SkillDoc(IReadOnlyDictionary<string, string> Front, string Body, int Lines, bool HasFront, bool FrontClosed)
 {
-    /// <summary>Largest file read for the panel; bigger files are shown as their start.</summary>
+    /// <summary>Largest file read for the page; bigger files are shown as their start.</summary>
     internal const int MaxBytes = 512 * 1024;
 
     public string Get(string key) => Front.TryGetValue(key, out var v) ? v : "";

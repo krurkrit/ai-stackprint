@@ -50,9 +50,10 @@ public sealed partial class ScreenshotTests
             var lib = new LibraryView(x, "Skill");
             var w = Open(lib.Build(), 1280, 900);
             Shot(w, $"page-skills-tags-{theme.ToLowerInvariant()}");
-            lib.Select(items[0]);
+            x.Item = ItemBrowser.Key(items[0]);
             w.Content = lib.Build();
-            Shot(w, $"page-skill-tags-panel-{theme.ToLowerInvariant()}");
+            Shot(w, $"page-skill-tags-detail-{theme.ToLowerInvariant()}");
+            x.Item = null;
             w.Close();
             w = Open(new SettingsView(x).Build("Tags"), 1000, 500);
             Shot(w, $"page-settings-tags-{theme.ToLowerInvariant()}");

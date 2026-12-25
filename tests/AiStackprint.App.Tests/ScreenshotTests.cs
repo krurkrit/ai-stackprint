@@ -63,7 +63,7 @@ public sealed partial class ScreenshotTests : IDisposable
     private static void Shot(Window w, string name)
     {
         WaitLoaded(w);
-        var frame = w.CaptureRenderedFrame();
+        using var frame = w.CaptureRenderedFrame();
         Assert.NotNull(frame);
         Directory.CreateDirectory(_out!);
 #pragma warning disable CS0618 // the options overload has no public encoder class in this Avalonia version; Save(path) writes a PNG
@@ -145,6 +145,7 @@ public sealed partial class ScreenshotTests : IDisposable
             new HealthIssue("Config files", "settings.json", "claude-code", new Finding("Claude Code deletes its session files after 30 days (cleanupPeriodDays is not set), so Usage keeps only the counts of older days.", false)) { Fix = CleanupPeriod.Fix }];
         s.ProjectHealth = [];
         s.Projects.Add(project);
+        s.ContextProjects.UnionWith(s.Projects);
         return s;
     }
 
@@ -157,12 +158,47 @@ public sealed partial class ScreenshotTests : IDisposable
 
     private static Ctx Context(AppState s, Window? owner = null) => new(s, owner ?? new Window(), _ => { }, () => { }) { Limits = new LimitsService(() => s.Settings) };
 
+    /// <summary>Files for the items whose pages are pictured: a page reads its item's folder.</summary>
+    private void ItemFiles()
+    {
+        foreach (var (file, text) in new[]
+        {
+            (Path.Combine("pdf-tools", "SKILL.md"), "---\nname: pdf-tools\ndescription: pdf-tools skill\nallowed-tools: Read, Bash\n---\n\n# PDF tools\n\nRead and fill PDF forms.\n\n- Extract text and tables\n- Fill fields\n"),
+            (Path.Combine("plugin", "README.md"), "# git-helper\n\n<img src=\"logo.png\" alt=\"Logo\" width=\"96\">\n\nGit commands for everyday work: see **[ship](commands/ship.md)**,\nhttps://git-scm.com and ~~the old way~~.\n\n![Build](build.svg) [Contents](#use)\n\n---\n\n## Use\n\n1. Commit\n2. Run `ship`\n\n- [x] Tag\n- [ ] Push\n\n> **Note**\n> - quoted list\n\n| Command | Does |\n|---|---|\n| [ship](commands/ship.md) | releases |\n\n```sh\ngit push --tags\n```\n"),
+            (Path.Combine("plugin", "commands", "ship.md"), "---\ndescription: Ship it\nargument-hint: [version]\n---\n\nTag the release and push it.\n")
+        })
+        {
+            var path = Path.Combine(_tmp, file);
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, text);
+        }
+
+        File.WriteAllText(Path.Combine(_tmp, "plugin", "build.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"90\" height=\"20\"><rect width=\"37\" height=\"20\" fill=\"#555\"/><rect x=\"37\" width=\"53\" height=\"20\" fill=\"#4c1\"/><g fill=\"#fff\" font-family=\"Verdana,sans-serif\" font-size=\"11\"><text x=\"6\" y=\"14\">build</text><text x=\"43\" y=\"14\">passing</text></g></svg>");
+        File.WriteAllBytes(Path.Combine(_tmp, "plugin", "logo.png"), Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAMAAAABgCAIAAADEouq+AAAAw0lEQVR42u3SMQ0AAAgEsVeHMDQhEA8sLE2q4HKpHjiLBBgIA2EgDAQGwkAYCAOBgTAQBsJAYCAMhIEwEBgIA2EgDISBwEAYCANhIDAQBsJAGAgMhIEwEAYCA2EgDISBMBAYCANhIAwEBsJAGAgDgYEwEAbCQGAgDISBMBAYCANhIAyEgcBAGAgDYSAwEAbCQBgIDISBMBAGAgNhIAyEgTAQGAgDYSAMBAbCQBgIA4GBMBAGwkBgIAyEgTAQBgID8TPQAoxf5jfzcRdzAAAAAElFTkSuQmCC"));
+    }
+
+    private static Control ContentTab(Control page)
+    {
+        Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(page).OfType<TabControl>().First().SelectedIndex = 1;
+        return page;
+    }
+
+    /// <summary>The page of the first item of a kind.</summary>
+    private static Control ItemPage(Ctx x, string kind)
+    {
+        x.Item = ItemBrowser.Key(x.S.Items.First(i => i.Kind == kind));
+        var page = new LibraryView(x, kind).Build();
+        x.Item = null;
+        return page;
+    }
+
     [AvaloniaFact]
     public void Every_page_in_light_and_dark()
     {
         Assert.SkipUnless(_out != null, "Set STACKPRINT_SHOTS to a folder to write screenshots.");
         using var home = new FakeHome();   // the project page reads instruction files from the home folder too
         var s = State();
+        ItemFiles();
         var x = Context(s);
         var pages = new (string Name, Func<Control> Build, double Height)[]
         {
@@ -173,6 +209,10 @@ public sealed partial class ScreenshotTests : IDisposable
             ("skills", () => new LibraryView(x, "Skill").Build(), 900),
             ("commands", () => new LibraryView(x, "Command").Build(), 900),
             ("agents", () => new LibraryView(x, "Agent").Build(), 900),
+            ("skill-detail", () => ItemPage(x, "Skill"), 900),
+            ("plugin-detail", () => ItemPage(x, "Plugin"), 900),
+            ("command-detail", () => ItemPage(x, "Command"), 900),
+            ("plugin-content", () => ContentTab(ItemPage(x, "Plugin")), 1200),
             ("servers", () => new McpView(x).Build(), 900),
             ("hooks", () => new HooksView(x).Build(), 900),
             ("permissions", () => new PermissionsView(x).Build(), 900),

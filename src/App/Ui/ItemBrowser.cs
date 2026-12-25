@@ -14,35 +14,34 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// Full-width list of skills or plugins with search, app and level filters, row actions (open folder, copy path, remove),
-/// and a resizable bottom panel for the selected row. Used by the Skills and Plugins pages and the project page.
-/// Keeps its search, filters and selection while the app runs.
+/// and a page for the clicked row (<see cref="ItemDetail"/>). Used by the Skills, Plugins, Commands and Agents pages and the project page.
+/// Keeps its search and filters while the app runs.
 /// </summary>
 internal partial class ItemBrowser
 {
-    private const double MinPanel = 160, MaxPanel = 2000;   // bottom panel height limits
     private static readonly TimeSpan _typing = TimeSpan.FromMilliseconds(150);   // search waits this long after the last key
     private readonly Ctx _x;
     private readonly string _kind;
     private readonly DispatcherTimer _wait = new() { Interval = _typing };
     private readonly SkillFilter _filter;
-    private readonly DetailPanel _panel;
+    private readonly ItemDetail _detail;
     // Kept while the page is shown (rebuilt rows keep the box's focus and the list its place); new ones once it is left: see Leave
     private TextBox _search = null!;
     private ContentControl _table = null!;
     private string _q = "";
-    private Item? _sel;
-    private bool _max;
+    private string _page = "";   // the view this list is shown on: a row's page hangs off it
     private List<Item> _items = [];
     private ItemSearch _index = new([]);
     private SearchQuery _query = SearchQuery.Empty;
-    private Grid? _grid;
+
+    /// <summary>No App column: the page already names the one app of these items.</summary>
+    public bool HideApp { get; set; }
 
     public ItemBrowser(Ctx ctx, string kind)
     {
         _x = ctx;
         _kind = kind;
-        _panel = new DetailPanel(ctx);
-        _panel.TagsChanged = Fill;
+        _detail = new ItemDetail(ctx);
         _filter = new SkillFilter(kind, ctx.AppName, () => _q, Fill, () =>
         {
             _q = "";
@@ -76,21 +75,16 @@ internal partial class ItemBrowser
             }
         };
         _table = new();
-        _grid = null;
-        _splitter = null;
-        _bottom = null;
         _filter.Leave();
-        _panel.Leave();
+        _detail.Leave();
     }
 
-    /// <summary>Clears search, filters and selection (another project opened).</summary>
+    /// <summary>Clears search and filters (another project opened).</summary>
     public void Reset()
     {
-        _sel = null;
         _q = "";
         _search.Text = "";
         _filter.Reset();
-        _max = false;
     }
 
     /// <summary>Shows only one app's rows and/or rows matching a text (dashboard bars); other filters are cleared.</summary>
@@ -111,25 +105,36 @@ internal partial class ItemBrowser
         _search.Text = _q;
     }
 
-    /// <summary>Selects an item so the panel opens on it the next time the page is shown.</summary>
-    public void Select(Item i)
+    /// <summary>Between a page's view and the key of the item open on it.</summary>
+    private const char At = '\u001f';
+
+    /// <summary>What tells one item from another across scans (the fields of <see cref="Same"/>).</summary>
+    public static string Key(Item i) => string.Join('\u001e', i.Kind, i.App, i.Level, i.Name, i.Path, i.Project);
+
+    /// <summary>The view that shows <paramref name="i"/>'s page on top of <paramref name="page"/>'s list.</summary>
+    public static string View(string page, Item i) => page + At + Key(i);
+
+    /// <summary>A view as its page and, on an item's page, the item's key.</summary>
+    public static (string Page, string? Item) Split(string view)
     {
-        _sel = i;
-        _max = false;
+        var at = view.IndexOf(At, StringComparison.Ordinal);
+        return at < 0 ? (view, null) : (view[..at], view[(at + 1)..]);
     }
 
     /// <param name="top">Page header and any sections above the list.</param>
     /// <param name="items">The rows in scope (this kind only).</param>
-    public Control Build(IEnumerable<Control> top, List<Item> items)
+    /// <param name="page">The view showing this list.</param>
+    public Control Build(IEnumerable<Control> top, List<Item> items, string page)
     {
+        _page = page;
         _items = items;
         _repos.Clear();   // a rescan: an update may have moved a clone
-        _index = new ItemSearch(items.OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase), ItemAuthor.For(_x.S.Items), Tagged ? TagsOf : null);   // lower-case text made once per scan, not per key
-        if (_sel != null)
+        if (_x.Item is { } key)
         {
-            _sel = items.FirstOrDefault(i => Same(i, _sel));   // the same item after a rescan (a new record), or gone
+            return ItemPage(key);
         }
 
+        _index = new ItemSearch(items.OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase), ItemAuthor.For(_x.S.Items), Tagged ? TagsOf : null);   // lower-case text made once per scan, not per key
         var list = new StackPanel
         {
             Spacing = Space.XL,
@@ -139,45 +144,24 @@ internal partial class ItemBrowser
         list.Children.Add(_filter.Bar.Build(_search, SearchHelp.Button()));
         list.Children.Add(Card(_table.Free()));
         Fill();
-
-        var g = _grid = new Grid { RowDefinitions = new RowDefinitions("*,Auto,0") };
-        _splitter = new GridSplitter
-        {
-            ResizeDirection = GridResizeDirection.Rows,
-            Height = Sizes.Splitter
-        }.Themed(Avalonia.Controls.Primitives.TemplatedControl.BackgroundProperty, BorderKey);
-        ToolTip.SetTip(_splitter, "Drag to resize · double-click to maximize or restore");
-        _splitter.DragCompleted += (_, _) =>
-        {
-            if (!_max)
-            {
-                _x.S.State.PanelHeight = Math.Round(g.RowDefinitions[2].ActualHeight);
-                StateStore.Save(_x.S.State);
-            }
-        };
-        _splitter.DoubleTapped += (_, _) =>
-        {
-            _max = !_max;
-            Layout();
-        };
-        _bottom = new Border().Themed(Border.BackgroundProperty, Background);
-        Grid.SetRow(_splitter, 1);
-        Grid.SetRow(_bottom, 2);
-        g.Children.Add(new ScrollViewer { Content = list });
-        g.Children.Add(_splitter);
-        g.Children.Add(_bottom);
-        ShowPanel();
-        _x.Escape = Escape;   // a method, not a lambda here: that would share the closure that holds this page
-        return g;
+        return new ScrollViewer { Content = list };
     }
 
-    private bool Escape()
+    private Control ItemPage(string key)
     {
-        if (_sel == null) { return false; }
-        Close();
-        return true;
-    }
+        var page = _page;   // a local, so the lambda holds no control of the list
+        var x = _x;
+        x.Escape = () =>
+        {
+            x.Go(page);
+            return true;
+        };
+        var parent = page.StartsWith("Project:", StringComparison.Ordinal) ? Ctx.ProjectName(page["Project:".Length..]) : LibraryView.Title(_kind);
+        if (_items.FirstOrDefault(i => Key(i) == key) is { } item)
+        {
+            return _detail.Build(item, parent, page);
+        }
 
-    private GridSplitter? _splitter;
-    private Border? _bottom;
+        return Page(H1(parent, page, "Not found"), Txt($"This {_kind.ToLowerInvariant()} is no longer here.", TextSize.Body, false, Muted));
+    }
 }

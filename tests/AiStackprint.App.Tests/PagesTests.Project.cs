@@ -95,11 +95,17 @@ public sealed partial class PagesTests
         s.State.ProjectTab = "Overview";
         s.ProjectHealth = [];
         s.ProjectApps[s.Projects[0]] = ["claude-code"];
+        s.ContextProjects.Clear();   // this run has not measured the files yet
         s.ContextUses = [new(s.Projects[0], "claude-code", s.Projects[0], 36_000, 40_000, "characters")];
         var (w, _) = Host(s);
         ProjectView? view = null;
         var x = new Ctx(s, w, _ => { }, () => { }) { Refresh = () => w.Content = view!.Build(s.Projects[0]), Limits = new LimitsService(() => s.Settings) };
         view = new ProjectView(x, _ => { }, _ => { });
+        x.Refresh();
+        Settle();
+        Assert.Contains("Checking projects…", Ui.Texts(w));   // the last run's health is there, this run's sizes are not yet
+        Assert.DoesNotContain(Ui.Texts(w), t => t.StartsWith("No instruction file here", StringComparison.Ordinal));
+        s.ContextProjects.Add(s.Projects[0]);
         x.Refresh();
         Settle();
         Assert.Contains(Ui.Texts(w), t => t.EndsWith(": 36,000 of 40,000 characters (90%)", StringComparison.Ordinal));

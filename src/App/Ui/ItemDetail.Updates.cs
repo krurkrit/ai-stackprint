@@ -9,8 +9,8 @@ using static AiStackprint.Ui.W;
 
 namespace AiStackprint.Ui;
 
-/// <summary>A skill's origin in the detail panel: its git clone, the commit it is at, the latest the check found, and your own changes.</summary>
-internal partial class DetailPanel
+/// <summary>A skill's origin on its page: its git clone, the commit it is at, the latest the check found, and your own changes.</summary>
+internal partial class ItemDetail
 {
     /// <summary>Lines for a skill whose folder is a git clone (label, value); none for any other. Your changes are counted off the UI thread under Busy.</summary>
     private IEnumerable<(string Label, Control Value)> SkillSource()

@@ -91,11 +91,11 @@ internal static class TagUi
         return sub;
     }
 
-    /// <summary>The detail panel's Tags: each tag with ×, and a box that suggests your other tags; Enter adds what is typed.</summary>
+    /// <summary>The item page's Tags (the page labels the row): each tag with ×, and a box that suggests your other tags; Enter adds what is typed.</summary>
     public static Control Editor(Ctx x, string key, Action changed)
     {
         var mine = Tags.Of(x.S.Tags, key).ToList();
-        var panel = new StackPanel { Spacing = Space.S, Children = { Txt("Tags", TextSize.Description, false, Muted) } };
+        var panel = new StackPanel { Spacing = Space.S };
         if (mine.Count > 0)
         {
             var chips = new WrapPanel { ItemSpacing = Space.XS, LineSpacing = Space.XS };

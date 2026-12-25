@@ -58,10 +58,10 @@ public sealed class SettingsStoreTests : IDisposable
         var folder = Path.Combine(_dir, "state-folder.json");
         Directory.CreateDirectory(folder);
         Assert.Null(StateStore.Load(folder).BenchmarkKey);
-        System.IO.File.WriteAllText(File, """{ "version": 1, "panelHeight": "tall" }""");
+        System.IO.File.WriteAllText(File, """{ "version": 1, "updateCheckedUtc": "tall" }""");
         Assert.Null(StateStore.Load(File).BenchmarkKey);
         StateStore.Save(new UiState(), Path.Combine(File, "state.json"));   // under a file: no error
-        StateStore.Adopt(new JsonObject { ["panelHeight"] = 300 }, folder);   // cannot be read: nothing taken over
+        StateStore.Adopt(new JsonObject { ["updateDismissed"] = "1.0.0" }, folder);   // cannot be read: nothing taken over
         Assert.True(Directory.Exists(folder));
 
         Assert.Equal(Path.Combine(DataFolder.Root, "state.json"), StateStore.File);
@@ -114,7 +114,7 @@ public sealed class SettingsStoreTests : IDisposable
         var s = SettingsStore.Load(File);
         Assert.True(s.CheckUpdates);
         var state = StateStore.Load(Path.Combine(_dir, StateStore.FileName));
-        Assert.Equal((420d, "0.3.0"), (state.PanelHeight, state.UpdateDismissed));
+        Assert.Equal("0.3.0", state.UpdateDismissed);
         Assert.Equal(new DateTime(2026, 11, 15, 9, 0, 0, DateTimeKind.Utc), state.UpdateCheckedUtc!.Value.ToUniversalTime());
 
         SettingsStore.Save(s, File);
@@ -156,14 +156,14 @@ public sealed class SettingsStoreTests : IDisposable
     public void State_is_remembered_apart_from_settings()
     {
         var file = Path.Combine(_dir, StateStore.FileName);
-        Assert.Equal(340, StateStore.Load(file).PanelHeight);
+        Assert.Null(StateStore.Load(file).LastRunVersion);
         StateStore.Save(new UiState
         {
-            PanelHeight = 500,
+            LastRunVersion = "0.9.0",
             UpdateDismissed = "1.0.0"
         }, file);
         var s = StateStore.Load(file);
-        Assert.Equal((500d, "1.0.0"), (s.PanelHeight, s.UpdateDismissed));
+        Assert.Equal(("0.9.0", "1.0.0"), (s.LastRunVersion, s.UpdateDismissed));
     }
 
     [Fact]

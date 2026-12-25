@@ -55,13 +55,19 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
         var skills = all.Where(i => i.Kind == "Skill").ToList();
         var parts = all.Count(i => i.Kind is "Command" or "Agent");
         var files = all.Where(i => i.Kind == "Config").Select(i => i.Path).Distinct().Count();
+        if (x.Item != null)
+        {
+            return _browser.Build([], skills, "Project:" + project);   // a skill's page, opened from the Skills tab
+        }
+
         var tab = Array.IndexOf(Tabs, x.S.State.ProjectTab) is var at and >= 0 ? at : 0;
         var top = new List<Control> { Head(project), Apps(project, chosen), TabStrip(tab, ["Overview", "Instructions", $"Skills · {skills.Count}", $"Commands and agents · {parts}", $"Files · {files}", "Servers and hooks"]) };
         switch (Tabs[tab])
         {
             case "Skills":
-                top.Add(LevelCounts(skills));
-                return _browser.Build(top, skills);   // the list's page: its tool bar, table and bottom panel under the tabs
+                var named = chosen.Where(id => x.S.Def(id) != null).ToList();   // the apps the header shows
+                _browser.HideApp = named.Count == 1 && skills.All(s => s.App == named[0]);
+                return _browser.Build(top, skills, "Project:" + project);   // the list's page: its tool bar and table under the tabs
             case "Commands":
                 top.Add(AiFoldersSection.Parts(all));
                 break;
@@ -158,22 +164,6 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
             Avalonia.Threading.Dispatcher.UIThread.Post(() => x.Refresh());   // after the click: the page is rebuilt with this tab
         };
         return tabs;
-    }
-
-    /// <summary>"System skills 0  Local skills 0  Project skills 3  User skills 12", with the levels' ⓘ.</summary>
-    private static WrapPanel LevelCounts(List<Item> skills)
-    {
-        var summary = new WrapPanel
-        {
-            ItemSpacing = Space.S,
-            Children = { Levels.InfoButton().With(b => b.VerticalAlignment = VerticalAlignment.Center) }
-        };
-        foreach (var l in _order)
-        {
-            summary.Children.Add(Chip($"{l} skills {skills.Count(s => s.Level == l)}", quiet: skills.All(s => s.Level != l)).With(c => c.VerticalAlignment = VerticalAlignment.Center));
-        }
-
-        return summary;
     }
 
     private Control Missing(string project)

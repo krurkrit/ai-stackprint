@@ -78,7 +78,7 @@ internal class McpView(Ctx x)
         var rows = shown.Select(s => new TableRow(
         [
             TagUi.WithTags(Txt(s.Name, TextSize.Body, true), Tags.Of(x.S.Tags, Tags.Key(s))),
-            s.Apps.Count == 1 ? DetailPanel.AppLink(x, s.Apps[0], s.Apps[0]) : Txt(AppName(s), TextSize.TableCell),
+            s.Apps.Count == 1 ? ItemDetail.AppLink(x, s.Apps[0], s.Apps[0]) : Txt(AppName(s), TextSize.TableCell),
             Level(s.Level, s.Project != null ? $"{s.Level} · {Ctx.ProjectName(s.Project)}" : s.Level, s.LevelLabel),
             Txt(s.Kind, TextSize.TableCell),
             Mono(s.What).With(t =>

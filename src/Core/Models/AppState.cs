@@ -20,6 +20,7 @@ public class AppState
     public List<Services.HealthIssue>? ProjectHealth { get; set; }               // the projects' checks of the last scan; null until they are done (they run after the dashboard shows)
     public bool HealthReady => ProjectHealth != null;
     public List<Services.ContextUse> ContextUses { get; set; } = [];          // how full each project's instruction files make each limit, for the apps it uses (with ProjectHealth)
+    public HashSet<string> ContextProjects { get; } = [];                     // the projects ContextUses was worked out for in this run; not saved with ProjectHealth
     public IEnumerable<Services.HealthIssue> AllHealth => ProjectHealth == null ? Health : Health.Concat(ProjectHealth);
     public List<Services.McpServer> Mcp { get; set; } = [];                      // MCP and LSP servers in the config files and plugins of the last scan
     public Services.UpdateReport Updates { get; set; } = Services.UpdateReport.Empty;   // what the last update check found (cache/updates.json); empty while the check is off

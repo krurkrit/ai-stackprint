@@ -78,6 +78,7 @@ Built with Avalonia 12 and .NET 10, in C# only. Read [AGENTS.md](AGENTS.md) for 
 
 ## Third-party assets
 - Installer and update packages: [Velopack](https://github.com/velopack/velopack) (MIT)
+- Markdown previews: [Markdig](https://github.com/xoofx/markdig) (BSD-2-Clause); SVG images in them: [Svg.Skia](https://github.com/wieslawsoltes/Svg.Skia) (MIT), [SVG.NET](https://github.com/svg-net/SVG) (MS-PL), [ExCSS](https://github.com/TylerBrinks/ExCSS) (MIT)
 - Text viewer/editor: [AvaloniaEdit](https://github.com/AvaloniaUI/AvaloniaEdit) and [TextMateSharp](https://github.com/danipen/TextMateSharp) (MIT)
 - UI icons: [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) (MIT)
 - App logos: [LobeHub Icons](https://github.com/lobehub/lobe-icons) (MIT) and [Simple Icons](https://github.com/simple-icons/simple-icons) (CC0). Logos are trademarks of their owners and identify the apps only.

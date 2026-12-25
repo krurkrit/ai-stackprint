@@ -35,7 +35,6 @@ internal static class Widths
     internal const double Label = 160;       // label column of a settings form
     internal const double LabelL = 220;      // label column with an app logo and name
     internal const double SideList = 260;    // list beside a viewer (log files)
-    internal const double SidePanel = 340;   // details beside a list
     internal const double Popup = 300;       // search results and small pop-ups
     internal const double Legend = 180;      // chart legend
     internal const double TitleSearch = 280; // the search box in the middle of the title bar

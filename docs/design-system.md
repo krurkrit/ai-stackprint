@@ -105,13 +105,13 @@ Weights come from Appearance (`W.Body`, `W.Emphasis`, `W.Heading`); never set a 
 | Token | ms | Use |
 |---|---|---|
 | `Faster` | 100 | hover, press; a pop-up or the command palette closing |
-| `Fast` | 150 | pop-ups, menus and drop-downs opening; the command palette opening; a dialog, toast or the detail panel closing |
-| `Normal` | 200 | dialogs, toasts and the detail panel opening |
+| `Fast` | 150 | pop-ups, menus and drop-downs opening; the command palette opening; a dialog or toast closing |
+| `Normal` | 200 | dialogs and toasts opening |
 | `Gentle` | 250 | larger moves |
 | `Slow` | 400 | charts growing |
 | `Reveal` | 1890 | the Apps chart drawing in: 630 into the kinds, then 1,260 to the levels |
 
-Motions go through `Motion.Enter` (fade in, cubic ease-out) and `Motion.Leave` (fade out, cubic ease-in, stays hidden), with a small slide (`dy`) or zoom (`scale`): pop-ups slide `Space.XS` from the side they open on, toasts rise `Space.M`, the detail panel rises `Space.XXXL`, dialogs and the command palette zoom from 96 %.
+Motions go through `Motion.Enter` (fade in, cubic ease-out) and `Motion.Leave` (fade out, cubic ease-in, stays hidden), with a small slide (`dy`) or zoom (`scale`): pop-ups slide `Space.XS` from the side they open on, toasts rise `Space.M`, dialogs and the command palette zoom from 96 %.
 - A fade alone sets no transform (a transform change makes lists inside recompute which rows are on screen).
 - They move only opacity and the render transform (a redraw, never a new layout) and run on the window's frames, so they cost nothing once they end.
 - Every pop-up gets its motion from `Motion.Install` (tooltips keep Fluent's own fade).
@@ -193,7 +193,7 @@ Built in `W` (`Widgets*.cs`); use these instead of building the same thing again
 - **Inputs**: text, number and search boxes, drop-downs, check boxes and radio buttons share `Theme.InputHeight`; text sits in the middle and multi-line inputs keep equal gaps above the first and below the last line (`Theme.Inputs`). Text boxes, drop-downs (`ComboBox`, `FilterMenu`) and the date picker show the accent border under the pointer, with the same background and text; the Group by toggles are filled like a side menu item under the pointer, with its text color.
 - **Search** (`W.SearchBox`): search icon inside, one input tall. Filter after typing pauses (`.OnPause`, 150 ms), not on every key; mark matches on `HighlightKey` with `Table.Marked` (or `Table.NameDesc(..., marks:)`).
 - **Chips and status** (`W.Chip`, `W.Status`): `Badge` text, `Radius.Pill`.
-- **Tag labels** (`TagUi.Labels`): your own tags, under a row's name: `Description` muted text in a 1 px `BorderKey` outline, `Radius.S` (square, unlike chips), padding `S` × `XXS`, `XS` apart; no fill and no color, and never a button. In the detail panel each has a small × (`IconBtn` with `XS` padding).
+- **Tag labels** (`TagUi.Labels`): your own tags, under a row's name: `Description` muted text in a 1 px `BorderKey` outline, `Radius.S` (square, unlike chips), padding `S` × `XXS`, `XS` apart; no fill and no color, and never a button. On an item's page each has a small × (`IconBtn` with `XS` padding).
 - **Dots** (`W.Dot`, `W.DotText`): `Sizes.Dot`, sitting on the text baseline.
 - **Charts**: bars use `Sizes.Bar` and `Radius.S`; series colors are the chart palette (`W.ChartKey`, see Color above); status colors are never series.
 

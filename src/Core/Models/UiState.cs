@@ -5,7 +5,6 @@ namespace AiStackprint.Models;
 
 public class UiState
 {
-    public double PanelHeight { get; set; } = 340;      // bottom detail panel on the Skills, Plugins and project pages
     public DateTime? UpdateCheckedUtc { get; set; }     // last successful update check
     public string? UpdateDismissed { get; set; }        // "Later" on this version: no notice until a newer one
     public string? LastRunVersion { get; set; }         // the version that ran last: a higher one now means the app was updated (What's new)

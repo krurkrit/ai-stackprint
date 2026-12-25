@@ -36,7 +36,7 @@ internal static class ProviderCards
         var max = Math.Max(1, g.Models.Max(m => m.Tokens));
         var color = Color(g.Id);
         var models = Table.Build([new Col("Model", "3*", Min: 140), new Col("Where seen", "4*"), new Col($"Tokens, {Days} days", "2*"), new Col("", "*", true)],
-            [.. g.Models.Select(m => new TableRow([Mono(m.Name), Txt(string.Join(", ", m.Where), TextSize.TableCell, false, Muted), Meter(m.Tokens, max, color),
+            [.. g.Models.Select(m => new TableRow([Mono(m.Name), Txt(string.Join(", ", m.Where.Select(ItemBrowser.Breakable)), TextSize.TableCell, false, Muted), Meter(m.Tokens, max, color),
                 Txt(m.Tokens > 0 ? UsageCard.Fmt(m.Tokens) : "—", TextSize.TableCell).With(t => t.HorizontalAlignment = HorizontalAlignment.Right)]))], "");
         return Section("cloud", g.Name, new StackPanel { Spacing = Space.L, Children = { apps, models } },
             Row(Dot(color), Txt($"{Days} days · {cost}", TextSize.Description, false, Muted)));
@@ -50,7 +50,7 @@ internal static class ProviderCards
             {
                 Txt("No provider in the model data for these names. Add one on Catalog to give it a provider and a price.", TextSize.Description, false, Muted),
                 Table.Build([new Col("Model", "3*", Min: 140), new Col("Where seen", "5*")],
-                    [.. models.Select(m => new TableRow([Mono(m.Name), Txt(string.Join(", ", m.Where), TextSize.TableCell, false, Muted)]))], "")
+                    [.. models.Select(m => new TableRow([Mono(m.Name), Txt(string.Join(", ", m.Where.Select(ItemBrowser.Breakable)), TextSize.TableCell, false, Muted)]))], "")
             }
         });
 

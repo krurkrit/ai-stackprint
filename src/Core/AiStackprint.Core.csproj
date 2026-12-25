@@ -8,6 +8,7 @@
     <InternalsVisibleTo Include="AiStackprint.App.Tests" />   <!-- UI tests edit model data in a temp file -->
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Markdig" />
     <PackageReference Include="Microsoft.Data.Sqlite" />   <!-- OpenCode keeps usage in SQLite -->
   </ItemGroup>
   <ItemGroup>

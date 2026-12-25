@@ -65,7 +65,7 @@ internal static class KeysTable
         foreach (var f in r.Found)
         {
             var where = f.Line > 0 ? $"{f.Where} · line {f.Line}" : f.Where;
-            var text = new StackPanel { Children = { Mono(f.Path != null ? Short(f.Path) : f.Name), Txt(where, TextSize.Description, false, Muted) } };
+            var text = new StackPanel { Children = { Mono(f.Path != null ? ItemBrowser.Breakable(Short(f.Path)) : f.Name), Txt(where, TextSize.Description, false, Muted) } };
             if (f.Path != null)
             {
                 ToolTip.SetTip(text, f.Path);

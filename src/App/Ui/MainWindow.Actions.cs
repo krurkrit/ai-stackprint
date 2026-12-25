@@ -66,7 +66,9 @@ internal partial class MainWindow
         }
 
         var scrolled = samePage && _body.Content is Avalonia.Controls.ScrollViewer old ? old.Offset : (Vector?)null;
-        _body.Content = _view switch
+        var (shownPage, item) = ItemBrowser.Split(_view);
+        _x.Item = item;
+        _body.Content = shownPage switch
         {
             "Dashboard" => DashboardView.Build(_x),
             "Apps" => _apps.Build(),
@@ -89,12 +91,12 @@ internal partial class MainWindow
             "Logs" => _logs.Build(null),
             _ when _view.StartsWith("Logs:") => _logs.Build(_view[5..]),
             _ when _view.StartsWith("App:") => _detail.Build(_view[4..]),
-            _ when _view.StartsWith("Project:") => _project.Build(_view[8..]),
+            _ when shownPage.StartsWith("Project:") => _project.Build(shownPage[8..]),
             _ => DashboardView.Build(_x)
         };
-        if (scrolled is { } at && _body.Content is Avalonia.Controls.ScrollViewer page)
+        if (scrolled is { } offset && _body.Content is Avalonia.Controls.ScrollViewer page)
         {
-            KeepScroll(page, at);
+            KeepScroll(page, offset);
         }
         else if (!samePage && _restoreScroll && _scrollAt.TryGetValue(_view, out var before) && _body.Content is Avalonia.Controls.ScrollViewer back)
         {
@@ -145,7 +147,7 @@ internal partial class MainWindow
     /// </summary>
     private void Leave(string view)
     {
-        switch (view)
+        switch (ItemBrowser.Split(view).Page)
         {
             case "Apps":
                 _apps.Leave();
@@ -246,10 +248,12 @@ internal partial class MainWindow
         var same = _s.ProjectHealth is { } shown && System.Text.Json.JsonSerializer.Serialize(shown) == System.Text.Json.JsonSerializer.Serialize(found);   // the last run's, shown at start: usually the same
         _s.ProjectHealth = found;
         _s.ContextUses = [.. uses.Where(u => ProjectApps.For(_s, u.Project).Contains(u.AppId))];   // only the apps each project uses
+        var first = !projects.TrueForAll(_s.ContextProjects.Contains);
+        _s.ContextProjects.UnionWith(projects);
         _x.Host?.CheckContextAlerts(_s.ContextUses);
         _x.Host?.CheckSpend();
         RefreshNav();
-        if (!same && _view is "Dashboard" or "Health")
+        if ((!same && _view is "Dashboard" or "Health") || (first && _view.StartsWith("Project:", StringComparison.Ordinal)))
         {
             Refresh();
         }

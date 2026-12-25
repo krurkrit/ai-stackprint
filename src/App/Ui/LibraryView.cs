@@ -11,14 +11,13 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// Skills, Plugins, Commands or Agents page (the item kind: "Skill", "Plugin", "Command", "Agent"; commands and agents standalone or from a plugin):
-/// the full list with filters and the bottom detail panel. One instance per page, so each keeps its own state.
+/// the full list with filters, and the page of a clicked row. One instance per page, so each keeps its own state.
 /// </summary>
 internal class LibraryView(Ctx x, string kind)
 {
     private readonly ItemBrowser _browser = new(x, kind);
 
     public void Leave() => _browser.Leave();
-    public void Select(Item i) => _browser.Select(i);
     public void Filter(string? app, string? query, string? level = null) => _browser.Filter(app, query, level);
 
     /// <summary>Shows only the rows with a newer version (the Dashboard's Updates card).</summary>
@@ -70,6 +69,6 @@ internal class LibraryView(Ctx x, string kind)
             head.Children.Add(right);
         }
         head.Children.Add(PageIntro.Titled(Title(kind), $"About {Title(kind).ToLowerInvariant()}", About(kind)));
-        return _browser.Build([head], all);
+        return _browser.Build([head], all, kind);
     }
 }

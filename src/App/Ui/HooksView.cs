@@ -78,7 +78,7 @@ internal class HooksView(Ctx x)
         var rows = shown.Select(h => new TableRow(
         [
             Txt(h.EventLabel, TextSize.Body, true),
-            h.Apps.Count == 1 ? DetailPanel.AppLink(x, h.Apps[0], h.Apps[0]) : Txt(AppName(h), TextSize.TableCell),
+            h.Apps.Count == 1 ? ItemDetail.AppLink(x, h.Apps[0], h.Apps[0]) : Txt(AppName(h), TextSize.TableCell),
             Level(h.Level, h.Project != null ? $"{h.Level} · {Ctx.ProjectName(h.Project)}" : h.Level, h.LevelLabel),
             h.Matcher is { Length: > 0 } m && m != "*" ? Mono(m) : Txt("Every", TextSize.TableCell, false, Muted),
             (h.Type == "command" ? Mono(h.What) : Txt(h.What, TextSize.TableCell)).With(t =>

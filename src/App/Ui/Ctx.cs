@@ -50,6 +50,9 @@ internal class Ctx(AppState s, Window owner, Action<string> go, Action rescan)
     public Action<string, string> OpenSession { get; init; } = (_, _) => { };
     /// <summary>Esc on the current page (closes an open panel); returns true when handled. Reset on every page change.</summary>
     public Func<bool>? Escape { get; set; }
+
+    /// <summary>The key of the item whose page shows (<see cref="ItemBrowser.Key"/>); null on a list.</summary>
+    public string? Item { get; set; }
     /// <summary>Live usage limits, shared by the dashboard and app pages.</summary>
     public LimitsService Limits { get; init; } = null!;
     /// <summary>The counts of past days kept by the app, added to what the logs still hold (<see cref="UsageArchive"/>); null = the logs only.</summary>

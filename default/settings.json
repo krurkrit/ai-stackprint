@@ -50,6 +50,7 @@
   "limitAccounts": [],               // more sign-ins of Claude Code or Codex, each {app, name, folder}: its own limits card (Add account on the card)
   "showAccount": true,               // a limits card shows the signed-in account's email (read from the app's files, never saved or exported); off for screen sharing
   "checkStatus": false,              // show a provider's outage on its limits card: asks status.claude.com, status.openai.com and www.githubstatus.com, at most every 5 minutes while a card shows
+  "loadWebImages": false,            // a previewed Markdown file shows its web images: asks the addresses written in the file (HTTPS only, no cookies); never imported
   "limitsRefreshMinutes": 1,         // at most one call per app per this many minutes (at least 1; Codex also asks its limit reset list in the same refresh)
 
   // Usage archive (Settings › Usage archive)

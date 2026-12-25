@@ -1,6 +1,7 @@
 // Copyright (c) AI Stackprint contributors.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+using AiStackprint.Models;
 using AiStackprint.Services;
 
 using Avalonia;
@@ -14,7 +15,7 @@ using static AiStackprint.Ui.W;
 namespace AiStackprint.Ui;
 
 /// <summary>Renders chat Markdown (see <see cref="MarkdownLite"/>) as selectable text. <see cref="Render"/> leaves code fences to the caller; <see cref="Document"/> handles them.</summary>
-internal static class MarkdownView
+internal static partial class MarkdownView
 {
     /// <param name="link">When set, links are clickable and call it with their target; otherwise they show the target after the text.</param>
     public static Control Render(string md, Action<string>? link = null)
@@ -34,7 +35,14 @@ internal static class MarkdownView
         var sp = new StackPanel { Spacing = Space.M };
         foreach (var (text, lang) in ReadableLog.Fences(MarkdownLite.FromHtml(md)))
         {
-            sp.Children.Add(lang == null ? Render(text, link) : ReadableLog.Code(text, lang));
+            if (lang != null)
+            {
+                sp.Children.Add(ReadableLog.Code(text, lang));
+            }
+            else
+            {
+                sp.Children.Add(Render(text, link));
+            }
         }
 
         return sp;
@@ -87,7 +95,10 @@ internal static class MarkdownView
     private static string Strip(string s) => string.Concat(MarkdownLite.Spans(s).Select(x => x.Text));
 
     /// <summary>Selectable block with bold / italic / code / link runs. Built when shown, so link color follows the theme.</summary>
-    private static SelectableTextBlock Rich(string md, double size, FontWeight weight, Action<string>? onLink)
+    private static SelectableTextBlock Rich(string md, double size, FontWeight weight, Action<string>? onLink) =>
+        Rich(() => MarkdownLite.Spans(md).Select(s => new MdRun(s.Text, s.Bold, s.Italic, s.Code, false, s.Url)), size, weight, onLink);
+
+    private static SelectableTextBlock Rich(Func<IEnumerable<MdRun>> runs, double size, FontWeight weight, Action<string>? onLink)
     {
         var tb = new SelectableTextBlock
         {
@@ -109,7 +120,7 @@ internal static class MarkdownView
             tb.Inlines ??= [];
             var links = new List<(int Start, int Length, string Url)>();
             var at = 0;
-            foreach (var s in MarkdownLite.Spans(md))
+            foreach (var s in runs())
             {
                 // Clickable links show their label only; the target is in the tooltip
                 var text = s.Url != null && onLink != null && s.Text.EndsWith($" ({s.Url})") ? s.Text[..^(s.Url.Length + 3)] : s.Text;
@@ -124,6 +135,11 @@ internal static class MarkdownView
                     run.FontStyle = FontStyle.Italic;
                 }
 
+                if (s.Strike)
+                {
+                    run.TextDecorations = TextDecorations.Strikethrough;
+                }
+
                 if (s.Code)
                 {
                     run.FontFamily = Theme.Mono;
@@ -131,7 +147,7 @@ internal static class MarkdownView
                 }
                 if (s.Url != null)
                 {
-                    run.TextDecorations = TextDecorations.Underline;
+                    run.TextDecorations = s.Strike ? [.. TextDecorations.Underline, .. TextDecorations.Strikethrough] : TextDecorations.Underline;
                     if (link != null) { run.Foreground = link; }
                     links.Add((at, text.Length, s.Url));
                 }

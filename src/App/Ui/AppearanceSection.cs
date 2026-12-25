@@ -72,7 +72,7 @@ internal static partial class AppearanceSection
             Control l = Txt(label, TextSize.Body, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
             if (note != null)
             {
-                l = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { l, Txt(note, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap) } };   // what the row is for, in one line under its name
+                l = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { l, Txt(note, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap) } };   // what the row is for, in one line under its name
             }
 
             var v = hint == null ? c : Row(c, Txt(hint, TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
@@ -135,6 +135,13 @@ internal static partial class AppearanceSection
             st.FadeSeconds = (int)n;
             SettingsStore.Save(st);
         }), "How long new items stay highlighted (1–60 seconds).");
+
+        Group("Previews");
+        Wide(TraySettings.Switch("Load web images", st.LoadWebImages, on =>
+        {
+            st.LoadWebImages = on;
+            SettingsStore.Save(st);
+        }, "A previewed Markdown file fetches its web images from the addresses written in it (HTTPS only, no cookies), so those sites see your IP address."));
 
         Group("Motion");
         Wide(TraySettings.Switch("Animations", st.Animations, on =>

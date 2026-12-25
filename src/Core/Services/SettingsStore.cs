@@ -19,7 +19,7 @@ public static class SettingsStore
     private static readonly Lazy<JsonObject> _defaults = new(ReadDefaults);
 
     /// <summary>Keys older versions kept in settings.json that now live in state.json.</summary>
-    private static readonly string[] _stateKeys = ["panelHeight", "updateCheckedUtc", "updateDismissed"];
+    private static readonly string[] _stateKeys = ["updateCheckedUtc", "updateDismissed"];
 
     /// <summary>
     /// Keys an earlier 0.x build wrote that no longer exist (the flat font keys, now in "fonts"): dropped when loading, without an upgrade step.
@@ -29,7 +29,8 @@ public static class SettingsStore
     [
         "fontFamily", "fontSize", "bodyWeight", "emphasisWeight", "headingFontFamily", "headingWeight", "menuWeight", "logFontFamily", "logFontSize", "logFontWeight",
         "closeToTray", "widgetAtLogin",   // merged into trayEnabled and widgetEnabled
-        "textSizes"   // the type scale is sized by the font settings now (Page title, Numbers, Notes, Fine print)
+        "textSizes",   // the type scale is sized by the font settings now (Page title, Numbers, Notes, Fine print)
+        "panelHeight"   // the bottom detail panel is gone: an item has its own page
     ];
 
     public static string File => Path.Combine(DataFolder.Root, "settings.json");

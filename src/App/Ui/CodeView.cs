@@ -35,6 +35,9 @@ internal sealed partial class CodeView : Border, IDisposable
     /// </summary>
     public bool KeepOnDetach { get; init; }
 
+    /// <summary>true = only as tall as its text (and never more than the room given), for a file shown inside a page.</summary>
+    public bool FitText { get; init; }
+
     private readonly TextEditor _editor;
     private readonly string? _scope;
     private TextMate.Installation? _textMate;   // only while on screen: a highlighter holds its own compiled copy of the grammar (~15 MB for Markdown or shell)
@@ -72,6 +75,7 @@ internal sealed partial class CodeView : Border, IDisposable
         if (compact)
         {
             MaxHeight = Heights.Viewer;
+            _editor.TemplateApplied += (_, e) => RoomForBar(e.NameScope.Find<ScrollViewer>("PART_ScrollViewer"));
         }
 
         _scope = Language(path) is { } lang ? Registry.GetScopeByLanguageId(lang.Id) : null;
@@ -79,6 +83,30 @@ internal sealed partial class CodeView : Border, IDisposable
         AttachedToVisualTree += (_, _) => Install();
         DetachedFromVisualTree += (_, _) => { if (!KeepOnDetach) { Uninstall(); } };
         Child = _editor;
+    }
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var size = base.MeasureOverride(availableSize);
+        return FitText ? size.WithHeight(Math.Min(size.Height, _editor.TextArea.TextView.DocumentHeight + Space.XXL)) : size;   // XXL: the padding and a sideways bar
+    }
+
+    /// <summary>The sideways scroll bar is drawn over the text: a block with a line too wide gets room under its last line.</summary>
+    private void RoomForBar(ScrollViewer? scroll)
+    {
+        if (scroll == null)
+        {
+            return;
+        }
+
+        scroll.ScrollChanged += (_, _) =>
+        {
+            var bottom = scroll.Extent.Width > scroll.Viewport.Width + 1 ? Space.XL : Space.XS;
+            if (Math.Abs(_editor.Padding.Bottom - bottom) > 0.5)
+            {
+                _editor.Padding = new Thickness(_editor.Padding.Left, _editor.Padding.Top, _editor.Padding.Right, bottom);
+            }
+        };
     }
 
     /// <summary>Grammar for a file. TOML has no bundled grammar, so it uses INI; JSON lines use JSON; .txt logs use the log grammar.</summary>

@@ -20,7 +20,7 @@ internal partial class ProjectView
     {
         var open = Btn("Open Instructions", () => OpenTab("Instructions"), false, "document");
         var lines = new StackPanel { Spacing = Space.S };
-        if (!x.S.HealthReady)
+        if (!x.S.HealthReady || !x.S.ContextProjects.Contains(project))
         {
             lines.Children.Add(Busy.Status("Checking projects…", out _));
             return Section("brain_circuit", "Instructions", lines, open);

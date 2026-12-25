@@ -169,7 +169,7 @@ internal partial class MainWindow
                 {
                     TagUi.Menu(_x, Tags.ProjectKey(p), () =>
                     {
-                        if (_view == "Project:" + p)
+                        if (ItemBrowser.Split(_view).Page == "Project:" + p)
                         {
                             Go(_view);   // its page shows the tags
                         }

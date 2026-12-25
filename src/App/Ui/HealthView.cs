@@ -110,7 +110,7 @@ internal partial class HealthView(Ctx x)
         Control[] cells =
         [
             Icon(i.Finding.Warning ? "warning" : "info", IconSize.S).Themed(TextElement.ForegroundProperty, i.Finding.Warning ? WarningMark : Muted),
-            Txt(i.Subject, TextSize.Body, true), i.App == NoApp ? new Panel() : DetailPanel.AppLink(x, i.App, i.App), Txt(i.Finding.Text, TextSize.Description)
+            Txt(i.Subject, TextSize.Body, true), i.App == NoApp ? new Panel() : ItemDetail.AppLink(x, i.App, i.App), Txt(i.Finding.Text, TextSize.Description)
         ];
         return new TableRow(fixes ? [.. cells, FixButton(i)] : cells, i.Item is { } it ? () => x.Open(it) : i.Project is { } p ? () => x.Go("Project:" + p) : null);
     }

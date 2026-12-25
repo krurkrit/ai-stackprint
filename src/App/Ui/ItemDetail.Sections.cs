@@ -9,7 +9,7 @@ using static AiStackprint.Ui.W;
 
 namespace AiStackprint.Ui;
 
-internal partial class DetailPanel
+internal partial class ItemDetail
 {
     /// <summary>Front matter key as a label: "metadata.version" → "Version", "allowed-tools" → "Allowed tools".</summary>
     private static string Label(string key)
@@ -22,7 +22,7 @@ internal partial class DetailPanel
     /// What a plugin brings (<see cref="PluginParts"/>: its manifest or its folders), with counts where its folder has them.
     /// Hooks, MCP and LSP servers run programs on this computer, so they are flagged.
     /// </summary>
-    private Control Contents()
+    private WrapPanel? Contents()
     {
         int Count(string dir, string pattern)
         {
@@ -40,7 +40,7 @@ internal partial class DetailPanel
         {
             if (n > 0 || Has(key))
             {
-                parts.Children.Add(Chip(n > 0 ? $"{n} {label}" : PluginParts.Name(key)));   // named in the manifest at another place: no count
+                parts.Children.Add(Chip(n > 0 ? $"{n} {(n == 1 ? label[..^1] : label)}" : PluginParts.Name(key)));   // named in the manifest at another place: no count
             }
         }
 
@@ -57,20 +57,12 @@ internal partial class DetailPanel
             }
         }
 
-        return parts.Children.Count == 0 ? new Panel() : new StackPanel
-        {
-            Spacing = Space.S,
-            Children = { Txt("Contains", TextSize.Description, false, Muted), parts }
-        };
+        return parts.Children.Count == 0 ? null : parts;
     }
 
     private static StackPanel Findings(List<Finding> f)
     {
-        var sp = new StackPanel
-        {
-            Spacing = Space.S,
-            Children = { Txt("Checks", TextSize.Description, false, Muted) }
-        };
+        var sp = new StackPanel { Spacing = Space.S };
         foreach (var x in f)
         {
             sp.Children.Add(new Grid
@@ -88,29 +80,20 @@ internal partial class DetailPanel
         return sp;
     }
 
-    /// <summary>App logo and name that opens the app page.</summary>
-    public static Control AppLink(Ctx x, string appId, string fallback)
+    /// <summary>App name (with its logo, unless the page already shows it) that opens the app page.</summary>
+    public static Control AppLink(Ctx x, string appId, string fallback, bool logo = true)
     {
         var d = x.S.Def(appId);
+        // The accent color alone marks the link: no underline under the pointer
+        var name = Txt(d?.Name ?? fallback, TextSize.Body, true, Accent).With(t => t.VerticalAlignment = VerticalAlignment.Center);
         var b = new Border
         {
             Background = Avalonia.Media.Brushes.Transparent,
             Cursor = Hand,
             HorizontalAlignment = HorizontalAlignment.Left,
-            Child = AppName(d?.Logo, d?.Category ?? "custom", d?.Name ?? fallback, Sizes.LogoS)
+            Child = logo ? Beside(AppLogo(d?.Logo, d?.Category ?? "custom", Sizes.LogoS), name) : name
         };
         ToolTip.SetTip(b, "Open the app page");
-        // A link looks like one under the pointer: the name is underlined
-        void Underline(bool on)
-        {
-            foreach (var t in Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(b).OfType<TextBlock>())
-            {
-                t.TextDecorations = on ? Avalonia.Media.TextDecorations.Underline : null;
-            }
-        }
-
-        b.PointerEntered += (_, _) => Underline(true);
-        b.PointerExited += (_, _) => Underline(false);
         b.PointerReleased += (_, e) =>
         {
             if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Left)

@@ -26,6 +26,8 @@ public static partial class MarkdownLite
     [GeneratedRegex(@"<(code|kbd|tt|samp)\b[^>]*>(.*?)</\1\s*>", HtmlOptions)] private static partial Regex InlineCode();
     [GeneratedRegex(@"<img\b[^>]*?>", HtmlOptions)] private static partial Regex Img();
     [GeneratedRegex(@"\balt\s*=\s*(?:""([^""]*)""|'([^']*)')", HtmlOptions)] private static partial Regex Alt();
+    [GeneratedRegex(@"\bsrc\s*=\s*(?:""([^""]+)""|'([^']+)')", HtmlOptions)] private static partial Regex Src();
+    [GeneratedRegex(@"\bwidth\s*=\s*[""']?(\d+)(?:px)?[""'\s/>]", HtmlOptions)] private static partial Regex Width();
     [GeneratedRegex(@"<a\b[^>]*?\bhref\s*=\s*(?:""([^""]*)""|'([^']*)')[^>]*>(.*?)</a\s*>", HtmlOptions)] private static partial Regex Anchor();
     [GeneratedRegex(@"<h([1-6])\b[^>]*>(.*?)</h\1\s*>", HtmlOptions)] private static partial Regex HtmlHeading();
     [GeneratedRegex(@"<(b|strong|summary|dt)\b[^>]*>(.*?)</\1\s*>", HtmlOptions)] private static partial Regex Strong();
@@ -47,10 +49,13 @@ public static partial class MarkdownLite
     [GeneratedRegex(@"\s+")] private static partial Regex Spaces();
 
     /// <summary>The Markdown with its HTML turned into Markdown; fenced code is left as it is.</summary>
-    public static string FromHtml(string md) => FromHtml(md, false);
+    public static string FromHtml(string md) => FromHtml(md, false, false);
+
+    /// <summary>Like <see cref="FromHtml(string)"/>, with each &lt;img&gt; kept as a Markdown image (its width, when a number, after "#w=").</summary>
+    public static string FromHtmlKeepingImages(string md) => FromHtml(md, false, true);
 
     /// <param name="plain">Bold and italic elements become their text, without Markdown marks.</param>
-    private static string FromHtml(string md, bool plain)
+    private static string FromHtml(string md, bool plain, bool images)
     {
         if (!md.Contains('<') && !md.Contains('&'))
         {
@@ -60,12 +65,13 @@ public static partial class MarkdownLite
         var sb = new StringBuilder(md.Length);
         var prose = new StringBuilder();
         string? fence = null;
+        bool html = false, pre = false;   // in a preview, the lines of an HTML block lose their indent, or it would read as code
         foreach (var line in md.Replace("\r\n", "\n").Split('\n'))
         {
             var t = line.TrimStart();
             if (fence == null && (t.StartsWith("```", StringComparison.Ordinal) || t.StartsWith("~~~", StringComparison.Ordinal)))
             {
-                sb.Append(Convert(prose.ToString(), plain));
+                sb.Append(Convert(prose.ToString(), plain, images));
                 prose.Clear();
                 fence = t[..3];
                 sb.Append(line).Append('\n');
@@ -80,11 +86,13 @@ public static partial class MarkdownLite
             }
             else
             {
-                prose.Append(line).Append('\n');
+                html = t.Length > 0 && (html || t.StartsWith('<'));
+                prose.Append(images && html && !pre ? t : line).Append('\n');
+                pre = (pre || t.Contains("<pre", StringComparison.OrdinalIgnoreCase)) && !t.Contains("</pre", StringComparison.OrdinalIgnoreCase);
             }
         }
 
-        sb.Append(Convert(prose.ToString(), plain));
+        sb.Append(Convert(prose.ToString(), plain, images));
         return sb.ToString().TrimEnd('\n');
     }
 
@@ -96,7 +104,7 @@ public static partial class MarkdownLite
             return text.Trim();
         }
 
-        var lines = FromHtml(text, true).Split('\n')
+        var lines = FromHtml(text, true, false).Split('\n')
             .Where(l => !TableSep().IsMatch(l.Trim()))
             .Select(l => LineMark().Replace(l, "").Replace('|', ' '));
         var one = PlainToken().Replace(string.Join(" ", lines), m =>
@@ -105,7 +113,7 @@ public static partial class MarkdownLite
     }
 
     /// <summary>Prose without fences: code is set aside first (kept[i] behind \x01i\x01), so nothing inside it changes.</summary>
-    private static string Convert(string s, bool plain)
+    private static string Convert(string s, bool plain, bool images)
     {
         if (s.Length == 0 || (!s.Contains('<') && !s.Contains('&')))
         {
@@ -123,19 +131,21 @@ public static partial class MarkdownLite
         s = Dropped().Replace(s, "");
         s = Pre().Replace(s, m => "\n\n" + Keep($"```{m.Groups["lang"].Value}\n{Text(m.Groups["code"].Value, false).Trim('\n')}\n```") + "\n\n");
         s = InlineCode().Replace(s, m => Keep($"`{Text(m.Groups[2].Value, true)}`"));
-        s = Img().Replace(s, m => Alt().Match(m.Value) is { Success: true } a ? (a.Groups[1].Success ? a.Groups[1].Value : a.Groups[2].Value) : "");
+        s = Img().Replace(s, m => images && Src().Match(m.Value) is { Success: true } src ? Image(m.Value, src) : AltOf(m.Value));
         s = Anchor().Replace(s, m =>
         {
             var url = m.Groups[1].Success ? m.Groups[1].Value : m.Groups[2].Value;
             var label = OneLine(AnyKnown().Replace(m.Groups[3].Value, ""));
-            return label == "" ? "" : url.StartsWith('#') || url == "" ? label : $"[{label}]({WebUtility.HtmlDecode(url)})";
+            return label == "" ? "" : url == "" || (url.StartsWith('#') && !images) ? label : $"[{label}]({WebUtility.HtmlDecode(url)})";
         });
         s = HtmlTable().Replace(s, m => "\n\n" + Table(m.Groups[1].Value) + "\n\n");
         s = HtmlHeading().Replace(s, m => $"\n\n{new string('#', m.Groups[1].Value[0] - '0')} {OneLine(m.Groups[2].Value)}\n\n");
         s = Strong().Replace(s, m => Wrap(m.Groups[2].Value, plain ? "" : "**", m.Groups[1].Value.ToLowerInvariant() is "summary" or "dt"));
         s = Emphasis().Replace(s, m => Wrap(m.Groups[2].Value, plain ? "" : "*", false));
         s = ListItem().Replace(s, "\n- ");
-        s = LineBreak().Replace(s, "\n");
+        // Markdown joins single lines, so a preview's <br> is a hard break (two spaces); in a table row it would cut the row
+        s = LineBreak().Replace(s, m => !images ? "\n" : s.AsSpan(s.LastIndexOf('\n', m.Index) + 1).TrimStart().StartsWith("|") ? " "
+            : s.AsSpan(m.Index + m.Length).StartsWith("\n") ? "  " : "  \n");   // a second new line would end the paragraph
         s = HtmlRule().Replace(s, "\n\n---\n\n");
         s = BlockTag().Replace(s, "\n\n");
         s = AnyKnown().Replace(s, "");
@@ -144,6 +154,15 @@ public static partial class MarkdownLite
         // A kept fence can hold kept spans (backticks inside <pre>): put them back too
         string Restore(string x) => Kept().Replace(x, m => Restore(kept[int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture)]));
         return kept.Count == 0 ? s : Restore(s);
+    }
+
+    private static string AltOf(string tag) => Alt().Match(tag) is { Success: true } a ? (a.Groups[1].Success ? a.Groups[1].Value : a.Groups[2].Value) : "";
+
+    private static string Image(string tag, Match src)
+    {
+        var url = WebUtility.HtmlDecode(src.Groups[1].Success ? src.Groups[1].Value : src.Groups[2].Value).Replace(" ", "%20").Replace(")", "%29");
+        var width = Width().Match(tag) is { Success: true } w ? "#w=" + w.Groups[1].Value : "";
+        return $"![{AltOf(tag).Replace("]", "")}]({url}{width})";
     }
 
     /// <summary>Bold or italic on one line, as Markdown marks need; a block (summary) also ends its paragraph.</summary>

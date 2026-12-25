@@ -258,11 +258,17 @@ internal static partial class W
             p.Keys(() => GoAction?.Invoke(go));
         }
         var sep = PageTitle("›").Themed(TextBlock.ForegroundProperty, Muted);
-        return new StackPanel
+        var last = PageTitle(name);
+        last.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
+        last.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;   // a long name is cut, not the buttons beside it
+        ToolTip.SetTip(last, name);
+        Grid.SetColumn(sep, 1);
+        Grid.SetColumn(last, 2);
+        return new Grid
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = Space.L,
-            Children = { p, sep, PageTitle(name) }
+            ColumnDefinitions = new ColumnDefinitions("Auto,Auto,*"),
+            ColumnSpacing = Space.L,
+            Children = { p, sep, last }
         };
     }
 }

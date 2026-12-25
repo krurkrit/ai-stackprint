@@ -31,6 +31,8 @@ public class Settings
     public bool ShowAccount { get; set; }
     /// <summary>Ask providers' status pages for outages (<see cref="Services.ProviderStatus"/>).</summary>
     public bool CheckStatus { get; set; }
+    /// <summary>Fetch the web images of previewed documents (<see cref="Services.WebImages"/>).</summary>
+    public bool LoadWebImages { get; set; }
     /// <summary>Keep the counts of each day's usage (<see cref="Services.UsageArchive"/>).</summary>
     public bool UsageArchiveEnabled { get; set; }
     /// <summary>Days the archive keeps, 1 to 90 (anything else is 90).</summary>

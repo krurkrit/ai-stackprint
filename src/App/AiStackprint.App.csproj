@@ -32,6 +32,7 @@
     <PackageReference Include="FluentAvaloniaUI" />
     <PackageReference Include="Avalonia.AvaloniaEdit" />
     <PackageReference Include="AvaloniaEdit.TextMate" />
+    <PackageReference Include="Svg.Skia" />
     <PackageReference Include="Velopack" />   <!-- installer hooks (install, update, uninstall); packages are built with vpk, see docs/releasing.md -->
   </ItemGroup>
   <ItemGroup>

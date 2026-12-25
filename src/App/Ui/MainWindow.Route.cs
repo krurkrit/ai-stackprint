@@ -9,9 +9,13 @@ namespace AiStackprint.Ui;
 
 internal partial class MainWindow
 {
-    private Button Go(string icon, string text, string view) => NavBtn(icon, text, () => Go(view), _view == view || _view.StartsWith(view == "Apps" ? "App:" : view + ":"));
+    private Button Go(string icon, string text, string view)
+    {
+        var page = ItemBrowser.Split(_view).Page;
+        return NavBtn(icon, text, () => Go(view), page == view || page.StartsWith(view == "Apps" ? "App:" : view + ":"));
+    }
 
-    /// <summary>Views: Dashboard, Apps, App:&lt;id&gt;, Usage:&lt;id&gt; (the same app page, opened from Usage), Plugin, Skill, Command, Agent, Mcp, Usage, Models, Models:&lt;name&gt;, Logs, Logs:&lt;id&gt;, Project:&lt;path&gt;, Health, Settings (opens Settings:&lt;page&gt;), About. Kept in the back/forward history.</summary>
+    /// <summary>Views: Dashboard, Apps, App:&lt;id&gt;, Usage:&lt;id&gt; (the same app page, opened from Usage), Plugin, Skill, Command, Agent, Mcp, Usage, Models, Models:&lt;name&gt;, Logs, Logs:&lt;id&gt;, Project:&lt;path&gt;, an item's page (<see cref="ItemBrowser.View"/>), Health, Settings (opens Settings:&lt;page&gt;), About. Kept in the back/forward history.</summary>
     private void Go(string view)
     {
         if (LeavesEdits(view == "Settings" ? "Settings:" + _lastSetting : view))
@@ -43,6 +47,7 @@ internal partial class MainWindow
 
         if (view != _view)
         {
+            _restoreScroll = ItemBrowser.Split(_view) is { Item: not null } open && open.Page == view;   // from an item back to its list: where it was
             _back.Push(_view);
             _forward.Clear();
         }
@@ -123,29 +128,8 @@ internal partial class MainWindow
 
     private LibraryView Library(string kind) => kind switch { "Plugin" => _plugins, "Command" => _commands, "Agent" => _agents, _ => _skills };
 
-    /// <summary>Opens a skill, plugin, command or agent on its page with the panel showing it.</summary>
-    private void OpenItem(Item i)
-    {
-        if (i.Kind == "Plugin")
-        {
-            _plugins.Select(i);
-            Go("Plugin");
-        }
-        else if (i.Kind == "Skill")
-        {
-            _skills.Select(i);
-            Go("Skill");
-        }
-        else if (i.Kind is "Command" or "Agent")
-        {
-            Library(i.Kind).Select(i);
-            Go(i.Kind);
-        }
-        else
-        {
-            Go("App:" + i.App);
-        }
-    }
+    /// <summary>Opens the page of a skill, plugin, command or agent; anything else opens its app.</summary>
+    private void OpenItem(Item i) => Go(i.Kind is "Plugin" or "Skill" or "Command" or "Agent" ? ItemBrowser.View(i.Kind, i) : "App:" + i.App);
 
     private void RefreshNav()
     {

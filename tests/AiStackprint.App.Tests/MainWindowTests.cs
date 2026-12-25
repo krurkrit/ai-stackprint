@@ -219,17 +219,11 @@ public sealed class MainWindowTests : IDisposable
         Press(w, "7 days", "30 days", "All");
 
         Palette(w, "pdf-tools");
+        w.GetVisualDescendants().OfType<TabControl>().First(t => t.Items.OfType<TabItem>().Any(i => i.Header as string == "Content")).SelectedIndex = 1;
+        Settle(w);
         Assert.Contains("PDF tools", Ui.Texts(w));
-        TabControl Tabs() => w.GetVisualDescendants().OfType<TabControl>().First(t => t.Items.OfType<TabItem>().Any(i => i.Header as string == "Files"));
-        Assert.Equal(0, Tabs().SelectedIndex);   // Content | Files are tabs, not pills
-        Tabs().SelectedIndex = 1;
-        Settle(w);
-        Assert.Equal(1, Tabs().SelectedIndex);
-        Assert.Contains("SKILL.md", Ui.Texts(w));   // the Files tab lists the folder
-        Tabs().SelectedIndex = 0;
-        Settle(w);
-        Assert.Equal(0, Tabs().SelectedIndex);
-        Press(w, "Source", "Content");
+        Assert.Contains("SKILL.md", Ui.Texts(w));   // the folder's files are listed beside the content
+        Press(w, "Source");
 
         Palette(w, "demo");
         Ui.WaitUntil(() => ProjectTabs(w) != null);
