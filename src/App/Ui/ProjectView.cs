@@ -123,7 +123,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
         var title = new StackPanel
         {
             Spacing = Space.S,
-            Children = { H1("Projects", null, Ctx.ProjectName(project)), Mono(project) }
+            Children = { H1("Projects", "Projects", Ctx.ProjectName(project)), Mono(project) }
         };
         if (TagUi.Labels(Tags.Of(x.S.Tags, Tags.ProjectKey(project))) is { } labels)
         {
@@ -196,7 +196,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
         var title = new StackPanel
         {
             Spacing = Space.S,
-            Children = { H1("Projects", null, Ctx.ProjectName(project)), Mono(project) }
+            Children = { H1("Projects", "Projects", Ctx.ProjectName(project)), Mono(project) }
         };
         return Page(Row(IconTile("folder", Sizes.LogoXL), title), Section("warning", "Folder not found", text));
     }

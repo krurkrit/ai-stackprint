@@ -62,7 +62,7 @@ public sealed class MainWindowTests : IDisposable
         foreach (var (label, title) in new[]
         {
             ("Apps", "Apps"), ("Plugins", "Plugins"), ("Skills", "Skills"), ("Commands", "Commands"), ("Agents", "Agents"), ("Servers", "Servers"), ("Hooks", "Hooks"), ("Permissions", "Permissions"),
-            ("Usage", "Usage"), ("Models", "Models"), ("Logs", "Logs"), ("Health", "Health"), ("Settings", "Appearance"), ("Back to app", "Health"), ("Dashboard", "Dashboard"),
+            ("Usage", "Usage"), ("Models", "Models"), ("Logs", "Logs"), ("Health", "Health"), ("PROJECTS", "Projects"), ("Settings", "Appearance"), ("Back to app", "Projects"), ("Dashboard", "Dashboard"),
         })
         {
             Ui.Click(Nav(w, label));

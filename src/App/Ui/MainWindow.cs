@@ -33,6 +33,7 @@ internal partial class MainWindow : Window
     private readonly HooksView _hooks;
     private readonly PermissionsView _permissions;
     private readonly UsageView _usage;
+    private readonly ProjectsView _projects;
     private readonly ModelsView _models;
     private readonly AppDetailView _detail;
     private readonly ProjectView _project;
@@ -119,6 +120,7 @@ internal partial class MainWindow : Window
         _hooks = new HooksView(_x);
         _permissions = new PermissionsView(_x);
         _usage = new UsageView(_x);
+        _projects = new ProjectsView(_x);
         _models = new ModelsView(_x);
         _palette = new CommandPalette(_x, _overlay, Go);
         _side = new Border

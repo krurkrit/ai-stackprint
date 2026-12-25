@@ -84,6 +84,16 @@ public sealed partial class ScreenshotTests
             Tab("Memory");
             Tab("Files");
 
+            var twin = Directory.CreateDirectory(Path.Combine(_tmp, "landing-page")).FullName;
+            if (!s.Projects.Contains(twin))
+            {
+                s.Projects.Add(twin);
+            }
+
+            w = Open(new ProjectsView(Context(s)).Build(), 1280, 600);
+            Shot(w, $"projects-{theme.ToLowerInvariant()}");
+            w.Close();
+
             void Tab(string name)
             {
                 s.State.ProjectTab = name;

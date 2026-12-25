@@ -91,6 +91,7 @@ internal partial class MainWindow
             "Logs" => _logs.Build(null),
             _ when _view.StartsWith("Logs:") => _logs.Build(_view[5..]),
             _ when _view.StartsWith("App:") => _detail.Build(_view[4..]),
+            "Projects" => _projects.Build(),
             _ when shownPage.StartsWith("Project:") => _project.Build(shownPage[8..]),
             _ => DashboardView.Build(_x)
         };
@@ -179,6 +180,9 @@ internal partial class MainWindow
             case "Permissions":
                 _permissions.Leave();
                 break;
+            case "Projects":
+                _projects.Leave();
+                break;
             case "Usage":
                 _usage.Leave();
                 break;
@@ -253,7 +257,7 @@ internal partial class MainWindow
         _x.Host?.CheckContextAlerts(_s.ContextUses);
         _x.Host?.CheckSpend();
         RefreshNav();
-        if ((!same && _view is "Dashboard" or "Health") || (first && _view.StartsWith("Project:", StringComparison.Ordinal)))
+        if ((!same && _view is "Dashboard" or "Health" or "Projects") || (first && _view.StartsWith("Project:", StringComparison.Ordinal)))
         {
             Refresh();
         }

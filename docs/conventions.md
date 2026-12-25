@@ -7,7 +7,7 @@ Short, checkable rules the user has asked for. Follow them in any new list, card
 | Where | Text |
 |---|---|
 | Side menu / page titles | Dashboard, Apps, Plugins, Skills, Commands, Agents, Servers, Hooks, Agents sync, Permissions, Usage, Models, Logs, Health, Settings |
-| Routes (`MainWindow.Go`) | `Dashboard`, `Apps`, `Plugin`, `Skill`, `Part`, `Mcp`, `Hooks`, `Permissions`, `Usage`, `Models`, `Logs`, `Health`, `Settings`, `App:<id>`, `Project:<path>` |
+| Routes (`MainWindow.Go`) | `Dashboard`, `Apps`, `Plugin`, `Skill`, `Part`, `Mcp`, `Hooks`, `Permissions`, `Usage`, `Models`, `Logs`, `Health`, `Settings`, `Projects`, `App:<id>`, `Project:<path>` |
 | Pair order | "Plugins and skills" (cards, charts, text). Never "Skills and plugins" |
 | Servers | MCP and LSP together; the Type filter says MCP / LSP |
 | Health menu icon | `stethoscope`; Usage = `data_pie`; Usage limits = `top_speed`; Tray = `tray`; Commands = `prompt`; Agents = `bot` |

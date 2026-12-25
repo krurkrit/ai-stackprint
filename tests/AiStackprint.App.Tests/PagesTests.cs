@@ -107,6 +107,7 @@ public sealed partial class PagesTests : IDisposable
             ("Models", () => new ModelsView(x).Build()),
             ("Logs", () => new LogsView(x).Build(null)),
             ("Health", () => new HealthView(x).Build()),
+            ("Projects", () => new ProjectsView(x).Build()),
             ("demo-project", () => new ProjectView(x, _ => { }, _ => { }).Build(s.Projects[0])),
             ("Settings", () => new SettingsView(x).Build()),
         };

@@ -15,7 +15,7 @@ internal partial class MainWindow
         return NavBtn(icon, text, () => Go(view), page == view || page.StartsWith(view == "Apps" ? "App:" : view + ":"));
     }
 
-    /// <summary>Views: Dashboard, Apps, App:&lt;id&gt;, Usage:&lt;id&gt; (the same app page, opened from Usage), Plugin, Skill, Command, Agent, Mcp, Usage, Models, Models:&lt;name&gt;, Logs, Logs:&lt;id&gt;, Project:&lt;path&gt;, an item's page (<see cref="ItemBrowser.View"/>), Health, Settings (opens Settings:&lt;page&gt;), About. Kept in the back/forward history.</summary>
+    /// <summary>Views: Dashboard, Apps, App:&lt;id&gt;, Usage:&lt;id&gt; (the same app page, opened from Usage), Plugin, Skill, Command, Agent, Mcp, Usage, Models, Models:&lt;name&gt;, Logs, Logs:&lt;id&gt;, Projects, Project:&lt;path&gt;, an item's page (<see cref="ItemBrowser.View"/>), Health, Settings (opens Settings:&lt;page&gt;), About. Kept in the back/forward history.</summary>
     private void Go(string view)
     {
         if (LeavesEdits(view == "Settings" ? "Settings:" + _lastSetting : view))
@@ -154,7 +154,7 @@ internal partial class MainWindow
         nav.Children.Add(Go("brain_circuit", "Models", "Models"));
         nav.Children.Add(Go("document_text", "Logs", "Logs"));
         nav.Children.Add(Go("stethoscope", "Health", "Health"));
-        nav.Children.Add(Section("PROJECTS"));
+        nav.Children.Add(ProjectsTitle());
         foreach (var p in Ctx.ByName(_s.Projects))
         {
             nav.Children.Add(ProjectRow(p));

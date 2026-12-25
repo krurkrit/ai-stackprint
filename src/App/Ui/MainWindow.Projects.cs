@@ -148,6 +148,31 @@ internal partial class MainWindow
         Refresh();
     }
 
+    /// <summary>The title over the projects in the menu: opens the Projects page. In the collapsed menu, a line and an entry with an icon.</summary>
+    private Control ProjectsTitle()
+    {
+        if (!_navOpen)
+        {
+            return new StackPanel { Children = { Section("PROJECTS"), Go("folder_open", "Projects", "Projects") } };
+        }
+
+        var key = _view == "Projects" ? Accent : Muted;
+        var title = new Button
+        {
+            Content = Row(Txt("PROJECTS", TextSize.MenuSection, false, key), Icon("chevron_right", IconSize.XS).Themed(ForegroundProperty, key)),
+            Background = Avalonia.Media.Brushes.Transparent,
+            BorderThickness = new Avalonia.Thickness(0),
+            Padding = new Avalonia.Thickness(Space.L, Space.XS),
+            Margin = new Avalonia.Thickness(0, Space.L, 0, 0),
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Left
+        };
+        ToolTip.SetTip(title, "Every project side by side: use, cost and health");
+        Avalonia.Automation.AutomationProperties.SetName(title, "Projects");
+        title.Click += (_, _) => Go("Projects");
+        return title;
+    }
+
     private readonly Dictionary<string, Control> _projectRows = [];
 
     /// <summary>A project in the menu (kept by folder, so removing it can close it up); a missing folder is greyed, a click picks its new location and a bin removes it from the list.</summary>
