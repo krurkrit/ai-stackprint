@@ -35,7 +35,7 @@ public sealed partial class PagesTests
             Settle();
             Ui.WaitUntil(() => !Ui.Texts(w).Contains("Reading instruction files…"));
             Assert.Contains(Ui.Texts(w), t => t.Contains("40,000 of 32,768 bytes (122%)", StringComparison.Ordinal) && t.Contains("over the limit.", StringComparison.Ordinal));
-            Assert.Contains("1 file at launch · 40,000 bytes · ≈10,000 tokens", Ui.Texts(w));   // the cut file at full size
+            Assert.Contains("1 file at launch · ≈10,000 tokens", Ui.Texts(w));   // the cut file at full size
             Assert.Contains("How Codex reads", Ui.Texts(w));   // the app's rules beside its files
             Assert.Contains("Priority", Ui.Texts(w));
 
@@ -50,7 +50,7 @@ public sealed partial class PagesTests
             if (Environment.GetEnvironmentVariable("STACKPRINT_SHOTS") is { Length: > 0 } shots)
             {
                 Directory.CreateDirectory(shots);
-                w.CaptureRenderedFrame()?.Save(Path.Combine(shots, "feature-context-over-limit.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+                Ui.SaveFrame(w, Path.Combine(shots, "feature-context-over-limit.png"));
             }
             w.Close();
             Settle();

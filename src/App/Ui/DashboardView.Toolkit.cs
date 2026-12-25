@@ -14,7 +14,7 @@ internal static partial class DashboardView
 {
     /// <summary>
     /// "Apps": which app has how many plugins, skills, commands, agents and servers (<see cref="AppToolkit"/> drawn by <see cref="FlowChart"/>).
-    /// A card as wide as the page, the legend at its top right. Null when there is nothing to show.
+    /// A card as wide as the page, the levels line at its top right. Null when there is nothing to show.
     /// </summary>
     internal static Control? AppToolkits(Ctx x)
     {
@@ -24,9 +24,6 @@ internal static partial class DashboardView
             return null;
         }
 
-        var colors = FlowChart.KindKeys(flow);
-        var kinds = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, ItemSpacing = Space.M, LineSpacing = Space.XS };
-        kinds.Children.AddRange(flow.Kinds.Select((k, i) => (Control)DotText(k.Name, colors[i])));
         // The right column of the chart is the levels; a line says so, with the ⓘ that explains them, so "User" is not read as a person
         var levels = new StackPanel
         {
@@ -45,10 +42,9 @@ internal static partial class DashboardView
                 Txt(": " + string.Join(", ", flow.Levels.Select(l => l.Name)), TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center),
             }
         };
-        var key = new StackPanel { Spacing = Space.XXS, VerticalAlignment = VerticalAlignment.Center, Children = { kinds, levels } };   // top right, the kinds first, the levels under them
         var chart = new FlowChart(flow, r => Open(x, flow, r), p => Open(x, p.Kind, p.Level), k => Open(x, k, null));
         chart.Enter("toolkit:" + string.Join(",", flow.Ribbons.Select(r => $"{r.AppIndex}{r.Kind}{r.Count}")));   // sweeps in app by app, the numbers count up
-        return Section("apps", "Apps", chart, key);
+        return Section("apps", "Apps", chart, levels);   // no kind legend: every kind is labelled on the chart
     }
 
     /// <summary>A kind opens its list, a kind-to-level ribbon the list at that <paramref name="level"/>; servers open the Servers page.</summary>

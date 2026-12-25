@@ -94,7 +94,7 @@ internal sealed partial class SetupDiffView(Ctx x)
         _left = Math.Clamp(_left, -1, row.Versions.Count - 1);
         _right = Math.Clamp(_right, -1, row.Versions.Count - 1);
         var stack = new StackPanel { Spacing = Space.XL };
-        var who = _app != null ? x.AppName(_app) + " against " + (row.Reference != null ? x.AppName(row.Reference) + " (the reference)" : "the most common copy") : "";
+        var who = Compared(row);
         stack.Children.Add(Txt($"{row.Kind} · {row.Versions.Sum(v => v.Apps.Count)} apps have it, in {row.Versions.Count} version{(row.Versions.Count == 1 ? "" : "s")}{(who.Length > 0 ? " · " + who : "")}", TextSize.Description, false, Muted));
         if (_copied != null)
         {
@@ -120,6 +120,21 @@ internal sealed partial class SetupDiffView(Ctx x)
         stack.Children.Add(Txt("Edit turns a side into a text editor; Done lines the rows up again. An arrow copies a change to the other side's text. Nothing is written until you press Save changes (or Save) and confirm: the old files are then copied to the backups folder.", TextSize.Description, false, Muted)
             .With(t => t.TextWrapping = TextWrapping.Wrap));
         return stack;
+    }
+
+    /// <summary>The two copies on screen, left against right, each named by the apps holding it.</summary>
+    private string Compared(SetupRow row)
+    {
+        string Name(int v) => string.Join(", ", row.Versions[v].Apps.Select(x.AppName))
+            + (v != 0 ? "" : row.Reference != null ? " (the reference)" : " (the most common copy)");
+
+        if (_left >= 0 && _right >= 0)
+        {
+            return Name(_left) + " against " + Name(_right);
+        }
+
+        var shown = Math.Max(_left, _right);
+        return shown >= 0 && NewApp() is { } app ? Name(shown) + " against a new copy for " + x.AppName(app) : "";
     }
 
     private void Swap()

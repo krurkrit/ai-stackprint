@@ -122,6 +122,28 @@ public sealed class LogToolsTests : IDisposable
     }
 
     [Fact]
+    public void A_session_whose_last_message_is_before_the_period_is_not_counted()
+    {
+        var file = Log("touched.jsonl",
+            """{"type":"assistant","timestamp":"2020-01-01T10:00:00Z","message":{"model":"m1","usage":{"input_tokens":10,"output_tokens":3},"content":[{"type":"text","text":"Done."}]}}""" + "\n",
+            DateTime.Now, "claude-session");   // the file changed today; its messages did not
+
+        Assert.Equal(0, LogSummary.Compute([file], DateTime.Now.AddDays(-7), TestContext.Current.CancellationToken).Sessions);
+        Assert.Equal(1, LogSummary.Compute([file], null, TestContext.Current.CancellationToken).Sessions);
+    }
+
+    [Fact]
+    public void A_session_file_with_a_prompt_and_no_reply_is_not_counted_as_a_session()
+    {
+        var file = Log("unanswered.jsonl", """{"type":"user","message":{"content":"hi"}}""" + "\n", DateTime.Now, "claude-session");
+
+        var s = LogSummary.Compute([file], null, TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, s.Sessions);
+        Assert.Equal(1, s.Prompts);
+    }
+
+    [Fact]
     public void Folder_watcher_batches_changes_and_flags_new_files()
     {
         var dir = Directory.CreateDirectory(Path.Combine(_tmp, "logs")).FullName;

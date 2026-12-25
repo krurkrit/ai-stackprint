@@ -96,8 +96,9 @@ internal partial class ContextSection(Ctx x)
         var page = new StackPanel { Spacing = Space.L, Children = { WithHow(sp, app, r) } };
         var launch = r.Files.Count(f => f.Load is LoadWhen.Always or LoadWhen.Imported);
         var total = r.Wanted;   // a chain Codex cuts shows as over the limit, not as exactly full
+        var size = r.Limit != null && r.Files.Count > 0 ? "" : $"{total:N0} {r.Unit} · ";   // the bar says it
         sp.Children.Add(Row(AppName(app.Logo, app.Category, app.Name, Sizes.LogoS),
-            Txt(r.Files.Count == 0 ? "No instruction files here" : $"{ReadableLog.Plural(launch, "file")} at launch · {total:N0} {r.Unit} · ≈{total / 4:N0} tokens{Share(total / 4, app.Model)}", TextSize.Description, false, Muted)));
+            Txt(r.Files.Count == 0 ? "No instruction files here" : $"{ReadableLog.Plural(launch, "file")} at launch · {size}≈{total / 4:N0} tokens{Share(total / 4, app.Model)}", TextSize.Description, false, Muted)));
         if (r.Limit is { } limit && r.Files.Count > 0)
         {
             sp.Children.Add(Bar(r, limit));

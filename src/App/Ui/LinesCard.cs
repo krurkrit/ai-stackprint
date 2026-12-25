@@ -27,12 +27,16 @@ internal static class LinesCard
         var edits = LinesChanged.Of(all.Select(p => p.Edit), on);
         var kindMenu = new FilterMenu("Kind", () => [.. LinesChanged.ByKind(all.Select(p => p.Edit)).Select(k => (k.Kind, k.Kind, k.Total.Files))], off, changed);
         var body = new StackPanel { Spacing = Space.L };
-        body.Children.Add(Kinds(all.Select(p => p.Edit), off));
+        if (all.Count > 0)
+        {
+            body.Children.Add(Kinds(all.Select(p => p.Edit), off));   // with no edit at all, boxes and a menu of zeros say nothing
+        }
+
         if (edits.Count == 0)
         {
             body.Children.Add(Txt(all.Count == 0 ? "No edits by an agent in this period." : "No edits of these kinds in this period.", TextSize.Description, false, Muted));
             body.Children.Add(Notes());
-            return Section("code", "Lines changed", body, kindMenu);
+            return Section("code", "Lines changed", body, all.Count > 0 ? [kindMenu] : []);
         }
 
         var total = LinesChanged.Sum(edits);

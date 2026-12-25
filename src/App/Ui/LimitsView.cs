@@ -60,10 +60,11 @@ internal static partial class LimitsView
         var apps = x.S.LimitDefs.Where(d => Has(d) && x.Info(d.AccountOf ?? d.Id)?.Installed == true && x.ShownApps.Any(a => a.Id == (d.AccountOf ?? d.Id))).ToList();
         // Three cells side by side (the card is three quarters of the page): the numbers, then the apps
         var host = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*"), ColumnSpacing = Space.XXXL, RowSpacing = Space.XL };
-        var numbers = NumberCells(x, apps.Count);
+        var at = 0;   // the next free column, counted across rows
+        Action render = () => { };
+        var numbers = NumberCells(x, apps.Count, () => render());
         void Place(Control cell)
         {
-            var at = host.Children.Count;
             if (at % 3 == 0)
             {
                 host.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
@@ -72,6 +73,7 @@ internal static partial class LimitsView
             Grid.SetColumn(cell, at % 3);
             Grid.SetRow(cell, at / 3);
             host.Children.Add(cell);
+            at += Grid.GetColumnSpan(cell);
         }
 
         if (apps.Count == 0)
@@ -82,10 +84,19 @@ internal static partial class LimitsView
                 : $"No limits here. Supported: {string.Join(", ", known)}.";
             numbers.ForEach(Place);
             var note = Txt(why, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
-            host.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-            Grid.SetRow(note, host.RowDefinitions.Count - 1);
             Grid.SetColumnSpan(note, 3);
-            host.Children.Add(note);
+            void Lay()
+            {
+                host.Children.Clear();
+                host.RowDefinitions.Clear();
+                at = 0;
+                numbers.ForEach(Place);
+                at = (at + 2) / 3 * 3;   // a row of its own
+                Place(note);
+            }
+
+            render = Lay;
+            Lay();
             return Section("data_pie", "Usage", host);
         }
 
@@ -93,6 +104,7 @@ internal static partial class LimitsView
         {
             host.Children.Clear();
             host.RowDefinitions.Clear();
+            at = 0;
             numbers.ForEach(Place);
             foreach (var d in apps)
             {
@@ -110,6 +122,7 @@ internal static partial class LimitsView
                 Place(g);
             }
         }
+        render = Render;
         Render();
         var card = Section("data_pie", "Usage", host);
         card.AttachedToVisualTree += (_, _) =>

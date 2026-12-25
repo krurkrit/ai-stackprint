@@ -25,35 +25,68 @@ internal static partial class LimitsView
     // The last count of each window's state, shown at once while the logs are read again
     private static readonly ConditionalWeakTable<AppState, PeriodUse> _last = [];
 
-    private sealed record PeriodUse(DateTime Day, IReadOnlyList<Figure> Figures);
+    private sealed record PeriodUse(DateTime Day, IReadOnlyList<Figure> Figures, bool Any);
 
     /// <summary>A number or name with what it is under it, and for a period its estimated cost.</summary>
     private sealed record Figure(string Value, string Caption, string? Cost = null);
 
-    /// <summary>Six cells less one per app; past five apps, what the last row leaves free.</summary>
-    private static List<Border> NumberCells(Ctx x, int apps)
+    /// <summary>
+    /// Six cells less one per app; past five apps, what the last row leaves free. With no use in the last 30 days the list turns into one line across
+    /// the card that says what would fill it, and <paramref name="changed"/> asks for the card to be laid out again.
+    /// </summary>
+    private static List<Control> NumberCells(Ctx x, int apps, Action changed)
     {
         var count = apps < _labels.Length ? _labels.Length - apps : 3 - apps % 3;
         var hosts = Enumerable.Range(0, count).Select(_ => new ContentControl()).ToList();
         var defs = x.S.Defs.Where(d => x.ShownApps.Any(a => a.Id == d.Id)).ToList();
         var projects = x.S.Projects.ToList();
         var day = DateTime.Today;
+        var cells = new List<Control>();
+        var note = Txt("No use in the last 30 days. Tokens and estimated cost show here once an app with session logs, such as Claude Code or Codex, has been used.",
+            TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
+        var none = new StackPanel { Spacing = Space.M, Children = { note } };
+        Grid.SetColumnSpan(none, 3);
+
+        var tiles = hosts.Select((host, i) => (Control)new Border
+        {
+            CornerRadius = new CornerRadius(Radius.M),
+            Padding = new Thickness(Space.L),
+            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
+            Child = new StackPanel { Spacing = Space.M, Children = { Txt(_labels[i], TextSize.Badge, true), host } }
+        }.Themed(Border.BackgroundProperty, Subtle)).ToList();
         PeriodUse Count(CancellationToken ct)
         {
-            // One read, of the longest period shown
-            var read = UsageReport.Compute(defs, projects, day.AddDays(1 - _days[count - 1]), ct, x.Archive);
-            var use = new PeriodUse(day, [.. Enumerable.Range(0, count).Select(i => FigureOf(i, read, DateOnly.FromDateTime(day)))]);
+            // One read, of 30 days: the longest period a cell shows, and what "no use" means
+            var read = UsageReport.Compute(defs, projects, day.AddDays(1 - _days[^1]), ct, x.Archive);
+            var today = DateOnly.FromDateTime(day);
+            var any = read.SelectMany(a => a.Result.Buckets).Any(b => b.Day >= today.AddDays(1 - _days[^1]) && b.Input + b.Output + b.CacheWrite > 0);
+            var use = new PeriodUse(day, [.. Enumerable.Range(0, count).Select(i => FigureOf(i, read, today))], any);
             _last.AddOrUpdate(x.S, use);
             return use;
         }
 
         void Show(PeriodUse use, bool busy)
         {
+            if (use.Any == cells.Contains(none))
+            {
+                cells.Clear();
+                cells.AddRange(use.Any ? tiles : [none]);
+                changed();
+            }
+
+            none.Children.RemoveRange(1, none.Children.Count - 1);
+            if (!use.Any && busy)
+            {
+                none.Children.Add(Busy.Inline(true, "Reading logs…"));   // the refresh spinner: the tiles that would show it are not on the card
+            }
+
             for (var i = 0; i < count; i++)
             {
                 hosts[i].Content = Numbers(use.Figures[i], busy && i == 0);   // one spinner is enough
             }
         }
+
+        cells.AddRange(tiles);
 
         if (_last.TryGetValue(x.S, out var last) && last.Day == day && last.Figures.Count >= count)
         {
@@ -70,13 +103,7 @@ internal static partial class LimitsView
             });
         }
 
-        return [.. hosts.Select((host, i) => new Border
-        {
-            CornerRadius = new CornerRadius(Radius.M),
-            Padding = new Thickness(Space.L),
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
-            Child = new StackPanel { Spacing = Space.M, Children = { Txt(_labels[i], TextSize.Badge, true), host } }
-        }.Themed(Border.BackgroundProperty, Subtle))];
+        return cells;
 
         async Task Again()
         {

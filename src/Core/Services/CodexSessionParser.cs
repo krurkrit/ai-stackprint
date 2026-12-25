@@ -151,8 +151,10 @@ internal partial class CodexSessionParser : ILogParser
         long inTok = 0, outTok = 0;
         var models = new HashSet<string>();
         var tools = new Dictionary<string, int>();
+        DateTime? end = null;
         foreach (var e in LogParsers.Json(lines))
         {
+            end = e.Time() ?? end;
             var p = e.Get("payload");
             if (e.Is("type", "turn_context") && p.Str("model") is { Length: > 0 } model)
             {
@@ -175,7 +177,7 @@ internal partial class CodexSessionParser : ILogParser
                 tools[name] = tools.GetValueOrDefault(name) + 1;
             }
         }
-        return new(prompts, calls, 0, inTok, outTok, tools, models);
+        return new(prompts, calls, 0, inTok, outTok, tools, models, end);
     }
 
     /// <summary>Token counts are running totals: each event is the difference from the one before. Cached input is part of input, so it is split out.</summary>

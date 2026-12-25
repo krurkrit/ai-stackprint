@@ -27,14 +27,14 @@ public static partial class LogSummary
     /// <summary>Errors and warnings in one plain-text log.</summary>
     private sealed record TextCounts(int Errors, int Warnings);
 
-    /// <param name="since">Only files modified after this time; null = all.</param>
+    /// <param name="since">Only files modified, and sessions with a message, after this time; null = all.</param>
     public static LogStats Compute(IReadOnlyList<LogFile> all, DateTime? since, CancellationToken ct)
     {
         var files = all.Where(f => since == null || f.Modified >= since).ToList();
         int errors = 0, warnings = 0;
         var budget = TextBudget;
         var capped = false;
-        var sessions = Sessions(files, ct);
+        var sessions = Sessions(files, ct).Where(s => since == null || s.End == null || s.End >= since).ToList();   // by their last message, as the session chart does
         foreach (var f in files.Where(f => LogParsers.Find(f.Format) == null).OrderByDescending(f => f.Modified))
         {
             ct.ThrowIfCancellationRequested();
@@ -58,7 +58,8 @@ public static partial class LogSummary
         _counts.Flush();
         return new LogStats(files.Count, files.Sum(f => f.Size), files.MaxBy(f => f.Modified)?.Modified, files.MinBy(f => f.Modified)?.Modified,
             [.. files.OrderByDescending(f => f.Size).Take(3)], errors, warnings, capped,
-            sessions.Count, sessions.Sum(t => t.Prompts), sessions.Sum(t => t.ToolCalls), sessions.Sum(t => t.SubAgentSteps),
+            sessions.Count(t => t.Models.Count > 0 || t.InputTokens + t.OutputTokens > 0 || t.ToolCalls > 0),   // a file with no reply is no session, as in Usage and the session chart
+            sessions.Sum(t => t.Prompts), sessions.Sum(t => t.ToolCalls), sessions.Sum(t => t.SubAgentSteps),
             sessions.Sum(t => t.InputTokens), sessions.Sum(t => t.OutputTokens),
             [.. sessions.SelectMany(t => t.Tools).GroupBy(t => t.Key).Select(g => (g.Key, g.Sum(t => t.Value))).OrderByDescending(t => t.Item2).Take(5)],
             [.. sessions.SelectMany(t => t.Models).Distinct().Order()]);

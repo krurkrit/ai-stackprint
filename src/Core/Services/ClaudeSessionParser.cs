@@ -159,6 +159,7 @@ internal partial class ClaudeSessionParser : ILogParser
         var models = new HashSet<string>();
         var tools = new Dictionary<string, int>();
         var seen = new HashSet<string>();
+        DateTime? end = null;
         foreach (var e in LogParsers.Json(lines))
         {
             var sub = e.Get("isSidechain").ValueKind == JsonValueKind.True;
@@ -174,6 +175,7 @@ internal partial class ClaudeSessionParser : ILogParser
                 continue;
             }
 
+            end = e.Time() ?? end;
             var msg = e.Get("message");
             if (msg.Str("model") is { Length: > 0 } m && m != "<synthetic>")
             {
@@ -214,7 +216,7 @@ internal partial class ClaudeSessionParser : ILogParser
 
             subSteps += sub ? steps : 0;
         }
-        return new(prompts, calls, subSteps, inTok, outTok, tools, models);
+        return new(prompts, calls, subSteps, inTok, outTok, tools, models, end);
     }
 
     /// <summary>The usage of one reply line (what changes the price: 1-hour cache writes, fast mode, US-only processing, web searches; missing = standard, global, short cache, none); null without a time, usage or model.</summary>

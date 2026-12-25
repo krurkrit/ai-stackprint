@@ -65,13 +65,13 @@ internal class LogSummaryCard
         _body.Content ??= Busy.Loading("Calculating the summary…");   // a refresh keeps the last result on screen
 
         var files = _files;
-        var since = Days == 0 ? (DateTime?)null : DateTime.Now.AddDays(-Days);
+        var since = Days == 0 ? (DateTime?)null : DateTime.Today.AddDays(1 - Days);
         try
         {
             var s = await Task.Run(() => LogSummary.Compute(files, since, cts.Token), cts.Token);
             if (!cts.IsCancellationRequested)
             {
-                var shown = Show(s);
+                var shown = Show(s, files.Any(f => LogParsers.Find(f.Format) == null));
                 _body.Content = _result ? shown : Reveal.Fade(shown);   // the first result fades in over the loading icon; later ones replace it in place
                 _result = true;
             }
@@ -88,7 +88,7 @@ internal class LogSummaryCard
         }
     }
 
-    private static StackPanel Show(LogStats s)
+    private static StackPanel Show(LogStats s, bool hasTextLogs)
     {
         var w = new WrapPanel();
         void Add(string t, string? key = null) => w.Children.Add(Chip(t, key).With(c => c.Margin = new Thickness(0, 0, Space.M, Space.M)));
@@ -103,7 +103,7 @@ internal class LogSummaryCard
             Add($"Oldest {o:yyyy-MM-dd}");
         }
 
-        if (s.Errors + s.Warnings > 0 || s.Files > s.Sessions)
+        if (s.Errors + s.Warnings > 0 || hasTextLogs)   // zeros only where there is a text log to count
         {
             Add(ReadableLog.Plural(s.Errors, "error line"), s.Errors > 0 ? ErrorMark : null);
             Add(ReadableLog.Plural(s.Warnings, "warning line"), s.Warnings > 0 ? WarningMark : null);

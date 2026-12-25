@@ -93,6 +93,11 @@ internal static partial class Theme
         {
             Setters = { new Setter(InputElement.CursorProperty, Cursor.Default) }
         });
+        // Unselected tabs are text to read, so they take the muted color: Fluent's own is a faint gray, about 3:1 in the light theme
+        styles.Add(new Style(x => x.OfType<TabItem>().Not(n => n.Class(":selected")))
+        {
+            Setters = { new Setter(TemplatedControl.ForegroundProperty, app.GetResourceObservable(W.Muted).ToBinding()) }
+        });
         // A filter menu's pop-up has a drop-down list's inner padding (open drop-downs and their lists keep Fluent's neutral borders)
         styles.Add(new Style(x => x.OfType<FlyoutPresenter>().Class(FilterMenu.PresenterClass))
         {

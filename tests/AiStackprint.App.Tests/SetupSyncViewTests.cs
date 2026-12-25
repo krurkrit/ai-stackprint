@@ -71,6 +71,7 @@ public sealed class SetupSyncViewTests : IDisposable
         Assert.Contains("new", texts);
         Assert.Empty(Editors(w));
         Assert.Equal(2, Ui.Buttons(w, "Edit").Count);
+        Assert.Contains(texts, t => t.Contains(" · A (the most common copy) against B", StringComparison.Ordinal) || t.Contains(" · B (the most common copy) against A", StringComparison.Ordinal));
     }
 
     [AvaloniaFact]

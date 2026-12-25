@@ -48,7 +48,7 @@ public sealed partial class ScreenshotTests
             var w = new Window { Width = 1180, Height = 900 };
             w.Content = new ScrollViewer { Content = new Border { Padding = new Avalonia.Thickness(Space.Page), Child = AppearanceSection.Build(Context(s, w)) }.Themed(Border.BackgroundProperty, W.MainKey) };
             w.Show();
-            Ui.WaitUntil(() => Ui.Texts(w).Contains("Fine print"));
+            Ui.WaitUntil(() => Ui.Texts(w).Contains("Tables and labels"));
             Shot(w, $"appearance-fonts-{theme.ToLowerInvariant()}");
             w.Close();
         }
