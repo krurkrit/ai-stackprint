@@ -19,4 +19,15 @@ public sealed record ProjectSession(string App, string Path, string? Folder, str
     public long Tokens => ProjectUse.TokensOf(Buckets);
 
     public decimal? Cost => AppUsage.CostOf(Buckets);
+
+    /// <summary>The name of the Claude worktree it was started in (<c>&lt;repo&gt;/.claude/worktrees/&lt;name&gt;</c>); null for none.</summary>
+    public string? Worktree
+    {
+        get
+        {
+            const string at = "/.claude/worktrees/";
+            var folder = Folder?.Replace('\\', '/') ?? "";
+            return folder.IndexOf(at, StringComparison.OrdinalIgnoreCase) is >= 0 and var i ? folder[(i + at.Length)..].Split('/')[0] : null;
+        }
+    }
 }

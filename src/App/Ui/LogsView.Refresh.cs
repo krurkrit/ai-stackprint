@@ -14,10 +14,11 @@ internal partial class LogsView
     private async Task LoadFilesAsync(AppDefinition def, ContentControl pane)
     {
         var projects = x.S.Projects.ToList();
+        var wanted = _want;
         List<LogFile> found = [];
         try
         {
-            found = await Task.Run(() => LogReader.Find(def, projects));
+            found = await Task.Run(() => LogReader.Find(def, projects, wanted));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // unreadable folders: shown as no files
 
@@ -46,7 +47,7 @@ internal partial class LogsView
 
     private void Relist(AppDefinition? def)
     {
-        _files = def == null ? [] : LogReader.Find(def, x.S.Projects);
+        _files = def == null ? [] : LogReader.Find(def, x.S.Projects, _file?.Path);
         _names = new();   // a session may have been named or renamed since
         if (_file != null)
         {

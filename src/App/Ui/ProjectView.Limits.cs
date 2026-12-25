@@ -44,7 +44,7 @@ internal partial class ProjectView
         return Section("brain_circuit", "Instructions", lines, open);
     }
 
-    /// <summary>Shows tab <paramref name="name"/> (one of <see cref="Tabs"/>), remembered like a click on it.</summary>
+    /// <summary>Shows tab <paramref name="name"/> (a name in <see cref="Build"/>), remembered like a click on it.</summary>
     private void OpenTab(string name)
     {
         x.S.State.ProjectTab = name;

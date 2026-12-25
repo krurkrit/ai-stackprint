@@ -76,6 +76,16 @@ public sealed partial class ScreenshotTests
             var w = Open(new ProjectView(Context(s), _ => { }, _ => { }).Build(s.Projects[0]), 1280, 1100);
             Shot(w, $"project-overview-{theme.ToLowerInvariant()}");
             w.Close();
+            Tab("Sessions");
+
+            void Tab(string name)
+            {
+                s.State.ProjectTab = name;
+                w = Open(new ProjectView(Context(s), _ => { }, _ => { }).Build(s.Projects[0]), 1280, 1100);
+                Shot(w, $"project-{name.ToLowerInvariant()}-{theme.ToLowerInvariant()}");
+                w.Close();
+                s.State.ProjectTab = "Overview";
+            }
         }
     }
 }

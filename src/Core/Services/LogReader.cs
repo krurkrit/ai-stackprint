@@ -39,6 +39,13 @@ public static partial class LogReader
 
     public static List<LogFile> Find(AppDefinition d, IEnumerable<string> projects) => Find(d, projects, false);
 
+    /// <summary>The Logs page's list with one more file another page asked for, when it is older than the newest <see cref="MaxFiles"/>.</summary>
+    public static List<LogFile> Find(AppDefinition d, IEnumerable<string> projects, string? wanted)
+    {
+        var all = Find(d, projects, false, wanted == null ? MaxFiles : int.MaxValue);
+        return [.. all.Take(MaxFiles), .. all.Skip(MaxFiles).Where(f => f.Path == wanted)];
+    }
+
     /// <summary>Folders to watch for an app's logs: (folder, file pattern, include sub-folders). A source that is one file watches its folder for that name.</summary>
     public static List<(string Dir, string Pattern, bool Recursive)> Roots(AppDefinition d, IEnumerable<string> projects)
     {

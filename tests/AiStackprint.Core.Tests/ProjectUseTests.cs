@@ -54,6 +54,7 @@ public sealed class ProjectUseTests : IDisposable
         var use = Read();
         Assert.Equal([moved, tree, inside], use.Sessions.Select(s => s.Path));   // the last used first
         Assert.Equal(Path.Combine(Shop, ".claude", "worktrees", "tax"), use.Sessions[1].Folder);
+        Assert.Equal([null, "tax", null], use.Sessions.Select(s => s.Worktree));
         Assert.Equal(220, use.Sessions[0].Tokens);
         Assert.Equal(5, use.Sessions[0].Minutes, 1);
         Assert.NotNull(use.Sessions[0].Cost);

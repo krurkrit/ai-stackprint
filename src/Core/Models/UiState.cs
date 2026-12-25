@@ -24,7 +24,7 @@ public class UiState
     public List<string>? ValueRuns { get; set; }            // runs picked on the Value chart of the Models page; null: the best run of each model
     public string ModelsTab { get; set; } = "Catalog";      // the tab the Models page was left on: Catalog, Compare or Value
     public string AppearanceTab { get; set; } = "General";  // the tab Settings › Appearance was left on: General or Colors (a change there rebuilds the page on it)
-    public string ProjectTab { get; set; } = "Overview";    // the tab a project page was left on: Overview, Skills, Commands, Files or Servers (every project opens on it)
+    public string ProjectTab { get; set; } = "Overview";    // the tab a project page was left on: a name in ProjectView.Build (every project opens on it)
     public WidgetPlace? WidgetPosition { get; set; }        // where the usage widget was left, and the screen it was on
     public MainPlace? MainPosition { get; set; }             // where the main window was left: place, size, maximized or full screen
     public Dictionary<string, DateTime> AlertsSent { get; set; } = [];   // alert key → when it was sent (UTC): each alert fires at most once

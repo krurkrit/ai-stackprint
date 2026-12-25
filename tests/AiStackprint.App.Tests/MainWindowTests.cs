@@ -227,7 +227,7 @@ public sealed class MainWindowTests : IDisposable
 
         Palette(w, "demo");
         Ui.WaitUntil(() => ProjectTabs(w) != null);
-        ProjectTabs(w)!.SelectedIndex = 1;   // Instructions
+        ProjectTabs(w)!.SelectedIndex = 2;   // Instructions
         Ui.WaitUntil(() => Ui.Texts(w).Contains("Loaded into context"));
         if (w.GetVisualDescendants().OfType<TabControl>().FirstOrDefault(t => t.Items.OfType<TabItem>().Any(i => i.Header as string == "By file")) is { } views)
         {

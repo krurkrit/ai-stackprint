@@ -10,6 +10,7 @@ using AiStackprint.Ui;
 
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 
 using Xunit;
 
@@ -114,6 +115,32 @@ public sealed class LinesCardTests : IDisposable
         var other = Demo("notes");   // the logs name "shop": nothing for this folder
         w.Content = new ProjectView(new Ctx(other, w, _ => { }, () => { }) { Limits = new LimitsService(() => other.Settings) }, _ => { }, _ => { }).Build(other.Projects[0]);
         Ui.WaitUntil(() => Ui.Texts(w).Any(t => t.StartsWith("No code edits", StringComparison.Ordinal)));
+    }
+
+    [AvaloniaFact]
+    public void The_Sessions_tab_lists_the_projects_sessions_counts_them_searches_and_opens_one()
+    {
+        var s = Demo();
+        s.State.ProjectTab = "Sessions";
+        var w = new Window { Width = 1200, Height = 900 };
+        (string, string)? opened = null;
+        var x = new Ctx(s, w, _ => { }, () => { }) { Limits = new LimitsService(() => s.Settings), OpenSession = (app, path) => opened = (app, path) };
+        var view = new ProjectView(x, _ => { }, _ => { });
+        w.Content = view.Build(s.Projects[0]);
+        w.Show();
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("1.2K") && Ui.Texts(w).Contains("Sessions · 1"));
+        var name = DateTime.Now.AddHours(-1).ToString("MMM d HH:mm", CultureInfo.CurrentCulture);   // not named by its app: when it started
+        var row = Ui.Texts(w).First(t => t.Contains(name[..^2], StringComparison.Ordinal));
+        Assert.DoesNotContain("running", Ui.Texts(w));
+        Assert.Contains(Ui.Texts(w), t => t.StartsWith("1 session · ", StringComparison.Ordinal));
+        Ui.ClickText(w, row);
+        Assert.Equal(("demo", Path.Combine(_dir, "s1.jsonl")), opened);
+
+        w.GetVisualDescendants().OfType<TextBox>().First(t => t.PlaceholderText == "Search sessions").Text = "nothing like it";
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        w.Content = view.Build(s.Projects[0]);   // headless timers do not run, so it searches when the page is built again
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("No session matches."));
+        w.Close();
     }
 
     [AvaloniaFact]

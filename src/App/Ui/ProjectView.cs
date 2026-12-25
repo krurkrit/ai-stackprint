@@ -13,14 +13,13 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// Everything that applies inside one project folder, for the AI apps used there (<see cref="ProjectApps"/>, shown under the title with Change), in tabs
-/// so no tab is a long page: Overview (its usage and git repository, how full each app's instruction limit is, checks of its AI files), Instructions (what each app loads into context, in
+/// so no tab is a long page: Overview (its usage and git repository, how full each app's instruction limit is, checks of its AI files), Sessions, Instructions (what each app loads into context, in
 /// order, and how it reads it), Skills (the same list as the Skills page: filters,
 /// bottom panel), Commands and agents, Files (instruction and settings files, Claude Code's settings, AI folders), Servers and hooks.
 /// </summary>
 internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<string> relocateProject)
 {
     private static readonly string[] _order = Levels.Order;
-    internal static readonly string[] Tabs = ["Overview", "Instructions", "Skills", "Commands", "Files", "Servers"];   // UiState.ProjectTab: the tab every project opens on
     private readonly ItemBrowser _browser = new(x, "Skill");
     private readonly ContextSection _context = new(x);
     private readonly ProjectChecksSection _checks = new(x);
@@ -45,6 +44,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
         {
             _project = project;
             _browser.Reset();
+            ResetSessions();
         }
         if (!Directory.Exists(project))
         {
@@ -61,10 +61,17 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
             return _browser.Build([], skills, "Project:" + project);   // a skill's page, opened from the Skills tab
         }
 
-        var tab = Array.IndexOf(Tabs, x.S.State.ProjectTab) is var at and >= 0 ? at : 0;
-        var top = new List<Control> { Head(project), Apps(project, chosen), TabStrip(tab, ["Overview", "Instructions", $"Skills · {skills.Count}", $"Commands and agents · {parts}", $"Files · {files}", "Servers and hooks"]) };
-        switch (Tabs[tab])
+        (string Name, string Header)[] tabs = [("Overview", "Overview"), ("Sessions", "Sessions"), ("Instructions", "Instructions"), ("Skills", $"Skills · {skills.Count}"),
+            ("Commands", $"Commands and agents · {parts}"), ("Files", $"Files · {files}"), ("Servers", "Servers and hooks")];
+        var tab = Math.Max(0, Array.FindIndex(tabs, t => t.Name == x.S.State.ProjectTab));
+        var strip = TabStrip(tab, tabs);
+        CountSessions((TabItem)strip.Items[1]!, project, chosen);
+        var top = new List<Control> { Head(project), Apps(project, chosen), strip };
+        switch (tabs[tab].Name)
         {
+            case "Sessions":
+                top.Add(Sessions(project, chosen));
+                break;
             case "Skills":
                 var named = chosen.Where(id => x.S.Def(id) != null).ToList();   // the apps the header shows
                 _browser.HideApp = named.Count == 1 && skills.All(s => s.App == named[0]);
@@ -146,11 +153,11 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
     }
 
     /// <summary>The tabs, as a strip: each one builds its own page (the Skills one is the list's page, with its bottom panel).</summary>
-    private TabControl TabStrip(int selected, string[] headers)
+    private TabControl TabStrip(int selected, (string Name, string Header)[] shown)
     {
         var tabs = new TabControl
         {
-            ItemsSource = headers.Select(h => new TabItem { Header = h }).ToArray(),
+            ItemsSource = shown.Select(t => new TabItem { Header = t.Header }).ToArray(),
             SelectedIndex = selected,
             Padding = new Avalonia.Thickness(0)   // a strip: no room for content under it (each tab is the page below)
         };
@@ -161,7 +168,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
                 return;
             }
 
-            x.S.State.ProjectTab = Tabs[tabs.SelectedIndex];
+            x.S.State.ProjectTab = shown[tabs.SelectedIndex].Name;
             StateStore.Save(x.S.State);
             Avalonia.Threading.Dispatcher.UIThread.Post(() => x.Refresh());   // after the click: the page is rebuilt with this tab
         };

@@ -35,8 +35,9 @@ public sealed partial class PagesTests
         w.Content = view.Build(s.Projects[0]);
         Settle();
         var tabs = w.GetVisualDescendants().OfType<TabControl>().First();
-        Assert.Equal(["Overview", "Instructions", "Skills · 2", "Commands and agents · 1", "Files · 0", "Servers and hooks"], tabs.Items.OfType<TabItem>().Select(t => t.Header as string));
-        Assert.Equal(2, tabs.SelectedIndex);
+        Ui.WaitUntil(() => (tabs.Items[1] as TabItem)?.Header as string == "Sessions · 0");   // counted after the page shows
+        Assert.Equal(["Overview", "Sessions · 0", "Instructions", "Skills · 2", "Commands and agents · 1", "Files · 0", "Servers and hooks"], tabs.Items.OfType<TabItem>().Select(t => t.Header as string));
+        Assert.Equal(3, tabs.SelectedIndex);
         Assert.Contains("review", Ui.Texts(w));
         Assert.DoesNotContain("cursor-only", Ui.Texts(w));   // Cursor is not used in this project
         Assert.Contains(Ui.ButtonTexts(w), t => t.EndsWith("Change", StringComparison.Ordinal));
@@ -62,7 +63,7 @@ public sealed partial class PagesTests
         x.Refresh();
         Settle();
         Assert.Contains("Checks", Ui.Texts(w));
-        w.GetVisualDescendants().OfType<TabControl>().First().SelectedIndex = 3;
+        w.GetVisualDescendants().OfType<TabControl>().First().SelectedIndex = 4;
         Ui.WaitUntil(() => Ui.Texts(w).Contains("ship"));
         Assert.Equal("Commands", s.State.ProjectTab);
         Assert.DoesNotContain("Checks", Ui.Texts(w));
