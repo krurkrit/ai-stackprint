@@ -93,13 +93,13 @@ internal partial class MainWindow
             pages.Add(("App", "App:" + app.Id));
         }
 
-        pages.AddRange([("Plugins", "Plugin"), ("Skills", "Skill"), ("Commands", "Command"), ("Agents", "Agent"), ("Servers", "Mcp"), ("Agents sync", "Setup"), ("Hooks", "Hooks"), ("Permissions", "Permissions"), ("Usage", "Usage"), ("Models", "Models"), ("Logs", "Logs"), ("Health", "Health"), ("History", HistoryPage), ("Projects", "Projects")]);
+        pages.AddRange([("Plugins", "Plugin"), ("Skills", "Skill"), ("Commands", "Command"), ("Agents", "Agent"), ("Servers", "Mcp"), ("Agents sync", "Setup"), ("Hooks", "Hooks"), ("Permissions", "Permissions"), ("Usage", "Usage"), ("Models", "Models"), ("Logs", "Logs"), ("Health", "Health"), ("History", HistoryPage)]);
         if (_s.Projects.Count > 0)
         {
             pages.Add(("Project", "Project:" + _s.Projects[0]));
         }
 
-        pages.AddRange([("Settings", "Settings"), ("Logs again", "Logs"), ("Dashboard", "Dashboard")]);
+        pages.AddRange([("Projects", "Projects"), ("Settings", "Settings"), ("Logs again", "Logs"), ("Dashboard", "Dashboard")]);
         return pages;
     }
 

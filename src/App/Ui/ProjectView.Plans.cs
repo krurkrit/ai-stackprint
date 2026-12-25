@@ -55,6 +55,11 @@ internal partial class ProjectView
         link.Background = Avalonia.Media.Brushes.Transparent;   // a click between the letters counts too
         link.PointerReleased += (_, e) =>
         {
+            if (e.InitialPressMouseButton != Avalonia.Input.MouseButton.Left)
+            {
+                return;   // a right-click opens the Copy menu
+            }
+
             e.Handled = true;   // not also a click on the row
             x.OpenSession(ClaudeCode, plan.Session);
         };

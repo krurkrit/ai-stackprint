@@ -52,7 +52,7 @@ internal static class EffortSettingsCard
             Children =
             {
                 Table.Build(apps ? [Cols.App(), .. cols] : cols, rows),
-                Txt("Read-only. A level picked in a session or given at its start (--effort) wins over the settings files, and CLAUDE_CODE_EFFORT_LEVEL over both, so the Effort card shows what was really used.", TextSize.Description, false, Muted)
+                Txt("Read-only. A level picked in a session or given at its start (--effort) wins over the settings files, and CLAUDE_CODE_EFFORT_LEVEL over both. What was really used is on the Effort card of the Usage page and of each project.", TextSize.Description, false, Muted)
             }
         });
     }
