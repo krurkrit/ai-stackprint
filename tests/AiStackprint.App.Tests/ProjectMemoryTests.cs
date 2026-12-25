@@ -25,6 +25,40 @@ public sealed class ProjectMemoryTests
         File.SetLastWriteTime(Path.Combine(folder, "test-database.md"), DateTime.Now.AddDays(-3));
     }
 
+    internal static void WritePlans(FakeHome home)
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(home.Root, ".claude", "plans")).FullName;
+        File.WriteAllText(Path.Combine(folder, "calm-red-fox.md"), "# Cart totals in the API\n\n**Goal.** Return subtotal, tax and total with every cart.\n\n1. Add a Totals record\n2. Compute it when the cart is read\n3. Tests for rounding\n");
+    }
+
+    [AvaloniaFact]
+    public void Plans_are_listed_with_the_session_that_wrote_them_and_the_card_is_hidden_without_any()
+    {
+        using var home = new FakeHome();
+        var logs = Directory.CreateDirectory(Path.Combine(home.Root, "logs")).FullName;
+        var log = Path.Combine(logs, "s1.jsonl");
+        File.WriteAllText(log, LinesCardTests.Session(DateTime.Now.AddHours(-1), home.Project) + "{\"type\":\"user\",\"slug\":\"calm-red-fox\"}\n{\"type\":\"ai-title\",\"aiTitle\":\"Add cart totals\"}\n");
+        var s = new AppState { Defs = [new AppDefinition { Id = "claude-code", Name = "Claude Code", Logs = { new LogSource { Path = logs, Pattern = "*.jsonl", Format = "claude-session" } } }], Apps = [new AppInfo("claude-code", "Claude Code", "agent", null, true, null)] };
+        s.Projects.Add(home.Project);
+        s.ProjectApps[home.Project] = ["claude-code"];
+        s.State.ProjectTab = "Memory";
+        (string, string)? opened = null;
+        var w = new Window { Width = 1200, Height = 1200 };
+        var x = new Ctx(s, w, _ => { }, () => { }) { Limits = new LimitsService(() => s.Settings), OpenSession = (app, path) => opened = (app, path) };
+        w.Content = new ProjectView(x, _ => { }, _ => { }).Build(home.Project);
+        w.Show();
+        Ui.WaitUntil(() => Ui.Texts(w).Any(t => t.StartsWith("Claude Code has written nothing", StringComparison.Ordinal)));
+        Assert.DoesNotContain(Ui.Texts(w), t => t.StartsWith("Plans", StringComparison.Ordinal));
+
+        WritePlans(home);
+        w.Content = new ProjectView(x, _ => { }, _ => { }).Build(home.Project);
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("Plans · 1"));
+        Assert.Contains("Cart totals in the API", Ui.Texts(w));
+        Ui.ClickText(w, "Add cart totals");
+        Assert.Equal(("claude-code", log), opened);
+        w.Close();
+    }
+
     [AvaloniaFact]
     public void The_tab_lists_the_notes_and_shows_the_chosen_one()
     {

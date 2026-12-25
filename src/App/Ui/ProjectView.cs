@@ -46,6 +46,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
             _browser.Reset();
             ResetSessions();
             _note = null;
+            _plan = null;
             _effortOff.Clear();
         }
         if (!Directory.Exists(project))
@@ -96,6 +97,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
                 break;
             case "Memory":
                 top.Add(Memory(project));
+                top.Add(Plans(project, chosen));
                 break;
             case "Instructions":
                 top.Add(_context.Build(project, chosen));

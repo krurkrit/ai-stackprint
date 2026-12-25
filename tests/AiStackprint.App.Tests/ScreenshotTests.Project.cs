@@ -77,6 +77,8 @@ public sealed partial class ScreenshotTests
         using var home = new FakeHome();
         var s = ProjectState();
         ProjectMemoryTests.WriteNotes(home, s.Projects[0]);
+        ProjectMemoryTests.WritePlans(home);
+        File.AppendAllText(Path.Combine(_tmp, "sessions", $"{new Guid(1, 0, 0, new byte[8])}.jsonl"), """{"type":"user","slug":"calm-red-fox"}""" + "\n");
         foreach (var theme in _themes)
         {
             Style(theme);
