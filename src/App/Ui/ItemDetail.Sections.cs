@@ -84,8 +84,8 @@ internal partial class ItemDetail
     public static Control AppLink(Ctx x, string appId, string fallback, bool logo = true)
     {
         var d = x.S.Def(appId);
-        // The accent color alone marks the link: no underline under the pointer
-        var name = Txt(d?.Name ?? fallback, TextSize.Body, true, Accent).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+        // Reads as text until the pointer is on it: then the accent color says it opens something (no underline)
+        var name = Txt(d?.Name ?? fallback, TextSize.Body, true).With(t => t.VerticalAlignment = VerticalAlignment.Center);
         var b = new Border
         {
             Background = Avalonia.Media.Brushes.Transparent,
@@ -94,6 +94,9 @@ internal partial class ItemDetail
             Child = logo ? Beside(AppLogo(d?.Logo, d?.Category ?? "custom", Sizes.LogoS), name) : name
         };
         ToolTip.SetTip(b, "Open the app page");
+        void Color(string key) => name.Themed(TextElement.ForegroundProperty, key);
+        b.PointerEntered += (_, _) => Color(Accent);
+        b.PointerExited += (_, _) => Color(W.Text);
         b.PointerReleased += (_, e) =>
         {
             if (e.InitialPressMouseButton == Avalonia.Input.MouseButton.Left)

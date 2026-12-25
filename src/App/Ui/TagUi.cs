@@ -92,10 +92,13 @@ internal static class TagUi
     }
 
     /// <summary>The item page's Tags (the page labels the row): each tag with ×, and a box that suggests your other tags; Enter adds what is typed.</summary>
+    /// <summary>The editor's name in the tree: a page with labeled rows centers its label beside it.</summary>
+    public const string Row = "tag-editor";
+
     public static Control Editor(Ctx x, string key, Action changed)
     {
         var mine = Tags.Of(x.S.Tags, key).ToList();
-        var panel = new StackPanel { Spacing = Space.S };
+        var panel = new WrapPanel { Name = Row, ItemSpacing = Space.M, LineSpacing = Space.S };   // chips, box and caption on one line
         if (mine.Count > 0)
         {
             var chips = new WrapPanel { ItemSpacing = Space.XS, LineSpacing = Space.XS };
@@ -144,7 +147,8 @@ internal static class TagUi
             }
         };
         panel.Children.Add(box);
-        panel.Children.Add(Txt("Your own labels, saved in AI Stackprint only: the files do not change.", TextSize.Description, false, Muted));
+        panel.Children.Add(Txt("Your own labels, saved in AI Stackprint only: the files do not change.", TextSize.Description, false, Muted)
+            .With(t => t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center));
         return panel;
     }
 

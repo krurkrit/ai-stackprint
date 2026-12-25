@@ -95,14 +95,7 @@ internal partial class ItemDetail(Ctx x)
         }
         else
         {
-            var details = new StackPanel { Spacing = Space.XL };
-            if (It.Description != "")
-            {
-                details.Children.Add(Sel(It.Description, TextSize.Body));
-            }
-
-            details.Children.Add(Meta());
-            body = Card(details);
+            body = Card(Meta());
         }
 
         _scroll.Content = new StackPanel
@@ -184,7 +177,7 @@ internal partial class ItemDetail(Ctx x)
         return null;
     }
 
-    /// <summary>The details in one column, label beside value: who can start it, front matter, where it is, size, then your tags, contents and checks.</summary>
+    /// <summary>The details as a table of one column, a row a fact, label beside value: the description, who can start it, front matter, where it is, size, then your tags, contents and checks.</summary>
     private StackPanel Meta()
     {
         var sp = new StackPanel { Spacing = Space.L };
@@ -198,14 +191,24 @@ internal partial class ItemDetail(Ctx x)
         var kv = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions($"{Widths.LabelS},*"),
-            RowSpacing = Space.S,
             ColumnSpacing = Space.L
         };
         void Add(string k, Control v)
         {
             kv.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             var r = kv.RowDefinitions.Count - 1;
+            if (r > 0)
+            {
+                var divider = new Border { BorderThickness = new Thickness(0, Space.Hair, 0, 0) }.Themed(Border.BorderBrushProperty, BorderKey);
+                Grid.SetRow(divider, r);
+                Grid.SetColumnSpan(divider, 2);
+                kv.Children.Add(divider);
+            }
+
             var a = Txt(k, TextSize.Description, false, Muted);
+            a.Margin = new Thickness(0, Space.M);
+            v.Margin = new Thickness(0, Space.M);
+            a.VerticalAlignment = v is WrapPanel { Name: TagUi.Row } ? VerticalAlignment.Center : VerticalAlignment.Top;
             Grid.SetRow(a, r);
             Grid.SetRow(v, r);
             Grid.SetColumn(v, 1);
@@ -213,6 +216,7 @@ internal partial class ItemDetail(Ctx x)
             kv.Children.Add(v);
         }
         void AddText(string k, string? v) { if (!string.IsNullOrWhiteSpace(v)) { Add(k, Sel(v, TextSize.Description)); } }
+        AddText("Description", It.Description);
         if (It.LevelLabel != null)
         {
             AddText("App's term", It.LevelLabel);
