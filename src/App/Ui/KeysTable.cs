@@ -90,7 +90,7 @@ internal static class KeysTable
         return r.Warn ? Beside(Icon("warning", IconSize.S).Themed(TextElement.ForegroundProperty, WarningMark), text) : text;
     }
 
-    private static string Short(string path) =>
+    internal static string Short(string path) =>
         ContextBudget.Inside(path, PathUtil.Home) ? "~" + Path.DirectorySeparatorChar + Path.GetRelativePath(PathUtil.Home, path) : path;
 
     private static Control Muted_(Control icon) => icon.Themed(TextElement.ForegroundProperty, Muted);

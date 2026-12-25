@@ -20,13 +20,19 @@ public sealed record GitDetails(GitRepo Repo, string? Follows, string? Subject, 
     private const int MaxCommit = 64 << 10;
 
     /// <summary>The details of the repository <paramref name="folder"/> is in; null when it is in none.</summary>
-    public static GitDetails? Read(string folder)
+    public static GitDetails? Read(string folder) => Nearest(folder) is { } repo ? Of(repo) : null;
+
+    /// <summary>The top folder of the repository <paramref name="folder"/> is in; null when it is in none.</summary>
+    internal static string? Root(string folder) => Nearest(folder)?.Folder;
+
+    /// <summary>The repository of the folder itself, or of the nearest folder above it.</summary>
+    internal static GitRepo? Nearest(string folder)
     {
         for (var dir = Path.GetFullPath(folder); dir != null; dir = Path.GetDirectoryName(dir))
         {
             if (GitRepo.Read(dir) is { } repo)
             {
-                return Of(repo);
+                return repo;
             }
         }
 

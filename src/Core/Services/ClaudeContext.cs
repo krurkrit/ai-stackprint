@@ -1,8 +1,6 @@
 // Copyright (c) AI Stackprint contributors.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
-using System.Text.RegularExpressions;
-
 using static AiStackprint.Services.ContextBudget;
 
 namespace AiStackprint.Services;
@@ -44,7 +42,7 @@ internal partial class ClaudeContext : IContextRule
             }
         }
 
-        var claudeHome = Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR") is { Length: > 0 } c ? c : Path.Combine(home, ".claude");
+        var claudeHome = ClaudeMemory.Home(home);
         Add(Path.Combine(claudeHome, "CLAUDE.md"), LoadWhen.Always, "User");
         Rules(Path.Combine(claudeHome, "rules"), "User rule");
         foreach (var dir in Ancestors(start))
@@ -60,7 +58,7 @@ internal partial class ClaudeContext : IContextRule
         }
 
         Rules(Path.Combine(project, ".claude", "rules"), "Project rule");
-        Memory(Path.Combine(claudeHome, "projects", NotLetterOrDigit().Replace(start, "-"), "memory", "MEMORY.md"));
+        Memory(Path.Combine(ClaudeMemory.Folder(start, home), ClaudeMemory.IndexName));
         foreach (var f in Below(start, ["CLAUDE.md", "CLAUDE.local.md"]))
         {
             Add(f, LoadWhen.OnDemand, "When Claude reads files in that folder");
@@ -111,6 +109,4 @@ internal partial class ClaudeContext : IContextRule
     }
 
     private static bool PathOk(string p) => Path.IsPathRooted(p) && (OperatingSystem.IsWindows() ? p.Contains(':') : !p.Contains(':'));
-    [GeneratedRegex("[^A-Za-z0-9]")]
-    private static partial Regex NotLetterOrDigit();
 }

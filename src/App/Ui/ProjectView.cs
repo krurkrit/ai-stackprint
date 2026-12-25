@@ -14,7 +14,7 @@ namespace AiStackprint.Ui;
 /// <summary>
 /// Everything that applies inside one project folder, for the AI apps used there (<see cref="ProjectApps"/>, shown under the title with Change), in tabs
 /// so no tab is a long page: Overview (its usage and git repository, how full each app's instruction limit is, checks of its AI files), Sessions, Instructions (what each app loads into context, in
-/// order, and how it reads it), Skills (the same list as the Skills page: filters,
+/// order, and how it reads it), Memory (Claude Code's notes about the project), Skills (the same list as the Skills page: filters,
 /// bottom panel), Commands and agents, Files (instruction and settings files, Claude Code's settings, AI folders), Servers and hooks.
 /// </summary>
 internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<string> relocateProject)
@@ -45,6 +45,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
             _project = project;
             _browser.Reset();
             ResetSessions();
+            _note = null;
         }
         if (!Directory.Exists(project))
         {
@@ -61,7 +62,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
             return _browser.Build([], skills, "Project:" + project);   // a skill's page, opened from the Skills tab
         }
 
-        (string Name, string Header)[] tabs = [("Overview", "Overview"), ("Sessions", "Sessions"), ("Instructions", "Instructions"), ("Skills", $"Skills · {skills.Count}"),
+        (string Name, string Header)[] tabs = [("Overview", "Overview"), ("Sessions", "Sessions"), ("Instructions", "Instructions"), .. MemoryTab(project, chosen), ("Skills", $"Skills · {skills.Count}"),
             ("Commands", $"Commands and agents · {parts}"), ("Files", $"Files · {files}"), ("Servers", "Servers and hooks")];
         var tab = Math.Max(0, Array.FindIndex(tabs, t => t.Name == x.S.State.ProjectTab));
         var strip = TabStrip(tab, tabs);
@@ -81,7 +82,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
                 break;
             case "Files":
                 top.Add(Configs(all));
-                if (chosen.Contains("claude-code"))
+                if (chosen.Contains(ClaudeCode))
                 {
                     top.Add(_claude.Build(project));
                 }
@@ -90,6 +91,9 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
                 break;
             case "Servers":
                 top.Add(_checks.Build(project, chosen, programs: true));
+                break;
+            case "Memory":
+                top.Add(Memory(project));
                 break;
             case "Instructions":
                 top.Add(_context.Build(project, chosen));

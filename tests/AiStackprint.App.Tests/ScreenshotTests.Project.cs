@@ -70,6 +70,7 @@ public sealed partial class ScreenshotTests
         Assert.SkipUnless(_out != null, "Set STACKPRINT_SHOTS to a folder to write screenshots.");
         using var home = new FakeHome();
         var s = ProjectState();
+        ProjectMemoryTests.WriteNotes(home, s.Projects[0]);
         foreach (var theme in _themes)
         {
             Style(theme);
@@ -77,6 +78,7 @@ public sealed partial class ScreenshotTests
             Shot(w, $"project-overview-{theme.ToLowerInvariant()}");
             w.Close();
             Tab("Sessions");
+            Tab("Memory");
 
             void Tab(string name)
             {
