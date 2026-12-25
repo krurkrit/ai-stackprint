@@ -46,36 +46,35 @@ internal partial class UsageView(Ctx x)
         {
             var defs = x.S.Defs.Where(d => x.ShownApps.Any(a => a.Id == d.Id)).ToList();
             var projects = x.S.Projects.ToList();
-            var since = DateTime.Today.AddDays(1 - _days);
+            var days = _days;
+            var since = DateTime.Today.AddDays(1 - days);
             var history = x.Limits?.History;
             Busy.Into(_host, "Calculating usage from the logs…", ct => (UsageReport.Compute(defs, projects, since, ct, x.Archive), history?.Daily(DateOnly.FromDateTime(since), DateOnly.FromDateTime(DateTime.Today)) ?? []), r =>
             {
-                _last = r;
+                if (days == _days)
+                {
+                    _last = r;
+                }
+
                 return Show(r.Item1, r.Item2);
             });
         }
 
-        return Page(head, new Border { MinHeight = Theme.InputHeight, Child = intro.With(t => t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center) }, _host.Free());   // as tall as an intro with its ⓘ
+        return Page(head, new Border { MinHeight = Theme.InputHeight, Child = intro.With(t => t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center) }, Period(), _host.Free());   // as tall as an intro with its ⓘ
     }
 
-    /// <summary>
-    /// The per-day chart's card, laid out like an app's limit chart on Usage › app: the legend (or what there is to say) with the period switch
-    /// (90, 30 or 7 days, 30 at first) at the left of the same line, then the bars.
-    /// </summary>
-    private Border Days(Control legend, Control? bars = null, bool kept = false)
+    /// <summary>The period of everything below (90, 30 or 7 days, 30 at first): above the totals it sets, so the page reads top to bottom.</summary>
+    private Control Period() => Segmented([("90 days", "90"), ("30 days", "30"), ("7 days", "7")], _days.ToString(), v =>
     {
-        var sp = new StackPanel
-        {
-            Spacing = Space.L,
-            Children =
-            {
-                LegendRow(legend, Segmented([("90 days", "90"), ("30 days", "30"), ("7 days", "7")], _days.ToString(), v =>
-                {
-                    _days = int.Parse(v);
-                    x.Refresh();
-                }))
-            }
-        };
+        _days = int.Parse(v);
+        _host = new();   // a read still running for the old period draws into the control left behind
+        x.Refresh();
+    }).With(s => s.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left);
+
+    /// <summary>The per-day chart's card: the legend (or what there is to say), then the bars. Its period is the page's.</summary>
+    private static Border Days(Control legend, Control? bars = null, bool kept = false)
+    {
+        var sp = new StackPanel { Spacing = Space.L, Children = { legend } };
         if (bars != null)
         {
             sp.Children.Add(bars);

@@ -109,6 +109,9 @@ internal sealed partial class SetupDiffView(Ctx x)
             stack.Children.Add(offer);
         }
 
+        stack.Children.Add(Txt("Edit turns a side into a text editor; Done lines the rows up again. An arrow copies a change to the other side's text. Nothing is written until you press Save changes (or Save) and confirm: the old files are then copied to the backups folder.", TextSize.Description, false, Muted)
+            .With(t => t.TextWrapping = TextWrapping.Wrap));   // how Edit, the arrows and Save work: before the controls
+
         if (Files(row) is { } files)
         {
             stack.Children.Add(files);
@@ -117,8 +120,6 @@ internal sealed partial class SetupDiffView(Ctx x)
         var diff = Editors(row);   // built first: the tool bar depends on which view it is
         stack.Children.Add(Toolbar());
         stack.Children.Add(diff);
-        stack.Children.Add(Txt("Edit turns a side into a text editor; Done lines the rows up again. An arrow copies a change to the other side's text. Nothing is written until you press Save changes (or Save) and confirm: the old files are then copied to the backups folder.", TextSize.Description, false, Muted)
-            .With(t => t.TextWrapping = TextWrapping.Wrap));
         return stack;
     }
 

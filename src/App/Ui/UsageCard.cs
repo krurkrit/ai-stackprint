@@ -25,6 +25,7 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
     public static bool Supports(AppDefinition d) => UsageStats.Supports(d);
 
     private readonly ContentControl _body = new();
+    private readonly ContentControl _recent = new() { IsVisible = false };   // limits and recent use: above the period switch, which does not change them
     private readonly ContentControl _account = new();   // the Account drop-down in the header, only with two or more accounts
     private CancellationTokenSource? _cts;
     private UsageResult? _last;
@@ -42,11 +43,14 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
             Refresh();
         });
         Switch();
-        var card = Section("data_pie", "Usage", _body, _account, range);
+        // Read top to bottom: what the period does not change, then the switch, then what it does
+        range.HorizontalAlignment = HorizontalAlignment.Left;
+        var card = Section("data_pie", "Usage", new StackPanel { Spacing = Space.L, Children = { _recent, range, _body } }, _account);
         card.DetachedFromVisualTree += (_, _) =>
         {
             _cts?.Cancel();
             _body.Content = null;
+            _recent.Content = null;
             _last = null;
             _live = null;
         };
@@ -101,7 +105,11 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
             Render();
         }
         catch (OperationCanceledException) { }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _body.Content = Txt("Cannot read logs: " + e.Message, TextSize.Description, false, Muted); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            _recent.IsVisible = false;
+            _body.Content = Txt("Cannot read logs: " + e.Message, TextSize.Description, false, Muted);
+        }
         finally
         {
             if (_cts == cts)
@@ -120,6 +128,8 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
             return;
         }
 
+        _recent.Content = Limits();
+        _recent.IsVisible = _live != null && _last.Buckets.Count > 0;   // no usage: only the message below
         _body.Content = Show(_last);
         if (_accounts.Count < 2)
         {
@@ -257,7 +267,6 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
             Spacing = Space.XL,
             Children =
             {
-                Limits(),
                 tiles,
                 cache,
                 LegendRow(legend, metric),   // like the limit chart: the switch at the left of the legend's line, then the bars
