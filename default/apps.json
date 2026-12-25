@@ -4,7 +4,7 @@
   "version": 1,
   "apps": [
     {
-      "id": "claude-code", "update": {"npm": "@anthropic-ai/claude-code", "versions": "~/.local/share/claude/versions", "command": ["claude", "update"]}, "context": "claude", "limits": "claude", "name": "Claude Code", "category": "agent", "logo": "claudecode",
+      "id": "claude-code", "resume": "claude --resume {id}", "update": {"npm": "@anthropic-ai/claude-code", "versions": "~/.local/share/claude/versions", "command": ["claude", "update"]}, "context": "claude", "limits": "claude", "name": "Claude Code", "category": "agent", "logo": "claudecode",
       "detect": ["~/.claude"],
       "keys": [
         {"how": "subscription", "label": "Claude subscription", "kind": "file", "path": "~/.claude/.credentials.json", "os": "windows"},
@@ -123,7 +123,7 @@
       "notes": "Config file paths are best-effort; edit apps.json if yours differ."
     },
     {
-      "id": "codex-cli", "update": {"npm": "@openai/codex"}, "context": "codex", "limits": "codex", "name": "Codex CLI", "category": "agent", "logo": "codex",
+      "id": "codex-cli", "resume": "codex resume {id}", "update": {"npm": "@openai/codex"}, "context": "codex", "limits": "codex", "name": "Codex CLI", "category": "agent", "logo": "codex",
       "routes": [
         {"kind": "toml", "path": "~/.codex/config.toml", "names": ["model_providers.{model_provider}.base_url", "openai_base_url"], "url": true, "notes": "Documented by OpenAI (config reference and advanced configuration): model_provider names a [model_providers.<id>] table with base_url; openai_base_url redirects the built-in provider. Codex ignores both in a project's .codex/config.toml, so only this user file is read. OPENAI_BASE_URL is not documented: not read."}
       ],

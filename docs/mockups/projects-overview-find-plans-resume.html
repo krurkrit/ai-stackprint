@@ -1,0 +1,71 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Projects overview, find projects, plans, resume a session</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. Not decided. Four features that go with project-details.html.
+P.folder = '<path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
+P.chat = '<path d="M4 4h16v12H9l-5 4z"/>';
+P.note = '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>';
+P.copy = '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/>';
+P.list = '<path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/>';
+P.plus = '<path d="M12 5v14M5 12h14"/>';
+const muted = (t, s, size = 12) => `<span style="font-size:${size}px;color:${t.muted}">${s}</span>`;
+const link = (t, s) => `<span style="color:${t.link}">${s}</span>`;
+const step = (n, s) => `<div style="font-size:15px;font-weight:600;margin-top:16px">${n}. ${s}</div>`;
+const table = (t, heads, rows) => `<table><tr>${heads.map(([h, r]) => `<th style="color:${t.muted}" class="${r ? "r" : ""}">${h}</th>`).join("")}</tr>
+  ${rows.map(r => `<tr>${r.map((c, i) => `<td style="border-color:${t.line};font-size:13px;vertical-align:middle" class="${heads[i][1] ? "r" : ""}">${c}</td>`).join("")}</tr>`).join("")}</table>`;
+const inl = s => `<span style="display:inline-flex;gap:8px;align-items:center">${s}</span>`;
+const spark = (t, a) => `<svg width="90" height="22" style="vertical-align:middle">${a.map((v, i) => `<rect x="${i * 9}" y="${22 - v * 2}" width="6" height="${v * 2}" rx="1" fill="${t.acc}"/>`).join("")}</svg>`;
+const health = (t, k, s) => inl(`${ic(k === "ok" ? "okc" : "warn", 14, k === "ok" ? t.okI : t.warnI)}${s}`);
+
+function overview(t) {
+  return card(t, "folder", "Projects", `${btn(t, "Find projects", false, "search")}${btn(t, "Add project folder", true, "plus")}`,
+    `<div style="display:flex;gap:8px;margin-bottom:12px"><span class="input" style="border-color:${t.line};width:220px;padding:5px 10px;font-size:13px;color:${t.muted}">${ic("search", 14)}Search projects</span>${drop(t, "Tags", "All")}
+      <span style="margin-left:auto;display:flex">${["90 days", "30 days", "7 days"].map(s => chip(t, s, s === "30 days")).join("")}</span></div>` +
+    table(t, [["Project"], ["Branch"], ["Last used"], ["Activity"], ["Sessions", 1], ["Tokens", 1], ["Est. cost ▾", 1], ["&nbsp;&nbsp;&nbsp;Health"]], [
+      [link(t, "shop-api"), "main", "Just now", spark(t, [2, 5, 1, 6, 8, 4, 9, 11, 6, 4]), "24", "18.4M", "$31.20", "&nbsp;&nbsp;&nbsp;" + health(t, "warn", "2 warnings")],
+      [link(t, "ai-stackprint"), "main", "1 h ago", spark(t, [1, 3, 6, 4, 7, 8, 5, 9, 7, 8]), "19", "15.1M", "$29.40", "&nbsp;&nbsp;&nbsp;" + health(t, "ok", "No warnings")],
+      [link(t, "notes"), "drafts", "Dec 22", spark(t, [0, 0, 3, 5, 2, 0, 1, 4, 0, 0]), "8", "6.2M", "$12.80", "&nbsp;&nbsp;&nbsp;" + health(t, "ok", "No warnings")],
+      [link(t, "demo"), muted(t, "no git", 13), "Dec 3", spark(t, [1, 2, 0, 0, 0, 0, 0, 0, 0, 0]), "2", "0.4M", "$0.90", "&nbsp;&nbsp;&nbsp;" + health(t, "ok", "No warnings")]]) +
+    `<div style="margin-top:8px">${muted(t, "Click a project to open its page. Opened from the \"Projects\" title in the side menu.")}</div>`);
+}
+
+function find(t) {
+  const row = (on, name, path, apps, n, last) => `<div style="display:grid;grid-template-columns:20px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid ${t.line};font-size:13px">${box(t, on)}
+    <span><b>${name}</b> ${muted(t, apps)}<br>${mono(path)}</span><span class="r">${n} sessions<br>${muted(t, last)}</span></div>`;
+  return dialog(t, "Find projects", `<div style="margin-bottom:12px;font-size:13px">Folders where Claude Code or Codex ran and that are not in your list. Nothing is ticked at first.</div>
+    ${row(true, "billing-worker", "C:\\Work\\billing-worker", "Claude Code, Codex CLI", 14, "Dec 24")}
+    ${row(true, "landing-page", "C:\\Work\\landing-page", "Claude Code", 6, "Dec 18")}
+    ${row(false, "old-prototype", "D:\\Archive\\old-prototype", "Codex CLI", 3, "Oct 2")}
+    <div style="border-top:1px solid ${t.line};padding-top:10px;display:flex;gap:8px;align-items:center">${box(t, false)}${muted(t, "Show folders with one session and folders inside another project (41)")}</div>`,
+    btn(t, "Cancel") + btn(t, "Add 2 projects", true), 520);
+}
+
+function resume(t) {
+  const act = `<span style="color:${t.muted};display:inline-flex;gap:10px">${ic("copy", 15)}</span>`;
+  const m = `<div class="dlg" style="position:absolute;right:20px;top:112px;width:250px;padding:6px;background:${t.card};border-color:${t.line};font-size:13px;z-index:2">
+    ${[["arrow", "Open in the log viewer"], ["copy", "Copy resume command"], ["term", "Copy session id"], ["folder", "Show the log file"]].map(([i, s], k) => `<div style="display:flex;gap:10px;align-items:center;padding:7px 8px;border-radius:6px;${k === 1 ? `background:${t.tile}` : ""}">${ic(i, 14, t.muted)}${s}</div>`).join("")}</div>`;
+  return `<div style="position:relative">${card(t, "chat", "Sessions", "", table(t, [["Session"], ["App"], ["Last used"], ["", 1]], [
+      [link(t, "Fix checkout rounding"), "Claude Code", "Yesterday 16:15", act], [link(t, "Review the orders module"), "Codex CLI", "Yesterday 11:03", ""], [link(t, "New tax rules"), "Claude Code", "Dec 23 09:40", ""], [link(t, "Cart API tests"), "Claude Code", "Dec 22 10:12", ""]]) +
+    `<div style="height:14px"></div>`)}${m}</div>
+    <div style="border:1px solid ${t.line};background:${t.card};border-radius:8px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center">${ic("okc", 16, t.okI)}<span>Copied. Paste it in a terminal:<br>${mono('cd "C:\\Work\\shop-api"; claude --resume 7ebf27f9-…')}</span></div>
+    <div style="font-size:13px">Codex: ${mono('cd "C:\\Work\\shop-api"; codex resume 0199a3c2-…')}</div>`;
+}
+
+function plans(t) {
+  const list = [["Cart totals in the API", "Add cart totals to the API", "Today"], ["Tax rules per country", "New tax rules", "Dec 23"], ["Split the orders module", "Review the orders module", "Dec 14"]];
+  return card(t, "list", "Plans", muted(t, "a second card on the Memory tab"), `<div style="display:grid;grid-template-columns:400px 1fr;gap:18px">
+    <div style="display:grid;gap:2px;align-content:start">${list.map((p, i) => `<div style="padding:9px 12px;border-radius:8px;${i ? "" : `background:${t.tile}`}"><div style="display:flex;font-size:13px"><b style="font-weight:${i ? 500 : 600}">${p[0]}</b><span style="margin-left:auto">${muted(t, p[2], 11)}</span></div>${muted(t, "from session")} <span style="font-size:12px">${link(t, p[1])}</span></div>`).join("")}</div>
+    <div style="border:1px solid ${t.line};border-radius:8px;padding:14px 20px;font-size:13px"><div style="display:flex;align-items:center"><b style="font-size:15px">Cart totals in the API</b><span style="margin-left:auto">${btn(t, "Open file")}</span></div>
+      <p><b>Goal.</b> Return subtotal, tax and total with every cart.</p><p>1. Add a Totals record to the cart model<br>2. Compute it when the cart is read<br>3. Tests for rounding and empty carts</p></div></div>
+    <div style="margin-top:10px">${muted(t, `Files in ${mono("~/.claude/plans")}, matched by the plan name each session log holds. A plan no session names is not shown. The card is hidden when there are none.`)}</div>`);
+}
+
+page(t => `
+  <div style="font-size:20px;font-weight:600">Projects overview, find projects, resume, plans</div>
+  ${step(1, "Projects overview: every project side by side")}${overview(t)}
+  <div style="display:grid;grid-template-columns:570px 1fr;gap:20px;align-items:start">
+    <div style="display:grid;gap:12px">${step(2, "Find projects: folders you already work in")}${find(t)}</div>
+    <div style="display:grid;gap:12px">${step(3, "Resume a session: from a session's row or right-click")}${resume(t)}</div></div>
+  ${step(4, "Plans: what Claude Code planned in this project")}${plans(t)}
+  ${cap(t, "Resume only copies the command: AI Stackprint does not start the session. Everything is read from files on this computer; nothing is sent.")}
+`, 1180);
+</script></body></html>

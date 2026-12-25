@@ -58,6 +58,7 @@ Three ways, easiest first.
 | `usage` | Sources read only for the Usage card, not listed on the Logs page; same fields as `logs`. `opencode-db` reads OpenCode's SQLite database. |
 | `context` | Id of an `IContextRule`: what the app loads into context in a project (the project page's context budget). |
 | `limits` | Id of an `ILimitProvider`: live plan and usage limits, off until the user turns them on. |
+| `resume` | The command that continues a session in a terminal, with `{id}` for its id (`claude --resume {id}`): offered to copy on a project's Sessions tab, never run. |
 | `update` | `{ npm, versions, command }`: how the app is checked for a newer version. `npm`: its npm package name (the latest comes from registry.npmjs.org; the installed version from the global package). `versions`: a folder with one entry per installed version, for a native install (the newest name is the installed version). `command`: the app's own update command as an array, run without a shell; left out, `npm install -g <package>@latest` is used for a global npm package only. An app with no readable version says "Cannot check". |
 | `notes` | Shown on the app page. Say here when a path is not documented by the vendor ("best-effort"). |
 

@@ -12,7 +12,7 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// The Sessions tab: every session of the project in the period, all its apps together, the last used first, with time in use, tokens and estimated cost.
-/// A row opens the log viewer.
+/// A row opens the log viewer; its menu copies the command that resumes the session (<see cref="SessionResume"/>).
 /// </summary>
 internal partial class ProjectView
 {
@@ -44,10 +44,11 @@ internal partial class ProjectView
     {
         var body = new ContentControl();
         var use = Use(project, chosen);
+        var defs = x.S.Defs.GroupBy(d => d.Id).ToDictionary(g => g.Key, g => g.First());
         Busy.Into(body, "Reading its sessions…", _ =>
         {
             var names = new SessionNames();
-            return Last(use.Value, _sessionDays).Sessions.Select(s => (Session: s, Name: names.Of(s.Path))).ToList();
+            return Last(use.Value, _sessionDays).Sessions.Select(s => (Session: s, Name: names.Of(s.Path), Resume: SessionResume.Command(s, defs.GetValueOrDefault(s.App)))).ToList();
         }, SessionList);
         var period = Segmented([("90 days", "90"), ("30 days", "30"), ("7 days", "7")], _sessionDays.ToString(), v =>
         {
@@ -57,7 +58,7 @@ internal partial class ProjectView
         return Section("chat", "Sessions", body, period);
     }
 
-    private StackPanel SessionList(List<(ProjectSession Session, string? Name)> all)
+    private StackPanel SessionList(List<(ProjectSession Session, string? Name, string? Resume)> all)
     {
         var table = new ContentControl();
         var search = SearchBox("Search sessions");
@@ -85,13 +86,13 @@ internal partial class ProjectView
         return new StackPanel { Spacing = Space.L, Children = { row, table } };
     }
 
-    private StackPanel SessionTable(List<(ProjectSession Session, string? Name)> all, bool filtered)
+    private StackPanel SessionTable(List<(ProjectSession Session, string? Name, string? Resume)> all, bool filtered)
     {
         var words = _sessionSearch.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         var shown = all.Where(s => (!filtered || !_sessionApps.Contains(s.Session.App))
             && words.All(w => $"{Named(s.Session, s.Name)} {s.Session.Worktree} {x.AppName(s.Session.App)}".Contains(w, StringComparison.CurrentCultureIgnoreCase))).ToList();
-        Col[] cols = [new("Session", "3*", Min: 160), Cols.App(), Cols.Fixed("Last used", Widths.ColRestore), Cols.Fixed("In use", Widths.ColStatus, true), Cols.Count("Tokens"), Cols.Count("Est. cost")];
-        var table = Table.Build(cols, shown.Select(s => SessionRow(s.Session, s.Name)), all.Count == 0 ? $"No session of its apps in this project in the last {_sessionDays} days." : "No session matches.", 40);
+        Col[] cols = [new("Session", "3*", Min: 160), Cols.App(), Cols.Fixed("Last used", Widths.ColRestore), Cols.Fixed("In use", Widths.ColStatus, true), Cols.Count("Tokens"), Cols.Count("Est. cost"), Cols.Action()];
+        var table = Table.Build(cols, shown.Select(s => SessionRow(s.Session, s.Name, s.Resume)), all.Count == 0 ? $"No session of its apps in this project in the last {_sessionDays} days." : "No session matches.", 40);
         var body = new StackPanel { Spacing = Space.L, Children = { table } };
         if (shown.Count > 0)
         {
@@ -107,7 +108,7 @@ internal partial class ProjectView
     /// <summary>What the app calls the session, else when it started.</summary>
     private static string Named(ProjectSession s, string? name) => name ?? s.Start.ToString("MMM d HH:mm");
 
-    private TableRow SessionRow(ProjectSession s, string? name)
+    private TableRow SessionRow(ProjectSession s, string? name, string? resume)
     {
         var title = new WrapPanel { ItemSpacing = Space.M, LineSpacing = Space.XXS, Children = { Txt(Named(s, name), TextSize.TableCell, false, Link).With(t => t.VerticalAlignment = VerticalAlignment.Center) } };
         if (s.End >= DateTime.Now.Subtract(LiveSessions.Recent))
@@ -120,7 +121,35 @@ internal partial class ProjectView
             title.Children.Add(Chip("worktree " + tree));
         }
 
+        Button? more = null;
+        more = IconBtn("copy", "Resume, copy or show this session", () => SessionMenu(s, resume).Open(more!));
         return new([title, Txt(x.AppName(s.App), TextSize.TableCell), Txt(TimeText.Of(s.End), TextSize.TableCell), Txt(UsageView.Minutes(s.Minutes), TextSize.TableCell),
-            Txt(UsageCard.Fmt(s.Tokens), TextSize.TableCell), Txt(s.Cost is { } c ? UsageCard.Money(c) : "–", TextSize.TableCell)], () => x.OpenSession(s.App, s.Path));
+            Txt(UsageCard.Fmt(s.Tokens), TextSize.TableCell), Txt(s.Cost is { } c ? UsageCard.Money(c) : "–", TextSize.TableCell), more], () => x.OpenSession(s.App, s.Path), Menu: () => SessionMenu(s, resume));
+    }
+
+    /// <summary>A session's menu (its button, or a right-click on the row). Resume only copies the command: AI Stackprint never starts the session.</summary>
+    private ContextMenu SessionMenu(ProjectSession s, string? resume)
+    {
+        var menu = new ContextMenu();
+        void Add(string text, string icon, Action run)
+        {
+            var item = new MenuItem { Header = text, Icon = Icon(icon, IconSize.S) };
+            item.Click += (_, _) => run();
+            menu.Items.Add(item);
+        }
+
+        Add("Open in the log viewer", "arrow_right", () => x.OpenSession(s.App, s.Path));
+        if (resume != null)
+        {
+            Add("Copy resume command", "copy", () => Toast.Copy(x.Owner, resume, "Resume command (paste it in a terminal)"));
+        }
+
+        if (SessionResume.Id(s.Path) is { } id)
+        {
+            Add("Copy session id", "prompt", () => Toast.Copy(x.Owner, id, "Session id"));
+        }
+
+        Add("Show the log file", "folder_open", () => PathUtil.OpenFolder(s.Path));
+        return menu;
     }
 }

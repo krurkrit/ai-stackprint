@@ -133,6 +133,8 @@ public sealed class LinesCardTests : IDisposable
         var row = Ui.Texts(w).First(t => t.Contains(name[..^2], StringComparison.Ordinal));
         Assert.DoesNotContain("running", Ui.Texts(w));
         Assert.Contains(Ui.Texts(w), t => t.StartsWith("1 session · ", StringComparison.Ordinal));
+        Ui.Click(w.GetVisualDescendants().OfType<Button>().Last(b => ToolTip.GetTip(b) as string == "Resume, copy or show this session"));
+        Assert.Null(opened);   // the button opens its menu, not the session
         Ui.ClickText(w, row);
         Assert.Equal(("demo", Path.Combine(_dir, "s1.jsonl")), opened);
 
