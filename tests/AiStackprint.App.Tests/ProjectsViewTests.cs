@@ -7,6 +7,7 @@ using AiStackprint.Ui;
 
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 
 using Xunit;
 
@@ -83,6 +84,31 @@ public sealed class ProjectsViewTests : IDisposable
         Ui.ClickText(w, "notes");
         Assert.Equal("Project:" + notes, went);
         w.Close();
+    }
+
+    [AvaloniaFact]
+    public void Find_projects_ticks_nothing_at_first_and_never_adds_a_hidden_folder()
+    {
+        var now = DateTime.Now;
+        List<FoundProject> found = [new("/w/billing", ["demo"], 14, now, false), new("/w/landing", ["demo"], 6, now, false), new("/w/billing/src", ["demo"], 2, now, true)];
+        List<FoundProject>? got = null;
+        var w = Dialogs.FindProjectsChoice(_ => found, _ => "Demo App", r => got = r);
+        w.Show();
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("landing"));
+        List<CheckBox> Boxes() => [.. w.GetVisualDescendants().OfType<CheckBox>()];
+        Assert.Equal(3, Boxes().Count);   // two folders and the "Show folders with one session" box
+        Assert.All(Boxes(), b => Assert.False(b.IsChecked));
+        Assert.False(Ui.Button(w, "Add projects").IsEnabled);
+
+        Boxes()[0].IsChecked = true;
+        Boxes()[2].IsChecked = true;
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("src"));
+        Boxes()[2].IsChecked = true;
+        Assert.True(Ui.Button(w, "Add 2 projects").IsEnabled);
+        Boxes()[3].IsChecked = false;   // hides src: no longer ticked
+        Ui.WaitUntil(() => !Ui.Texts(w).Contains("src"));
+        Ui.Click(Ui.Button(w, "Add 1 project"));
+        Assert.Equal(["/w/billing"], got!.Select(f => f.Path));
     }
 
     [AvaloniaFact]

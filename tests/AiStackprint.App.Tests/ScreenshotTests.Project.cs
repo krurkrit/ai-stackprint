@@ -5,9 +5,12 @@ using System.Globalization;
 using System.Text.Json;
 
 using AiStackprint.Models;
+using AiStackprint.Services;
 using AiStackprint.Ui;
 
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.VisualTree;
 
 using Xunit;
 
@@ -93,6 +96,20 @@ public sealed partial class ScreenshotTests
             w = Open(new ProjectsView(Context(s)).Build(), 1280, 600);
             Shot(w, $"projects-{theme.ToLowerInvariant()}");
             w.Close();
+
+            FoundProject[] found =
+            [
+                new(@"C:\Work\billing-worker", ["claude-code", "codex-cli"], 14, DateTime.Now.AddDays(-2), false), new(@"C:\Work\landing-page", ["claude-code"], 6, DateTime.Now.AddDays(-8), false),
+                new(@"D:\Archive\old-prototype", ["codex-cli"], 3, DateTime.Now.AddDays(-70), false), new(@"C:\Work\billing-worker\src", ["claude-code"], 2, DateTime.Now.AddDays(-4), true)
+            ];
+            var find = Dialogs.FindProjectsChoice(_ => [.. found], id => id == "claude-code" ? "Claude Code" : "Codex CLI", _ => { });
+            find.Show();
+            Settle();
+            Ui.WaitUntil(() => Ui.Texts(find).Contains("landing-page"));
+            find.GetVisualDescendants().OfType<CheckBox>().First().IsChecked = true;
+            Settle();
+            Shot(find, $"projects-find-{theme.ToLowerInvariant()}");
+            find.Close();
 
             void Tab(string name)
             {

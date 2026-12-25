@@ -144,7 +144,8 @@ public static class ProjectStore
         return Trim(home) + sep + path[2..].Replace('/', sep).Replace('\\', sep);
     }
 
-    private static StringComparison Comparison => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+    /// <summary>How two folder paths compare on this system.</summary>
+    internal static StringComparison Comparison => OperatingSystem.IsWindows() || OperatingSystem.IsMacOS() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
 
     /// <summary>Without a trailing separator, except a root such as <c>/</c> or <c>C:\</c>.</summary>
     private static string Trim(string p)

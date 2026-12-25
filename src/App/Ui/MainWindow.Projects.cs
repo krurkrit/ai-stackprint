@@ -68,6 +68,30 @@ internal partial class MainWindow
         Scan();
     }
 
+    private void FindProjects() => Fire.Forget(FindProjectsAsync());
+
+    /// <summary>Adds the folders ticked in Find projects, each with the apps that ran in it, then scans once.</summary>
+    private async Task FindProjectsAsync()
+    {
+        var defs = _s.Defs.Where(d => _x.ShownApps.Any(a => a.Id == d.Id)).ToList();
+        var projects = _s.Projects.ToList();
+        if (await Dialogs.FindProjects(this, ct => ProjectFinder.Find(defs, projects, ct), _x.AppName) is not { Count: > 0 } found)
+        {
+            return;
+        }
+
+        foreach (var f in found.Where(f => !_s.Projects.Exists(p => ProjectStore.Same(p, f.Path))))
+        {
+            _s.Projects.Add(f.Path);
+            _s.ProjectAdded[f.Path] = DateTime.UtcNow;
+            _s.ProjectApps[f.Path] = [.. f.Apps];
+        }
+
+        SaveProjects();
+        _view = "Projects";
+        Scan();
+    }
+
     /// <summary>Asks first; only the entry in the list goes, never the folder.</summary>
     private void RemoveProject(string p) => Fire.Forget(RemoveProjectAsync(p));
 

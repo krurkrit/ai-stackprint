@@ -38,13 +38,14 @@ internal sealed class ProjectsView(Ctx x)
     {
         var head = Head();
         var add = Btn("Add project folder", x.AddProject, true, "add");
-        DockPanel.SetDock(add, Dock.Right);
-        head.Children.Add(add);
+        var actions = Row(Btn("Find projects", x.FindProjects, false, "search"), add);
+        DockPanel.SetDock(actions, Dock.Right);
+        head.Children.Add(actions);
         head.Children.Add(H1("Projects"));
         var intro = Txt("Every project in the list, by estimated cost. Click one to open its page.", TextSize.Description, false, Muted);
         if (x.S.Projects.Count == 0)
         {
-            return Page(head, intro, Card(Txt("No project yet. Add the folder of one you work on with your AI apps.", TextSize.Body)));
+            return Page(head, intro, Card(Txt("No project yet. Find projects lists the folders your AI apps already ran in; or add a folder yourself.", TextSize.Body)));
         }
 
         var body = new ContentControl();
