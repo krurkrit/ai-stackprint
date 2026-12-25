@@ -30,6 +30,22 @@ public static partial class UsageStats
     public static List<LineEdit> EditsOf(LogFile f) =>
         LogParsers.Find(f.Format) is { WholeFile: false } parser ? [.. Read(f, parser).Edits ?? []] : [];
 
+    /// <summary>One file's usage through the shared memo, or null (no parser, vanished or locked). The caller ends with <see cref="Flush"/>, once for all its files.</summary>
+    internal static Parsed? ReadOne(LogFile f)
+    {
+        try
+        {
+            return LogParsers.Find(f.Format) is { } parser ? Read(f, parser) : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Writes what <see cref="ReadOne"/> added to the memo.</summary>
+    internal static void Flush() => _parsed.Flush();
+
     /// <summary>The app has a log or database whose usage can be read.</summary>
     public static bool Supports(AppDefinition d) => d.Logs.Concat(d.Usage).Any(l => LogParsers.Find(l.Format) != null);
 

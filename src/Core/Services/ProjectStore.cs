@@ -101,6 +101,14 @@ public static class ProjectStore
     /// <summary>Two paths name the same folder (case is ignored on Windows and macOS; a trailing separator is ignored).</summary>
     public static bool Same(string a, string b) => string.Equals(Trim(a), Trim(b), Comparison);
 
+    /// <summary>The project <paramref name="folder"/> belongs to: the one it is, or the nearest of <paramref name="projects"/> above it; null when it is in none.</summary>
+    public static string? Owner(string folder, IEnumerable<string> projects)
+    {
+        var at = Trim(folder);
+        return projects.Where(p => Trim(p) is { Length: > 0 } root && at.StartsWith(root, Comparison) && (at.Length == root.Length || at[root.Length] is '/' or '\\'))
+            .MaxBy(p => Trim(p).Length);
+    }
+
     /// <summary><paramref name="path"/> as written in the file: <c>~/a/b</c> when it is under <paramref name="home"/>, else as it is.</summary>
     internal static string ToFile(string path, string home)
     {

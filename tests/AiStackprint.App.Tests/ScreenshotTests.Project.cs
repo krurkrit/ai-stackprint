@@ -1,0 +1,81 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+using System.Globalization;
+using System.Text.Json;
+
+using AiStackprint.Models;
+using AiStackprint.Ui;
+
+using Avalonia.Headless.XUnit;
+
+using Xunit;
+
+namespace AiStackprint.App.Tests;
+
+public sealed partial class ScreenshotTests
+{
+    private const string DemoSha = "4f1c9a2b7d3e5f60718293a4b5c6d7e8f9012345";
+
+    /// <summary>A project with a repository and three weeks of made-up sessions on two models.</summary>
+    private AppState ProjectState()
+    {
+        var s = State();
+        var project = s.Projects[0];
+        void Write(string rel, string text)
+        {
+            var path = Path.Combine(project, rel.Replace('/', Path.DirectorySeparatorChar));
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, text);
+        }
+
+        Write(".git/HEAD", "ref: refs/heads/main\n");
+        Write(".git/refs/heads/main", DemoSha + "\n");
+        Write(".git/config", "[remote \"origin\"]\n\turl = https://github.com/acme/demo-project.git\n[branch \"main\"]\n\tremote = origin\n\tmerge = refs/heads/main\n");
+        Write(".git/logs/HEAD", $"{DemoSha} {DemoSha} A <a@b.c> {DateTimeOffset.Now.AddHours(-2).ToUnixTimeSeconds()} +0000\tcommit: feat: cart totals with tax per region\n");
+        Write(".claude/worktrees/tax/.git", "gitdir: " + Path.Combine(project, ".git", "worktrees", "tax"));
+        Write(".git/worktrees/tax/gitdir", Path.Combine(project, ".claude", "worktrees", "tax", ".git"));
+        Write(".git/worktrees/tax/HEAD", "ref: refs/heads/claude/tax\n");
+        Write(".git/worktrees/tax/commondir", "../..");
+
+        var logs = Directory.CreateDirectory(Path.Combine(_tmp, "sessions")).FullName;
+        for (var i = 0; i < 18; i++)
+        {
+            var start = DateTime.Now.AddDays(-i * 1.3).AddHours(-1);
+            var path = Path.Combine(logs, $"{new Guid(i + 1, 0, 0, new byte[8])}.jsonl");
+            File.WriteAllLines(path, Enumerable.Range(0, 5).Select(n => JsonSerializer.Serialize(new
+            {
+                type = "assistant",
+                timestamp = start.AddMinutes(n * 9).ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
+                cwd = i % 6 == 2 ? Path.Combine(project, ".claude", "worktrees", "tax") : project,
+                message = new
+                {
+                    id = $"m{i}-{n}",
+                    role = "assistant",
+                    model = i % 3 == 1 ? "claude-sonnet-4-5" : "claude-opus-4-5",
+                    content = new object[] { new { type = "text", text = "Done." } },
+                    usage = new { input_tokens = 4000 + (i * 700), output_tokens = 2500 + (n * 400), cache_creation_input_tokens = 30000, cache_read_input_tokens = 400000 }
+                }
+            })));
+            File.SetLastWriteTime(path, start.AddMinutes(36));
+        }
+
+        s.Def("claude-code")!.Logs.Add(new LogSource { Path = logs, Pattern = "*.jsonl", Depth = 3, Format = "claude-session" });
+        return s;
+    }
+
+    [AvaloniaFact]
+    public void A_project_with_sessions()
+    {
+        Assert.SkipUnless(_out != null, "Set STACKPRINT_SHOTS to a folder to write screenshots.");
+        using var home = new FakeHome();
+        var s = ProjectState();
+        foreach (var theme in _themes)
+        {
+            Style(theme);
+            var w = Open(new ProjectView(Context(s), _ => { }, _ => { }).Build(s.Projects[0]), 1280, 1100);
+            Shot(w, $"project-overview-{theme.ToLowerInvariant()}");
+            w.Close();
+        }
+    }
+}

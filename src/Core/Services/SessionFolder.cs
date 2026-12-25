@@ -30,6 +30,12 @@ public static class SessionFolder
             return f.Project;
         }
 
+        return Start(f) is { } cwd ? Project(cwd) : null;
+    }
+
+    /// <summary>The folder the session was started in, as the log writes it (a worktree or a folder inside the project stays what it is); null when the log does not say.</summary>
+    public static string? Start(LogFile f)
+    {
         if (!f.Path.EndsWith(".jsonl", StringComparison.OrdinalIgnoreCase))
         {
             return null;
@@ -54,7 +60,7 @@ public static class SessionFolder
             _folders[f.Path] = cwd;
         }
 
-        return Project(cwd);
+        return cwd;
     }
 
     /// <summary>A Claude worktree counts as its repository; chat folders as <see cref="Chat"/>.</summary>

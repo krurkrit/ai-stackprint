@@ -1,7 +1,6 @@
 // Copyright (c) AI Stackprint contributors.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
-using AiStackprint.Models;
 using AiStackprint.Services;
 
 using Avalonia.Controls;
@@ -12,7 +11,7 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// Overview's Lines changed card: what the agent added and removed in code files in this project over the last 30 days, a bar per day and the most
-/// changed files. The edits come with the usage of the project's apps; a project is found by its folder name, as the logs name it.
+/// changed files. The edits come with the project's sessions (<see cref="ProjectUse"/>), so the card counts the same sessions as Usage beside it.
 /// </summary>
 internal partial class ProjectView
 {
@@ -21,26 +20,21 @@ internal partial class ProjectView
     private Control Lines(string project, IReadOnlySet<string> chosen)
     {
         var host = new ContentControl();
-        var defs = chosen.Select(x.S.Def).OfType<AppDefinition>().Where(UsageStats.Supports).ToList();
-        var projects = x.S.Projects.ToList();
-        var name = Ctx.ProjectName(project);
-        var archive = x.Archive;
-        Busy.Into(host, "Reading its logs…", ct => UsageReport.Compute(defs, projects, DateTime.Today.AddDays(1 - LinesDays), ct, archive),
-            usage => LinesBody(usage, name));
+        var use = Use(project, chosen);
+        Busy.Into(host, "Reading its logs…", _ => Last(use.Value, LinesDays), LinesBody);
         return Section("code", $"Lines changed · {LinesDays} days", host);
     }
 
-    private static Control LinesBody(List<AppUsage> usage, string name)
+    private static Control LinesBody(ProjectUse use)
     {
-        var edits = LinesChanged.Of(usage.SelectMany(a => a.Result.Edits ?? []).Where(e => string.Equals(e.Project, name, StringComparison.OrdinalIgnoreCase)),
-            new HashSet<string> { LineCount.Code });
+        var edits = LinesChanged.Of(use.Edits, new HashSet<string> { LineCount.Code });
         if (edits.Count == 0)
         {
             return Txt("No code edits by an agent in this project in the last 30 days.", TextSize.Description, false, Muted);
         }
 
         var total = LinesChanged.Sum(edits);
-        var cost = AppUsage.CostOf(usage.SelectMany(a => a.Result.Buckets).Where(b => string.Equals(b.Project, name, StringComparison.OrdinalIgnoreCase)));
+        var cost = AppUsage.CostOf(use.Buckets);
         var today = DateOnly.FromDateTime(DateTime.Today);
         var bars = LinesChanged.ByDay(edits, today.AddDays(1 - LinesDays), today)
             .Select(d => (d.Day, new double[] { d.Added, d.Removed }, $"{d.Day:yyyy-MM-dd}\n+{d.Added:N0} −{d.Removed:N0}")).ToList();

@@ -14,7 +14,10 @@ public static partial class LogReader
 
     /// <summary>Log files for an app, newest first, capped at <see cref="MaxFiles"/>.</summary>
     /// <param name="usage">Also the usage-only sources (the Usage card); the Logs page leaves them out.</param>
-    public static List<LogFile> Find(AppDefinition d, IEnumerable<string> projects, bool usage)
+    public static List<LogFile> Find(AppDefinition d, IEnumerable<string> projects, bool usage) => Find(d, projects, usage, MaxFiles);
+
+    /// <summary>The same with another cap: a project's sessions may be older than the newest files of every project together.</summary>
+    internal static List<LogFile> Find(AppDefinition d, IEnumerable<string> projects, bool usage, int most)
     {
         var found = new List<LogFile>();
         foreach (var s in (usage ? d.Logs.Concat(d.Usage) : d.Logs).Where(s => PathUtil.OsMatches(s.Os)))
@@ -31,7 +34,7 @@ public static partial class LogReader
                 Collect(PathUtil.Expand(s.Path), s, d.Id, null, found);
             }
         }
-        return [.. found.DistinctBy(f => f.Path).OrderByDescending(f => f.Modified).Take(MaxFiles)];
+        return [.. found.DistinctBy(f => f.Path).OrderByDescending(f => f.Modified).Take(most)];
     }
 
     public static List<LogFile> Find(AppDefinition d, IEnumerable<string> projects) => Find(d, projects, false);
