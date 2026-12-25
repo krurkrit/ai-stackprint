@@ -78,7 +78,7 @@ public sealed class LimitPaceViewTests : IDisposable
             chart.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, chart, new Pointer(1, PointerType.Mouse, true), w, new Point(chart.Bounds.Width * 0.3, 100), 0, new PointerPointProperties(), KeyModifiers.None));
             Assert.NotNull(w.CaptureRenderedFrame());   // draws the lines and the hover box
             chart.RaiseEvent(new PointerEventArgs(InputElement.PointerMovedEvent, chart, new Pointer(1, PointerType.Mouse, true), w, new Point(chart.Bounds.Width * 0.75, 100), 0, new PointerPointProperties(), KeyModifiers.None));
-            var frame = w.CaptureRenderedFrame();   // after now (but "end"): the forecast; clear of "Reset" at the right end
+            using var frame = w.CaptureRenderedFrame();   // after now (but "end"): the forecast; clear of "Reset" at the right end
             Assert.NotNull(frame);
             if (_out != null)
             {
@@ -114,7 +114,7 @@ public sealed class LimitPaceViewTests : IDisposable
 
         List<LimitWindow> last = [new LimitWindow("Weekly", Math.Floor(used), reset)];
         var w = Ui.Show(new Border { Child = LimitsView.Pace(x, _claude, new LimitSnapshot("Max", last, now)), Padding = new Thickness(Space.XXL) }.Themed(Border.BackgroundProperty, W.Surface));
-        var frame = w.CaptureRenderedFrame();
+        using var frame = w.CaptureRenderedFrame();
         Assert.NotNull(frame);
         if (_out != null)
         {
@@ -149,7 +149,7 @@ public sealed class LimitPaceViewTests : IDisposable
             Assert.DoesNotContain("Alert", texts);
             Assert.Contains("The current 5-hour window", texts);
             Assert.Contains("Weekly limit", texts);   // the cards stay
-            var frame = w.CaptureRenderedFrame();
+            using var frame = w.CaptureRenderedFrame();
             Assert.NotNull(frame);
             if (_out != null)
             {
@@ -177,7 +177,7 @@ public sealed class LimitPaceViewTests : IDisposable
             var w = Ui.Show(new Border { Child = LimitsView.Pace(x, _claude, now)!, Padding = new Thickness(Space.XXL) }.Themed(Border.BackgroundProperty, W.Surface));
             Assert.Equal(["Weekly", "Daily", "5-hour"], Ui.ButtonTexts(w).Take(3));
             Assert.Contains("Weekly limit", string.Join("\n", Ui.Texts(w)));
-            var frame = w.CaptureRenderedFrame();
+            using var frame = w.CaptureRenderedFrame();
             Assert.NotNull(frame);
             if (_out != null)
             {

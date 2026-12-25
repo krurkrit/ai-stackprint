@@ -29,7 +29,7 @@ public sealed partial class TrayWidgetTests
         if (_out != null)
         {
             Directory.CreateDirectory(_out);
-            w.CaptureRenderedFrame()?.Save(Path.Combine(_out, "feature-tray-settings.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+            Ui.SaveFrame(w, Path.Combine(_out, "feature-tray-settings.png"));
         }
 
         Sw(w, "Keep running in the tray").IsChecked = false;
@@ -62,7 +62,7 @@ public sealed partial class TrayWidgetTests
         if (_out != null)
         {
             Directory.CreateDirectory(_out);
-            page.CaptureRenderedFrame()?.Save(Path.Combine(_out, "feature-settings-tray.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+            Ui.SaveFrame(page, Path.Combine(_out, "feature-settings-tray.png"));
         }
 
         page.Close();

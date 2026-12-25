@@ -4,6 +4,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Headless;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Threading;
@@ -18,6 +19,16 @@ internal static class Ui
 {
     /// <summary>The style class every loading icon has.</summary>
     public static string BusyClass => AiStackprint.Ui.Busy.Class;
+
+    /// <summary>
+    /// Writes what the window shows to a PNG. Never <c>w.CaptureRenderedFrame().Save(…)</c>: nothing holds the frame once Skia has its pixels,
+    /// so a collection during the encoding frees them and the test process dies with an access violation. Disposing it at the end keeps it alive.
+    /// </summary>
+    public static void SaveFrame(TopLevel w, string path)
+    {
+        using var frame = w.CaptureRenderedFrame();
+        frame?.Save(path, new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+    }
 
     /// <summary>Shows a control in a headless window so it is laid out and attached, like on screen.</summary>
     public static Window Show(Control c)

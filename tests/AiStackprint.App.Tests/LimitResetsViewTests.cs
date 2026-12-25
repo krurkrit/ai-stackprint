@@ -59,7 +59,7 @@ public sealed class LimitResetsViewTests : IDisposable
 
     private static void Shot(Window w, string name)
     {
-        var frame = w.CaptureRenderedFrame();
+        using var frame = w.CaptureRenderedFrame();
         Assert.NotNull(frame);
         if (_out != null)
         {

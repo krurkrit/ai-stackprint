@@ -72,7 +72,7 @@ public sealed class UsageCardAccountTests : IDisposable
                 Avalonia.Threading.Dispatcher.UIThread.RunJobs();
                 Directory.CreateDirectory(_out);
 #pragma warning disable CS0618 // Save(path) writes a PNG
-                w.CaptureRenderedFrame()!.Save(Path.Combine(_out, $"usage-account-{theme.ToLowerInvariant()}.png"));
+                Ui.SaveFrame(w, Path.Combine(_out, $"usage-account-{theme.ToLowerInvariant()}.png"));
 #pragma warning restore CS0618
             }
 

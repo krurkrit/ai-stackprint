@@ -45,7 +45,7 @@ public sealed partial class TrayWidgetTests
         if (_out != null)
         {
             Directory.CreateDirectory(_out);
-            page.CaptureRenderedFrame()?.Save(Path.Combine(_out, "feature-settings-alerts.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+            Ui.SaveFrame(page, Path.Combine(_out, "feature-settings-alerts.png"));
         }
 
         RuleSwitch(page, "Limit resets").IsChecked = false;
@@ -98,7 +98,7 @@ public sealed partial class TrayWidgetTests
         if (_out != null)
         {
             Directory.CreateDirectory(_out);
-            d.Window.CaptureRenderedFrame()?.Save(Path.Combine(_out, "feature-rule-dialog.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+            Ui.SaveFrame(d.Window, Path.Combine(_out, "feature-rule-dialog.png"));
         }
 
         var joiner = d.Window.GetVisualDescendants().OfType<ComboBox>().First(c => c.ItemsSource is string[] { Length: 2 } items && items[0] == "AND");
@@ -134,7 +134,7 @@ public sealed partial class TrayWidgetTests
         if (_out != null)
         {
             Directory.CreateDirectory(_out);
-            d.Window.CaptureRenderedFrame()?.Save(Path.Combine(_out, "feature-rule-dialog-instructions.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+            Ui.SaveFrame(d.Window, Path.Combine(_out, "feature-rule-dialog-instructions.png"));
         }
 
         d.Window.GetVisualDescendants().OfType<NumericUpDown>().Single().Value = 90;

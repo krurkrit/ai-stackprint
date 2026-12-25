@@ -89,7 +89,7 @@ public sealed partial class TrayWidgetTests : IDisposable
         if (_out != null)
         {
             Directory.CreateDirectory(_out);
-            w.CaptureRenderedFrame()?.Save(Path.Combine(_out, $"feature-tray-widget-{theme}.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+            Ui.SaveFrame(w, Path.Combine(_out, $"feature-tray-widget-{theme}.png"));
         }
 
         h.Quit();
@@ -119,7 +119,7 @@ public sealed partial class TrayWidgetTests : IDisposable
         if (_out != null)
         {
             Directory.CreateDirectory(_out);
-            win.CaptureRenderedFrame()?.Save(Path.Combine(_out, "feature-widget-settings.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+            Ui.SaveFrame(win, Path.Combine(_out, "feature-widget-settings.png"));
         }
 
         Cb(panel, "5-hour").IsChecked = false;
@@ -165,7 +165,7 @@ public sealed partial class TrayWidgetTests : IDisposable
         if (_out != null)
         {
             Directory.CreateDirectory(_out);
-            w.CaptureRenderedFrame()?.Save(Path.Combine(_out, "feature-widget-own-colors.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+            Ui.SaveFrame(w, Path.Combine(_out, "feature-widget-own-colors.png"));
         }
 
         var panel = TraySettings.Widget(h.S, h.Limits, h.Apply, () => w.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark);
@@ -338,8 +338,8 @@ public sealed partial class TrayWidgetTests : IDisposable
         if (_out != null)
         {
             Directory.CreateDirectory(_out);
-            n.CaptureRenderedFrame()?.Save(Path.Combine(_out, $"feature-tray-notice-{theme}.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
-            alert.CaptureRenderedFrame()?.Save(Path.Combine(_out, $"feature-tray-alert-{theme}.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+            Ui.SaveFrame(n, Path.Combine(_out, $"feature-tray-notice-{theme}.png"));
+            Ui.SaveFrame(alert, Path.Combine(_out, $"feature-tray-alert-{theme}.png"));
         }
 
         n.Close();

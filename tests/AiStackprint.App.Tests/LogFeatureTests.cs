@@ -99,7 +99,7 @@ public sealed class LogFeatureTests
         Assert.Equal(session.Entries.Count, cells.Count);   // one graph cell per step
         var png = Path.Combine(Path.GetTempPath(), "stackprint-agent-graph.png");
 #pragma warning disable CS0618 // Save(path) writes a PNG (as the screenshot tests do)
-        w.CaptureRenderedFrame()?.Save(png);
+        Ui.SaveFrame(w, png);
 #pragma warning restore CS0618
         w.Close();
     }
@@ -119,7 +119,7 @@ public sealed class LogFeatureTests
         Assert.Equal(3, bars.Select(b => (b.BorderBrush as Avalonia.Media.ISolidColorBrush)?.Color).Distinct().Count());
         var png = Path.Combine(Path.GetTempPath(), "stackprint-agent-cards.png");
 #pragma warning disable CS0618 // Save(path) writes a PNG (as the screenshot tests do)
-        w.CaptureRenderedFrame()?.Save(png);
+        Ui.SaveFrame(w, png);
 #pragma warning restore CS0618
         w.Close();
     }
@@ -156,7 +156,7 @@ public sealed class LogFeatureTests
         Dispatcher.UIThread.RunJobs();
         Assert.Contains(Ui.Texts(detail), t => t.Contains("bold", StringComparison.Ordinal));   // the Markdown is rendered
 #pragma warning disable CS0618 // Save(path) writes a PNG (as the screenshot tests do)
-        detail.CaptureRenderedFrame()?.Save(Path.Combine(Path.GetTempPath(), "stackprint-step-popup.png"));
+        Ui.SaveFrame(detail, Path.Combine(Path.GetTempPath(), "stackprint-step-popup.png"));
 #pragma warning restore CS0618
         detail.Close();
     }
@@ -194,7 +194,7 @@ public sealed class LogFeatureTests
         Assert.True(File.Exists(StateStore.File));   // kept on this machine
         Assert.Equal("check this", marks.Get(first)!.Note);
 #pragma warning disable CS0618 // Save(path) writes a PNG (as the screenshot tests do)
-        w.CaptureRenderedFrame()?.Save(Path.Combine(Path.GetTempPath(), "stackprint-bookmark.png"));
+        Ui.SaveFrame(w, Path.Combine(Path.GetTempPath(), "stackprint-bookmark.png"));
 #pragma warning restore CS0618
 
         var bar = ReadableLog.DetailContent(new Border(), first, marks);   // the popup: a Bookmark toggle and the note
@@ -371,7 +371,7 @@ public sealed class LogFeatureTests
         Assert.Empty(w.GetVisualDescendants().OfType<AgentGraphCell>());   // only the main agent: nothing to draw
         Assert.Empty(w.GetVisualDescendants().OfType<FilterChip>());   // no agents: nothing to show or hide
 #pragma warning disable CS0618 // Save(path) writes a PNG (as the screenshot tests do)
-        w.CaptureRenderedFrame()?.Save(Path.Combine(Path.GetTempPath(), "stackprint-graph-main.png"));
+        Ui.SaveFrame(w, Path.Combine(Path.GetTempPath(), "stackprint-graph-main.png"));
 #pragma warning restore CS0618
         w.Close();
     }

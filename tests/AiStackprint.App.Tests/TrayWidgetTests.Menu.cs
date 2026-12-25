@@ -38,7 +38,8 @@ public sealed partial class TrayWidgetTests
         var icon = w.GetVisualDescendants().OfType<Image>().Single();
         var from = icon.TranslatePoint(default, w)!.Value;
         var to = icon.TranslatePoint(new Point(icon.Bounds.Width, icon.Bounds.Height), w)!.Value;   // as shown: the icon box scales it
-        var ink = Ink(w.CaptureRenderedFrame()!);
+        using var frame = w.CaptureRenderedFrame()!;
+        var ink = Ink(frame);
         w.Close();
 
         int left = (int)Math.Round(from.X), right = (int)Math.Round(to.X), bottom = (int)Math.Round(to.Y);
@@ -62,7 +63,7 @@ public sealed partial class TrayWidgetTests
         if (_out != null)
         {
             Directory.CreateDirectory(_out);
-            w.CaptureRenderedFrame()?.Save(Path.Combine(_out, "feature-tray-menu.png"), new Avalonia.Media.Imaging.PngBitmapEncoderOptions());
+            Ui.SaveFrame(w, Path.Combine(_out, "feature-tray-menu.png"));
             File.WriteAllText(Path.Combine(_out, "tray-menu-size.txt"), $"{size.Width} x {size.Height}");
         }
 
