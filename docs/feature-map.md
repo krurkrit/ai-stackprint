@@ -91,7 +91,7 @@ Rules that shape every change: the scanner is read-only; only `SkillManager`, `P
 
 ## Model data pipeline (the weekly action)
 
-`.github/workflows/models.yml` (Sundays 12:00 UTC, or Run workflow) downloads LiteLLM's `model_prices_and_context_window.json` at one commit, runs `tools/ModelData` to write **`default/models.json`** (this path; there is no `data/` folder), and opens or updates the pull request `bot/models-update`. The repository must allow Actions to create pull requests (Settings › Actions › General). The app reads the file through `ModelCatalog`; never edit it by hand, change `tools/ModelData` instead.
+`.github/workflows/models.yml` (Sundays 12:00 UTC, or Run workflow) downloads LiteLLM's `model_prices_and_context_window.json` at one commit, runs `tools/ModelData` to write **`default/models.json`** (this path; there is no `data/` folder), opens or updates the pull request `bot/models-update`, and merges it once the generator and Core tests pass. The repository must allow Actions to create pull requests (Settings › Actions › General). The app reads the file through `ModelCatalog`; never edit it by hand, change `tools/ModelData` instead.
 
 ## Where each kind of change goes
 

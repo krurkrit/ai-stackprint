@@ -54,7 +54,7 @@ Colours: `Theme.cs` only (color tokens, light and dark palettes, user overrides)
 
 ## Model data
 
-Never edit `default/models.json`. Change `tools/ModelData` (`Generator`, `Checks`, `Writer`) and its tests in `tests/ModelData.Tests`. The weekly `models.yml` workflow regenerates the file and opens the `bot/models-update` PR (see `feature-map.md`). The user's own changes live in `~/.ai-stackprint/models.json`.
+Never edit `default/models.json`. Change `tools/ModelData` (`Generator`, `Checks`, `Writer`) and its tests in `tests/ModelData.Tests`. The weekly `models.yml` workflow regenerates the file and opens the `bot/models-update` PR, merged on its own when the tests pass (see `feature-map.md`). The user's own changes live in `~/.ai-stackprint/models.json`.
 
 ## Release
 

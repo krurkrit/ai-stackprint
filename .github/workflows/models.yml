@@ -1,5 +1,6 @@
 # Model data: every Sunday (and on demand) builds default/models.json from LiteLLM's model_prices_and_context_window.json
 # (BerriAI/litellm, MIT) with tools/ModelData, and opens or updates one pull request from bot/models-update when it changed.
+# The pull request is merged on its own once the generator's and Core tests pass; if one fails, it stays open and the run fails.
 # LiteLLM unreachable: retries after 15, 45 and 90 minutes, then fails without a PR (GitHub emails the owner).
 # Data that fails the checks (schema, each provider present, at least 80% of the current models, size) fails the run.
 name: Model data
@@ -53,6 +54,7 @@ jobs:
             --out default/models.json --report "$RUNNER_TEMP/report.md"
 
       - name: Open or update the pull request
+        id: pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SHA: ${{ steps.litellm.outputs.sha }}
@@ -73,3 +75,17 @@ jobs:
           else
             gh pr create --base "${{ github.event.repository.default_branch }}" --head bot/models-update --title "$title" --body-file "$RUNNER_TEMP/report.md"
           fi
+          echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # Here, not as a check on the pull request: one opened with GITHUB_TOKEN starts no other workflow
+      - name: Test with the new data
+        if: steps.pr.outputs.head != ''
+        run: |
+          dotnet test tests/ModelData.Tests -c Release
+          dotnet test tests/AiStackprint.Core.Tests -c Release
+
+      - name: Merge the pull request
+        if: steps.pr.outputs.head != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh pr merge bot/models-update --squash --delete-branch --match-head-commit "${{ steps.pr.outputs.head }}"
