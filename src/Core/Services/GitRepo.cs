@@ -101,7 +101,7 @@ public sealed partial record GitRepo(string Folder, string GitDir, string? Branc
     }
 
     /// <summary>The config file as "section \"sub\".key" → value (later values win; includes are not followed).</summary>
-    private static Dictionary<string, string> Config(string file)
+    internal static Dictionary<string, string> Config(string file)
     {
         var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (!File.Exists(file))

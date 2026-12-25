@@ -13,7 +13,7 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// Everything that applies inside one project folder, for the AI apps used there (<see cref="ProjectApps"/>, shown under the title with Change), in tabs
-/// so no tab is a long page: Overview (how full each app's instruction limit is, checks of its AI files), Instructions (what each app loads into context, in
+/// so no tab is a long page: Overview (its git repository, how full each app's instruction limit is, checks of its AI files), Instructions (what each app loads into context, in
 /// order, and how it reads it), Skills (the same list as the Skills page: filters,
 /// bottom panel), Commands and agents, Files (instruction and settings files, Claude Code's settings, AI folders), Servers and hooks.
 /// </summary>
@@ -87,6 +87,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
                 top.Add(_context.Build(project, chosen));
                 break;
             default:
+                top.Add(Git(project));
                 top.Add(Limits(project, chosen));
                 top.Add(Lines(project, chosen));
                 top.Add(_checks.Build(project, chosen, programs: false));

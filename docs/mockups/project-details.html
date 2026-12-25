@@ -1,0 +1,95 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Project page: usage, git, sessions, memory</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. Agreed 2026-12-26. Adds to the project page what Claude Code keeps per project: usage and git on Overview, a Sessions tab, a Memory tab.
+P.folder = '<path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';
+P.branch = '<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 7.5v9M18 10.5c0 4-6 3-11 6"/>';
+P.chart = '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
+P.chat = '<path d="M4 4h16v12H9l-5 4z"/>';
+P.note = '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/>';
+P.code = '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>';
+
+const muted = (t, s, size = 12) => `<span style="font-size:${size}px;color:${t.muted}">${s}</span>`;
+const NEW = t => `<span style="font-size:10px;font-weight:600;padding:0 5px;border-radius:7px;background:${t.acc};color:${t.onAcc};line-height:15px">NEW</span>`;
+const dot = c => `<i style="display:inline-block;width:8px;height:8px;border-radius:4px;background:${c};flex:none"></i>`;
+const link = (t, s) => `<span style="color:${t.link}">${s}</span>`;
+const colors = t => [t.acc, t.okI, t.name === "Dark" ? "#74A8F4" : "#B17E00"];
+
+function head(t) {
+  return `<div style="display:flex;align-items:center;gap:14px"><span class="tile" style="width:48px;height:48px;background:${t.tile};color:${t.acc}">${ic("folder", 24)}</span>
+    <div><div style="font-size:20px;font-weight:600">shop-api</div>${mono("C:\\Work\\shop-api")}</div>
+    <span style="margin-left:auto;display:flex;gap:8px">${btn(t, "Add skill", true)}${btn(t, "Open folder", false, "folder")}${btn(t, "Tags")}</span></div>`;
+}
+function tabs(t, on) {
+  const all = [["Overview"], ["Sessions · 24", 1], ["Instructions"], ["Memory · 5", 1], ["Skills · 12"], ["Commands and agents · 4"], ["Files · 9"], ["Servers and hooks"]];
+  return `<div style="display:flex;gap:22px;border-bottom:1px solid ${t.line};font-size:13px">${all.map(([s, n]) => {
+    const sel = s.startsWith(on);
+    return `<span style="padding:6px 0 8px;display:flex;gap:6px;align-items:center;white-space:nowrap;${sel ? `font-weight:600;border-bottom:2px solid ${t.acc}` : `color:${t.muted}`}">${s}${n ? NEW(t) : ""}</span>`;
+  }).join("")}</div>`;
+}
+const step = (n, s) => `<div style="font-size:15px;font-weight:600;margin-top:14px">${n}. ${s}</div>`;
+
+const stat = (t, l, v) => `<div style="border:1px solid ${t.line};border-radius:8px;padding:8px 14px;min-width:92px">${muted(t, l)}<div style="font-size:18px;font-weight:600;white-space:nowrap">${v}</div></div>`;
+const days = [2,5,1,0,0,6,8,4,3,1,0,0,7,9,12,5,2,0,0,4,6,3,8,5,0,1,9,11,6,4];
+function usage(t) {
+  const c = colors(t), W = 660, H = 84, w = W / 30;
+  const bars = days.map((d, i) => { let y = H; return [.62, .28, .1].map((p, k) => { const h = d / 12 * (H - 4) * p; y -= h; return `<rect x="${i * w + 2}" y="${y}" width="${w - 5}" height="${h}" fill="${c[k]}"/>`; }).join(""); }).join("");
+  const model = (k, name, tok, cost) => `<span style="display:flex;gap:6px;align-items:center;font-size:12px">${dot(c[k])}${name} ${muted(t, `${tok} · ${cost}`)}</span>`;
+  return card(t, "chart", `Usage · 30 days`, NEW(t), `<div style="display:grid;gap:12px">
+    <div style="display:flex;gap:10px">${stat(t, "Est. cost", "$31.20")}${stat(t, "Tokens", "18.4M")}${stat(t, "Sessions", "24")}${stat(t, "Time in use", "19 h 40 min")}${stat(t, "Active days", "23 of 30")}</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px" preserveAspectRatio="none">${bars}</svg>
+    <div style="display:flex;justify-content:space-between">${muted(t, "Nov 27", 11)}${muted(t, "Dec 26", 11)}</div>
+    <div style="display:flex;gap:18px">${model(0, "Claude Opus", "9.1M", "$22.80")}${model(1, "Claude Sonnet", "7.2M", "$7.10")}${model(2, "GPT (Codex)", "2.1M", "$1.30")}</div></div>`);
+}
+function git(t) {
+  const row = (a, b) => `<div style="display:grid;grid-template-columns:92px 1fr;gap:8px;font-size:13px"><span style="color:${t.muted}">${a}</span><span>${b}</span></div>`;
+  return card(t, "branch", "Git", NEW(t), `<div style="display:grid;gap:9px">
+    ${row("Branch", `<b>main</b> ${muted(t, "follows origin/main")}`)}
+    ${row("Last commit", `${mono("a1b2c3d")} feat: cart totals<br>${muted(t, "2 h ago")}`)}
+    ${row("Remote", "github.com/acme/shop-api")}
+    ${row("Worktrees", `2<div style="display:grid;gap:3px;margin-top:4px">${muted(t, ".claude/worktrees/checkout-fix · claude/checkout-fix")}${muted(t, ".claude/worktrees/new-tax · claude/new-tax")}</div>`)}
+    ${muted(t, "Read from the .git files; git is not run, so changed files are not counted.", 11)}</div>`);
+}
+function rest(t) {
+  const c = (i, n, s) => `<div class="card" style="background:${t.card};border-color:${t.line};padding:10px 14px;opacity:.6;display:flex;gap:10px;align-items:center">${tile(t, i)}<b>${n}</b>${muted(t, s)}</div>`;
+  return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">${c("cpu", "Instructions", "as today")}${c("code", "Lines changed", "as today")}${c("okc", "Checks", "as today")}</div>`;
+}
+
+const S = [
+  ["Add cart totals to the API", 0, "Just now", "1 h 20 min", "1.8M", "$6.10", 1],
+  ["Fix checkout rounding", 0, "Yesterday 16:15", "42 min", "0.9M", "$2.40", 0, "worktree checkout-fix"],
+  ["Review the orders module", 1, "Yesterday 11:03", "18 min", "0.3M", "$0.20", 0],
+  ["New tax rules", 0, "Dec 23 09:40", "2 h 05 min", "2.4M", "$8.30", 0, "worktree new-tax"],
+  ["Dec 22 14:02", 1, "Dec 22 14:31", "29 min", "0.6M", "$0.40", 0],
+];
+function sessions(t) {
+  const th = (s, r) => `<th style="color:${t.muted}" class="${r ? "r" : ""}">${s}</th>`, td = (s, r) => `<td style="border-color:${t.line};font-size:13px" class="${r ? "r" : ""}">${s}</td>`;
+  const seg = `<span style="display:flex">${["90 days", "30 days", "7 days"].map(s => chip(t, s, s === "30 days")).join("")}</span>`;
+  return card(t, "chat", "Sessions", "", `<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+      <span class="input" style="border-color:${t.line};width:220px;padding:5px 10px;font-size:13px;color:${t.muted}">${ic("search", 14)}Search sessions</span>${drop(t, "App", "All")}<span style="margin-left:auto">${seg}</span></div>
+    <table><tr>${th("Session")}${th("App")}${th("Last used ▾")}${th("In use", 1)}${th("Tokens", 1)}${th("Est. cost", 1)}</tr>
+    ${S.map(r => `<tr>${td(`<span style="display:inline-flex;gap:8px;align-items:center">${link(t, r[0])}${r[6] ? tag(t, "running", "ok") : ""}${r[7] ? tag(t, r[7]) : ""}</span>`)}${td(r[1] ? "Codex CLI" : "Claude Code")}${td(r[2])}${td(r[3], 1)}${td(r[4], 1)}${td(r[5], 1)}</tr>`).join("")}</table>
+    <div style="margin-top:8px">${muted(t, "24 sessions · 19 h 40 min · 18.4M tokens · $31.20. Click a session to open it in the log viewer.")}</div>`);
+}
+
+const M = [["MEMORY.md", "Index, loaded at each start", "", "12 lines", "Dec 24"], ["commit-on-main.md", "Commit straight to main until v1", "feedback", "9 lines", "Dec 24"],
+  ["test-database.md", "Integration tests use the local Postgres", "project", "14 lines", "Dec 19"], ["prefers-short-answers.md", "Short answers, no recap", "user", "6 lines", "Dec 12"], ["staging-dashboard.md", "Where the staging dashboard is", "reference", "5 lines", "Dec 2"]];
+function memory(t) {
+  const list = M.map((m, i) => `<div style="padding:9px 12px;border-radius:8px;${i === 1 ? `background:${t.tile}` : ""}">
+    <div style="display:flex;gap:8px;align-items:center;font-size:13px"><b style="font-weight:${i === 1 ? 600 : 500}">${m[0]}</b>${m[2] ? tag(t, m[2]) : ""}<span style="margin-left:auto">${muted(t, m[4], 11)}</span></div>${muted(t, `${m[1]} · ${m[3]}`)}</div>`).join("");
+  return card(t, "note", "Claude Code's memory", btn(t, "Open folder", false, "folder"), `<div style="display:grid;grid-template-columns:400px 1fr;gap:18px">
+    <div style="display:grid;gap:2px;align-content:start">${list}</div>
+    <div style="border:1px solid ${t.line};border-radius:8px;padding:16px 20px;font-size:13px">
+      <div style="display:flex;align-items:center"><b style="font-size:15px">commit-on-main.md</b><span style="margin-left:auto">${btn(t, "Open file")}</span></div>
+      <p>Commit straight to main in this repository; no feature branch until v1.0.</p><p><b>Why:</b> one developer, and releases come from tags.</p><p><b>How to apply:</b> commit on main when asked to commit.</p></div></div>
+    <div style="margin-top:12px">${muted(t, `Index: 12 of the 200 lines loaded at launch. Notes Claude Code wrote for itself about this project, in ${mono("~/.claude/projects/C--Work-shop-api/memory")}. Read-only here.`)}</div>`);
+}
+
+page(t => `
+  ${head(t)}
+  ${step(1, "Overview: usage and git on top, today's cards below")}${tabs(t, "Overview")}
+  <div style="display:grid;grid-template-columns:1fr 390px;gap:12px;align-items:stretch">${usage(t)}${git(t)}</div>${rest(t)}
+  ${step(2, "Sessions: every session of the project, Claude Code and Codex together")}${tabs(t, "Sessions")}${sessions(t)}
+  ${step(3, "Memory: only when Claude Code is one of the project's apps")}${tabs(t, "Memory")}${memory(t)}
+  ${cap(t, "All of it is read from files on this computer: nothing is sent, and nothing is changed. A session in a Claude worktree counts for its repository.")}
+`, 1180);
+</script></body></html>
