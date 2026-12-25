@@ -235,7 +235,8 @@ internal partial class ClaudeSessionParser : ILogParser
             CacheWrite1h: Math.Min(write, u.Get("cache_creation").Num("ephemeral_1h_input_tokens")),
             Fast: u.Str("speed") == "fast",
             UsOnly: string.Equals(u.Str("inference_geo"), "us", StringComparison.OrdinalIgnoreCase),
-            WebSearches: (int)u.Get("server_tool_use").Num("web_search_requests"));
+            WebSearches: (int)u.Get("server_tool_use").Num("web_search_requests"),
+            Effort: Effort.Clean(e.Str("effort")));
     }
 
     public IEnumerable<UsageEvent> Usage(IEnumerable<ReadOnlyMemory<byte>> lines)

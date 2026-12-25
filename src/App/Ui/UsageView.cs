@@ -23,6 +23,7 @@ internal partial class UsageView(Ctx x)
     private (List<AppUsage> Apps, Dictionary<string, ReadingDays> Readings)? _last;
     private ContentControl _host = new();
     private readonly HashSet<string> _linesOff = LinesCard.DefaultOff();   // Lines changed: kinds not counted (code only at first)
+    private readonly HashSet<string> _effortOff = [];   // Effort: models the card's menu leaves out
 
     /// <summary>The page was left: new controls for the next visit, so nothing here keeps the old page in memory (see <see cref="ItemBrowser.Leave"/>).</summary>
     public void Leave() => _host = new();
@@ -201,6 +202,11 @@ internal partial class UsageView(Ctx x)
                 note
             }
         };
+        if (EffortCard.Build("Effort", all, _days, _effortOff) is { } effort)
+        {
+            page.Children.Insert(page.Children.Count - 1, effort);   // after By model: the same models, by how hard they were asked to work
+        }
+
         page.Children.InsertRange(2, ReadingCards(apps, readings));   // under By day: the same days, for apps that keep no token counts
         return page;
     }

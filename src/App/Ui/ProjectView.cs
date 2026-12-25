@@ -46,6 +46,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
             _browser.Reset();
             ResetSessions();
             _note = null;
+            _effortOff.Clear();
         }
         if (!Directory.Exists(project))
         {
@@ -87,6 +88,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
                     top.Add(_claude.Build(project));
                 }
 
+                top.Add(EffortSettingsCard.Build(x, null, chosen, project));
                 top.Add(AiFoldersSection.Folders(x, project, chosen));
                 break;
             case "Servers":
@@ -100,6 +102,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
                 break;
             default:
                 top.Add(UsageAndGit(project, chosen));
+                top.Add(Efforts(project, chosen));
                 top.Add(Limits(project, chosen));
                 top.Add(Lines(project, chosen));
                 top.Add(_checks.Build(project, chosen, programs: false));

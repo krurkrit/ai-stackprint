@@ -184,6 +184,7 @@ internal partial class CodexSessionParser : ILogParser
     public IEnumerable<UsageEvent> Usage(IEnumerable<ReadOnlyMemory<byte>> lines)
     {
         string model = "", project = "";
+        string? effort = null;
         long pIn = 0, pOut = 0, pCache = 0, pReason = 0, pWrite = 0;
         foreach (var e in LogParsers.Json(lines, "session_meta", "turn_context", "token_count"))   // the only lines read below
         {
@@ -199,6 +200,7 @@ internal partial class CodexSessionParser : ILogParser
                         model = p.Str("model");
                     }
 
+                    effort = Effort.Clean(p.Str("effort"));   // each turn says its own
                     if (project == "" && p.Str("cwd") != "")
                     {
                         project = LogParsers.ProjectName(p.Str("cwd"));
@@ -229,7 +231,7 @@ internal partial class CodexSessionParser : ILogParser
                         break;
                     }
 
-                    yield return new(time, model == "" ? "codex" : model, project == "" ? "(unknown)" : project, Math.Max(0, dIn - dCache - dWrite), dOut, dCache, Math.Max(0, dWrite), Math.Max(0, dReason), false);
+                    yield return new(time, model == "" ? "codex" : model, project == "" ? "(unknown)" : project, Math.Max(0, dIn - dCache - dWrite), dOut, dCache, Math.Max(0, dWrite), Math.Max(0, dReason), false, Effort: effort);
                     break;
             }
         }

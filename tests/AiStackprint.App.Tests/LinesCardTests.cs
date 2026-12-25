@@ -24,7 +24,7 @@ public sealed class LinesCardTests : IDisposable
     public void Dispose() => Directory.Delete(_dir, true);
 
     /// <summary>A session with one reply and two edits: a code file (+2 −1) and a new README (+3).</summary>
-    internal static string Session(DateTime at, string folder = "/work/shop")
+    internal static string Session(DateTime at, string folder = "/work/shop", string? effort = null)
     {
         var time = at.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
         object Result(string id, object r) => new
@@ -40,6 +40,7 @@ public sealed class LinesCardTests : IDisposable
             {
                 type = "assistant",
                 timestamp = time,
+                effort,
                 cwd = folder,
                 message = new
                 {
@@ -84,7 +85,7 @@ public sealed class LinesCardTests : IDisposable
 
     private AppState Demo(string folder = "shop")
     {
-        File.WriteAllText(Path.Combine(_dir, "s1.jsonl"), Session(DateTime.Now.AddHours(-1), Path.Combine(_dir, "projects", "shop", "src")));   // started in a folder inside the project
+        File.WriteAllText(Path.Combine(_dir, "s1.jsonl"), Session(DateTime.Now.AddHours(-1), Path.Combine(_dir, "projects", "shop", "src"), "xhigh"));   // started in a folder inside the project
         var project = Directory.CreateDirectory(Path.Combine(_dir, "projects", folder)).FullName;
         var def = new AppDefinition { Id = "demo", Name = "Demo App", Logs = { new LogSource { Path = _dir, Pattern = "*.jsonl", Format = "claude-session" } } };
         var s = new AppState { Defs = [def], Apps = [new AppInfo("demo", "Demo App", "agent", null, true, null)] };
@@ -111,6 +112,9 @@ public sealed class LinesCardTests : IDisposable
         Assert.Contains("Usage · 30 days", texts);   // the same session on the Usage card
         Assert.Contains("1.2K", texts);
         Assert.Contains("1 of 30", texts);
+        Ui.WaitUntil(() => Ui.Texts(w).Contains("Effort · 30 days"));
+        Assert.Contains("Extra high", Ui.Texts(w));
+        Assert.Contains("100%", Ui.Texts(w));
 
         var other = Demo("notes");   // the logs name "shop": nothing for this folder
         w.Content = new ProjectView(new Ctx(other, w, _ => { }, () => { }) { Limits = new LimitsService(() => other.Settings) }, _ => { }, _ => { }).Build(other.Projects[0]);
@@ -132,6 +136,7 @@ public sealed class LinesCardTests : IDisposable
         var name = DateTime.Now.AddHours(-1).ToString("MMM d HH:mm", CultureInfo.CurrentCulture);   // not named by its app: when it started
         var row = Ui.Texts(w).First(t => t.Contains(name[..^2], StringComparison.Ordinal));
         Assert.DoesNotContain("running", Ui.Texts(w));
+        Assert.Contains("Extra high", Ui.Texts(w));   // the Effort column
         Assert.Contains(Ui.Texts(w), t => t.StartsWith("1 session · ", StringComparison.Ordinal));
         Ui.Click(w.GetVisualDescendants().OfType<Button>().Last(b => ToolTip.GetTip(b) as string == "Resume, copy or show this session"));
         Assert.Null(opened);   // the button opens its menu, not the session

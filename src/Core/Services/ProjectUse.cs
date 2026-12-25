@@ -107,8 +107,9 @@ public sealed record ProjectUse(IReadOnlyList<ProjectSession> Sessions, IReadOnl
         }
 
         var main = files[0];
-        return new(app, main.Path, SessionFolder.Start(main) ?? main.Project, main.Account, spans.Min(s => s.Start), spans.Max(s => s.End), (UsageStats.ReadOne(main)?.Span ?? spans[0]).Active, buckets,
-            [.. read.SelectMany(r => r.Edits ?? []).Where(e => e.Day >= first).Select(e => e with { Session = main.Path })]);
+        var own = UsageStats.ReadOne(main);
+        return new(app, main.Path, SessionFolder.Start(main) ?? main.Project, main.Account, spans.Min(s => s.Start), spans.Max(s => s.End), (own?.Span ?? spans[0]).Active, buckets,
+            [.. read.SelectMany(r => r.Edits ?? []).Where(e => e.Day >= first).Select(e => e with { Session = main.Path })], own?.Efforts);
     }
 
     /// <summary>

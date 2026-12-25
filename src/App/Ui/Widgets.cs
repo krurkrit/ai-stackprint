@@ -116,6 +116,9 @@ internal static partial class W
         return keys;
     }
 
+    /// <summary>The color of an effort level: the accent, stronger the higher the level; a light gray for none.</summary>
+    public static string EffortKey(string? level) => level == null ? "Ap.Effort.None" : $"Ap.Effort.{Math.Min(Services.Effort.Rank(level), Services.Effort.Levels.Count - 1)}";
+
     /// <summary>A branch in the log graph: Main in muted gray, sub-agent n in chart slot n, past the last slot gray too (each has its name on its chip).</summary>
     public static string AgentKey(int agent) => agent == 0 ? Muted : ChartKey(agent);
 

@@ -13,7 +13,9 @@ namespace AiStackprint.Services;
 /// <param name="Account">The sign-in it belongs to (<see cref="Models.LogFile.Account"/>); null: the app's own.</param>
 /// <param name="Start">Its first reply, <paramref name="End"/> its last.</param>
 /// <param name="Minutes">Time in use, pauses over 30 minutes counted as 30 (<see cref="SessionSpan.Active"/>).</param>
-public sealed record ProjectSession(string App, string Path, string? Folder, string? Account, DateTime Start, DateTime End, double Minutes, IReadOnlyList<UsageBucket> Buckets, IReadOnlyList<LineEdit> Edits)
+/// <param name="Efforts">The effort levels of the whole session in the order used, one when it never changed; null or empty when the log does not say.</param>
+public sealed record ProjectSession(string App, string Path, string? Folder, string? Account, DateTime Start, DateTime End, double Minutes, IReadOnlyList<UsageBucket> Buckets, IReadOnlyList<LineEdit> Edits,
+    IReadOnlyList<string>? Efforts = null)
 {
     /// <summary>Input, output and cache writes (cache reads apart, as everywhere).</summary>
     public long Tokens => ProjectUse.TokensOf(Buckets);

@@ -9,7 +9,7 @@ namespace AiStackprint.Services;
 public static partial class UsageStats
 {
     /// <summary>One file read once: its buckets per day, and its events of the last 8 days (for <see cref="Live(IReadOnlyList{LogFile}, DateTime, CancellationToken)"/>).</summary>
-    internal sealed record Parsed(List<UsageBucket> Buckets, List<UsageEvent> Recent, List<HourUse>? Hours = null, SessionSpan? Span = null, List<LineEdit>? Edits = null);
+    internal sealed record Parsed(List<UsageBucket> Buckets, List<UsageEvent> Recent, List<HourUse>? Hours = null, SessionSpan? Span = null, List<LineEdit>? Edits = null, List<string>? Efforts = null);
 
     private static readonly FileMemo<Parsed> _parsed = new("usage-files");
 
@@ -17,18 +17,21 @@ public static partial class UsageStats
     private static Parsed Read(LogFile f, ILogParser parser)
     {
         var table = ModelCatalog.Load();   // its tier thresholds split the buckets: changed thresholds read the logs again
-        return _parsed.GetOrAdd(f, table.TierKey + "|sessions1|edits1|" + LogSummary.Build + "|" + f.Format, () =>   // edits1: files read before Lines changed are read again
+        return _parsed.GetOrAdd(f, table.TierKey + "|sessions1|edits1|effort1|" + LogSummary.Build + "|" + f.Format, () =>   // edits1: files read before Lines changed are read again
         {
             var recent = DateTime.Now.AddDays(-8);
             var events = parser.UsageFile(f.Path).ToList();
             var edits = parser.WholeFile ? [] : LineCount.Sum(parser.Edits(LogReader.Utf8Lines(f.Path, LogSummary.SessionBytes)));
-            return new(Bucket(events, table), [.. events.Where(e => e.Time >= recent)], UsageHours.Bucket(events), UsageHours.Span(events), edits);
+            return new(Bucket(events, table), [.. events.Where(e => e.Time >= recent)], UsageHours.Bucket(events), UsageHours.Span(events), edits, Effort.Steps(events));
         });
     }
 
     /// <summary>The lines the agent changed in one session log (the usage read's memo, so a log already read is not read again); empty for a format whose logs show no edits.</summary>
     public static List<LineEdit> EditsOf(LogFile f) =>
         LogParsers.Find(f.Format) is { WholeFile: false } parser ? [.. Read(f, parser).Edits ?? []] : [];
+
+    /// <summary>The effort levels of one session log in the order used (<see cref="Effort.Steps"/>); empty when the log has none.</summary>
+    public static List<string> EffortsOf(LogFile f) => ReadOne(f)?.Efforts ?? [];
 
     /// <summary>One file's usage through the shared memo, or null (no parser, vanished or locked). The caller ends with <see cref="Flush"/>, once for all its files.</summary>
     internal static Parsed? ReadOne(LogFile f)
@@ -221,12 +224,12 @@ public static partial class UsageStats
         return new(tokens, reads, n, priced ? cost : null);
     }
 
-    /// <summary>Per day, model and project, split by price tier (from <paramref name="table"/>'s thresholds), fast mode and US-only processing.</summary>
+    /// <summary>Per day, model and project, split by price tier (from <paramref name="table"/>'s thresholds), fast mode, US-only processing and effort level.</summary>
     public static List<UsageBucket> Bucket(IEnumerable<UsageEvent> events, ModelTable? table) =>
-        [.. events.GroupBy(e => (Day: DateOnly.FromDateTime(e.Time), e.Model, e.Project, Tier: ModelCatalog.TierOf(e.Model, e.RequestInput, table), e.Fast, e.UsOnly))
+        [.. events.GroupBy(e => (Day: DateOnly.FromDateTime(e.Time), e.Model, e.Project, Tier: ModelCatalog.TierOf(e.Model, e.RequestInput, table), e.Fast, e.UsOnly, e.Effort))
             .Select(g => new UsageBucket(g.Key.Day, g.Key.Model, g.Key.Project, g.Sum(e => e.Input), g.Sum(e => e.Output), g.Sum(e => e.CacheRead), g.Sum(e => e.CacheWrite),
                 g.Sum(e => e.Reasoning), g.Count(), g.Count(e => e.SubAgent), g.All(e => e.Cost != null) ? g.Sum(e => e.Cost!.Value) : null,
-                g.Sum(e => e.CacheWrite1h), g.Key.Tier, g.Key.Fast, g.Key.UsOnly, g.Sum(e => e.WebSearches)))];
+                g.Sum(e => e.CacheWrite1h), g.Key.Tier, g.Key.Fast, g.Key.UsOnly, g.Sum(e => e.WebSearches), g.Key.Effort))];
 
     public static List<UsageBucket> Bucket(IEnumerable<UsageEvent> events) => Bucket(events, null);
 }

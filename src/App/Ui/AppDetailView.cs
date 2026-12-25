@@ -48,7 +48,11 @@ internal partial class AppDetailView(Ctx x)
             {
                 panel.Children.Insert(at++, keys);
             }
-            panel.Children.Insert(Math.Min(at, panel.Children.Count), Provider(d));
+            panel.Children.Insert(Math.Min(at++, panel.Children.Count), Provider(d));
+            if (d.Context is "claude" or "codex")
+            {
+                panel.Children.Insert(Math.Min(at, panel.Children.Count), EffortSettingsCard.Build(x, d.Id, new HashSet<string>(), null));
+            }
         }
 
         return page;

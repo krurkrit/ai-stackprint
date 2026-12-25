@@ -92,6 +92,15 @@ internal static partial class Theme
             d[$"Ap.Chart.{i}"] = B(Chart(dark, i));
         }
 
+        // Effort levels: one color, the accent, stronger with the level (W.EffortKey)
+        double[] faded = [.72, .54, .36, .18, 0];
+        for (var i = 0; i < faded.Length; i++)
+        {
+            d[$"Ap.Effort.{i}"] = B(Mix(primary, C(p.Surface), faded[i]));
+        }
+
+        d["Ap.Effort.None"] = B(Mix(C(p.Muted), C(p.Surface), .6));   // quiet: it is not a level
+
         string[] series = [W.ChartIn, W.ChartOut, W.ChartWrite, W.ChartRead];
         for (var i = 0; i < series.Length; i++)
         {

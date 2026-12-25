@@ -91,15 +91,16 @@ internal partial class ProjectView
         var words = _sessionSearch.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         var shown = all.Where(s => (!filtered || !_sessionApps.Contains(s.Session.App))
             && words.All(w => $"{Named(s.Session, s.Name)} {s.Session.Worktree} {x.AppName(s.Session.App)}".Contains(w, StringComparison.CurrentCultureIgnoreCase))).ToList();
-        Col[] cols = [new("Session", "3*", Min: 160), Cols.App(), Cols.Fixed("Last used", Widths.ColRestore), Cols.Fixed("In use", Widths.ColStatus, true), Cols.Count("Tokens"), Cols.Count("Est. cost"), Cols.Action()];
-        var table = Table.Build(cols, shown.Select(s => SessionRow(s.Session, s.Name, s.Resume)), all.Count == 0 ? $"No session of its apps in this project in the last {_sessionDays} days." : "No session matches.", 40);
+        var efforts = all.Exists(s => s.Session.Efforts is { Count: > 0 });   // a column of only "–" says nothing
+        Col[] cols = [new("Session", "3*", Min: 160), Cols.App(), Cols.Fixed("Last used", Widths.ColRestore), .. efforts ? [Cols.Fixed("Effort", Widths.ColRestore)] : Array.Empty<Col>(), Cols.Fixed("In use", Widths.ColStatus, true), Cols.Count("Tokens"), Cols.Count("Est. cost"), Cols.Action()];
+        var table = Table.Build(cols, shown.Select(s => SessionRow(s.Session, s.Name, s.Resume, efforts)), all.Count == 0 ? $"No session of its apps in this project in the last {_sessionDays} days." : "No session matches.", 40);
         var body = new StackPanel { Spacing = Space.L, Children = { table } };
         if (shown.Count > 0)
         {
             var sessions = shown.ConvertAll(s => s.Session);
             var cost = AppUsage.CostOf(sessions.SelectMany(s => s.Buckets));
             body.Children.Add(Txt($"{shown.Count:N0} {(shown.Count == 1 ? "session" : "sessions")} · {UsageView.Minutes(sessions.Sum(s => s.Minutes))} · {UsageCard.Fmt(sessions.Sum(s => s.Tokens))} tokens"
-                + (cost is { } c ? $" · {UsageCard.Money(c)}" : "") + ". Click a session to open it in the log viewer. Tokens and cost are of this period.", TextSize.Description, false, Muted));
+                + (cost is { } c ? $" · {UsageCard.Money(c)}" : "") + ". Click a session to open it in the log viewer. Tokens and cost are of this period." + (efforts ? " An arrow: the effort level changed during the session." : ""), TextSize.Description, false, Muted));
         }
 
         return body;
@@ -108,7 +109,7 @@ internal partial class ProjectView
     /// <summary>What the app calls the session, else when it started.</summary>
     private static string Named(ProjectSession s, string? name) => name ?? s.Start.ToString("MMM d HH:mm");
 
-    private TableRow SessionRow(ProjectSession s, string? name, string? resume)
+    private TableRow SessionRow(ProjectSession s, string? name, string? resume, bool efforts)
     {
         var title = new WrapPanel { ItemSpacing = Space.M, LineSpacing = Space.XXS, Children = { Txt(Named(s, name), TextSize.TableCell, false, Link).With(t => t.VerticalAlignment = VerticalAlignment.Center) } };
         if (s.End >= DateTime.Now.Subtract(LiveSessions.Recent))
@@ -123,7 +124,7 @@ internal partial class ProjectView
 
         Button? more = null;
         more = IconBtn("copy", "Resume, copy or show this session", () => SessionMenu(s, resume).Open(more!));
-        return new([title, Txt(x.AppName(s.App), TextSize.TableCell), Txt(TimeText.Of(s.End), TextSize.TableCell), Txt(UsageView.Minutes(s.Minutes), TextSize.TableCell),
+        return new([title, Txt(x.AppName(s.App), TextSize.TableCell), Txt(TimeText.Of(s.End), TextSize.TableCell), .. efforts ? [EffortCard.Steps(s.Efforts)] : Array.Empty<Control>(), Txt(UsageView.Minutes(s.Minutes), TextSize.TableCell),
             Txt(UsageCard.Fmt(s.Tokens), TextSize.TableCell), Txt(s.Cost is { } c ? UsageCard.Money(c) : "–", TextSize.TableCell), more], () => x.OpenSession(s.App, s.Path), Menu: () => SessionMenu(s, resume));
     }
 

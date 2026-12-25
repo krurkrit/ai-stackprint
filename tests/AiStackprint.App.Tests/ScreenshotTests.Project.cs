@@ -47,6 +47,7 @@ public sealed partial class ScreenshotTests
             {
                 type = "assistant",
                 timestamp = start.AddMinutes(n * 9).ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
+                effort = i % 7 == 6 ? null : i % 5 == 3 && n > 2 ? "max" : new[] { "medium", "high", "medium", "low", "xhigh" }[i % 5],
                 cwd = i % 6 == 2 ? Path.Combine(project, ".claude", "worktrees", "tax") : project,
                 message = new
                 {
@@ -60,6 +61,8 @@ public sealed partial class ScreenshotTests
             File.SetLastWriteTime(path, start.AddMinutes(36));
         }
 
+        Write(".claude/settings.json", """{ "effortLevel": "high", "modelSettings": { "claude-opus-5-5": { "effortLevel": "medium" } } }""");
+        s.Def("claude-code")!.Configs.Add(new ConfigFile { Path = ".claude/settings.json", Level = "Project", Kind = "settings" });
         s.Def("claude-code")!.Logs.Add(new LogSource { Path = logs, Pattern = "*.jsonl", Depth = 3, Format = "claude-session" });
         return s;
     }
@@ -79,6 +82,7 @@ public sealed partial class ScreenshotTests
             w.Close();
             Tab("Sessions");
             Tab("Memory");
+            Tab("Files");
 
             void Tab(string name)
             {

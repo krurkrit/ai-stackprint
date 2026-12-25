@@ -1,0 +1,52 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Model effort: used and set</title><script src="kit.js"></script></head><body><script>
+// Mock only, sample data. Not decided. Effort is in the logs: Claude Code writes `effort` on each reply, Codex on each turn (turn_context).
+P.gauge = '<path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/>';
+P.set = '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>';
+P.chat = '<path d="M4 4h16v12H9l-5 4z"/>';
+const muted = (t, s, size = 12) => `<span style="font-size:${size}px;color:${t.muted}">${s}</span>`;
+const link = (t, s) => `<span style="color:${t.link}">${s}</span>`;
+const step = (n, s) => `<div style="font-size:15px;font-weight:600;margin-top:16px">${n}. ${s}</div>`;
+const L = ["Low", "Medium", "High", "Extra high", "Max"], O = [.25, .45, .65, .82, 1];
+const sq = (t, k) => `<i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${k < 0 ? t.muted : t.acc};opacity:${k < 0 ? .35 : O[k]};flex:none"></i>`;
+const lev = (t, k) => `<span style="display:inline-flex;gap:7px;align-items:center;white-space:nowrap">${sq(t, k)}${k < 0 ? "Not recorded" : L[k]}</span>`;
+const table = (t, heads, rows) => `<table><tr>${heads.map(([h, r]) => `<th style="color:${t.muted}" class="${r ? "r" : ""}">${h}</th>`).join("")}</tr>
+  ${rows.map(r => `<tr>${r.map((c, i) => `<td style="border-color:${t.line};font-size:13px;vertical-align:middle" class="${heads[i][1] ? "r" : ""}">${c}</td>`).join("")}</tr>`).join("")}</table>`;
+const D = [2,5,1,0,0,6,8,4,3,1,0,0,7,9,12,5,2,0,0,4,6,3,8,5,0,1,9,11,6,4];
+
+function used(t) {
+  const W = 1080, H = 90, w = W / 30, mix = i => i % 7 === 0 ? [.1, .4, .3, .1, .1] : i % 3 === 0 ? [.05, .6, .25, .1, 0] : [.05, .7, .25, 0, 0];
+  const bars = D.map((d, i) => { let y = H; return mix(i).map((p, k) => { const h = d / 12 * (H - 4) * p; y -= h; return `<rect x="${i * w + 3}" y="${y}" width="${w - 8}" height="${h}" fill="${t.acc}" opacity="${O[k]}"/>`; }).join(""); }).join("");
+  const share = p => `<span style="display:inline-block;width:120px;height:6px;border-radius:3px;background:${t.line};vertical-align:middle;margin-right:8px"><i style="display:block;height:6px;border-radius:3px;width:${p}%;background:${t.acc}"></i></span>${p}%`;
+  return card(t, "gauge", "Effort", `${drop(t, "Model", "All")}<span style="display:flex">${["90 days", "30 days", "7 days"].map(s => chip(t, s, s === "30 days")).join("")}</span>`, `<div style="display:grid;gap:10px">
+    <div style="display:flex;gap:18px;font-size:12px">${[0,1,2,3,4].map(k => lev(t, k)).join("")}${lev(t, -1)}</div>
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:${H}px" preserveAspectRatio="none">${bars}</svg>
+    <div style="display:flex;justify-content:space-between">${muted(t, "Nov 27", 11)}${muted(t, "Tokens per day", 11)}${muted(t, "Dec 26", 11)}</div>
+    ${table(t, [["Effort"], ["Share of cost"], ["Replies", 1], ["Output tokens", 1], ["Est. cost", 1], ["Cost per reply", 1]], [
+      [lev(t, 0), share(2), "310", "0.1M", "$1.50", "$0.005"], [lev(t, 1), share(48), "4,120", "1.9M", "$35.60", "$0.009"], [lev(t, 2), share(31), "1,480", "1.1M", "$23.00", "$0.016"],
+      [lev(t, 3), share(11), "260", "0.4M", "$8.10", "$0.031"], [lev(t, 4), share(5), "70", "0.2M", "$3.70", "$0.053"], [lev(t, -1), share(3), "190", "0.1M", "$2.40", "$0.013"]])}
+    ${muted(t, "Higher effort is often chosen for harder work, so cost per reply does not say what the same task would cost at another level. Not recorded: the log does not say.")}</div>`);
+}
+function sessions(t) {
+  return card(t, "chat", "Sessions", "", table(t, [["Session"], ["App"], ["Effort"], ["Est. cost", 1]], [
+    [link(t, "Add cart totals to the API"), "Claude Code", lev(t, 1), "$6.10"], [link(t, "New tax rules"), "Claude Code", `<span style="display:inline-flex;gap:6px;align-items:center">${lev(t, 1)}${ic("arrow", 12, t.muted)}${lev(t, 4)}</span>`, "$8.30"],
+    [link(t, "Review the orders module"), "Codex CLI", lev(t, 0), "$0.20"]]) + `<div style="margin-top:8px">${muted(t, "An arrow: the level changed during the session. The log viewer's header shows the same.")}</div>`);
+}
+function set(t) {
+  const lv = (n) => tag(t, n);
+  return card(t, "set", "Effort settings", "", table(t, [["App"], ["Level"], ["Where"], ["Effort"]], [
+    ["Claude Code", lv("Project"), mono(".claude/settings.json") + "<br>" + muted(t, "effortLevel"), lev(t, 2)],
+    ["Claude Code", lv("User"), mono("~/.claude/settings.json") + "<br>" + muted(t, "modelSettings, per model"), lev(t, 1)],
+    ["Claude Code", lv("User"), "Skill deep-review<br>" + muted(t, "effort in its front matter, while it runs"), lev(t, 4)],
+    ["Codex CLI", lv("User"), mono("~/.codex/config.toml") + "<br>" + muted(t, "model_reasoning_effort"), lev(t, 1)]]) +
+    `<div style="margin-top:8px">${muted(t, "Read-only. A level picked in the session, --effort or CLAUDE_CODE_EFFORT_LEVEL wins over these files, so the card above shows what was really used.")}</div>`);
+}
+page(t => `
+  <div style="font-size:20px;font-weight:600">Model effort</div>
+  ${step(1, "Effort used: on the Usage page for all projects, and on a project's Overview for that project")}${used(t)}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+    <div style="display:grid;gap:12px">${step(2, "In the Sessions list: an Effort column")}${sessions(t)}</div>
+    <div style="display:grid;gap:12px">${step(3, "Effort set: on a project's Files tab and the app's page")}${set(t)}</div></div>
+  ${cap(t, "Levels are shown as the app names them: Low, Medium, High, Extra high (xhigh), Max; not every model has every level. Read from the local logs and settings files; nothing is sent.")}
+`, 1180);
+</script></body></html>
