@@ -73,7 +73,7 @@ internal partial class MainWindow
     /// <summary>Adds the folders ticked in Find projects, each with the apps that ran in it, then scans once.</summary>
     private async Task FindProjectsAsync()
     {
-        var defs = _s.Defs.Where(d => _x.ShownApps.Any(a => a.Id == d.Id)).ToList();
+        var defs = _x.ShownDefs;
         var projects = _s.Projects.ToList();
         if (await Dialogs.FindProjects(this, ct => ProjectFinder.Find(defs, projects, ct), _x.AppName) is not { Count: > 0 } found)
         {
@@ -84,7 +84,7 @@ internal partial class MainWindow
         {
             _s.Projects.Add(f.Path);
             _s.ProjectAdded[f.Path] = DateTime.UtcNow;
-            _s.ProjectApps[f.Path] = [.. f.Apps];
+            _s.ProjectApps[f.Path] = [.. f.Apps.Select(LimitAccounts.AppOf).Distinct()];   // a project uses an app, whichever account
         }
 
         SaveProjects();

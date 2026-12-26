@@ -30,7 +30,7 @@ internal partial class ProjectView
             return had.Use;
         }
 
-        var defs = chosen.Select(x.S.Def).OfType<AppDefinition>().ToList();
+        var defs = LimitAccounts.With([.. chosen.Select(x.S.Def).OfType<AppDefinition>()], x.S.Settings);
         var projects = x.S.Projects.Append(project).Distinct().ToList();
         var archive = x.Archive;
         var use = new Lazy<ProjectUse>(() => ProjectUse.Of(project, defs, projects, DateTime.Today.AddDays(1 - MostDays), CancellationToken.None, archive));

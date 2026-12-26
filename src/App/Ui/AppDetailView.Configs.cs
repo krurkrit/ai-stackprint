@@ -61,7 +61,7 @@ internal partial class AppDetailView
             ], () =>
             {
                 _preview = _preview == i.Path ? null : i.Path;
-                x.Go("App:" + i.App);
+                x.Refresh();
             }, _preview == i.Path));
             table.Content = Table.Build(cols, rows, cfg.Count == 0 ? "No instruction or settings files found. Project files show after you add project folders." : "Nothing matches. Clear the search or filters.");
         }

@@ -52,7 +52,7 @@ internal partial class LogsView(Ctx x)
         _scroll = null;   // the page opens at the top, where the viewer is
     }
 
-    private IEnumerable<AppDefinition> Apps => x.S.Defs.Where(d => d.Logs.Count > 0 && x.ShownApps.Any(a => a.Id == d.Id));
+    private IEnumerable<AppDefinition> Apps => x.ShownDefs.Where(d => d.Logs.Count > 0);
 
     /// <summary>The viewer asks the page for the file list and to open another file.</summary>
     private void Wire(LogViewer v)

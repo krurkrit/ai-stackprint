@@ -14,21 +14,27 @@ namespace AiStackprint.Ui;
 /// <summary>Add account and Remove on a limits card (<see cref="LimitAccounts"/>).</summary>
 internal static partial class LimitsView
 {
-    private static string AccountName(AppDefinition d) => d.Id[(d.Id.IndexOf('@') + 1)..];
+    private static string AccountName(AppDefinition d) => d.AccountName ?? "";
 
     private static Control AccountButtons(Ctx x, AppDefinition d, Control refresh)
     {
         if (d.AccountOf != null)
         {
-            return Row(IconBtn("delete", "Remove this account", () => Fire.Forget(RemoveAccount(x, d))), refresh);
+            return Row(IconBtn("delete", "Remove this account", () => RemoveAccount(x, d)), refresh);
         }
 
         return LimitProviders.Find(d.Limits)?.FolderVariable == null
             ? refresh
-            : Row(Btn("Add account", () => Fire.Forget(AddAccount(x, d)), false, "add").With(b => b.MinHeight = Sizes.CompactControl), refresh);
+            : Row(Btn("Add account", () => AddAccount(x, d), false, "add").With(b => b.MinHeight = Sizes.CompactControl), refresh);
     }
 
-    private static async Task AddAccount(Ctx x, AppDefinition d)
+    public static bool CanAddAccount(AppDefinition d) => d.AccountOf == null && LimitProviders.Find(d.Limits)?.FolderVariable != null;
+
+    public static void AddAccount(Ctx x, AppDefinition d) => Fire.Forget(AddAccountAsync(x, d));
+
+    public static void RemoveAccount(Ctx x, AppDefinition d) => Fire.Forget(RemoveAccountAsync(x, d));
+
+    private static async Task AddAccountAsync(Ctx x, AppDefinition d)
     {
         var p = LimitProviders.Find(d.Limits)!;
         var command = string.Join(' ', p.SignIn!);
@@ -46,21 +52,41 @@ internal static partial class LimitsView
             return;
         }
 
-        if (!HasSignIn(p, folder))
+        if (!HasSignIn(p, folder) && !LimitAccounts.Looks(d, folder))
         {
-            await Dialogs.Message(x.Owner, "No sign-in there", $"{folder} holds no {d.Name} sign-in. Run the sign-in command above with this folder, then add it again.", warn: true);
+            await Dialogs.Message(x.Owner, "No sign-in there", $"{folder} holds no {d.Name} sign-in, settings or sessions. Run the sign-in command above with this folder, then add it again.", warn: true);
             return;
         }
 
         if (LimitAccounts.Add(x.S.Settings, d, folder, p.OwnFolder(PathUtil.Home)) is not { } account)
         {
-            await Dialogs.Message(x.Owner, "Already shown", "That folder's account already has a card.");
+            await Dialogs.Message(x.Owner, "Already shown", "That folder's account is already shown.");
             return;
         }
 
+        await AddedAsync(x, p, account);
+    }
+
+    /// <summary>Adds a folder found beside the app's own (the Dashboard's offer).</summary>
+    public static async Task AddFoundAsync(Ctx x, AppDefinition d, string folder)
+    {
+        var p = LimitProviders.Find(d.Limits)!;
+        if (LimitAccounts.Add(x.S.Settings, d, folder, p.OwnFolder(PathUtil.Home)) is { } account)
+        {
+            await AddedAsync(x, p, account);
+        }
+    }
+
+    /// <summary>Saved, scanned, and its live limits offered when it is signed in.</summary>
+    private static async Task AddedAsync(Ctx x, ILimitProvider p, LimitAccount account)
+    {
         SettingsStore.Save(x.S.Settings);
-        x.Refresh();
-        await ConsentAsync(x, x.S.Def(LimitAccounts.Id(account))!);
+        x.S.FoundAccounts.RemoveAll(f => f.Folder == account.Folder);
+        x.Rescan();
+        if (HasSignIn(p, account.Folder))
+        {
+            await ConsentAsync(x, x.S.Def(LimitAccounts.Id(account))!);
+        }
     }
 
     private static bool HasSignIn(ILimitProvider p, string folder)
@@ -75,9 +101,9 @@ internal static partial class LimitsView
         }
     }
 
-    private static async Task RemoveAccount(Ctx x, AppDefinition d)
+    private static async Task RemoveAccountAsync(Ctx x, AppDefinition d)
     {
-        if (!await Dialogs.Confirm(x.Owner, $"Remove {d.Name}", $"Stops showing this account. {d.AccountFolder} and its sign-in stay as they are.", "Remove", danger: true))
+        if (!await Dialogs.Confirm(x.Owner, $"Remove {d.Name}", $"Stops showing this account, and deletes the alert rules made for it alone. {d.AccountFolder} and its sign-in stay as they are.", "Remove", danger: true))
         {
             return;
         }
@@ -85,6 +111,6 @@ internal static partial class LimitsView
         LimitAccounts.Remove(x.S.Settings, d.Id);
         SettingsStore.Save(x.S.Settings);
         x.Limits.Forget(d.Id);
-        x.Refresh();
+        x.Rescan();
     }
 }

@@ -51,6 +51,7 @@ Three ways, easiest first.
 | `commands` | Folders of command files (saved prompts you run, such as `/review`): the Commands page. |
 | `agents` | Folders of agent files (sub-agents the main agent hands work to): the Agents page. |
 | `sharedSkills` | A User skills folder under Shared agents (`~/.agents/skills`) the app also reads: Agents sync counts its skills as the app's, and new skills go there. |
+| `home` | `{path, variable, files}`: the folder the app keeps its settings and sessions in, the environment variable that names another one, and files kept beside the folder that move into it. An added account (`limitAccounts`) reads the app's paths under `path` in its own folder. Only from the tool's docs. |
 | `pluginFormat` + `pluginManifest` | The app's own list of installed plugins and the `IPluginReader` that reads it. |
 | `pluginCommands` | The app's own CLI for installing, removing and updating (`update`, with `{plugin}` only) plugins. Each item is one argument; `{plugin}` and `{scope}` (`user`, `project`, `local`) are filled in. Project scopes run in the project folder. Without it, plugins are listed but not managed. |
 | `plugins` | More plugin or extension folders, read the same way for every app (below). |

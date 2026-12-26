@@ -16,7 +16,7 @@ internal static partial class LimitsView
     /// <summary>The button, on an app's own card while its live limits are on; null otherwise (an extra account waits for rules per account).</summary>
     private static Button? AlertMe(Ctx x, AppDefinition d)
     {
-        if (d.AccountOf != null || !x.S.Settings.LimitsEnabled.Contains(d.Id))
+        if (!x.S.Settings.LimitsEnabled.Contains(d.Id))
         {
             return null;
         }

@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Several accounts of one app</title><script src="kit.js"></script><script src="kit-tables.js"></script></head><body><script>
+// Mock only, sample data. Not decided.
+const W = "Claude Code · work", D = "Claude Code";
+page(t => `${head(t, "Several accounts of one app")}
+  ${step(1, "An account is offered when a second folder is found", "Dashboard, once per folder; nothing is added by itself", t)}
+  ${box2(t, `<div style="display:flex;align-items:center;gap:12px">${tile(t, "user")}<span><b>Found another Claude Code folder</b><br>${muted(t, `${mono("~/.claude-work")} has its own sign-in, settings and sessions.`)}</span><span style="margin-left:auto;display:flex;gap:8px">${btn(t, "Not now")}${btn(t, "Add account", true, "plus")}</span></div>`)}
+  ${step(2, "The app's page: an Account drop-down when there is more than one", "skills, plugins, config files, usage and logs follow it", t)}
+  ${title(t, crumb(t, "Apps", "Claude Code"), drop(t, "Account", "All"))}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+  ${card(t, "user", "Accounts", btn(t, "Add account", false, "plus"), table(t, [["Account"], ["Folder"], ["Limits"], ["Usage", 1]], [
+    [`<b>Default</b>`, mono("~/.claude"), sw(t, true), sw(t, true)], [`<b>work</b>`, mono("~/.claude-work"), sw(t, true), sw(t, true)]]) + `<div style="margin-top:8px">${muted(t, "Limits asks Anthropic, after a consent dialog. Usage only reads the session logs in that folder. Right-click: Rename, Remove (the folder is not touched).")}</div>`)}
+  ${card(t, "sparkle", "Skills", muted(t, "5 skills"), table(t, [["Skill"], ["Level"]], [["code-review", "User"], ["code-review", "User · work"], ["deploy", "User · work"], ["pdf", "User"], ["release-notes", "Project"]]))}</div>
+  ${step(3, "Usage: each account is its own row and color", "", t)}
+  ${card(t, "bars", "By app", seg(t, ["90 days", "30 days", "7 days"], "30 days"), table(t, [["App"], ["Tokens", 1], ["Cache read", 1], ["Est. cost", 1], ["Sessions", 1]], [
+    [app(t, 0, W), "3.0M", "118M", "$104", "41"], [app(t, 1, D), "2.4M", "80M", "$69", "33"], [app(t, 2, "Codex CLI"), "0.6M", "14M", "$13", "9"]]))}
+  ${step(4, "A project's Sessions tab: sessions of every account, and Resume works for each", "today a session of another account has no Resume", t)}
+  ${card(t, "chat", "Sessions", drop(t, "App", "All"), table(t, [["Session"], ["App"], ["Last used"], ["Est. cost", 1], ["", 1]], [
+    [link(t, "Fix checkout rounding"), app(t, 0, W), "Today 09:15", "$4.10", ic("copy", 15, t.muted)], [link(t, "New tax rules"), app(t, 1, D), "Yesterday 16:40", "$2.75", ic("copy", 15, t.muted)]]) +
+    `<div style="margin-top:10px">${code(t, "$env:CLAUDE_CONFIG_DIR = 'C:\\Users\\sam\\.claude-work'; cd 'C:\\Work\\shop-api'; claude --resume 7ebf27f9-…")}</div>`)}
+  ${step(5, "Alert rules: one account as the target", "the last phase of the alert rules plan", t)}
+  ${box2(t, `<div style="display:flex;gap:10px;align-items:center">${ic("bell", 16, t.muted)} Alert when ${drop(t, "For", W, true)} ${drop(t, "", "5-hour window used")} ${drop(t, "", "above 80 %")}</div>`)}
+  ${cap(t, "To decide: offer found folders (drawn here) or only Add account by hand; accounts on the app's page (drawn here) or in Settings. The name comes from the folder and can be changed; the email is never used as a name.")}`, 1100);
+</script></body></html>

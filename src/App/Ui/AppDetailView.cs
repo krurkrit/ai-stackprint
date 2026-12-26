@@ -28,7 +28,7 @@ internal partial class AppDetailView(Ctx x)
     /// </summary>
     public Control Build(string appId, string parent = "Apps")
     {
-        if (x.S.Def(appId) is not { } d)
+        if ((x.S.Def(appId) ?? x.S.Def(LimitAccounts.AppOf(appId))) is not { } d)   // an account just removed: the app's own page
         {
             return Page(Txt("This app is hidden or no longer defined.", TextSize.Body, false, Muted));
         }
@@ -38,9 +38,10 @@ internal partial class AppDetailView(Ctx x)
             return UsagePage(d);
         }
 
-        var info = x.Info(appId);
-        var items = x.S.Items.Where(i => i.App == appId).ToList();
-        var page = Page(Header(d, info, parent), Configs(d, items), Plugins(d, items), Skills(d, items));
+        (d, var accounts) = Pick(d);
+        var info = x.Info(d.Id);
+        var items = x.S.Items.Where(i => Shows(i, accounts)).ToList();
+        var page = Page(Header(d, info, parent, accounts), Configs(d, items), Plugins(d, items), Skills(d, items));
         if (page.Content is Panel panel)
         {
             var at = 2;   // after the config files: where the app gets its credentials, then which providers it uses
@@ -53,13 +54,17 @@ internal partial class AppDetailView(Ctx x)
             {
                 panel.Children.Insert(Math.Min(at, panel.Children.Count), EffortSettingsCard.Build(x, d.Id, new HashSet<string>(), null));
             }
+            if (AccountsCard.Build(x, d, accounts) is { } card)
+            {
+                panel.Children.Insert(1, card);   // last, so the places above need not count it
+            }
         }
 
         return page;
     }
 
-    public static string LevelLabel(Item i) => i.Level is "Project" or "Local" && i.Project != null ? $"{i.Level} · {Ctx.ProjectName(i.Project)}" : i.Level;
-    /// <summary>The level, and under it the project it belongs to (a narrow column would cut "Project · name" to "Project · …").</summary>
+    public static string LevelLabel(Item i) => i.Level is "Project" or "Local" && i.Project != null ? $"{i.Level} · {Ctx.ProjectName(i.Project)}" : i.Account != null ? $"{i.Level} · {i.Account}" : i.Level;
+    /// <summary>The level, and under it the project or the account it belongs to (a narrow column would cut "Project · name" to "Project · …").</summary>
     public static Control LevelCell(Item i)
     {
         var level = Level(i.Level, i.Level, i.LevelLabel);
@@ -68,7 +73,7 @@ internal partial class AppDetailView(Ctx x)
             return level;
         }
 
-        var project = Txt(Ctx.ProjectName(i.Project!), TextSize.Description, false, Muted).With(t =>
+        var project = Txt(LevelLabel(i)[(i.Level.Length + " · ".Length)..], TextSize.Description, false, Muted).With(t =>
         {
             t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
             t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
@@ -93,7 +98,7 @@ internal partial class AppDetailView(Ctx x)
         return Txt(label, TextSize.Description).With(t => ToolTip.SetTip(t, tip));
     }
 
-    private StackPanel Header(AppDefinition d, AppInfo? info, string parent)
+    private StackPanel Header(AppDefinition d, AppInfo? info, string parent, List<AppDefinition> accounts)
     {
         var installed = info?.Installed == true;
         var chips = (StackPanel)Row(Chip(AppsView.Cap(d.Category)),
@@ -116,14 +121,24 @@ internal partial class AppDetailView(Ctx x)
             Spacing = Space.M,
             VerticalAlignment = VerticalAlignment.Top
         };
-        if (info?.Folder is { } folder)
+        if (accounts.Count > 0)
+        {
+            actions.Children.Add(AccountPick(d, accounts));
+        }
+
+        if (LimitsView.CanAddAccount(d) && installed)
+        {
+            actions.Children.Add(Btn("Add account", () => LimitsView.AddAccount(x, d), false, "add"));
+        }
+
+        if ((accounts.Find(a => a.Id == _account)?.AccountFolder ?? info?.Folder) is { } folder)
         {
             actions.Children.Add(Btn("Open config folder", () => PathUtil.OpenFolder(folder), false, "folder_open"));
         }
 
         if (d.Logs.Count > 0)
         {
-            actions.Children.Add(Btn("View logs", () => x.Go("Logs:" + d.Id), false, "document_text"));
+            actions.Children.Add(Btn("View logs", () => x.Go("Logs:" + (_account ?? d.Id)), false, "document_text"));
         }
 
         actions.Children.Add(Btn("Hide", () => AppActions.Hide(x, d), false, "eye_off").With(b => ToolTip.SetTip(b, "Hide this app everywhere. Undo in Settings.")));
@@ -169,7 +184,7 @@ internal partial class AppDetailView(Ctx x)
         [
             Table.NameDesc(p.Name, p.Description == "" ? p.Path : p.Description, true), LevelCell(p), p.Version is { Length: > 0 } v ? Txt(v, TextSize.TableCell) : Txt("–", TextSize.TableCell, false, Muted),
             Txt(items.Count(i => i.Plugin == p.Name && i.Kind == "Skill").ToString()),
-            Row(IconBtn("copy", "Copy path", () => Toast.Copy(x.Owner, p.Path)), manage ? IconBtn("delete", "Remove plugin", () => AppActions.RemovePlugin(x, d, p)) : new Panel())
+            Row(IconBtn("copy", "Copy path", () => Toast.Copy(x.Owner, p.Path)), manage && p.Account == null ? IconBtn("delete", "Remove plugin", () => AppActions.RemovePlugin(x, d, p)) : new Panel())
         ], () => x.Open(p)));
         var cols = new[] { Cols.Name("Plugin", "3*"), Cols.Level(), Cols.Version(), Cols.Count("Skills"), Cols.Actions() };
         return Section("puzzle_piece", $"Plugins · {plugins.Count}", Table.Build(cols, rows, "No plugins installed."),

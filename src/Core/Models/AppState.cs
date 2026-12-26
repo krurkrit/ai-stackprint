@@ -16,6 +16,7 @@ public class AppState
     public List<AppInfo> Apps { get; set; } = [];
     public Services.ScanChanges Changes { get; set; } = new([], null);   // since the scan before this one (saved between runs)
     public bool Checking { get; set; }                                         // the start shows the last run's scan (ScanSnapshot) while a scan checks it: Changes is not known yet
+    public List<(AppDefinition App, string Folder)> FoundAccounts { get; set; } = [];   // folders that look like another account of an app, found with the last scan: offered on the Dashboard
     public List<Services.HealthIssue> Health { get; set; } = [];                 // checks of the last scan, except the projects' (they follow the scan: see ProjectHealth)
     public List<Services.HealthIssue>? ProjectHealth { get; set; }               // the projects' checks of the last scan; null until they are done (they run after the dashboard shows)
     public bool HealthReady => ProjectHealth != null;
@@ -34,7 +35,10 @@ public class AppState
     public AppDefinition? Def(string id) => Defs.FirstOrDefault(d => d.Id == id) ?? LimitDefs.FirstOrDefault(d => d.Id == id);
 
     /// <summary>What can show limits: the apps that have a provider, then the accounts you added.</summary>
-    public IEnumerable<AppDefinition> LimitDefs => Defs.Where(d => d.Limits != null).Concat(Services.LimitAccounts.Definitions(Defs, Settings));
+    public IEnumerable<AppDefinition> LimitDefs => Defs.Where(d => d.Limits != null).Concat(Accounts);
+
+    /// <summary>The accounts you added, each as an app of its own with what its folder holds.</summary>
+    public IEnumerable<AppDefinition> Accounts => Services.LimitAccounts.Definitions(Defs, Settings);
 
     public void Use(Services.Catalog c)
     {

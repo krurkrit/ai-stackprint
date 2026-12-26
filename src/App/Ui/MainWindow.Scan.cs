@@ -76,7 +76,8 @@ internal partial class MainWindow
         _scanning = true;
         UpdateRescan();
         ProjectFiles.Forget();   // a scan lists each project folder anew
-        var defs = SettingsStore.Visible(_s.Defs, _s.Settings);
+        var apps = SettingsStore.Visible(_s.Defs, _s.Settings);
+        var defs = LimitAccounts.With(apps, _s.Settings);
         var projects = _s.Projects.Where(Directory.Exists).ToList();   // a missing folder is greyed in the menu until relocated or removed
         var status = _status;   // set while the first scan's loading dashboard is shown
         void Say(string text) { if (status != null) { Dispatcher.UIThread.Post(() => status(text)); } }
@@ -97,6 +98,8 @@ internal partial class MainWindow
             Step("collect");
             return (c, last);
         });   // the safety, skill and change results of the last run: only changed files are read again
+        var (settings, declined) = (_s.Settings, _s.State.AccountsDeclined.ToList());
+        var found = await Task.Run(() => LimitAccounts.Found(apps, settings, declined));
         var items = r.Items;
         var keepFound = r.Apps.Any(a => a.Id == CleanupPeriod.App && a.Installed);   // the Health row about how long Claude Code keeps its files
         var archive = _s.Settings.UsageArchiveEnabled ? UsageArchive.Days(_s.Settings.UsageArchiveDays) : 0;
@@ -134,6 +137,7 @@ internal partial class MainWindow
             Step("cache save");
             return (changes.Result, scan, differs, ScanWatcher.For(defs, projects));
         });
+        _s.FoundAccounts = found;
         _status = null;
         var first = !_started;
         if (first)
@@ -146,7 +150,7 @@ internal partial class MainWindow
         _started = true;
         _s.Checking = false;
         _s.Changes = first ? changes : ScanDiff.Then(_s.Changes, changes);   // since the run's first scan compared with the run before
-        var rebuild = kind == ScanKind.Asked || differs;
+        var rebuild = kind == ScanKind.Asked || differs || (first && found.Count > 0);   // the saved scan shown at the start does not know the folders to offer
         if (rebuild)
         {
             Use(scan);
@@ -182,7 +186,7 @@ internal partial class MainWindow
 
         if (first || rebuild)
         {
-            LoadProjectHealth(defs, projects);
+            LoadProjectHealth(apps, projects);
         }
 
         Scanned();

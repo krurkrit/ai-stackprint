@@ -64,7 +64,7 @@ internal sealed class ProjectsView(Ctx x)
             return had.Rows;
         }
 
-        var defs = x.S.Defs.Select(d => (Def: d, For: (IReadOnlySet<string>?)projects.Where(p => chosen[p].Contains(d.Id)).ToHashSet())).Where(d => d.For!.Count > 0).ToList();
+        var defs = x.S.Defs.Concat(x.S.Accounts).Select(d => (Def: d, For: (IReadOnlySet<string>?)projects.Where(p => chosen[p].Contains(d.AccountOf ?? d.Id)).ToHashSet())).Where(d => d.For!.Count > 0).ToList();
         var archive = x.Archive;
         var rows = new Lazy<List<Entry>>(() =>
         {

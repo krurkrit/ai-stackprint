@@ -60,7 +60,7 @@ internal static partial class DashboardView
         charts.Children.Add(right);
         var stack = AppToolkits(x);
         var cards = new StackPanel { Spacing = Space.XL, Children = { tiles, charts } };   // one gap between cards, down as across
-        return stack == null ? Page(head, cards) : Page(head, stack, cards);
+        return Page([.. new[] { head, AccountsCard.Offer(x), stack, cards }.OfType<Control>()]);
     }
 
     /// <summary>Chart color of each level in a breakdown, by rank: the level with the most items in color 1.</summary>

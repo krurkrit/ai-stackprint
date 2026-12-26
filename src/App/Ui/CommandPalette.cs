@@ -108,7 +108,7 @@ internal class CommandPalette(Ctx x, Panel layer, Action<string> go)
             e.Add(new(Icons.ForCategory(a.Category), a.Name, a.Installed ? "App" : "App · not found", () => go("App:" + a.Id)));
         }
 
-        foreach (var d in x.S.Defs.Where(d => d.Logs.Count > 0 && x.ShownApps.Any(a => a.Id == d.Id)))
+        foreach (var d in x.ShownDefs.Where(d => d.Logs.Count > 0))
         {
             e.Add(new("document_text", d.Name + " logs", "Logs", () => go("Logs:" + d.Id)));
         }

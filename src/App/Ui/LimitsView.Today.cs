@@ -38,7 +38,7 @@ internal static partial class LimitsView
     {
         var count = apps < _labels.Length ? _labels.Length - apps : 3 - apps % 3;
         var hosts = Enumerable.Range(0, count).Select(_ => new ContentControl()).ToList();
-        var defs = x.S.Defs.Where(d => x.ShownApps.Any(a => a.Id == d.Id)).ToList();
+        var defs = x.ShownDefs;
         var projects = x.S.Projects.ToList();
         var day = DateTime.Today;
         var cells = new List<Control>();

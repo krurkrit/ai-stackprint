@@ -15,7 +15,7 @@ internal partial class ModelsView
     private void FillProvidersPane()
     {
         var host = new ContentControl();
-        var defs = x.S.Defs.Where(d => x.ShownApps.Any(a => a.Id == d.Id)).ToList();
+        var defs = x.ShownDefs;
         var ctx = x;
         Busy.Into(host, "Reading your logs…", ct => ProviderCards.Read(ctx, defs, ct), ShowProviders);
         _providersPane.Content = new StackPanel

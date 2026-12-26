@@ -43,7 +43,7 @@ internal partial class ModelsView
         }
 
         var host = new ContentControl();
-        var defs = x.S.Defs.Where(d => x.ShownApps.Any(a => a.Id == d.Id)).ToList();
+        var defs = x.ShownDefs;
         var projects = x.S.Projects.ToList();
         var rows = _rows;
         var archive = x.Archive;

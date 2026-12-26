@@ -16,7 +16,7 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal partial class AppDetailView
 {
-    /// <summary>Usage › app: the limits card and the usage card, and a button back to the app page.</summary>
+    /// <summary>Usage › app (or one account of it): the limits card and the usage card, and a button back to the app page.</summary>
     private Control UsagePage(AppDefinition d)
     {
         var appPage = Btn("App page", () => x.Go("App:" + d.Id), false, "apps").With(b => b.VerticalAlignment = VerticalAlignment.Top);

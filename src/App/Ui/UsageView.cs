@@ -45,7 +45,7 @@ internal partial class UsageView(Ctx x)
         }
         else
         {
-            var defs = x.S.Defs.Where(d => x.ShownApps.Any(a => a.Id == d.Id)).ToList();
+            var defs = x.ShownDefs;
             var projects = x.S.Projects.ToList();
             var days = _days;
             var since = DateTime.Today.AddDays(1 - days);

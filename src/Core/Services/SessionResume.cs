@@ -20,11 +20,22 @@ public static class SessionResume
 
     /// <summary>
     /// The command, or null when it would not work: the app has none, the log's name holds no id, the folder is unknown or gone, or the session belongs to
-    /// another sign-in (the app looks only in its own folder).
+    /// another sign-in whose folder is not known. An account you added gets its folder's variable set first, as the app looks only in the folder it names.
     /// </summary>
     public static string? Command(ProjectSession s, AppDefinition? app) =>
         app?.Resume is { Length: > 0 } resume && s.Account == null && Id(s.Path) is { } id && s.Folder is { } folder && !folder.Any(char.IsControl) && Directory.Exists(folder)
-            ? $"cd {Quoted(folder, OperatingSystem.IsWindows())}; {resume.Replace("{id}", id, StringComparison.Ordinal)}" : null;
+            ? $"{Account(app)}cd {Quoted(folder, OperatingSystem.IsWindows())}; {resume.Replace("{id}", id, StringComparison.Ordinal)}" : null;
+
+    private static string Account(AppDefinition app)
+    {
+        if (app is not { AccountFolder: { } folder, Home.Variable: { Length: > 0 } variable })
+        {
+            return "";
+        }
+
+        var windows = OperatingSystem.IsWindows();
+        return windows ? $"$env:{variable} = {Quoted(folder, true)}; " : $"export {variable}={Quoted(folder, false)}; ";
+    }
 
     /// <summary>The folder comes from a log, so it is quoted so that nothing in it is run: single quotes, which PowerShell (it takes the curly ones too) and other shells read as plain text.</summary>
     internal static string Quoted(string folder, bool powerShell)

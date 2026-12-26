@@ -44,7 +44,7 @@ internal partial class ProjectView
     {
         var body = new ContentControl();
         var use = Use(project, chosen);
-        var defs = x.S.Defs.GroupBy(d => d.Id).ToDictionary(g => g.Key, g => g.First());
+        var defs = x.S.Defs.Concat(x.S.Accounts).GroupBy(d => d.Id).ToDictionary(g => g.Key, g => g.First());
         Busy.Into(body, "Reading its sessions…", _ =>
         {
             var names = new SessionNames();

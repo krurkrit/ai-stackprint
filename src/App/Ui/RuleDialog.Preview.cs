@@ -192,7 +192,7 @@ internal sealed partial class RuleDialog
 
     private async Task ReadUsage()
     {
-        var defs = _x.S.Defs.ToList();
+        var defs = LimitAccounts.With(_x.S.Defs, _x.S.Settings);
         var projects = _x.S.Projects.ToList();
         var since = SpendAlerts.Start(SpendAlerts.Month, DateOnly.FromDateTime(DateTime.Today)).ToDateTime(TimeOnly.MinValue);
         try

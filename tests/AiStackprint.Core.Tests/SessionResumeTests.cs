@@ -36,6 +36,15 @@ public sealed class SessionResumeTests : IDisposable
     }
 
     [Fact]
+    public void An_accounts_session_names_its_folder_first()
+    {
+        var account = new AppDefinition { Id = "claude-code@work", Resume = _claude.Resume, AccountOf = "claude-code", AccountFolder = "/it's", Home = new() { Path = "~/.claude", Variable = "CLAUDE_CONFIG_DIR" } };
+        var set = OperatingSystem.IsWindows() ? "$env:CLAUDE_CONFIG_DIR = '/it''s'; " : "export CLAUDE_CONFIG_DIR='/it'\\''s'; ";
+
+        Assert.Equal($"{set}cd '{_dir}'; claude --resume {Id}", SessionResume.Command(Session(_dir), account));
+    }
+
+    [Fact]
     public void No_command_when_it_would_not_work()
     {
         Assert.Null(SessionResume.Command(Session(Path.Combine(_dir, "gone")), _claude));

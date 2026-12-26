@@ -129,7 +129,7 @@ internal sealed partial class AppHost
         {
             var today = DateOnly.FromDateTime(DateTime.Now);
             var since = rules.Min(r => SpendAlerts.Start(r.Window, today)).ToDateTime(TimeOnly.MinValue);
-            var defs = S.Defs.Where(d => rules.Any(r => r.App == AlertRules.AllApps || r.App == d.Id)).ToList();
+            var defs = LimitAccounts.With(S.Defs, S.Settings).Where(d => rules.Any(r => r.App == AlertRules.AllApps || r.App == d.Id)).ToList();
             var projects = S.Projects.ToList();
             var usage = await Task.Run(() => UsageReport.Compute(defs, projects, since, _stop.Token, Archive), _stop.Token);
             if (!AlertsOn)

@@ -1,6 +1,6 @@
 # Plan: alert rules the user can change
 
-Written 2026-12-05. Mockup: `docs/mockups/alert-rules.png` (from `alert-rules.html`). Agreed; phases 1–3 built 2026-12-05, phase 4 ("Alert me…" on the limits card, the sign-in event) built 2026-12-19 (mockup `docs/mockups/alert-me.png`, `decisions.md` › Tray, widget and alerts); phase 5 waits for rules per account. The agreed rules are meant to move to `decisions.md` › Tray, widget and alerts, and this file is deleted after the last phase is merged.
+Written 2026-12-05. Mockup: `docs/mockups/alert-rules.png` (from `alert-rules.html`). Agreed; phases 1–3 built 2026-12-05, phase 4 ("Alert me…" on the limits card, the sign-in event) built 2026-12-19 (mockup `docs/mockups/alert-me.png`, `decisions.md` › Tray, widget and alerts); of phase 5, rules per account were built 2026-12-26. The agreed rules are meant to move to `decisions.md` › Tray, widget and alerts, and this file is deleted after the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 
@@ -55,7 +55,7 @@ A **condition** is: a **measure** of a **window**, **above** or **below** a valu
   - A condition whose value is unknown (window missing, too few readings) is false; NOT is not offered (each measure has above and below instead).
   - The alert's text lists the conditions of the branch that made it true (for `1 OR (2 AND 3) OR 4`: condition 1, or conditions 2 and 3, or 4), not every condition.
   - `used` and `elapsed` may list several values (`80, 95`; `20, 50`): one alert per value reached, the highest only when several are reached in one reading. One such condition per AND group. The key holds the branch that fired and its value, so in `A OR (B AND C)` each branch and each value counts once on its own.
-- **For**: "All apps" or one app with live limits on (later, with `plan-accounts.md`, one account: `app@account`). A rule for one app made from an "All apps" rule (Edit, then For: Claude Code, makes a copy with `"overrides": "<id>"`) **replaces** that rule for that app; other All-apps rules still apply. The row says "replaces … for Claude Code".
+- **For**: "All apps" or one app with live limits on (or one account: `app@account`). A rule for one app made from an "All apps" rule (Edit, then For: Claude Code, makes a copy with `"overrides": "<id>"`) **replaces** that rule for that app; other All-apps rules still apply. The row says "replaces … for Claude Code".
 - **Once**: `window` (default: once per reset of the rule's first window), `day`, or `again` (re-armed once the conditions have been false for 30 min). The key is `rule|{ruleId}|{appId}|{window}|{resetHour}|{value}` (`day`: the date instead of the reset). Editing a rule keeps its id, so it does not fire again in a window it already alerted in; changing its values does (the value is in the key).
 - **Name**: the alert's title, `{App}: {name}`; generated from the first condition until the user types one ("weekly full within 15 min"). The **text** is generated: each condition's window with its value now (`5-hour 74 % (pace 49 %) for 6 min · Weekly full about 14:20 at this rate`), then the note. The default rules have their own titles and texts (see Default rules).
 - **Note**: plain text, 80 characters at most. **Sound**: on by default; off makes the toast silent.
@@ -173,7 +173,7 @@ Four rules, all on, all apps. The sign-in rule is not a default (it can still be
 2. **Done 2026-12-05. `for` minutes, `fullIn`** (the rate over the last 30 min of readings, in `AlertMeasures`, no `LimitRate` class), `once: again`. Note and sound already reach the Windows toast.
 3. **Done 2026-12-05. Settings › Alerts page and the rule dialog**, with the preview and Send a test; Add, Edit, Delete, Restore; name, note and sound in the toast XML (`Notifier.Windows.Xml`) and `AlertPopup`.
 4. **Done 2026-12-19. Alert me…** on the Plan & limits card (`LimitsView.AlertMe`, `AlertRuleCheck.ForApp`); `signIn` event (`SignInAlerts`).
-5. **Per account**, once `plan-accounts.md` phase 6 lands; Copilot's monthly window as a known length.
+5. **Done 2026-12-26: per account** (an account added is one more app under For, and its limits card has "Alert me…"). Left: Copilot's monthly window as a known length.
 
 ## To decide
 - The burst rule: both conditions at once (proposed, as drawn), or either one? And "never notify again": once per weekly window (proposed), or once ever until the user turns the rule back on?

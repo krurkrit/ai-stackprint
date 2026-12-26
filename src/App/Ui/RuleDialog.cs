@@ -112,7 +112,7 @@ internal sealed partial class RuleDialog
     private Control AppPick()
     {
         var offered = _r.Event == AlertRuleCheck.SpendEvent
-            ? _x.S.Defs.Where(d => UsageStats.Supports(d) && _x.S.Apps.Any(a => a.Id == d.Id && a.Installed)).Select(d => d.Id)
+            ? _x.S.Defs.Concat(_x.S.Accounts).Where(d => UsageStats.Supports(d) && _x.S.Apps.Any(a => a.Id == (d.AccountOf ?? d.Id) && a.Installed)).Select(d => d.Id)
             : _x.S.Settings.LimitsEnabled.Concat(_x.S.ContextUses.Select(u => u.AppId));
         var ids = offered.Append(_r.App).Where(a => a != AlertRules.AllApps).Distinct().ToList();
         var names = ids.Select(_x.AppName).Prepend("All apps").ToArray();

@@ -7,6 +7,7 @@ namespace AiStackprint.Models;
 public record Item(string Kind, string Name, string Description, string Source, string Level, string Path)
 {
     public string App { get; init; } = "";        // AppDefinition.Id that produced the row
+    public string? Account { get; init; }         // the name of the account whose folder it was found in (LimitAccounts); null: the app's own
     public string? Project { get; init; }         // project folder, for Project-level rows
     public string? Plugin { get; init; }          // plugin id when a skill ships inside a plugin
     public string? Scope { get; init; }           // raw plugin scope (user | project | local | managed)

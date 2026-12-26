@@ -28,8 +28,8 @@ public static partial class Scanner
     {
         var projectList = projects.ToList();
         // One app at a time is independent of the others (it only reads files): the apps are scanned side by side, and put back in their order so the result does not depend on timing
-        var scanned = defs.AsParallel().AsOrdered().Select(d => CollectApp(d, projectList)).ToList();
-        return new ScanResult([.. scanned.SelectMany(s => s.Rows).DistinctBy(i => (i.Kind, i.Name, i.Source, i.Level, i.Path))], [.. scanned.Select(s => s.App)]);
+        var scanned = defs.AsParallel().AsOrdered().Select(d => (Found: CollectApp(d, projectList), Account: d.AccountOf != null)).ToList();
+        return new ScanResult([.. scanned.SelectMany(s => s.Found.Rows).DistinctBy(i => (i.Kind, i.Name, i.Source, i.Level, i.Path))], [.. scanned.Where(s => !s.Account).Select(s => s.Found.App)]);   // an account is no app of its own on Apps
     }
 
     private static (AppInfo App, List<Item> Rows) CollectApp(AppDefinition d, List<string> projectList)
@@ -111,7 +111,7 @@ public static partial class Scanner
             }
         }
 
-        return (app, rows);
+        return (app, d.AccountName is { } account ? rows.ConvertAll(r => r with { Account = account }) : rows);
     }
 
     /// <summary>project/rel, plus sub-folder/rel for every sub-folder up to <see cref="NestedDepth"/> when nested (monorepos).</summary>

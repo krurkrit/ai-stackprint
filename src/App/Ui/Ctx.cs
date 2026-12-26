@@ -79,6 +79,9 @@ internal class Ctx(AppState s, Window owner, Action<string> go, Action rescan)
     /// <summary>Apps to show: scanned apps, minus not-installed ones when the setting is on.</summary>
     public IEnumerable<AppInfo> ShownApps => S.Apps.Where(a => a.Installed || !S.Settings.HideNotInstalled);
 
+    /// <summary>The shown apps' definitions, then the accounts of these apps: whatever reads usage or logs.</summary>
+    public List<AppDefinition> ShownDefs => LimitAccounts.With([.. S.Defs.Where(d => ShownApps.Any(a => a.Id == d.Id))], S.Settings);
+
     /// <summary>An app's name from its id (the id for an app no longer defined).</summary>
     public string AppName(string id) => S.Def(id)?.Name ?? id;
 

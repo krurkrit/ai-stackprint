@@ -5,6 +5,7 @@
   "apps": [
     {
       "id": "claude-code", "resume": "claude --resume {id}", "update": {"npm": "@anthropic-ai/claude-code", "versions": "~/.local/share/claude/versions", "command": ["claude", "update"]}, "context": "claude", "limits": "claude", "name": "Claude Code", "category": "agent", "logo": "claudecode",
+      "home": {"path": "~/.claude", "variable": "CLAUDE_CONFIG_DIR", "files": ["~/.claude.json"]},
       "detect": ["~/.claude"],
       "keys": [
         {"how": "subscription", "label": "Claude subscription", "kind": "file", "path": "~/.claude/.credentials.json", "os": "windows"},
@@ -127,6 +128,7 @@
       "routes": [
         {"kind": "toml", "path": "~/.codex/config.toml", "names": ["model_providers.{model_provider}.base_url", "openai_base_url"], "url": true, "notes": "Documented by OpenAI (config reference and advanced configuration): model_provider names a [model_providers.<id>] table with base_url; openai_base_url redirects the built-in provider. Codex ignores both in a project's .codex/config.toml, so only this user file is read. OPENAI_BASE_URL is not documented: not read."}
       ],
+      "home": {"path": "~/.codex", "variable": "CODEX_HOME"},
       "detect": ["~/.codex"],
       "keys": [
         {"how": "subscription", "label": "Codex sign-in", "kind": "file", "path": "~/.codex/auth.json", "missing": "No auth.json: Codex may keep its sign-in in the OS credential store (cli_auth_credentials_store)."}
