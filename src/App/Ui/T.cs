@@ -27,6 +27,9 @@ internal static class T
     /// <summary>Why something failed: the app's own reason in the language on screen, else what the system says.</summary>
     public static string Error(Exception e) => e is SaidException s ? Get(s.Said) : e.Message;
 
+    /// <summary>A note made in Core, "" when there is none.</summary>
+    public static string Said(Phrase? said) => said?.In(_texts) ?? "";
+
     /// <summary>A date in the pattern with this id (<c>date.day</c>), with the language's month and day names. A pattern .NET cannot read gives the English one.</summary>
     public static string Date(DateTime at, string patternId)
     {

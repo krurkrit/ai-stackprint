@@ -20,7 +20,7 @@ public static partial class McpServers
         var res = new List<McpServer>();
         foreach (var p in items.Where(i => i.Kind == "Plugin" && i.Path != "" && Directory.Exists(i.Path)))
         {
-            var note = p.Scope == "disabled" ? "plugin disabled" : null;
+            var note = p.Scope == "disabled" ? Phrase.Of("note.pluginDisabled") : null;
             res.AddRange(InPlugin(p.Path).Select(s => s with
             {
                 Apps = [p.App],
@@ -28,7 +28,7 @@ public static partial class McpServers
                 LevelLabel = p.LevelLabel,
                 Project = p.Project,
                 Plugin = p.Name,
-                Note = note == null ? s.Note : s.Note == null ? note : $"{s.Note} · {note}",
+                Note = note == null ? s.Note : Phrase.Dots(s.Note, note),
             }));
         }
 

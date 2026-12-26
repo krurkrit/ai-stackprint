@@ -39,7 +39,7 @@ public sealed class ConfigSummaryTests : IDisposable
 
         var parts = ConfigSummary.Of(Config(f, "Settings"), servers, hooks);
 
-        Assert.Equal(["2 MCP servers", "1 LSP server", "1 hook", "models claude-opus-5-5, claude-haiku-5-5", "3 permission rules"], parts.Select(p => p.Text));
+        Assert.Equal(["2 MCP servers", "1 LSP server", "1 hook", "models claude-opus-5-5, claude-haiku-5-5", "3 permission rules"], parts.Select(p => p.Text.English));
         Assert.Equal(["Mcp", "Mcp", "Hooks", null, null], parts.Select(p => p.Page));
     }
 
@@ -47,18 +47,18 @@ public sealed class ConfigSummaryTests : IDisposable
     public void An_ignore_file_counts_its_patterns_and_a_hook_folder_its_hooks()
     {
         var ignore = Write(".cursorignore", "# secrets\n.env\n\nnode_modules/\n");
-        Assert.Equal(["2 patterns"], ConfigSummary.Of(Config(ignore, "Ignore"), [], []).Select(p => p.Text));
+        Assert.Equal(["2 patterns"], ConfigSummary.Of(Config(ignore, "Ignore"), [], []).Select(p => p.Text.English));
 
         var folder = Path.Combine(_tmp, "hooks");
         Hook[] hooks = [new("a", null, "x", "command", Path.Combine(folder, "one.json")), new("b", null, "x", "command", Path.Combine(folder, "two.json"))];
-        Assert.Equal(["2 hooks"], ConfigSummary.Of(Config(folder, "Hooks"), [], hooks).Select(p => p.Text));
+        Assert.Equal(["2 hooks"], ConfigSummary.Of(Config(folder, "Hooks"), [], hooks).Select(p => p.Text.English));
     }
 
     [Fact]
     public void A_toml_file_names_its_model_and_invalid_json_gives_only_counts()
     {
         var toml = Write("config.toml", "model = \"gpt-5.5\"\n[mcp_servers.x]\ncommand = \"x\"\n");
-        Assert.Equal(["model gpt-5.5"], ConfigSummary.Of(Config(toml, "Settings"), [], []).Select(p => p.Text));
+        Assert.Equal(["model gpt-5.5"], ConfigSummary.Of(Config(toml, "Settings"), [], []).Select(p => p.Text.English));
 
         var bad = Write("bad.json", "{ \"model\": ");
         Assert.Empty(ConfigSummary.Of(Config(bad, "Settings"), [], []));

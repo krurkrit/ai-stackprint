@@ -45,8 +45,8 @@ public sealed class AntigravityCliTests
             var lint = hooks.Single(h => h.Event == "PostToolUse");
             Assert.Equal("run_command", lint.Matcher);
             Assert.Equal("echo lint", lint.What);
-            Assert.Contains("hook lint", lint.Note);
-            Assert.Contains("switched off", hooks.Single(h => h.Event == "PreToolUse").Note);
+            Assert.Contains("hook lint", lint.Note!.English);
+            Assert.Contains("switched off", hooks.Single(h => h.Event == "PreToolUse").Note!.English);
             Assert.Equal(["PreInvocation", "SessionStart"], hooks.Where(h => h.Matcher == null).Select(h => h.Event).Order());
         }
         finally { Directory.Delete(home, true); }

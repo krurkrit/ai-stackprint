@@ -117,9 +117,9 @@ public sealed class ProjectChecksTests : IDisposable
         Assert.Contains(r.Issues, i => i.Finding.Text.English.Contains("\"Bash(*)\""));
 
         var servers = r.Programs.Where(p => p.Kind == "MCP server").ToDictionary(p => p.Name);
-        Assert.Equal("Not pinned: @modelcontextprotocol/server-github · Key in plain text · env: GITHUB_TOKEN", servers["github"].Note);
+        Assert.Equal("Not pinned: @modelcontextprotocol/server-github · Key in plain text · env: GITHUB_TOKEN", servers["github"].Note!.English);
         Assert.Null(servers["pinned"].Note);
-        Assert.Equal("Not pinned: tool@latest · Key in plain text", servers["win"].Note);
+        Assert.Equal("Not pinned: tool@latest · Key in plain text", servers["win"].Note!.English);
         Assert.EndsWith("--api-key " + ConfigJson.Hidden, servers["win"].What);
         var hook = Assert.Single(r.Programs, p => p.Kind == "Hook");
         Assert.Equal("PostToolUse · Edit", hook.Name);

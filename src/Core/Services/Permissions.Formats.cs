@@ -10,7 +10,8 @@ namespace AiStackprint.Services;
 
 public static partial class Permissions
 {
-    private const string Edits = "File edits run without asking.", Everything = "Every tool runs without asking.";
+    private static Phrase Edits => Phrase.Of("permissions.note.edits");
+    private static Phrase Everything => Phrase.Of("permissions.note.everything");
 
     /// <summary>The permissions in a JSON settings file, by the keys it has.</summary>
     private static List<Permission> Json(JsonElement root, string file)
@@ -29,7 +30,7 @@ public static partial class Permissions
         Gemini(root, file, res);
         if (Obj(root, "agent") is { } agent && agent.TryGetProperty("always_allow_tool_actions", out var always) && always.ValueKind == JsonValueKind.True)
         {
-            res.Add(Rule("Mode", "\"always_allow_tool_actions\": true", file, "Tool actions run without asking.", Warning));
+            res.Add(Rule("Mode", "\"always_allow_tool_actions\": true", file, Phrase.Of("permissions.note.toolActions"), Warning));
         }
 
         return res;
@@ -44,14 +45,14 @@ public static partial class Permissions
             {
                 "bypassPermissions" => Rule("Mode", $"\"defaultMode\": \"{mode}\"", file, Everything, Warning),
                 "acceptEdits" => Rule("Mode", $"\"defaultMode\": \"{mode}\"", file, Edits, Information),
-                "plan" => Rule("Mode", $"\"defaultMode\": \"{mode}\"", file, "Plans first: nothing changes until you approve."),
+                "plan" => Rule("Mode", $"\"defaultMode\": \"{mode}\"", file, Phrase.Of("permissions.note.plan")),
                 _ => Rule("Mode", $"\"defaultMode\": \"{mode}\"", file)
             });
         }
 
         if (Str(perms, "disableBypassPermissionsMode") == "disable")
         {
-            res.Add(Rule("Mode", "\"disableBypassPermissionsMode\": \"disable\"", file, "Bypass mode cannot be turned on."));
+            res.Add(Rule("Mode", "\"disableBypassPermissionsMode\": \"disable\"", file, Phrase.Of("permissions.note.noBypass")));
         }
 
         res.AddRange(Strings(perms, "allow").Select(r => AllowRule(r, file)));
@@ -61,12 +62,12 @@ public static partial class Permissions
         {
             if (sandbox.TryGetProperty("enabled", out var on) && on.ValueKind is JsonValueKind.True or JsonValueKind.False)
             {
-                res.Add(Rule("Sandbox", $"\"sandbox.enabled\": {(on.GetBoolean() ? "true" : "false")}", file, on.GetBoolean() ? "Shell commands run in a sandbox." : "Shell commands run without a sandbox."));
+                res.Add(Rule("Sandbox", $"\"sandbox.enabled\": {(on.GetBoolean() ? "true" : "false")}", file, on.GetBoolean() ? Phrase.Of("permissions.note.sandbox") : Phrase.Of("permissions.note.noSandbox")));
             }
 
             if (sandbox.TryGetProperty("autoAllowBashIfSandboxed", out var auto) && auto.ValueKind == JsonValueKind.True)
             {
-                res.Add(Rule("Sandbox", "\"sandbox.autoAllowBashIfSandboxed\": true", file, "Sandboxed shell commands run without asking.", Information));
+                res.Add(Rule("Sandbox", "\"sandbox.autoAllowBashIfSandboxed\": true", file, Phrase.Of("permissions.note.sandboxAllowed"), Information));
             }
         }
     }
@@ -84,7 +85,7 @@ public static partial class Permissions
 
             var rule = pattern == null ? $"{tool}: {action}" : $"{tool} \"{pattern}\": {action}";
             var any = tool == "*" || (tool == "bash" && pattern is null or "*");
-            res.Add(kind == "Allow" && any ? Rule(kind, rule, file, tool == "*" ? Everything : "Any shell command runs without asking.", Warning)
+            res.Add(kind == "Allow" && any ? Rule(kind, rule, file, tool == "*" ? Everything : Phrase.Of("permissions.note.anyShell"), Warning)
                 : kind == "Allow" && tool == "edit" ? Rule(kind, rule, file, Edits, Information)
                 : Rule(kind, rule, file));
         }
@@ -140,7 +141,7 @@ public static partial class Permissions
         {
             if (e is { } el && el.TryGetProperty("autoAccept", out var auto) && auto.ValueKind == JsonValueKind.True)
             {
-                res.Add(Rule("Mode", "\"autoAccept\": true", file, "Tool calls it considers safe run without asking.", Information));
+                res.Add(Rule("Mode", "\"autoAccept\": true", file, Phrase.Of("permissions.note.autoAccept"), Information));
             }
         }
 
@@ -157,7 +158,7 @@ public static partial class Permissions
 
         if (Obj(root, "security") is { } sec && sec.TryGetProperty("disableYoloMode", out var noYolo) && noYolo.ValueKind == JsonValueKind.True)
         {
-            res.Add(Rule("Mode", "\"disableYoloMode\": true", file, "YOLO mode cannot be turned on."));
+            res.Add(Rule("Mode", "\"disableYoloMode\": true", file, Phrase.Of("permissions.note.noYolo")));
         }
     }
 
@@ -189,10 +190,10 @@ public static partial class Permissions
                 {
                     res.Add(value switch
                     {
-                        "never" => Rule("Mode", where + line, file, "Never asks: commands run without approval.", Warning),
-                        "on-failure" => Rule("Mode", where + line, file, "Asks only when a sandboxed command fails.", Information),
-                        "on-request" => Rule("Mode", where + line, file, "Asks before commands outside the sandbox."),
-                        "untrusted" => Rule("Mode", where + line, file, "Asks before commands not known to be safe."),
+                        "never" => Rule("Mode", where + line, file, Phrase.Of("permissions.note.never"), Warning),
+                        "on-failure" => Rule("Mode", where + line, file, Phrase.Of("permissions.note.onFailure"), Information),
+                        "on-request" => Rule("Mode", where + line, file, Phrase.Of("permissions.note.onRequest")),
+                        "untrusted" => Rule("Mode", where + line, file, Phrase.Of("permissions.note.untrusted")),
                         _ => Rule("Mode", where + line, file)
                     });
                 }
@@ -200,16 +201,16 @@ public static partial class Permissions
                 {
                     res.Add(value switch
                     {
-                        "danger-full-access" => Rule("Sandbox", where + line, file, "No sandbox: commands can change any file and use the network.", Warning),
-                        "workspace-write" => Rule("Sandbox", where + line, file, "Writes only inside the working folder."),
-                        "read-only" => Rule("Sandbox", where + line, file, "Reads only; changes need approval."),
+                        "danger-full-access" => Rule("Sandbox", where + line, file, Phrase.Of("permissions.note.fullAccess"), Warning),
+                        "workspace-write" => Rule("Sandbox", where + line, file, Phrase.Of("permissions.note.workspaceWrite")),
+                        "read-only" => Rule("Sandbox", where + line, file, Phrase.Of("permissions.note.readOnly")),
                         _ => Rule("Sandbox", where + line, file)
                     });
                 }
             }
             else if (table == "sandbox_workspace_write" && key == "network_access" && value == "true")
             {
-                res.Add(Rule("Sandbox", where + line, file, "Sandboxed commands may use the network.", Information));
+                res.Add(Rule("Sandbox", where + line, file, Phrase.Of("permissions.note.network"), Information));
             }
         }
 

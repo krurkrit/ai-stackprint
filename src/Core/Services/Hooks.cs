@@ -56,7 +56,7 @@ public static partial class Hooks
                 LevelLabel = p.LevelLabel,
                 Project = p.Project,
                 Plugin = p.Name,
-                Note = p.Scope == "disabled" ? Join(h.Note, "plugin disabled") : h.Note,
+                Note = p.Scope == "disabled" ? Phrase.Dots(h.Note, Phrase.Of("note.pluginDisabled")) : h.Note,
             }));
         }
 
@@ -179,10 +179,10 @@ public static partial class Hooks
         }
 
         var missing = HookScript.Missing(cmd, from, home) is { } m ? Mask(m) : null;
-        var note = missing != null ? $"runs {missing}, which does not exist" : null;
+        var note = missing != null ? Phrase.Of("hooks.note.missing", ("script", missing)) : null;
         if (SafetyScan.DownloadsAndRuns(cmd))
         {
-            note = Join(note, "downloads and runs code in one step");
+            note = Phrase.Dots(note, Phrase.Of("hooks.note.downloads"));
         }
 
         return h with
@@ -198,8 +198,6 @@ public static partial class Hooks
         var line = s.Trim().Split('\n')[0].Trim();
         return "Prompt: " + (line.Length > MaxPrompt ? line[..MaxPrompt] + "…" : line);
     }
-
-    internal static string? Join(string? a, string b) => a == null ? b : $"{a} · {b}";
 
     internal static IEnumerable<string> Files(string folder)
     {

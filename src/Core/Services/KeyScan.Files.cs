@@ -44,7 +44,7 @@ public sealed partial class KeyScan
                 }
 
                 var plain = s.Secret && e.ValueKind == JsonValueKind.String && !IsReference(e.GetString()!);
-                found.Add(new(name, Expand(s.Path), 0, "Settings file", plain));
+                found.Add(new(name, Expand(s.Path), 0, Phrase.Of("keys.where.settings"), plain));
             }
 
             return found;
@@ -72,7 +72,7 @@ public sealed partial class KeyScan
     private static bool IsReference(string value) => value.StartsWith('$') || value.StartsWith("{env:", StringComparison.Ordinal) || value.StartsWith("{file:", StringComparison.Ordinal);
 
     /// <summary>Each name with a matching line (.env NAME=…, YAML name: …); what follows the name is matched, never captured.</summary>
-    private IEnumerable<KeyFinding> Lines(KeySource s, string where, Func<string, string> pattern)
+    private IEnumerable<KeyFinding> Lines(KeySource s, Phrase where, Func<string, string> pattern)
     {
         if (s.Path == null)
         {

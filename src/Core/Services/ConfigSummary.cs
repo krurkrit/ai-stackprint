@@ -22,13 +22,13 @@ public static class ConfigSummary
         bool Here(string file) => string.Equals(file, config.Path, StringComparison.OrdinalIgnoreCase) || ContextBudget.Inside(file, config.Path);
         foreach (var g in servers.Where(s => s.Plugin == null && Here(s.File)).GroupBy(s => s.Kind).OrderBy(g => g.Key == "MCP" ? 0 : 1))   // MCP first
         {
-            res.Add(new(Plural(g.Count(), g.Key + " server"), "Mcp"));
+            res.Add(new(Phrase.Of(g.Key == "MCP" ? "holds.mcp" : "holds.lsp", ("count", g.Count())), "Mcp"));
         }
 
         var hookCount = hooks.Count(h => h.Plugin == null && Here(h.File));
         if (hookCount > 0)
         {
-            res.Add(new(Plural(hookCount, "hook"), "Hooks"));
+            res.Add(new(Phrase.Of("holds.hooks", ("count", hookCount)), "Hooks"));
         }
 
         if (!File.Exists(config.Path) || new FileInfo(config.Path).Length > MaxBytes)
@@ -38,7 +38,7 @@ public static class ConfigSummary
 
         if (config.Description == "Ignore")
         {
-            try { res.Add(new(Plural(File.ReadLines(config.Path).Count(l => l.Trim() is { Length: > 0 } t && !t.StartsWith('#')), "pattern"))); }
+            try { res.Add(new(Phrase.Of("holds.patterns", ("count", File.ReadLines(config.Path).Count(l => l.Trim() is { Length: > 0 } t && !t.StartsWith('#')))))); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
         else if (config.Description is "Settings" or "MCP servers")
@@ -69,16 +69,14 @@ public static class ConfigSummary
 
         if (models.Count > 0)
         {
-            yield return new((models.Count == 1 ? "model " : "models ") + string.Join(", ", models.Take(MaxModels)) + (models.Count > MaxModels ? $" +{models.Count - MaxModels}" : ""));
+            yield return new(Phrase.Of("holds.models", ("count", models.Count), ("models", Phrase.List(models, MaxModels))));
         }
 
         if (!toml && Rules(text) is > 0 and var rules)
         {
-            yield return new(Plural(rules, "permission rule"));
+            yield return new(Phrase.Of("holds.rules", ("count", rules)));
         }
     }
-
-    private static string Plural(int n, string what) => n == 1 ? $"1 {what}" : $"{n:N0} {what}s";
 
     private static int Rules(string text)
     {

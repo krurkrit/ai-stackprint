@@ -31,7 +31,7 @@ internal partial class CodexContext : IContextRule
         var global = _agentsFiles.Select(n => Path.Combine(codexHome, n)).FirstOrDefault(p => File.Exists(p) && new FileInfo(p).Length > 0);
         if (global != null)
         {
-            files.Add(Measure(global, LoadWhen.Always, null, "Global · not counted in project_doc_max_bytes") with { Counted = false });
+            files.Add(Measure(global, LoadWhen.Always, null, Phrase.Of("context.note.codex.global")) with { Counted = false });
         }
 
         var root = RootOf(start, [".git"]) ?? start;
@@ -44,7 +44,7 @@ internal partial class CodexContext : IContextRule
                 continue;
             }
 
-            var cf = Measure(pick, LoadWhen.Always, null, Path.GetFileName(pick) == "AGENTS.override.md" ? "Override: AGENTS.md here is skipped" : null);
+            var cf = Measure(pick, LoadWhen.Always, null, Path.GetFileName(pick) == "AGENTS.override.md" ? Phrase.Of("context.note.codex.override") : null);
             var left = Math.Max(0, max - used);
             if (cf.Bytes > left)
             {
@@ -52,7 +52,7 @@ internal partial class CodexContext : IContextRule
                 {
                     Kept = left,
                     Cut = true,
-                    Note = left == 0 ? "Not loaded: over project_doc_max_bytes" : $"Cut after {left:N0} bytes"
+                    Note = left == 0 ? Phrase.Of("context.note.codex.notLoaded") : Phrase.Of("context.note.codex.cut", ("size", left))
                 };
                 findings.Add(new(left == 0 ? Phrase.Of("finding.context.codex.notLoaded", ("file", Rel(pick, root)), ("limit", max))
                     : Phrase.Of("finding.context.codex.cut", ("file", Rel(pick, root)), ("left", left), ("size", cf.Bytes), ("limit", max))));
@@ -60,7 +60,7 @@ internal partial class CodexContext : IContextRule
             used += cf.Kept ?? cf.Bytes;
             files.Add(cf);
         }
-        return new ContextReport(Id, "bytes", max, $"project_doc_max_bytes = {max:N0} (config.toml); the global AGENTS.md is not counted.", files, findings);
+        return new ContextReport(Id, "bytes", max, Phrase.Of("context.limit.codex", ("limit", max)), files, findings);
     }
 
     private static string Rel(string p, string root) => Path.GetRelativePath(root, p);

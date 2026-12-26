@@ -8,4 +8,4 @@ namespace AiStackprint.Services;
 /// <param name="Name">The skill, command or agent that sets it; null for a settings file.</param>
 /// <param name="Detail">The key, and when it counts.</param>
 /// <param name="Value">The level, as written.</param>
-public sealed record EffortSetting(string App, string Level, string? Name, string File, string Detail, string Value);
+public sealed record EffortSetting(string App, string Level, Phrase? Name, string File, Phrase Detail, string Value);

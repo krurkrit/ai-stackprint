@@ -37,7 +37,7 @@ internal static class EffortSettingsCard
         Col[] cols = [Cols.Level(), new(T.Get("keys.column.where"), "3*", Min: 160), Cols.Type(T.Get("effort.effort")), Cols.Action()];
         var rows = found.OrderBy(s => x.AppName(s.App), StringComparer.OrdinalIgnoreCase).ThenBy(s => s.Name != null).ThenBy(s => Array.IndexOf(Levels.Order, s.Level)).Select(s =>
         {
-            var where = new StackPanel { Spacing = Space.XXS, Children = { s.Name == null ? Mono(KeysTable.Short(s.File)) : Txt(s.Name, TextSize.TableCell, true), Txt(s.Detail, TextSize.Description, false, Muted) } };
+            var where = new StackPanel { Spacing = Space.XXS, Children = { s.Name == null ? Mono(KeysTable.Short(s.File)) : Txt(T.Get(s.Name), TextSize.TableCell, true), Txt(T.Get(s.Detail), TextSize.Description, false, Muted) } };
             List<Control> cells = [Level(s.Level), where, DotText(ItemNames.Effort(s.Value), EffortKey(s.Value)), IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(s.File))];
             if (apps)
             {

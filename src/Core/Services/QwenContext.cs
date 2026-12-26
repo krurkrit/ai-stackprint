@@ -20,7 +20,7 @@ internal sealed class QwenContext : IContextRule
         var names = GeminiContext.Names(ReadText(Path.Combine(qwen, "settings.json")), "QWEN.md");
         var files = new List<ContextFile>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        void Add(string path, string? note = null)
+        void Add(string path, Phrase? note = null)
         {
             if (File.Exists(path) && seen.Add(Path.GetFullPath(path)))
             {
@@ -30,7 +30,7 @@ internal sealed class QwenContext : IContextRule
 
         foreach (var n in names)
         {
-            Add(Path.Combine(qwen, n), "Global");
+            Add(Path.Combine(qwen, n), Phrase.Of("context.note.global"));
         }
 
         foreach (var dir in Chain(RootOf(start, [".git"]) ?? start, start))
@@ -41,8 +41,8 @@ internal sealed class QwenContext : IContextRule
             }
         }
 
-        Add(Path.Combine(project, ".qwen", "QWEN.local.md"), "Local (personal)");
-        Add(Path.Combine(project, "AGENTS.md"), "Also read: AGENTS.md");
+        Add(Path.Combine(project, ".qwen", "QWEN.local.md"), Phrase.Of("context.note.localPersonal"));
+        Add(Path.Combine(project, "AGENTS.md"), Phrase.Of("context.note.qwen.agents"));
         return new ContextReport(Id, "characters", null, null, files, []);
     }
 }

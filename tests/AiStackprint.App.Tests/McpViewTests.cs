@@ -27,7 +27,7 @@ public sealed class McpViewTests
                     Apps = ["claude-code"],
                     Level = "User"
                 },
-                new McpServer("db-server", "uvx db", "/r/.mcp.json", "Not pinned: db", true)
+                new McpServer("db-server", "uvx db", "/r/.mcp.json", Phrase.Raw("Not pinned: db"), true)
                 {
                     Apps = ["claude-code"],
                     Level = "Project",

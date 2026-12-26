@@ -41,7 +41,7 @@ internal static class KeysTable
     }
 
     public static string Text(Ctx x, KeyRow r) =>
-        $"{x.AppName(r.App)} {r.Label} {KeyScan.HowLabel(r.How)} {r.Now} {r.Note} {string.Join(" ", r.Found.Select(f => $"{f.Name} {f.Path} {f.Where}"))}";
+        $"{x.AppName(r.App)} {r.Label} {KeyNames.How(r.How)} {KeyNames.State(r.Now)} {T.Said(r.Note)} {string.Join(" ", r.Found.Select(f => $"{f.Name} {f.Path} {T.Get(f.Where)}"))}";
 
     private static string HowIcon(string how) => how switch
     {
@@ -64,7 +64,7 @@ internal static class KeysTable
         var list = new StackPanel { Spacing = Space.XS };
         foreach (var f in r.Found)
         {
-            var where = f.Line > 0 ? T.Get("keys.line", ("where", f.Where), ("line", f.Line.ToString(System.Globalization.CultureInfo.InvariantCulture))) : f.Where;
+            var where = f.Line > 0 ? T.Get("keys.line", ("where", T.Get(f.Where)), ("line", f.Line.ToString(System.Globalization.CultureInfo.InvariantCulture))) : T.Get(f.Where);
             var text = new StackPanel { Children = { Mono(f.Path != null ? ItemBrowser.Breakable(Short(f.Path)) : f.Name), Txt(where, TextSize.Description, false, Muted) } };
             if (f.Path != null)
             {
@@ -77,7 +77,7 @@ internal static class KeysTable
         return list;
     }
 
-    private static Control Now(KeyRow r) => Txt(r.Now, TextSize.Badge, true, r.Warn ? WarningKey : r.Now is KeyScan.SignedIn or KeyScan.Set ? SuccessKey : Muted);
+    private static Control Now(KeyRow r) => Txt(KeyNames.State(r.Now), TextSize.Badge, true, r.Warn ? WarningKey : r.Now is KeyScan.SignedIn or KeyScan.Set ? SuccessKey : Muted);
 
     private static Control Note(KeyRow r)
     {
@@ -86,7 +86,7 @@ internal static class KeysTable
             return new Panel();
         }
 
-        var text = Txt(r.Note, TextSize.Description, false, r.Warn ? WarningKey : Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
+        var text = Txt(T.Get(r.Note), TextSize.Description, false, r.Warn ? WarningKey : Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
         return r.Warn ? Beside(Icon("warning", IconSize.S).Themed(TextElement.ForegroundProperty, WarningMark), text) : text;
     }
 

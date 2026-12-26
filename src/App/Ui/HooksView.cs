@@ -74,7 +74,7 @@ internal class HooksView(Ctx x)
         var searched = x.S.Hooks.Where(h => words.All(w => Text(h).Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
         var shown = Bar().Apply(searched, x.S.Hooks)
             .OrderBy(h => h.EventLabel, StringComparer.OrdinalIgnoreCase).ThenBy(AppName, StringComparer.OrdinalIgnoreCase).ThenBy(h => Levels.Rank(h.Level)).ToList();
-        var notes = x.S.Hooks.Any(i => !string.IsNullOrEmpty(i.Note));   // no Note column when no row has one (decided over all rows, so it stays put while filtering)
+        var notes = x.S.Hooks.Any(i => i.Note != null);   // no Note column when no row has one (decided over all rows, so it stays put while filtering)
         var rows = shown.Select(h => new TableRow(
         [
             Txt(h.EventLabel, TextSize.Body, true),
@@ -87,7 +87,7 @@ internal class HooksView(Ctx x)
                 t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
                 ToolTip.SetTip(t, t.Text);
             }),
-            .. (notes ? [Txt(h.Note ?? "", TextSize.TableCell, false, h.Warn ? WarningKey : Muted)] : Array.Empty<Control>()),
+            .. (notes ? [Txt(T.Said(h.Note), TextSize.TableCell, false, h.Warn ? WarningKey : Muted)] : Array.Empty<Control>()),
             SourceCell.For(x, h.Plugin, h.Apps.FirstOrDefault() ?? "", h.File),
             IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(h.File))
         ]));
@@ -98,5 +98,5 @@ internal class HooksView(Ctx x)
 
     private string AppName(Hook h) => string.Join(", ", h.Apps.Select(x.AppName));
 
-    private string Text(Hook h) => $"{h.Event} {h.Matcher} {AppName(h)} {h.What} {h.File} {h.Note} {h.Level} {h.Project} {h.Plugin}";
+    private string Text(Hook h) => $"{h.Event} {h.Matcher} {AppName(h)} {h.What} {h.File} {T.Said(h.Note)} {h.Level} {h.Project} {h.Plugin}";
 }

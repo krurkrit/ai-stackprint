@@ -55,8 +55,8 @@ public sealed class ClaudeSettingsTests : IDisposable
         Write(Path.Combine(Project, ".claude", "settings.json"), "{\"model\":\"sonnet\",\"permissions\":{\"deny\":[\"Bash(git:*)\"],\"allow\":[\"Read\"]}}");
         Write(Path.Combine(Project, ".claude", "settings.local.json"), "{\"permissions\":{\"defaultMode\":\"acceptEdits\"}}");
         var info = ClaudeSettings.Read([_claude], Project, Home);
-        Assert.Contains(info.Rules, r => r.Effect == "allow" && r.Rule == "Bash(git:*)" && r.Note == "Never applies: denied in Project");
-        Assert.Contains(info.Rules, r => r.Effect == "allow" && r.Rule == "Read" && r.Level == "User" && r.Note!.StartsWith("Also set in", StringComparison.Ordinal));
+        Assert.Contains(info.Rules, r => r.Effect == "allow" && r.Rule == "Bash(git:*)" && r.Note!.English == "Never applies: denied in Project");
+        Assert.Contains(info.Rules, r => r.Effect == "allow" && r.Rule == "Read" && r.Level == "User" && r.Note!.English.StartsWith("Also set in", StringComparison.Ordinal));
         var model = Assert.Single(info.Settings, s => s.Key == "model");
         Assert.Equal("sonnet", model.Value);
         Assert.Equal("Project", model.Level);

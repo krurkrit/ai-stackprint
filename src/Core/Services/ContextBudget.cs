@@ -19,7 +19,7 @@ public static partial class ContextBudget
     private static readonly HashSet<string> _skip = new(StringComparer.OrdinalIgnoreCase) { "node_modules", "bin", "obj", "dist", "build", "target", "venv", ".venv", "__pycache__" };
     private static readonly HashSet<string>.AlternateLookup<ReadOnlySpan<char>> _skipLookup = _skip.GetAlternateLookup<ReadOnlySpan<char>>();
 
-    public static ContextFile Measure(string path, LoadWhen load, string? via, string? note)
+    public static ContextFile Measure(string path, LoadWhen load, string? via, Phrase? note)
     {
         var text = ReadText(path);
         return new ContextFile(path, load, Encoding.UTF8.GetByteCount(text), text.Length, via, note);
@@ -168,7 +168,7 @@ public static partial class ContextBudget
                 findings.Add(new(Phrase.Of("finding.context.importTwice", ("import", imp)), false));
                 continue;
             }
-            var note = project != null && Inside(file, project) && !Inside(target, project) ? "Outside the project: asks before loading the first time" : null;
+            var note = project != null && Inside(file, project) && !Inside(target, project) ? Phrase.Of("context.note.outside") : null;
             files.Add(Measure(target, LoadWhen.Imported, file, note));
             AddImports(target, home, project, maxHops, files, findings, seen, hop + 1);
         }

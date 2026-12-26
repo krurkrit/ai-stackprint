@@ -195,9 +195,9 @@ internal partial class PermissionsView(Ctx x)
         return p.Note == null ? rule : new StackPanel
         {
             Spacing = Space.XXS,
-            Children = { rule, Txt(p.Note, TextSize.Description, false, p.Risk == Permissions.Warning ? WarningKey : Muted) }
+            Children = { rule, Txt(T.Get(p.Note), TextSize.Description, false, p.Risk == Permissions.Warning ? WarningKey : Muted) }
         };
     }
 
-    private string Text(Permission p) => $"{p.Kind} {p.Rule} {string.Join(" ", p.Apps.Select(x.AppName))} {p.Note} {p.File} {p.Level} {p.Project} {p.Risk}";
+    private string Text(Permission p) => $"{p.Kind} {p.Rule} {string.Join(" ", p.Apps.Select(x.AppName))} {T.Said(p.Note)} {p.File} {p.Level} {p.Project} {p.Risk}";
 }

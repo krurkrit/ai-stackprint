@@ -73,19 +73,19 @@ public static class ClaudeSettings
 
         return [.. all.Select(r =>
         {
-            string? note = null;
+            Phrase? note = null;
             var same = all.Where(o => o.Rule == r.Rule && o != r).ToList();
             if (r.Effect != "deny" && same.FirstOrDefault(o => o.Effect == "deny") is { Level: { } dl })
             {
-                note = $"Never applies: denied in {dl}";
+                note = Phrase.Of("claudeSettings.note.denied", ("level", Phrase.Level(dl)));
             }
             else if (r.Effect == "allow" && same.FirstOrDefault(o => o.Effect == "ask") is { Level: { } al })
             {
-                note = $"Still asks: set to ask in {al}";
+                note = Phrase.Of("claudeSettings.note.asks", ("level", Phrase.Level(al)));
             }
             else if (same.Any(o => o.Effect == r.Effect))
             {
-                note = "Also set in " + string.Join(", ", same.Where(o => o.Effect == r.Effect).Select(o => o.Level).Distinct());
+                note = Phrase.Of("claudeSettings.note.also", ("levels", Phrase.List(same.Where(o => o.Effect == r.Effect).Select(o => o.Level).Distinct().Select(Phrase.Level))));
             }
 
             return new ClaudeRule(r.Effect, Mask(r.Rule), r.Level, r.File, note);

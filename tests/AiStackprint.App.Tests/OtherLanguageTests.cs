@@ -39,7 +39,7 @@ public sealed class OtherLanguageTests : IDisposable
         {
             Mcp =
             [
-                new McpServer("mine", "npx a", "/u/.claude.json", null, false) { Apps = ["claude-code"], Level = "User" },
+                new McpServer("mine", "npx a", "/u/.claude.json", Phrase.Dots(Phrase.Of("servers.note.notPinned", ("package", "a")), Phrase.Of("note.disabled")), true) { Apps = ["claude-code"], Level = "User" },
                 new McpServer("shared", "npx b", "/r/.mcp.json", null, false) { Apps = ["claude-code"], Level = "Project", Project = "/r" }
             ]
         };
@@ -61,6 +61,7 @@ public sealed class OtherLanguageTests : IDisposable
         Assert.Contains(Marked("User"), texts);
         Assert.Contains(Marked("Name"), texts);
         Assert.Contains(Marked("Servers"), texts);
+        Assert.Contains($"{Marked("Not pinned: a")} · {Marked("disabled")}", texts);   // a note made in Core
         Assert.DoesNotContain(texts, t => t is "Servers" or "Runs" or "Source" or "Level" or "App");
         Assert.Contains(texts, t => t.Contains($"{Marked("Level")}: {Marked("User")}", StringComparison.Ordinal) && t.Contains(Marked("1 of 2"), StringComparison.Ordinal));
         Ui.FilterOnly(w, Marked("Level"), Marked("Project"));

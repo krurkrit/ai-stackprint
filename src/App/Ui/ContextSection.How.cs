@@ -30,8 +30,8 @@ internal partial class ContextSection
                 Spacing = Space.XXS,
                 Children =
                 {
-                    Txt(topic, TextSize.Badge, true),
-                    Txt(text, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap)
+                    Txt(T.Get(topic), TextSize.Badge, true),
+                    Txt(T.Get(text), TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap)
                 }
             });
         }

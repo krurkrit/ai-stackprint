@@ -80,9 +80,9 @@ public sealed class PluginContentsTests : IDisposable
         Assert.Equal(["MCP", "MCP", "LSP", "MCP", "LSP"], servers.Select(s => s.Kind));
         var pg = servers[3];
         Assert.Equal(("db@market", "Project", "/work", "${CLAUDE_PLUGIN_ROOT}/bin/pg"), (pg.Plugin, pg.Level, pg.Project, pg.What));
-        Assert.DoesNotContain("hunter2", pg.Note!, StringComparison.Ordinal);
-        Assert.Contains("plugin disabled", pg.Note!, StringComparison.Ordinal);
-        Assert.StartsWith("Not pinned: redis-mcp", servers[0].Note!, StringComparison.Ordinal);
+        Assert.DoesNotContain("hunter2", pg.Note!.English, StringComparison.Ordinal);
+        Assert.Contains("plugin disabled", pg.Note.English, StringComparison.Ordinal);
+        Assert.StartsWith("Not pinned: redis-mcp", servers[0].Note!.English, StringComparison.Ordinal);
         Assert.Equal(("files", "app"), (servers[1].Plugin, servers[1].Apps[0]));
     }
 

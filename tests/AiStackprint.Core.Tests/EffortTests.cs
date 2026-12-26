@@ -77,8 +77,8 @@ public sealed class EffortTests : IDisposable
 
         var found = EffortSettings.Read(defs, items, Path.Combine(_dir, "shop"), _dir).Where(s => s.File.StartsWith(_dir, StringComparison.Ordinal)).ToList();
         Assert.Equal(["User low", "User medium", "User high", "Project xhigh"], found.Where(s => s.App == "claude-code" && s.Name == null).Select(s => $"{s.Level} {s.Value}"));
-        Assert.Contains(found, s => s.Detail == "modelSettings, for claude-opus-5-5");
-        Assert.Equal("Skill deep", Assert.Single(found, s => s.Name != null).Name);
+        Assert.Contains(found, s => s.Detail.English == "modelSettings, for claude-opus-5-5");
+        Assert.Equal("Skill deep", Assert.Single(found, s => s.Name != null).Name!.English);
         Assert.Equal(["User medium", "Project low"], found.Where(s => s.App == "codex-cli").Select(s => $"{s.Level} {s.Value}"));
 
         Assert.DoesNotContain(EffortSettings.Read(defs, items, null, _dir), s => s.Level == "Project");

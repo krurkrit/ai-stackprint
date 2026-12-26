@@ -60,7 +60,7 @@ public static partial class ProjectChecks
             }
         }
 
-        foreach (var p in programs.Where(p => p.Note?.StartsWith(McpServers.NotPinned, StringComparison.Ordinal) == true))
+        foreach (var p in programs.Where(p => p.NotPinned))
         {
             issues.Add(new([], p.File, new(Phrase.Of("finding.project.notPinned", ("server", p.Name), ("file", Rel(project, p.File))), false)));
         }
@@ -116,7 +116,7 @@ public static partial class ProjectChecks
     {
         foreach (var h in hooks)
         {
-            programs.Add(new("Hook", h.Name, h.What, path, h.Type != "command" ? h.Type : null));
+            programs.Add(new("Hook", h.Name, h.What, path, h.Type != "command" ? Phrase.Raw(h.Type) : null));
             if (h.Missing != null)
             {
                 issues.Add(new(apps, path, new(Phrase.Of("finding.project.hookMissing", ("hook", h.Name), ("file", Rel(project, path)), ("script", h.Missing)))));

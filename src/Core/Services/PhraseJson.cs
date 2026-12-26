@@ -37,7 +37,7 @@ internal sealed class PhraseJson : JsonConverter<Phrase>
         var known = id switch
         {
             Phrase.RawId => values is [(_, string)],
-            Phrase.ListId or Phrase.SentencesId => true,
+            Phrase.ListId or Phrase.SentencesId or Phrase.DotsId => true,
             _ => EnglishTexts.All.TryGetValue(id, out var text) && (!text.Text.Plural || values.Exists(v => v is (LanguageText.Count, long)))
         };
         return known ? Phrase.FromFile(id, [.. values]) : throw new JsonException("Unknown phrase " + id);

@@ -139,7 +139,7 @@ public sealed partial class ScreenshotTests : IDisposable
                 Level = "User"
             }],
             Hooks = [new Hook("Stop", null, "echo done", "command", "/u/.claude/settings.json") { Apps = ["claude-code"] }],
-            Permissions = [new Permission("Allow", "Bash(*)", "/u/.claude/settings.json") { Apps = ["claude-code"], Note = "Any shell command runs without asking.", Risk = Permissions.Warning }, new Permission("Deny", "Read(~/.ssh/**)", "/u/.claude/settings.json") { Apps = ["claude-code"] }],
+            Permissions = [new Permission("Allow", "Bash(*)", "/u/.claude/settings.json") { Apps = ["claude-code"], Note = Phrase.Raw("Any shell command runs without asking."), Risk = Permissions.Warning }, new Permission("Deny", "Read(~/.ssh/**)", "/u/.claude/settings.json") { Apps = ["claude-code"] }],
         };
         s.Health = [new HealthIssue("Skills", "review", "claude-code", new Finding(Phrase.Raw("No description: the agent cannot tell when to use it."), true), s.Items[1]),
             new HealthIssue("Config files", "settings.json", "claude-code", new Finding(Phrase.Raw("Claude Code deletes its session files after 30 days (cleanupPeriodDays is not set), so Usage keeps only the counts of older days."), false)) { Fix = CleanupPeriod.Fix }];

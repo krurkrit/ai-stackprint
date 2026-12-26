@@ -33,7 +33,7 @@ public sealed class HooksViewTests
                         Level = "Project",
                         Project = "/r",
                         Missing = "/r/gone.sh",
-                        Note = "runs /r/gone.sh, which does not exist",
+                        Note = Phrase.Raw("runs /r/gone.sh, which does not exist"),
                         Warn = true
                     },
                 new Hook("PreToolUse", "Bash", "bash ${CLAUDE_PLUGIN_ROOT}/guard.sh", "command", "/p/hooks/hooks.json")

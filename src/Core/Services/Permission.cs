@@ -15,7 +15,7 @@ public sealed record Permission(string Kind, string Rule, string File)
     public string? LevelLabel { get; init; }
     public string? Project { get; init; }
     /// <summary>What it means, in a few words; null when the rule says it.</summary>
-    public string? Note { get; init; }
+    public Phrase? Note { get; init; }
     /// <summary>Warning (runs anything without asking), Information (runs some things without asking) or None (<see cref="Permissions.Risks"/>).</summary>
     public string Risk { get; init; } = Permissions.None;
 }

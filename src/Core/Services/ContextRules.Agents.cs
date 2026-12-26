@@ -20,7 +20,7 @@ internal sealed class WindsurfContext : IContextRule
         var global = Path.Combine(home, ".codeium", "windsurf", "memories", "global_rules.md");
         if (File.Exists(global))
         {
-            files.Add(Measure(global, LoadWhen.Always, null, "Global rules"));
+            files.Add(Measure(global, LoadWhen.Always, null, Phrase.Of("context.note.globalRules")));
         }
 
         foreach (var dir in new[] { ".devin/rules", ".windsurf/rules" })
@@ -31,11 +31,11 @@ internal sealed class WindsurfContext : IContextRule
                 var globs = doc.Get("globs");
                 var (load, note) = doc.Get("trigger").ToLowerInvariant() switch
                 {
-                    "always_on" => (LoadWhen.Always, "always_on"),
-                    "glob" => (LoadWhen.Conditional, "For " + globs),
-                    "model_decision" => (LoadWhen.AgentDecides, "The agent decides from its description"),
-                    "manual" => (LoadWhen.Manual, "Only when you @mention it"),
-                    _ => (LoadWhen.Manual, "No trigger in its front matter"),
+                    "always_on" => (LoadWhen.Always, Phrase.Raw("always_on")),
+                    "glob" => (LoadWhen.Conditional, Phrase.Of("context.note.for", ("patterns", globs))),
+                    "model_decision" => (LoadWhen.AgentDecides, Phrase.Of("context.note.agentDecides")),
+                    "manual" => (LoadWhen.Manual, Phrase.Of("context.note.mention")),
+                    _ => (LoadWhen.Manual, Phrase.Of("context.note.noTrigger")),
                 };
                 files.Add(Measure(f, load, null, note) with { Patterns = load == LoadWhen.Conditional && globs != "" ? Glob.Split(globs) : null });
             }
@@ -48,7 +48,7 @@ internal sealed class WindsurfContext : IContextRule
                 var f = Path.Combine(dir, n);
                 if (File.Exists(f))
                 {
-                    files.Add(Measure(f, LoadWhen.Always, null, "Always-on rule"));
+                    files.Add(Measure(f, LoadWhen.Always, null, Phrase.Of("context.note.alwaysOn")));
                 }
             }
         }

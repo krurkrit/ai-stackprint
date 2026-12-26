@@ -14,7 +14,7 @@ namespace AiStackprint.Services;
 public sealed class Phrase : IEquatable<Phrase>
 {
     /// <summary>Not ids: a text that is not the app's own (an error of the system, a name), and phrases one after the other.</summary>
-    internal const string RawId = "", ListId = ",", SentencesId = " ";
+    internal const string RawId = "", ListId = ",", SentencesId = " ", DotsId = "·";
 
     private static readonly Texts _english = new(null);
 
@@ -51,7 +51,12 @@ public sealed class Phrase : IEquatable<Phrase>
     }
 
     /// <summary>Whole sentences one after the other; a null is left out.</summary>
-    public static Phrase Sentences(params ReadOnlySpan<Phrase?> all)
+    public static Phrase Sentences(params ReadOnlySpan<Phrase?> all) => Parts(SentencesId, all);
+
+    /// <summary>Notes with a dot between ("from plugin x · switched off"); a null is left out.</summary>
+    public static Phrase Dots(params ReadOnlySpan<Phrase?> all) => Parts(DotsId, all);
+
+    private static Phrase Parts(string id, ReadOnlySpan<Phrase?> all)
     {
         var said = new List<(string, object)>();
         foreach (var p in all)
@@ -62,7 +67,7 @@ public sealed class Phrase : IEquatable<Phrase>
             }
         }
 
-        return new(SentencesId, [.. said]);
+        return new(id, [.. said]);
     }
 
     /// <summary>A level's name ("User").</summary>
@@ -75,12 +80,16 @@ public sealed class Phrase : IEquatable<Phrase>
         _ => Raw(level)
     };
 
+    /// <summary>It is the text with this id, or has it among its values.</summary>
+    public bool Says(string id) => Id == id || _values.Any(v => v.Value is Phrase p && p.Says(id));
+
     /// <summary>In the language of <paramref name="texts"/>.</summary>
     public string In(Texts texts) => Id switch
     {
         RawId => (string)_values[0].Value,
         ListId => Join(", ", texts),
         SentencesId => Join(" ", texts),
+        DotsId => Join(" · ", texts),
         _ => texts.Get(Id, _values)
     };
 

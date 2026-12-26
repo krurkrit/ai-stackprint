@@ -7,7 +7,7 @@ namespace AiStackprint.Services;
 /// <param name="What">The command line (secret-looking parts hidden) or the server address.</param>
 /// <param name="Note">Not pinned, key in plain text, env names, disabled; null when there is nothing to say.</param>
 /// <param name="Warn">It runs a package without a fixed version, or a key is stored in plain text.</param>
-public sealed record McpServer(string Name, string What, string File, string? Note, bool Warn)
+public sealed record McpServer(string Name, string What, string File, Phrase? Note, bool Warn)
 {
     /// <summary>"MCP" (tools for the model) or "LSP" (a language server the agent uses for diagnostics and navigation).</summary>
     public string Kind { get; init; } = "MCP";

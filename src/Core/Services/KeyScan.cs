@@ -16,16 +16,14 @@ public sealed partial class KeyScan(string home, Func<string, EnvironmentVariabl
     public const string SignedIn = "Signed in", Set = "Set", SetTwice = "Set twice", PlainText = "Plain text", NotRead = "Not read", NotSet = "Not set";
     /// <summary>The states in the order the Now filter lists them.</summary>
     public static readonly string[] States = [SignedIn, Set, SetTwice, PlainText, NotRead, NotSet];
-    /// <summary>How an app signs in, in the order the How filter lists them, with the words shown for each.</summary>
-    public static readonly (string Id, string Label)[] Hows = [("subscription", "Sign-in"), ("key", "API key"), ("cloud", "Cloud provider"), ("store", "Kept by the app")];
+    /// <summary>How an app signs in, in the order the How filter lists them, by id.</summary>
+    public static readonly string[] Hows = ["subscription", "key", "cloud", "store"];
 
     private readonly Dictionary<string, string[]> _lines = [];
 
     /// <summary>This computer: the real environment and home folder.</summary>
     public static KeyScan ForThisComputer() =>
         new(PathUtil.Home, (name, target) => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable(name, target)), OperatingSystem.IsWindows());
-
-    public static string HowLabel(string how) => Hows.FirstOrDefault(h => h.Id == how).Label ?? how;
 
     public List<KeyRow> Rows(IEnumerable<AppDefinition> apps) => [.. apps.SelectMany(Rows)];
 
@@ -49,7 +47,7 @@ public sealed partial class KeyScan(string home, Func<string, EnvironmentVariabl
         {
             if (how == "store")
             {
-                rows.Add(new(app.Id, how, label, [], NotRead, sources.Select(s => s.Missing).FirstOrDefault(m => m != null), false));
+                rows.Add(new(app.Id, how, label, [], NotRead, Missing(sources), false));
                 continue;
             }
 
@@ -62,26 +60,29 @@ public sealed partial class KeyScan(string home, Func<string, EnvironmentVariabl
             var twice = found.Count > 1;
             var overrides = how != "subscription" && signedIn ? sources.Select(s => s.Overrides).FirstOrDefault(o => o != null) : null;
             var now = plain ? PlainText : twice ? SetTwice : how == "subscription" ? SignedIn : Set;
-            var note = overrides ?? (plain ? "Written in plain text in a file." : twice ? $"Set in {found.Count} places." : null);
+            var note = overrides != null ? Phrase.Raw(overrides) : plain ? Phrase.Of("keys.note.plain") : twice ? Phrase.Of("keys.note.twice", ("count", found.Count)) : null;
             rows.Add(new(app.Id, how, label, found, now, note, plain || twice || overrides != null));
         }
 
         if (rows.Count == 0)
         {
             var first = groups[0];
-            rows.Add(new(app.Id, first.How, first.Label, [], NotSet, groups.SelectMany(g => g.Sources).Select(s => s.Missing).FirstOrDefault(m => m != null), false));
+            rows.Add(new(app.Id, first.How, first.Label, [], NotSet, Missing(groups.SelectMany(g => g.Sources)), false));
         }
 
         return rows;
     }
 
+    /// <summary>What apps.json says about a key that is not read or not found (its own words, not translated).</summary>
+    private static Phrase? Missing(IEnumerable<KeySource> sources) => sources.Select(s => s.Missing).FirstOrDefault(m => m != null) is { } said ? Phrase.Raw(said) : null;
+
     private IEnumerable<KeyFinding> Find(KeySource s) => s.Kind switch
     {
         "env" => s.Names.SelectMany(Env),
-        "file" => s.Path != null && File.Exists(Expand(s.Path)) ? [new KeyFinding(Path.GetFileName(Expand(s.Path)), Expand(s.Path), 0, "Sign-in file", false)] : [],
+        "file" => s.Path != null && File.Exists(Expand(s.Path)) ? [new KeyFinding(Path.GetFileName(Expand(s.Path)), Expand(s.Path), 0, Phrase.Of("keys.where.signIn"), false)] : [],
         "json" => Json(s),
-        "dotenv" => Lines(s, ".env file", n => $@"^\s*(export\s+)?{n}\s*=\s*\S"),
-        "yaml" => Lines(s, "Config file", n => $@"^{n}\s*:"),
+        "dotenv" => Lines(s, Phrase.Of("keys.where.env"), n => $@"^\s*(export\s+)?{n}\s*=\s*\S"),
+        "yaml" => Lines(s, Phrase.Of("keys.where.config"), n => $@"^{n}\s*:"),
         _ => []
     };
 
@@ -90,15 +91,15 @@ public sealed partial class KeyScan(string home, Func<string, EnvironmentVariabl
     {
         if (windows && isSet(name, EnvironmentVariableTarget.User))
         {
-            yield return new(name, null, 0, "Windows user variable", false);
+            yield return new(name, null, 0, Phrase.Of("keys.where.winUser"), false);
         }
         else if (windows && isSet(name, EnvironmentVariableTarget.Machine))
         {
-            yield return new(name, null, 0, "Windows system variable", false);
+            yield return new(name, null, 0, Phrase.Of("keys.where.winSystem"), false);
         }
         else if (isSet(name, EnvironmentVariableTarget.Process))
         {
-            yield return new(name, null, 0, windows ? "Set where AI Stackprint started" : "Environment variable", false);
+            yield return new(name, null, 0, windows ? Phrase.Of("keys.where.started") : Phrase.Of("keys.where.variable"), false);
         }
 
         foreach (var profile in Profiles())
@@ -106,7 +107,7 @@ public sealed partial class KeyScan(string home, Func<string, EnvironmentVariabl
             var line = FirstLine(profile, $@"^\s*(export\s+{System.Text.RegularExpressions.Regex.Escape(name)}=|\$env:{System.Text.RegularExpressions.Regex.Escape(name)}\s*=)");
             if (line > 0)
             {
-                yield return new(name, profile, line, "Shell profile", false);
+                yield return new(name, profile, line, Phrase.Of("keys.where.shell"), false);
             }
         }
     }

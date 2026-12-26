@@ -16,18 +16,18 @@ internal class CopilotContext : IContextRule
         var main = Path.Combine(project, ".github", "copilot-instructions.md");
         if (File.Exists(main))
         {
-            files.Add(Measure(main, LoadWhen.Always, null, "Repository-wide"));
+            files.Add(Measure(main, LoadWhen.Always, null, Phrase.Of("context.note.repository")));
         }
 
         if (Chain(project, start).AsEnumerable().Reverse().Select(d => Path.Combine(d, "AGENTS.md")).FirstOrDefault(File.Exists) is { } agents)
         {
-            files.Add(Measure(agents, LoadWhen.Always, null, "Nearest AGENTS.md"));
+            files.Add(Measure(agents, LoadWhen.Always, null, Phrase.Of("context.note.nearest")));
         }
 
         foreach (var f in FilesIn(Path.Combine(project, ".github", "instructions"), "*.instructions.md"))
         {
             var apply = SkillDoc.Parse(ReadText(f)).Get("applyTo");
-            files.Add(Measure(f, apply == "" ? LoadWhen.AgentDecides : LoadWhen.Conditional, null, apply == "" ? "No applyTo: used when relevant" : "For " + apply)
+            files.Add(Measure(f, apply == "" ? LoadWhen.AgentDecides : LoadWhen.Conditional, null, apply == "" ? Phrase.Of("context.note.noApplyTo") : Phrase.Of("context.note.for", ("patterns", apply)))
                 with
             { Patterns = apply == "" ? null : Glob.Split(apply) });
         }

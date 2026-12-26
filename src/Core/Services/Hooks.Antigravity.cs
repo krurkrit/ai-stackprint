@@ -46,7 +46,7 @@ public static partial class Hooks
                     matcher = Str(el, "matcher") ?? matcher;
                     if (Make(eventName, matcher, el, path, from, home, null) is { } h)
                     {
-                        res.Add(h with { Note = Join(h.Note, off ? $"{named.Name}: switched off" : $"hook {named.Name}") });
+                        res.Add(h with { Note = Phrase.Dots(h.Note, off ? Phrase.Of("hooks.note.off", ("name", named.Name)) : Phrase.Of("hooks.note.name", ("name", named.Name))) });
                     }
 
                     if (el.TryGetProperty("hooks", out var inner))

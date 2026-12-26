@@ -17,7 +17,7 @@ public sealed record Hook(string Event, string? Matcher, string What, string Typ
     public string? Plugin { get; init; }
     /// <summary>The script it runs when that does not exist (masked), else null.</summary>
     public string? Missing { get; init; }
-    public string? Note { get; init; }
+    public Phrase? Note { get; init; }
     /// <summary>It runs a missing script, or downloads and runs code in one step.</summary>
     public bool Warn { get; init; }
     /// <summary>SHA-256 of its definition as written: a change means the command or its matcher changed. The text itself is not kept.</summary>

@@ -40,7 +40,7 @@ public static class EffortSettings
             }
             else if (project != null)
             {
-                found.AddRange(OfFile(d, "Project", Path.Combine(project, ".codex", "config.toml")).Select(s => s with { Detail = s.Detail + ", when Codex trusts the project" }));
+                found.AddRange(OfFile(d, "Project", Path.Combine(project, ".codex", "config.toml")).Select(s => s with { Detail = Phrase.Of("effort.detail.codexTrust", ("detail", s.Detail)) }));
             }
         }
 
@@ -48,12 +48,19 @@ public static class EffortSettings
         {
             if (Text(i.Path) is { } text && Effort.Clean(SkillDoc.Parse(text).Get("effort")) is { } level)
             {
-                found.Add(new(i.App, i.Level, $"{i.Kind} {i.Name}", i.Path, "effort in its front matter, while it runs", level));
+                found.Add(new(i.App, i.Level, ItemName(i), i.Path, Phrase.Of("effort.detail.frontMatter"), level));
             }
         }
 
         return found;
     }
+
+    private static Phrase ItemName(Item i) => i.Kind switch
+    {
+        "Skill" => Phrase.Of("effort.item.skill", ("name", i.Name)),
+        "Command" => Phrase.Of("effort.item.command", ("name", i.Name)),
+        _ => Phrase.Of("effort.item.agent", ("name", i.Name))
+    };
 
     private static string? File(ConfigFile c, string? project, string home) =>
         Scanner.InProject(c.Level) ? project == null ? null : Path.Combine(project, c.Path.Replace('/', Path.DirectorySeparatorChar))
@@ -69,7 +76,7 @@ public static class EffortSettings
         if (d.Context == "codex")
         {
             return [.. _codexKeys.Select(k => (Key: k, Value: Effort.Clean(RouteFiles.Toml(text, k) ?? ""))).Where(k => k.Value != null)
-                .Select(k => new EffortSetting(d.Id, level, null, file, k.Key, k.Value!))];
+                .Select(k => new EffortSetting(d.Id, level, null, file, Phrase.Raw(k.Key), k.Value!))];
         }
 
         try
@@ -86,7 +93,7 @@ public static class EffortSettings
     private static List<EffortSetting> Claude(string app, string level, string file, JsonElement root)
     {
         var found = new List<EffortSetting>();
-        void Add(string detail, JsonElement from, string key)
+        void Add(Phrase detail, JsonElement from, string key)
         {
             if (Effort.Clean(from.Str(key)) is { } value)
             {
@@ -94,16 +101,16 @@ public static class EffortSettings
             }
         }
 
-        Add($"env.{Variable}, wins over every other setting", root.Get("env"), Variable);
+        Add(Phrase.Of("effort.detail.variable", ("name", Variable)), root.Get("env"), Variable);
         if (root.Get("modelSettings") is { ValueKind: JsonValueKind.Object } models)
         {
             foreach (var model in models.EnumerateObject())
             {
-                Add($"modelSettings, for {model.Name}", model.Value, "effortLevel");
+                Add(Phrase.Of("effort.detail.model", ("model", model.Name)), model.Value, "effortLevel");
             }
         }
 
-        Add(level == "User" ? "effortLevel, not used by Opus 5.5 and other newer models at this level" : "effortLevel", root, "effortLevel");
+        Add(level == "User" ? Phrase.Of("effort.detail.notUsed") : Phrase.Raw("effortLevel"), root, "effortLevel");
         return found;
     }
 

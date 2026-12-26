@@ -63,7 +63,7 @@ public sealed class HooksTests : IDisposable
         Assert.Null(hooks[0].Missing);
         Assert.True(hooks[1].Warn);
         Assert.EndsWith("gone.sh", hooks[1].Missing);
-        Assert.Contains("does not exist", hooks[1].Note, StringComparison.Ordinal);
+        Assert.Contains("does not exist", hooks[1].Note!.English, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -79,7 +79,7 @@ public sealed class HooksTests : IDisposable
         Assert.Equal(2, hooks.Count);
         Assert.Equal(OperatingSystem.IsWindows() ? "Write-Output ps" : "echo bash", hooks[0].What);
         Assert.True(hooks[1].Warn);
-        Assert.Contains("downloads and runs code", hooks[1].Note, StringComparison.Ordinal);
+        Assert.Contains("downloads and runs code", hooks[1].Note!.English, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public sealed class HooksTests : IDisposable
         var hooks = Hooks.Read([Config(Path.Combine(Project, ".kiro", "hooks"), "Hooks", "Project", Project, "kiro")], Home);
 
         var lint = Assert.Single(hooks, h => h.Type == "prompt");
-        Assert.Equal(("fileEdited · *.ts, *.tsx", "Prompt: Lint the file", "disabled"), (lint.Name, lint.What, lint.Note));
+        Assert.Equal(("fileEdited · *.ts, *.tsx", "Prompt: Lint the file", "disabled"), (lint.Name, lint.What, lint.Note!.English));
         var test = Assert.Single(hooks, h => h.Type == "command");
         Assert.Equal(("fileSaved", "npm test"), (test.Name, test.What));
     }
@@ -115,7 +115,7 @@ public sealed class HooksTests : IDisposable
         Assert.Equal(["PreToolUse · Bash", "Stop"], hooks.Select(h => h.Name));
         Assert.All(hooks, h => Assert.Equal(("guard@market", "claude-code"), (h.Plugin, h.Apps[0])));
         Assert.Null(hooks[0].Missing);
-        Assert.Equal("plugin disabled", hooks[0].Note);
+        Assert.Equal("plugin disabled", hooks[0].Note!.English);
         Assert.EndsWith("missing.sh", hooks[1].Missing);
         Assert.Contains("${CLAUDE_PLUGIN_ROOT}", hooks[1].What, StringComparison.Ordinal);   // shown as written
     }

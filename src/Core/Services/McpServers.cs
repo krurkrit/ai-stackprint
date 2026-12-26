@@ -19,7 +19,8 @@ public static partial class McpServers
 {
     private static readonly string[] _keys = ["mcpServers", "servers", "mcp", "context_servers"];
     private static readonly string[] _runners = ["npx", "npx.cmd", "uvx", "bunx", "pnpx"];
-    internal const string NotPinned = "Not pinned: ", PlainKey = "Key in plain text";
+    /// <summary>The note of a server that runs a package without a fixed version.</summary>
+    internal const string NotPinned = "servers.note.notPinned";
     private const int MaxNames = 4;   // env names shown in a note
 
     /// <summary>Every server in the config files of a scan.</summary>
@@ -122,11 +123,11 @@ public static partial class McpServers
             return null;
         }
 
-        var notes = new List<string>();
+        var notes = new List<Phrase>();
         var warn = false;
         if (parts.Count > 0 && Unpinned(parts) is { } pkg)
         {
-            notes.Add(NotPinned + pkg);
+            notes.Add(Phrase.Of(NotPinned, ("package", pkg)));
             warn = true;
         }
 
@@ -135,22 +136,22 @@ public static partial class McpServers
         if (KeyInArgs(parts) || (url != null && (TokenShape().IsMatch(url) || SecretAssign().IsMatch(url)))
             || env.Any(e => e.Value.EnumerateObject().Any(p => p.Value.ValueKind == JsonValueKind.String && LooksSecret(p.Name, p.Value.GetString()!))))
         {
-            notes.Add(PlainKey);
+            notes.Add(Phrase.Of("servers.note.plainKey"));
             warn = true;
         }
 
         var names = env.Where(e => e.Key != "headers").SelectMany(e => e.Value.EnumerateObject().Select(p => p.Name)).Distinct().ToList();
         if (names.Count > 0)
         {
-            notes.Add("env: " + string.Join(", ", names.Take(MaxNames)) + (names.Count > MaxNames ? $" +{names.Count - MaxNames} more" : ""));
+            notes.Add(Phrase.Of("servers.note.env", ("names", Phrase.List(names, MaxNames))));
         }
 
         if ((v.TryGetProperty("disabled", out var d) && d.ValueKind == JsonValueKind.True) || (v.TryGetProperty("enabled", out var en) && en.ValueKind == JsonValueKind.False))
         {
-            notes.Add("disabled");
+            notes.Add(Phrase.Of("note.disabled"));
         }
 
-        return new(name, parts.Count > 0 ? CommandLine(parts) : Mask(url!), path, notes.Count > 0 ? string.Join(" · ", notes) : null, warn) { Fingerprint = Services.Fingerprint.Text(v.GetRawText()) };
+        return new(name, parts.Count > 0 ? CommandLine(parts) : Mask(url!), path, notes.Count > 0 ? Phrase.Dots([.. notes]) : null, warn) { Fingerprint = Services.Fingerprint.Text(v.GetRawText()) };
     }
 
     /// <summary>The package a runner (npx, uvx, bunx, pnpx, pnpm dlx) or docker/podman run starts without a fixed version, or null.</summary>

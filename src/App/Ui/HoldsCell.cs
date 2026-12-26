@@ -21,7 +21,7 @@ internal static class HoldsCell
         for (var n = 0; n < parts.Count; n++)
         {
             var p = parts[n];
-            var t = Txt(p.Text + (n < parts.Count - 1 ? " · " : ""), TextSize.Description, false, p.Page != null ? Accent : Muted);
+            var t = Txt(T.Get(p.Text) + (n < parts.Count - 1 ? " · " : ""), TextSize.Description, false, p.Page != null ? Accent : Muted);
             if (p.Page is { } page)
             {
                 t.Cursor = Hand;

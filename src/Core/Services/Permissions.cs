@@ -47,7 +47,7 @@ public static partial class Permissions
             Level = h.Level,
             LevelLabel = h.LevelLabel,
             Project = h.Project,
-            Note = h.Warn ? h.Note : Hooks.Join(h.Plugin != null ? $"from plugin {h.Plugin}" : null, h.Type == "prompt" ? "Asks the model before the tool runs; can block it." : "Runs before the tool and can block it."),
+            Note = h.Warn ? h.Note : Phrase.Dots(h.Plugin != null ? Phrase.Of("note.fromPlugin", ("plugin", h.Plugin)) : null, h.Type == "prompt" ? Phrase.Of("permissions.note.hookPrompt") : Phrase.Of("permissions.note.hookRuns")),
             Risk = h.Warn ? Warning : None
         }));
         return res;
@@ -97,9 +97,9 @@ public static partial class Permissions
         return tool.Trim() is "Bash" or "Shell" or "run_shell_command" or "ShellTool" or "bash" or "shell" && arg is "" or "*" or ":*" or "**";
     }
 
-    private static Permission Rule(string kind, string rule, string file, string? note = null, string risk = None) =>
+    private static Permission Rule(string kind, string rule, string file, Phrase? note = null, string risk = None) =>
         new(kind, Mask(rule), file) { Note = note, Risk = risk };
 
     private static Permission AllowRule(string rule, string file) =>
-        AnyShell(rule) ? Rule("Allow", rule, file, "Any shell command runs without asking.", Warning) : Rule("Allow", rule, file);
+        AnyShell(rule) ? Rule("Allow", rule, file, Phrase.Of("permissions.note.anyShell"), Warning) : Rule("Allow", rule, file);
 }

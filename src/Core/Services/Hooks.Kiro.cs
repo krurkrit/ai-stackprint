@@ -42,7 +42,7 @@ public static partial class Hooks
             : new Hook(ev, matcher is "" ? null : matcher, FirstLine(prompt!), "prompt", path);
         if (r.TryGetProperty("enabled", out var en) && en.ValueKind == JsonValueKind.False)
         {
-            h = h with { Note = Join(h.Note, "disabled") };
+            h = h with { Note = Phrase.Dots(h.Note, Phrase.Of("note.disabled")) };
         }
 
         return h with { Fingerprint = Services.Fingerprint.Text(r.GetRawText()) };

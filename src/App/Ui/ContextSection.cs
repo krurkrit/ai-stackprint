@@ -137,7 +137,7 @@ internal partial class ContextSection(Ctx x)
             return new TableRow(
             [
                 Order(r, f), name, Txt(Label(f.Load), TextSize.TableCell), Txt($"{(r.Unit == "bytes" ? f.Bytes : f.Chars):N0}", TextSize.TableCell), Txt($"{f.Tokens:N0}", TextSize.TableCell, false, Muted),
-                Txt(counted ? $"{running:N0}" : "", TextSize.TableCell, false, counted && r.Limit is { } l ? LevelText(ContextUse.Of(running, l)) : Muted), Txt(f.Note ?? "", TextSize.TableCell, false, Muted)
+                Txt(counted ? $"{running:N0}" : "", TextSize.TableCell, false, counted && r.Limit is { } l ? LevelText(ContextUse.Of(running, l)) : Muted), Txt(T.Said(f.Note), TextSize.TableCell, false, Muted)
             ], () =>
             {
                 _preview = _preview == f.Path ? null : f.Path;

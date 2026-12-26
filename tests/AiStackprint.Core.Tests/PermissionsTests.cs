@@ -102,7 +102,7 @@ public sealed class PermissionsTests : IDisposable
         Hook[] hooks =
         [
             new("PreToolUse", "Bash", "pwsh -File guard.ps1", "command", "/u/.claude/settings.json") { Apps = ["claude-code"] },
-            new("BeforeTool", null, "node check.js", "command", "/u/.gemini/settings.json") { Apps = ["gemini-cli"], Warn = true, Note = "script not found" },
+            new("BeforeTool", null, "node check.js", "command", "/u/.gemini/settings.json") { Apps = ["gemini-cli"], Warn = true, Note = Phrase.Raw("script not found") },
             new("Stop", null, "echo done", "command", "/u/.claude/settings.json") { Apps = ["claude-code"] },
         ];
         var all = Permissions.Read([], hooks);
@@ -110,7 +110,7 @@ public sealed class PermissionsTests : IDisposable
         Assert.Equal(2, all.Count);
         Assert.All(all, p => Assert.Equal("Hook", p.Kind));
         Assert.Equal(("PreToolUse · Bash → pwsh -File guard.ps1", Permissions.None), (all[0].Rule, all[0].Risk));
-        Assert.Equal((Permissions.Warning, "script not found"), (all[1].Risk, all[1].Note));
+        Assert.Equal((Permissions.Warning, "script not found"), (all[1].Risk, all[1].Note!.English));
     }
 
     [Fact]

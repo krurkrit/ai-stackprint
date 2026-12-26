@@ -41,7 +41,7 @@ internal class ClaudeSettingsSection(Ctx x)
         var rules = _info.Rules.Select(r => new TableRow(
         [
             Mono(r.Rule), Txt(Levels.Name(r.Level), TextSize.TableCell), Chip(EffectName(r.Effect), r.Effect == "deny" ? ErrorMark : r.Effect == "ask" ? WarningMark : Accent),
-            Txt(r.Note ?? "", TextSize.TableCell, false, r.Note?.StartsWith("Never", StringComparison.Ordinal) == true ? WarningKey : Muted), IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(r.File))
+            Txt(T.Said(r.Note), TextSize.TableCell, false, r.Note?.Id == "claudeSettings.note.denied" ? WarningKey : Muted), IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(r.File))
         ]));
         var settings = _info.Settings.Select(s => new TableRow(
         [

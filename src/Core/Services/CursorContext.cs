@@ -23,10 +23,10 @@ internal class CursorContext : IContextRule
         {
             var doc = SkillDoc.Parse(ReadText(f));
             string globs = doc.Get("globs"), desc = doc.Get("description");
-            var (load, note) = doc.Get("alwaysApply").Equals("true", StringComparison.OrdinalIgnoreCase) ? (LoadWhen.Always, "alwaysApply")
-                : globs != "" ? (LoadWhen.Conditional, "For " + globs)
-                : desc != "" ? (LoadWhen.AgentDecides, "The agent decides from its description")
-                : (LoadWhen.Manual, "Only when you @mention it");
+            var (load, note) = doc.Get("alwaysApply").Equals("true", StringComparison.OrdinalIgnoreCase) ? (LoadWhen.Always, Phrase.Raw("alwaysApply"))
+                : globs != "" ? (LoadWhen.Conditional, Phrase.Of("context.note.for", ("patterns", globs)))
+                : desc != "" ? (LoadWhen.AgentDecides, Phrase.Of("context.note.agentDecides"))
+                : (LoadWhen.Manual, Phrase.Of("context.note.mention"));
             files.Add(Measure(f, load, null, note) with { Patterns = load == LoadWhen.Conditional ? Glob.Split(globs) : null });
             if (doc.Lines > RuleLines)
             {
@@ -35,7 +35,7 @@ internal class CursorContext : IContextRule
         }
         foreach (var f in FilesIn(rules, "*.md"))
         {
-            files.Add(Measure(f, LoadWhen.Ignored, null, "Ignored: rules need the .mdc extension"));
+            files.Add(Measure(f, LoadWhen.Ignored, null, Phrase.Of("context.note.cursor.ignored")));
             findings.Add(new(Phrase.Of("finding.context.cursor.ignored", ("file", Path.GetFileName(f)))));
         }
         var agents = Path.Combine(project, "AGENTS.md");
@@ -47,7 +47,7 @@ internal class CursorContext : IContextRule
         var legacy = Path.Combine(project, ".cursorrules");
         if (File.Exists(legacy))
         {
-            files.Add(Measure(legacy, LoadWhen.Always, null, "Deprecated: move to .cursor/rules"));
+            files.Add(Measure(legacy, LoadWhen.Always, null, Phrase.Of("context.note.cursor.old")));
             findings.Add(new(Phrase.Of("finding.context.cursor.old"), false));
         }
         return new ContextReport(Id, "characters", null, null, files, findings);

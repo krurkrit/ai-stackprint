@@ -32,7 +32,7 @@ public sealed class ContextRuleFilesTests : IDisposable
 
     private ContextReport Read(string id, string? start = null) => ContextBudget.Find(id)!.Read(_project, start ?? _project, _home);
 
-    private static string? Note(ContextReport r, string name) => r.Files.FirstOrDefault(f => Path.GetFileName(f.Path) == name)?.Note;
+    private static string? Note(ContextReport r, string name) => r.Files.FirstOrDefault(f => Path.GetFileName(f.Path) == name)?.Note!.English;
 
     [Fact]
     public void Windsurf_reads_its_global_rules_and_each_trigger()
@@ -57,8 +57,8 @@ public sealed class ContextRuleFilesTests : IDisposable
         Write(_project, "opencode.json", """{ "instructions": ["docs/*.md", "missing.md", "https://example.com/rules.md"] }""");
         Write(_home, ".config/opencode/opencode.json", "{ not json");
         var r = Read("opencode");
-        Assert.Contains(r.Files, f => f.Note == "Global · Claude Code's file (no opencode AGENTS.md)");
-        Assert.Contains(r.Files, f => f.Note == "Claude Code's file (no AGENTS.md)");
+        Assert.Contains(r.Files, f => f.Note!.English == "Global · Claude Code's file (no opencode AGENTS.md)");
+        Assert.Contains(r.Files, f => f.Note!.English == "Claude Code's file (no AGENTS.md)");
         Assert.Equal("instructions in opencode.json", Note(r, "style.md"));
         Assert.Contains(r.Findings, f => f.Text.English.Contains("\"missing.md\" in instructions, but no file matches it", StringComparison.Ordinal));
         Assert.Contains(r.Findings, f => f.Text.English.Contains("from the web at launch", StringComparison.Ordinal));
@@ -66,7 +66,7 @@ public sealed class ContextRuleFilesTests : IDisposable
         Write(_home, ".config/opencode/AGENTS.md", "own");
         Write(_project, "AGENTS.md", "own");
         r = Read("opencode");
-        Assert.Equal(["Global", "Start folder and every folder up"], r.Files.Take(2).Select(f => f.Note));
+        Assert.Equal(["Global", "Start folder and every folder up"], r.Files.Take(2).Select(f => f.Note!.English));
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public sealed class ContextRuleFilesTests : IDisposable
         Write(_project, "GEMINI.md", "root");
         Write(_project, "pkg/GEMINI.md", "pkg");
         var r = Read("gemini");
-        Assert.Equal("When a tool reads that folder", r.Files.Single(f => f.Path.Contains("pkg", StringComparison.Ordinal)).Note);
+        Assert.Equal("When a tool reads that folder", r.Files.Single(f => f.Path.Contains("pkg", StringComparison.Ordinal)).Note!.English);
     }
 
     [Fact]

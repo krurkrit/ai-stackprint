@@ -74,7 +74,7 @@ internal class McpView(Ctx x)
         var searched = x.S.Mcp.Where(s => words.All(w => Text(s).Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
         var shown = Bar().Apply(searched, x.S.Mcp)
             .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ThenBy(AppName, StringComparer.OrdinalIgnoreCase).ThenBy(s => Levels.Rank(s.Level)).ToList();
-        var notes = x.S.Mcp.Any(i => !string.IsNullOrEmpty(i.Note));   // no Note column when no row has one (decided over all rows, so it stays put while filtering)
+        var notes = x.S.Mcp.Any(i => i.Note != null);   // no Note column when no row has one (decided over all rows, so it stays put while filtering)
         var rows = shown.Select(s => new TableRow(
         [
             TagUi.WithTags(Txt(s.Name, TextSize.Body, true), Tags.Of(x.S.Tags, Tags.Key(s))),
@@ -87,7 +87,7 @@ internal class McpView(Ctx x)
                 t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
                 ToolTip.SetTip(t, t.Text);
             }),   // a long command shows 3 lines; the whole command is in the tooltip and copies with a right-click
-            .. (notes ? [Txt(s.Note ?? "", TextSize.TableCell, false, s.Warn ? WarningKey : Muted)] : Array.Empty<Control>()),
+            .. (notes ? [Txt(T.Said(s.Note), TextSize.TableCell, false, s.Warn ? WarningKey : Muted)] : Array.Empty<Control>()),
             SourceCell.For(x, s.Plugin, s.Apps.FirstOrDefault() ?? "", s.File),
             IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(s.File))
         ], Menu: () => TagUi.Menu(x, Tags.Key(s), Fill)));
@@ -101,6 +101,6 @@ internal class McpView(Ctx x)
     private string Text(McpServer s)
     {
         var tags = string.Join(' ', Tags.Of(x.S.Tags, Tags.Key(s)));
-        return $"{s.Name} {s.Kind} {AppName(s)} {s.What} {s.File} {s.Note} {s.Level} {s.Project} {s.Plugin} {tags}";
+        return $"{s.Name} {s.Kind} {AppName(s)} {s.What} {s.File} {T.Said(s.Note)} {s.Level} {s.Project} {s.Plugin} {tags}";
     }
 }

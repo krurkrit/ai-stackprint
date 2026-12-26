@@ -86,6 +86,13 @@ internal class ProjectChecksSection(Ctx x)
         return sp;
     }
 
+    private static string KindName(string kind) => kind switch
+    {
+        "MCP server" => T.Get("kind.mcp"),
+        "LSP server" => T.Get("kind.lsp"),
+        _ => T.Get("kind.hook")
+    };
+
     /// <summary>The MCP servers and hooks the project's config files start.</summary>
     private StackPanel Programs(ProjectCheck r)
     {
@@ -93,8 +100,8 @@ internal class ProjectChecksSection(Ctx x)
         sp.Children.Add(Txt(T.Get("checks.programs.text"), TextSize.Description, false, Muted));
         var programs = r.Programs.Select(p => new TableRow(
         [
-            Txt(p.Name, TextSize.Body, true), Txt(p.Kind, TextSize.TableCell), Mono(p.What), Mono(ProjectChecks.Rel(_project!, p.File)),
-            Txt(p.Note ?? "", TextSize.TableCell, false, p.Note?.StartsWith("Not pinned", StringComparison.Ordinal) == true ? WarningKey : Muted),
+            Txt(p.Name, TextSize.Body, true), Txt(KindName(p.Kind), TextSize.TableCell), Mono(p.What), Mono(ProjectChecks.Rel(_project!, p.File)),
+            Txt(T.Said(p.Note), TextSize.TableCell, false, p.NotPinned ? WarningKey : Muted),
             IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(p.File))
         ]));
         sp.Children.Add(Table.Build([Cols.Name(T.Get("column.name"), "1.2*"), Cols.Type(), new Col(T.Get("column.runs"), "3*"), new Col(T.Get("column.file"), "1.4*"), new Col(T.Get("column.note"), "1.6*"), Cols.Action()],

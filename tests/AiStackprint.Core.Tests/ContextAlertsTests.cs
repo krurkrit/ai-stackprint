@@ -119,7 +119,8 @@ public sealed class ContextAlertsTests
     public void Every_context_rule_says_how_it_reads()
     {
         Assert.All(ContextBudget.Rules, r => Assert.NotEmpty(ContextHow.For(r.Id)));
-        Assert.Contains(ContextHow.For("codex"), l => l.Topic == "Priority");
+        Assert.Contains(ContextHow.For("codex"), l => l.Topic == "how.priority");
+        Assert.All(ContextBudget.Rules.SelectMany(r => ContextHow.For(r.Id)), l => Assert.True(EnglishTexts.All.ContainsKey(l.Topic) && EnglishTexts.All.ContainsKey(l.Text), l.Text));
         Assert.Empty(ContextHow.For("none"));
     }
 }

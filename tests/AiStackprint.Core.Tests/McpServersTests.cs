@@ -43,7 +43,7 @@ public sealed class McpServersTests : IDisposable
         Assert.Null(fs.Note);
         Assert.Equal(["claude-code"], fs.Apps);
         var db = servers["db"];
-        Assert.Equal(("Local", "Key in plain text", true, "https://db.example.com/mcp"), (db.Level, db.Note, db.Warn, db.What));
+        Assert.Equal(("Local", "Key in plain text", true, "https://db.example.com/mcp"), (db.Level, db.Note!.English, db.Warn, db.What));
         Assert.EndsWith("repo", db.Project);
     }
 
@@ -76,9 +76,9 @@ public sealed class McpServersTests : IDisposable
         var s = McpServers.InFile(path).ToDictionary(x => x.Name);
 
         Assert.Equal(["docs", "git", "remote.one"], s.Keys.Order());
-        Assert.Equal(("npx -y docs-mcp", "Not pinned: docs-mcp · env: DOCS_TOKEN"), (s["docs"].What, s["docs"].Note));
-        Assert.Equal(("https://mcp.example.com", "disabled"), (s["remote.one"].What, s["remote.one"].Note));
-        Assert.Equal(("uvx mcp-server-git==1.0", "Key in plain text · env: GIT_TOKEN", true), (s["git"].What, s["git"].Note, s["git"].Warn));
+        Assert.Equal(("npx -y docs-mcp", "Not pinned: docs-mcp · env: DOCS_TOKEN"), (s["docs"].What, s["docs"].Note!.English));
+        Assert.Equal(("https://mcp.example.com", "disabled"), (s["remote.one"].What, s["remote.one"].Note!.English));
+        Assert.Equal(("uvx mcp-server-git==1.0", "Key in plain text · env: GIT_TOKEN", true), (s["git"].What, s["git"].Note!.English, s["git"].Warn));
         Assert.DoesNotContain(s.Values, x => (x.What + x.Note).Contains("ghp_"));
     }
 
@@ -93,13 +93,13 @@ public sealed class McpServersTests : IDisposable
               },
             }
             """)).ToDictionary(x => x.Name);
-        Assert.Equal(("node server.js", "env: K"), (zed["old"].What, zed["old"].Note));
-        Assert.Equal("Not pinned: zed-mcp", zed["new"].Note);
+        Assert.Equal(("node server.js", "env: K"), (zed["old"].What, zed["old"].Note!.English));
+        Assert.Equal("Not pinned: zed-mcp", zed["new"].Note!.English);
 
         var oc = Assert.Single(McpServers.InFile(Write("opencode.json", """
             { "mcp": { "local": { "type": "local", "command": ["bunx", "oc-mcp@2.0.1"], "environment": { "OC": "x" }, "enabled": false } } }
             """)));
-        Assert.Equal(("bunx oc-mcp@2.0.1", "env: OC · disabled", false), (oc.What, oc.Note, oc.Warn));
+        Assert.Equal(("bunx oc-mcp@2.0.1", "env: OC · disabled", false), (oc.What, oc.Note!.English, oc.Warn));
 
         var vs = Assert.Single(McpServers.InFile(Write("mcp.json", """
             { "servers": { "gh": { "type": "http", "url": "https://api.githubcopilot.com/mcp/", "headers": { "Authorization": "Bearer ${input:token}" } } }, "inputs": [] }

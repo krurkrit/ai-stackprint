@@ -32,11 +32,11 @@ internal sealed class OpenCodeContext : IContextRule
         var global = Path.Combine(config, "AGENTS.md");
         if (File.Exists(global))
         {
-            files.Add(Measure(global, LoadWhen.Always, null, "Global"));
+            files.Add(Measure(global, LoadWhen.Always, null, Phrase.Of("context.note.global")));
         }
         else if (claudePrompt && File.Exists(Path.Combine(home, ".claude", "CLAUDE.md")))
         {
-            files.Add(Measure(Path.Combine(home, ".claude", "CLAUDE.md"), LoadWhen.Always, null, "Global · Claude Code's file (no opencode AGENTS.md)"));
+            files.Add(Measure(Path.Combine(home, ".claude", "CLAUDE.md"), LoadWhen.Always, null, Phrase.Of("context.note.opencode.claudeGlobal")));
         }
 
         // the start folder first, then every folder up: below the home folder ("toward home": we leave home itself out), or up to the project root for a workspace outside it
@@ -45,7 +45,7 @@ internal sealed class OpenCodeContext : IContextRule
         {
             if (Own(dir, claude) is { } own && !files.Any(x => Same(x.Path, own)))
             {
-                files.Add(Measure(own, LoadWhen.Always, null, Path.GetFileName(own) == "AGENTS.md" ? "Start folder and every folder up" : "Claude Code's file (no AGENTS.md)"));
+                files.Add(Measure(own, LoadWhen.Always, null, Path.GetFileName(own) == "AGENTS.md" ? Phrase.Of("context.note.opencode.up") : Phrase.Of("context.note.opencode.claude")));
             }
         }
 
@@ -59,7 +59,7 @@ internal sealed class OpenCodeContext : IContextRule
         {
             if (Own(dir, claude) is { } own && !files.Any(x => Same(x.Path, own)))
             {
-                files.Add(Measure(own, LoadWhen.OnDemand, null, "When a file there is read or the folder is listed"));
+                files.Add(Measure(own, LoadWhen.OnDemand, null, Phrase.Of("context.note.opencode.below")));
             }
         }
 
@@ -107,7 +107,7 @@ internal sealed class OpenCodeContext : IContextRule
                 var f = Path.GetFullPath(Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar)));
                 if (File.Exists(f) && !files.Any(x => Same(x.Path, f)))
                 {
-                    files.Add(Measure(f, LoadWhen.Always, null, $"instructions in {name}"));
+                    files.Add(Measure(f, LoadWhen.Always, null, Phrase.Of("context.note.opencode.listed", ("file", name))));
                 }
             }
 

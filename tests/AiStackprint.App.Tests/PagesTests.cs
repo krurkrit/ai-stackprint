@@ -53,7 +53,7 @@ public sealed partial class PagesTests : IDisposable
                 Level = "User"
             }],
             Hooks = [new Hook("Stop", null, "echo done", "command", "/u/.claude/settings.json") { Apps = ["claude-code"] }],
-            Permissions = [new Permission("Allow", "Bash(*)", "/u/.claude/settings.json") { Apps = ["claude-code"], Note = "Any shell command runs without asking.", Risk = Permissions.Warning }, new Permission("Deny", "Read(~/.ssh/**)", "/u/.claude/settings.json") { Apps = ["claude-code"] }],
+            Permissions = [new Permission("Allow", "Bash(*)", "/u/.claude/settings.json") { Apps = ["claude-code"], Note = Phrase.Raw("Any shell command runs without asking."), Risk = Permissions.Warning }, new Permission("Deny", "Read(~/.ssh/**)", "/u/.claude/settings.json") { Apps = ["claude-code"] }],
         };
         s.Health = [new HealthIssue("Skills", "review", "claude-code", new Finding(Phrase.Raw("No description."), true), s.Items[1])];
         s.ProjectHealth = [];   // the projects' checks are done (they run after the dashboard shows)

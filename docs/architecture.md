@@ -33,7 +33,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `ConfigJson` (JSON with comments; secret-looking values detected and hidden)
   - `JsonTextEdit` (sets one key in a JSON file's text and keeps the rest as written: comments, order, spacing, line endings)
   - `ConfigSummary` (what a config file holds: its servers and hooks, the models it names, permission rules, an ignore file's patterns)
-  - `ContextHow` (how each app reads its instruction files, in short lines: only what its docs say)
+  - `ContextHow` (how each app reads its instruction files, as ids of short lines: only what its docs say)
   - `ContextBudget` + `ClaudeContext` (+`.Agents`: when it reads AGENTS.md), `CodexContext` (what each app loads into context per project; `ContextBudget.Folders`: instruction files in the folders below a start folder; `.More`: Gemini, Copilot, Cursor; `.Agents`: Windsurf, Kiro, Qwen Code, OpenCode)
   - `Contrast` (WCAG ratios)
   - `CrashLog` (crash.log)
@@ -195,7 +195,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `PickerEscape` (Esc in a color picker's pop-up: closes it and puts the color back, so nothing is saved)
 
   - `TagUi` (tag labels under a name, a row's right-click Tags › menu, the item page's Tags editor; saves each change), `TagsSection` (Settings › Tags: rename, delete)
-  - `PermissionsView` (Permissions page; `.Keys`: its Keys and sign-in tab), `KeysTable` (the Keys and sign-in rows, shared by that tab and the app page's card, `AppDetailView.Keys`)
+  - `PermissionsView` (Permissions page; `.Keys`: its Keys and sign-in tab), `KeysTable` (the Keys and sign-in rows, shared by that tab and the app page's card, `AppDetailView.Keys`) + `KeyNames` (the words for the ways to sign in and the states of `KeyScan`)
   - `Icons`
   - `InfoFlyout` (an ⓘ pop-up's content)
   - `PageIntro` (a page's explanation: one line plus an ⓘ with a short paragraph per topic; Health, Servers, Hooks, Permissions, Models)

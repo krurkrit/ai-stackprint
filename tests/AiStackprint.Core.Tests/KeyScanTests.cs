@@ -39,7 +39,7 @@ public sealed class KeyScanTests : IDisposable
         var rows = Scan().Rows(Claude());
         var row = Assert.Single(rows);
         Assert.Equal(KeyScan.SignedIn, row.Now);
-        Assert.Equal("Sign-in file", Assert.Single(row.Found).Where);
+        Assert.Equal("Sign-in file", Assert.Single(row.Found).Where.English);
         Assert.False(row.Warn);
     }
 
@@ -51,9 +51,9 @@ public sealed class KeyScanTests : IDisposable
         PathUtil.OsOverride = "windows";
         var key = Scan().Rows(Claude()).Single(r => r.Label == "API key");
         Assert.Equal(KeyScan.Set, key.Now);
-        Assert.Contains("instead of the subscription", key.Note);
+        Assert.Contains("instead of the subscription", key.Note!.English);
         Assert.True(key.Warn);
-        Assert.Equal("Windows user variable", Assert.Single(key.Found).Where);
+        Assert.Equal("Windows user variable", Assert.Single(key.Found).Where.English);
     }
 
     [Fact]
@@ -64,9 +64,9 @@ public sealed class KeyScanTests : IDisposable
         PathUtil.OsOverride = "linux";
         var key = Scan(windows: false).Rows(Claude()).Single(r => r.Label == "API key");
         Assert.Equal(KeyScan.SetTwice, key.Now);
-        var profile = key.Found.Single(f => f.Where == "Shell profile");
+        var profile = key.Found.Single(f => f.Where.English == "Shell profile");
         Assert.Equal(3, profile.Line);   // the commented line 1 does not count
-        Assert.Contains(key.Found, f => f.Where == "Environment variable");
+        Assert.Contains(key.Found, f => f.Where.English == "Environment variable");
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public sealed class KeyScanTests : IDisposable
 
         var codex = Assert.Single(Scan().Rows(AppCatalog.BuiltIn().Single(a => a.Id == "codex-cli")));
         Assert.Equal(KeyScan.NotSet, codex.Now);
-        Assert.Contains("credential store", codex.Note);
+        Assert.Contains("credential store", codex.Note!.English);
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public sealed class KeyScanTests : IDisposable
     {
         Write(".gemini/.env", "# keys\nGEMINI_API_KEY=" + Sentinel + "\n");
         var row = Scan().Rows(AppCatalog.BuiltIn().Single(a => a.Id == "gemini-cli")).Single(r => r.Label == "Gemini API key");
-        Assert.Equal((".env file", 2, true), (row.Found[0].Where, row.Found[0].Line, row.Found[0].PlainText));
+        Assert.Equal((".env file", 2, true), (row.Found[0].Where.English, row.Found[0].Line, row.Found[0].PlainText));
     }
 
     /// <summary>The plan's rule: key detection never returns a value. A sentinel set in every kind of place appears nowhere in what the scan gives back.</summary>

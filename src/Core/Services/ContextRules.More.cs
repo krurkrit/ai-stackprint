@@ -22,7 +22,7 @@ internal partial class GeminiContext : IContextRule
         var files = new List<ContextFile>();
         var findings = new List<Finding>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        void Add(string path, LoadWhen load, string? note = null)
+        void Add(string path, LoadWhen load, Phrase? note = null)
         {
             if (!File.Exists(path) || !seen.Add(Path.GetFullPath(path)))
             {
@@ -34,7 +34,7 @@ internal partial class GeminiContext : IContextRule
         }
         foreach (var n in names)
         {
-            Add(Path.Combine(gemini, n), LoadWhen.Always, "Global");
+            Add(Path.Combine(gemini, n), LoadWhen.Always, Phrase.Of("context.note.global"));
         }
 
         foreach (var dir in Chain(RootOf(start, [".git"]) ?? start, start))
@@ -47,7 +47,7 @@ internal partial class GeminiContext : IContextRule
 
         foreach (var f in Below(start, names))
         {
-            Add(f, LoadWhen.OnDemand, "When a tool reads that folder");
+            Add(f, LoadWhen.OnDemand, Phrase.Of("context.note.toolReads"));
         }
 
         return new ContextReport(Id, "characters", null, null, files, findings);
