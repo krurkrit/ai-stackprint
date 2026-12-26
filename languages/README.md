@@ -3,7 +3,7 @@
 Each language is one file here: `th.json`, `fr-CA.json`, or `th.formal.json` for a second wording of the same language. What is not translated shows in English, so a small file is a fine start.
 
 ## The easy way: in the app
-1. Settings › Language › **Save a copy…** on English, choose your language, then **Save and edit**. To improve a language that is here, download its file and use **Add from file…**.
+1. Settings › Language › **Save a copy…** on English, choose your language, then **Save and edit**. To improve a language that is here, download its file and use **Add from file…**, with the newest version of the app: an older one leaves out texts it does not know.
 2. Write the texts. They are saved as you type; pick the language in the list to see it on screen.
 3. **Export…** gives a file with the right name.
 4. Add your GitHub name to it, after `englishName`: `"authors": ["your-name"],`
@@ -16,7 +16,7 @@ Each language is one file here: `th.json`, `fr-CA.json`, or `th.formal.json` for
 - **Do not translate** names of apps and tools (Claude Code, Codex), commands, file names and paths, or setting names shown as code.
 - **Short:** most texts are buttons, column heads and labels. Use the word people know from other programs.
 - **No links, markup or notes** in a text.
-- **Thai, Lao, Khmer, Burmese:** put a zero-width space (`\u200B`) between words, so a line does not end inside one.
+- **Thai, Lao, Khmer, Burmese:** put a zero-width space between words, so a line does not end inside one. In the app paste the character itself (U+200B); in the file it can be written `\u200B`.
 - Leave out what you do not translate, rather than copying the English.
 
 ## What happens to a pull request

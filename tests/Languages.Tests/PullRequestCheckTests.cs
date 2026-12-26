@@ -37,6 +37,7 @@ public class PullRequestCheckTests
     [InlineData("README.md")]
     [InlineData("languages/README.md")]
     [InlineData("languages/index.json")]
+    [InlineData("languages/en.json")]
     [InlineData("languages/more/th.json")]
     [InlineData("languages/thai.json")]
     [InlineData("languages/th.Formal.json")]
@@ -76,6 +77,19 @@ public class PullRequestCheckTests
     }
 
     [Fact]
+    public void What_an_older_app_or_another_name_loses_is_a_warning()
+    {
+        var before = new LanguageFile("th", "ภาษาไทย", "Thai", ["Somchai", "Malee"], new Dictionary<string, LanguageText> { ["projects.title"] = new("โปรเจกต์"), ["logs.title"] = new("ล็อก"), ["gone.from.the.app"] = new("x") });
+        var now = before with { Name = "ภาษาไทย 2", Authors = ["Somchai"], Strings = new Dictionary<string, LanguageText> { ["logs.title"] = new("ล็อก") } };
+        var r = Run(new ChangedFile('M', Path, "100644", 1, Encoding.UTF8.GetBytes(before.ToJson()), Encoding.UTF8.GetBytes(now.ToJson())));
+        Assert.Equal(0, r.ErrorCount);
+        Assert.Equal(["Takes away 1 translated texts the app still has (exported from an older version?): projects.title", "The language is named ภาษาไทย 2 · Thai, before ภาษาไทย · Thai.", "No longer in authors: Malee"], r.Files[0].Warnings);
+
+        var added = Run(Added(Encoding.UTF8.GetBytes((now with { Name = "Mine" }).ToJson())));
+        Assert.Equal("The language is named Mine · Thai, usually ภาษาไทย · Thai.", Assert.Single(added.Files[0].Warnings));
+    }
+
+    [Fact]
     public void Things_to_look_at_are_warnings()
     {
         var r = PullRequestCheck.Run([Added(Thai(("projects.title", "Projects"), ("dashboard.title", new string('ก', 40)), ("logs.title", new string('ก', 30) + "\u200B" + new string('ก', 30))))], "other-person");
@@ -84,6 +98,6 @@ public class PullRequestCheckTests
             w => Assert.StartsWith("other-person is not in", w, StringComparison.Ordinal),
             w => Assert.EndsWith(": projects.title", w, StringComparison.Ordinal),
             w => Assert.EndsWith(": dashboard.title", w, StringComparison.Ordinal));
-        Assert.Empty(PullRequestCheck.Run([Added(File("en-GB", ("projects.title", "Projects")), "languages/en-GB.json")], "Somchai").Files[0].Warnings);
+        Assert.DoesNotContain(PullRequestCheck.Run([Added(File("en-GB", ("projects.title", "Projects")), "languages/en-GB.json")], "Somchai").Files[0].Warnings, w => w.StartsWith("Same as the English", StringComparison.Ordinal));
     }
 }

@@ -37,6 +37,7 @@ internal static class PullRequestCheck
     {
         { Path: LanguagePath.Index } => "Leave this file out: it is written after the merge.",
         _ when LanguagePath.Locale(f.Path) == null => "A pull request with a language changes only languages/<locale>.json (or <locale>.<variant>.json).",
+        _ when f.Path == LanguagePath.Folder + EnglishTexts.Locale + ".json" => "English is built in: its texts are in default/strings.json.",
         { Status: 'D' } => "A language is not deleted or renamed in a pull request; ask in an issue.",
         { Mode: not PlainFile } => "This is not a plain file.",
         { Size: > LanguageFile.MaxBytes } => "The file is larger than 1 MB.",
@@ -57,7 +58,7 @@ internal static class PullRequestCheck
         var changed = changes.Select(c => c.Id).ToHashSet(StringComparer.Ordinal);
         var problems = LanguageChecks.Run(file, english);
         List<string> errors = [.. problems.Where(p => changed.Contains(p.Id)).Select(Line)];
-        List<string> warnings = [.. problems.Where(p => !changed.Contains(p.Id)).Select(p => Line(p) + " (not changed here)")];
+        List<string> warnings = [.. Lost(before, file, changes), .. problems.Where(p => !changed.Contains(p.Id)).Select(p => Line(p) + " (not changed here)")];
         if (!file.Authors.Contains(author, StringComparer.OrdinalIgnoreCase))
         {
             warnings.Add($"{author} is not in the file's authors: add the name to be credited.");
@@ -76,6 +77,28 @@ internal static class PullRequestCheck
         }
 
         return new(f.Path, file, file.Strings.Count - problems.Count, errors, warnings, changes, [.. english.Keys.Where(id => !file.Strings.ContainsKey(id))]);
+    }
+
+    /// <summary>What an older app, or a copy under another name, changes without the translator noticing.</summary>
+    private static IEnumerable<string> Lost(LanguageFile? before, LanguageFile now, List<TextChange> changes)
+    {
+        var gone = changes.Where(c => c is { Now: null, English: not null }).Select(c => c.Id).ToList();
+        if (gone.Count > 0)
+        {
+            yield return $"Takes away {gone.Count} translated texts the app still has (exported from an older version?): {string.Join(", ", gone)}";
+        }
+
+        var was = before == null ? LanguageLocale.All.Where(l => l.Locale == now.Locale).Select(l => (l.Name, l.EnglishName)).FirstOrDefault((now.Name, now.EnglishName)) : (before.Name, before.EnglishName);
+        if (was != (now.Name, now.EnglishName))
+        {
+            yield return $"The language is named {now.Name} · {now.EnglishName}, {(before == null ? "usually" : "before")} {was.Item1} · {was.Item2}.";
+        }
+
+        var left = before?.Authors.Except(now.Authors, StringComparer.OrdinalIgnoreCase).ToList() ?? [];
+        if (left.Count > 0)
+        {
+            yield return $"No longer in authors: {string.Join(", ", left)}";
+        }
     }
 
     private static string Line(LanguageProblem p) => $"{p.Id}: {p.Why.English}";

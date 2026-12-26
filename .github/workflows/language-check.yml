@@ -1,5 +1,6 @@
 # Checks a pull request that changes a language (tools/Languages, rules in docs/plan-languages.md). The report is in the run summary and, in full, under Artifacts.
-# The check itself always comes from the target branch: the pull request's files are only read from git, never checked out, built or run, so it cannot change its own check.
+# The code of the check comes from the target branch; the pull request's files are only read from git, never checked out, built or run. This workflow file itself comes from the
+# pull request, though: before trusting a green run, see that Files changed has only languages/*.json.
 # Never merges: the owner reads the report and merges by hand.
 name: Language check
 
