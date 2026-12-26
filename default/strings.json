@@ -3053,6 +3053,28 @@
     "start.newer.settings": "settings.json comes from a newer AI Stackprint: settings you change here are used but not saved.",
     "start.newer.projects": "projects.json comes from a newer AI Stackprint: project folders you add or remove here are not saved.",
     "start.newer.apps": "apps.json comes from a newer AI Stackprint: apps you add or remove here are not saved.",
-    "start.notMoved": { "one": "{count} file could not be moved to {folder}; it stays in the old folder and is tried again next start.", "other": "{count} files could not be moved to {folder}; they stay in the old folder and are tried again next start." }
+    "start.notMoved": { "one": "{count} file could not be moved to {folder}; it stays in the old folder and is tried again next start.", "other": "{count} files could not be moved to {folder}; they stay in the old folder and are tried again next start." },
+
+    // Languages
+    "language.file.tooLarge": "The file is larger than 1 MB.",
+    "language.file.notJson": "The file is not valid JSON: {error}",
+    "language.file.noVersion": "The file has no version.",
+    "language.file.newer": "Needs a newer AI Stackprint.",
+    "language.file.notLocale": "\"{locale}\" is not a locale such as fr or fr-CA.",
+    "language.file.noRules": "The app does not support {locale} yet.",
+    "language.file.noStrings": "The file has no strings.",
+    "language.file.notText": "{id} is not a text.",
+    "language.file.hidden": "{id} has control or hidden direction characters.",
+    "language.file.twice": "{id} is there twice.",
+    "language.file.line": "The file needs a {key} of at most {max} characters.",
+    "language.file.authors": "authors is not a list of GitHub names.",
+    "language.text.unknown": "The app has no text with this id.",
+    "language.text.empty": "The text is empty.",
+    "language.text.noPlural": "The English has no plural forms.",
+    "language.text.formMissing": "The plural form \"{form}\" is missing.",
+    "language.text.formExtra": "{locale} has no plural form \"{form}\".",
+    "language.text.placeholderUnknown": "{name} is not in the English.",
+    "language.text.placeholderMissing": "{name} is missing.",
+    "language.text.link": "It has a link the English does not have."
   }
 }

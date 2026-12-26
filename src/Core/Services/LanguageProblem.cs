@@ -4,4 +4,4 @@
 namespace AiStackprint.Services;
 
 /// <summary>A text of a language that cannot be used: English shows for it. <paramref name="Why"/> says it to the translator.</summary>
-public sealed record LanguageProblem(string Id, string Why);
+public sealed record LanguageProblem(string Id, Phrase Why);

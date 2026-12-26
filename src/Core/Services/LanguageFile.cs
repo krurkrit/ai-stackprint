@@ -3,7 +3,9 @@
 
 using System.Globalization;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 
 namespace AiStackprint.Services;
@@ -17,16 +19,16 @@ public sealed partial record LanguageFile(string Locale, string Name, string Eng
     /// <summary>The format version this app reads.</summary>
     public const int Version = 1;
     public const int MaxBytes = 1024 * 1024;
-    private const int MaxName = 60;
+    public const int MaxName = 60;
 
     private static readonly JsonDocumentOptions _read = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
     /// <summary>The language, or why the file cannot be used.</summary>
-    public static (LanguageFile? File, string? Error) Read(string json)
+    public static (LanguageFile? File, Phrase? Error) Read(string json)
     {
         if (Encoding.UTF8.GetByteCount(json) > MaxBytes)
         {
-            return (null, "The file is larger than 1 MB.");
+            return (null, Phrase.Of("language.file.tooLarge"));
         }
 
         try
@@ -36,40 +38,40 @@ public sealed partial record LanguageFile(string Locale, string Name, string Eng
         }
         catch (JsonException e)
         {
-            return (null, "The file is not valid JSON: " + e.Message);
+            return (null, Phrase.Of("language.file.notJson", ("error", e.Message)));
         }
-        catch (FormatException e)
+        catch (SaidException e)
         {
-            return (null, e.Message);
+            return (null, e.Said);
         }
     }
 
-    private static (LanguageFile? File, string? Error) Read(JsonElement root)
+    private static (LanguageFile? File, Phrase? Error) Read(JsonElement root)
     {
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("version", out var v) || v.ValueKind != JsonValueKind.Number || !v.TryGetInt32(out var version) || version < 1)
         {
-            return (null, "The file has no version.");
+            return (null, Phrase.Of("language.file.noVersion"));
         }
 
         if (version > Version)
         {
-            return (null, "Needs a newer AI Stackprint.");
+            return (null, Phrase.Of("language.file.newer"));
         }
 
         var locale = Line(root, "locale");
         if (!LocaleForm().IsMatch(locale))
         {
-            return (null, $"\"{locale}\" is not a locale such as fr or fr-CA.");
+            return (null, Phrase.Of("language.file.notLocale", ("locale", locale)));
         }
 
         if (PluralRules.Forms(locale) == null)
         {
-            return (null, $"The app does not support {locale} yet.");
+            return (null, Phrase.Of("language.file.noRules", ("locale", locale)));
         }
 
         if (!root.TryGetProperty("strings", out var strings) || strings.ValueKind != JsonValueKind.Object)
         {
-            return (null, "The file has no strings.");
+            return (null, Phrase.Of("language.file.noStrings"));
         }
 
         return (new(locale, Line(root, "name"), Line(root, "englishName"), Names(root), Texts(strings, (_, e) => Text(e))), null);
@@ -81,15 +83,15 @@ public sealed partial record LanguageFile(string Locale, string Name, string Eng
         var all = new Dictionary<string, LanguageText>(StringComparer.Ordinal);
         foreach (var p in strings.EnumerateObject())
         {
-            var text = read(p.Name, p.Value) ?? throw new FormatException($"{p.Name} is not a text.");
+            var text = read(p.Name, p.Value) ?? throw new SaidException(Phrase.Of("language.file.notText", ("id", p.Name)));
             if (text.Forms.Values.Any(Hidden))
             {
-                throw new FormatException($"{p.Name} has control or hidden direction characters.");
+                throw new SaidException(Phrase.Of("language.file.hidden", ("id", p.Name)));
             }
 
             if (!all.TryAdd(p.Name, text))
             {
-                throw new FormatException($"{p.Name} is there twice.");
+                throw new SaidException(Phrase.Of("language.file.twice", ("id", p.Name)));
             }
         }
 
@@ -121,10 +123,34 @@ public sealed partial record LanguageFile(string Locale, string Name, string Eng
         return new(forms);
     }
 
+    /// <summary>What was typed or pasted without what <see cref="Read(string)"/> refuses, so a save never makes a file that cannot be read again.</summary>
+    public static string Clean(string typed) => string.Concat(typed.Replace("\r\n", "\n", StringComparison.Ordinal).Replace('\r', '\n').Replace('\t', ' ').Where(c => !Hidden(c)));
+
+    /// <summary>The file's text, in the order of its strings; letters of every language are written as they are.</summary>
+    public string ToJson()
+    {
+        var strings = new JsonObject();
+        foreach (var (id, text) in Strings)
+        {
+            strings[id] = text.Forms.Count == 1 ? text.Form(PluralRules.Other) : new JsonObject(text.Forms.Select(f => KeyValuePair.Create(f.Key, (JsonNode?)f.Value)));
+        }
+
+        var file = new JsonObject { ["version"] = Version, ["locale"] = Locale, ["name"] = Name, ["englishName"] = EnglishName };
+        if (Authors.Count > 0)
+        {
+            file["authors"] = new JsonArray([.. Authors.Select(a => (JsonNode)a)]);
+        }
+
+        file["strings"] = strings;
+        return file.ToJsonString(_write) + "\n";
+    }
+
+    private static readonly JsonSerializerOptions _write = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+
     private static string Line(JsonElement root, string key)
     {
         var s = root.TryGetProperty(key, out var e) && e.ValueKind == JsonValueKind.String ? e.GetString()!.Trim() : "";
-        return s.Length is > 0 and <= MaxName && !s.Contains('\n') && !Hidden(s) ? s : throw new FormatException($"The file needs a {key} of at most {MaxName} characters.");
+        return s.Length is > 0 and <= MaxName && !s.Contains('\n') && !Hidden(s) ? s : throw new SaidException(Phrase.Of("language.file.line", ("key", key), ("max", MaxName)));
     }
 
     private static List<string> Names(JsonElement root)
@@ -136,14 +162,16 @@ public sealed partial record LanguageFile(string Locale, string Name, string Eng
 
         return a.ValueKind == JsonValueKind.Array && a.EnumerateArray().All(n => n.ValueKind == JsonValueKind.String && GitHubName().IsMatch(n.GetString()!))
             ? [.. a.EnumerateArray().Select(n => n.GetString()!)]
-            : throw new FormatException("authors is not a list of GitHub names.");
+            : throw new SaidException(Phrase.Of("language.file.authors"));
     }
 
     /// <summary>Control characters (a line break is fine) and marks that turn the direction of the text, which can make it read differently from what it is.
     /// The zero-width space (U+200B) is allowed: it tells where a Thai line may end.</summary>
-    private static bool Hidden(string s) =>
-        s.Any(c => (char.IsControl(c) && c != '\n') || c is '\u200E' or '\u200F' or '\u061C' or '\uFEFF' || c is >= '\u202A' and <= '\u202E' || c is >= '\u2066' and <= '\u2069'
-            || char.GetUnicodeCategory(c) is UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator);
+    private static bool Hidden(string s) => s.Any(Hidden);
+
+    private static bool Hidden(char c) =>
+        (char.IsControl(c) && c != '\n') || c is '\u200E' or '\u200F' or '\u061C' or '\uFEFF' || c is >= '\u202A' and <= '\u202E' || c is >= '\u2066' and <= '\u2069'
+            || char.GetUnicodeCategory(c) is UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator;
 
     [GeneratedRegex("^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?\\z")]
     private static partial Regex LocaleForm();

@@ -63,7 +63,7 @@ public sealed class TextsTests
     public void A_text_that_does_not_fit_is_reported_and_English_shows(string locale, string id, string text, string why)
     {
         var file = Language(locale, (id, new(text)));
-        Assert.Contains(why, Assert.Single(LanguageChecks.Run(file, _english)).Why, StringComparison.Ordinal);
+        Assert.Contains(why, Assert.Single(LanguageChecks.Run(file, _english)).Why.English, StringComparison.Ordinal);
         Assert.Equal(new Texts(null, _english).Get(id, ("count", 5)), new Texts(file, _english).Get(id, ("count", 5)));
     }
 

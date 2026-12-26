@@ -52,6 +52,6 @@ public sealed class LanguageFileTests
     {
         var (file, error) = LanguageFile.Read(json);
         Assert.Null(file);
-        Assert.Contains(why, error, StringComparison.Ordinal);
+        Assert.Contains(why, error!.English, StringComparison.Ordinal);
     }
 }

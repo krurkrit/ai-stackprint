@@ -10,50 +10,50 @@ namespace AiStackprint.Services;
 public static class LanguageChecks
 {
     public static IReadOnlyList<LanguageProblem> Run(LanguageFile file, IReadOnlyDictionary<string, EnglishText> english) =>
-        [.. file.Strings.Select(s => (s.Key, Why: english.TryGetValue(s.Key, out var en) ? Problem(file.Locale, s.Value, en.Text) : "The app has no text with this id."))
+        [.. file.Strings.Select(s => (s.Key, Why: english.TryGetValue(s.Key, out var en) ? Problem(file.Locale, s.Value, en.Text) : Phrase.Of("language.text.unknown")))
             .Where(p => p.Why != null).Select(p => new LanguageProblem(p.Key, p.Why!))];
 
     /// <summary>Why <paramref name="text"/> cannot stand for <paramref name="english"/>, or null.</summary>
-    internal static string? Problem(string locale, LanguageText text, LanguageText english)
+    internal static Phrase? Problem(string locale, LanguageText text, LanguageText english)
     {
         if (text.Forms.Values.Any(string.IsNullOrWhiteSpace))
         {
-            return "The text is empty.";
+            return Phrase.Of("language.text.empty");
         }
 
         if (!english.Plural && text.Plural)
         {
-            return "The English has no plural forms.";
+            return Phrase.Of("language.text.noPlural");
         }
 
         IReadOnlyList<string> forms = english.Plural ? PluralRules.Forms(locale) ?? [PluralRules.Other] : [PluralRules.Other];
         if (forms.FirstOrDefault(f => !text.Forms.ContainsKey(f)) is { } missing)
         {
-            return $"The plural form \"{missing}\" is missing.";
+            return Phrase.Of("language.text.formMissing", ("form", missing));
         }
 
         if (text.Forms.Keys.FirstOrDefault(f => !forms.Contains(f)) is { } extra)
         {
-            return $"{locale} has no plural form \"{extra}\".";
+            return Phrase.Of("language.text.formExtra", ("locale", locale), ("form", extra));
         }
 
         return text.Forms.Select(f => Fits(locale, f.Key, f.Value, english)).FirstOrDefault(w => w != null);
     }
 
-    private static string? Fits(string locale, string form, string text, LanguageText english)
+    private static Phrase? Fits(string locale, string form, string text, LanguageText english)
     {
         var source = english.Forms[PluralRules.Other];
         var (want, has) = (LanguageText.Placeholders(source), LanguageText.Placeholders(text));
         if (has.FirstOrDefault(p => !want.Contains(p)) is { } unknown)
         {
-            return $"{{{unknown}}} is not in the English.";
+            return Phrase.Of("language.text.placeholderUnknown", ("name", "{" + unknown + "}"));
         }
 
         if (want.FirstOrDefault(p => !has.Contains(p) && !(p == LanguageText.Count && english.Plural && PluralRules.OneNumber(locale, form))) is { } missing)
         {
-            return $"{{{missing}}} is missing.";
+            return Phrase.Of("language.text.placeholderMissing", ("name", "{" + missing + "}"));
         }
 
-        return text.Contains("://", StringComparison.Ordinal) && !source.Contains("://", StringComparison.Ordinal) ? "It has a link the English does not have." : null;
+        return text.Contains("://", StringComparison.Ordinal) && !source.Contains("://", StringComparison.Ordinal) ? Phrase.Of("language.text.link") : null;
     }
 }

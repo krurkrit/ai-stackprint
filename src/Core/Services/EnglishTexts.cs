@@ -18,6 +18,9 @@ public static class EnglishTexts
 
     public static IReadOnlyDictionary<string, EnglishText> All => _all.Value;
 
+    /// <summary>English as a language file: what a copy of English starts with.</summary>
+    public static LanguageFile File => new(Locale, "English", "English", [], All.ToDictionary(t => t.Key, t => t.Value.Text, StringComparer.Ordinal));
+
     private static Dictionary<string, EnglishText> Load()
     {
         using var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("default/strings.json")!;
