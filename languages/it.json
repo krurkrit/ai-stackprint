@@ -2937,7 +2937,7 @@
       "one": "In uso: dati del {date} (integrati in questa versione), {count} modello.",
       "other": "In uso: dati del {date} (integrati in questa versione), {count} modelli."
     },
-    "modelData.unknownDate": "data sconosciuta",
+    "modelData.unknownDate": "giorno sconosciuto",
     "modelData.last": "Ultimo controllo ({time}): {result}",
     "modelData.notYet": "Non ancora controllato.",
     "modelData.check": "Controlla ora i dati dei modelli",
