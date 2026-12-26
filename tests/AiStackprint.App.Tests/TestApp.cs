@@ -28,6 +28,7 @@ public static class TestApp
     public static AppBuilder BuildAvaloniaApp()
     {
         Motion.Disabled = true;   // no animations: tests stay fast and screenshots show the finished state
+        CloseWindowsAttribute.Watch();
         return AppBuilder.Configure<AiStackprintApp>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
     }
 }
