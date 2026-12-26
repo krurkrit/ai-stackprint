@@ -17,7 +17,7 @@ internal partial class AppsView(Ctx x)
 {
     private readonly HashSet<string> _offCats = [], _offStatus = [], _collapsed = [];   // unchecked categories and statuses; collapsed headings
     private string _q = "";
-    private TextBox _search = SearchBox("Search apps");
+    private TextBox _search = SearchBox(T.Get("apps.search"));
     private ContentControl _table = new();
     private StackPanel _all = new();
     private bool _open;
@@ -25,7 +25,7 @@ internal partial class AppsView(Ctx x)
     public void Leave()
     {
         _open = false;
-        _search = SearchBox("Search apps");
+        _search = SearchBox(T.Get("apps.search"));
         _search.Text = _q;
         _table = new();
         _bar?.Leave();
@@ -37,12 +37,12 @@ internal partial class AppsView(Ctx x)
         _search.TextChanged += OnSearch;
         // Expand all / Collapse all in the tool bar before Reset, while the table is grouped (over the table they left an empty band above it)
         _all = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Space.XS, VerticalAlignment = VerticalAlignment.Center };
-        _all.Children.Add(IconBtn("chevron_down", "Expand all", () =>
+        _all.Children.Add(IconBtn("chevron_down", T.Get("apps.expandAll"), () =>
         {
             _collapsed.Clear();
             Fill();
         }));
-        _all.Children.Add(IconBtn("chevron_up", "Collapse all", () =>
+        _all.Children.Add(IconBtn("chevron_up", T.Get("apps.collapseAll"), () =>
         {
             _collapsed.UnionWith(Keys(x.ShownApps));
             Fill();
@@ -52,15 +52,15 @@ internal partial class AppsView(Ctx x)
         Fill();
         ReadProviders();
         var head = Head();
-        var btns = Row(Btn("Open apps.json", () => PathUtil.OpenFolder(Path.GetDirectoryName(AppCatalog.UserFile)!), false, "document_edit"),
-            Btn("Add app", x.AddApp, true, "add"));
+        var btns = Row(Btn(T.Get("apps.openFile"), () => PathUtil.OpenFolder(Path.GetDirectoryName(AppCatalog.UserFile)!), false, "document_edit"),
+            Btn(T.Get("apps.add"), x.AddApp, true, "add"));
         DockPanel.SetDock(btns, Dock.Right);
         head.Children.Add(btns);
-        head.Children.Add(PageIntro.Titled("Apps", "About apps",
-            ("Found", "An app is found from its documented install folders and config files. Nothing is run."),
-            ("Status", "Installed: its files are here. Not found: none of its documented places exist on this computer."),
-            ("Provider", "Whose models it uses, from the model names in its sessions of the last 30 days and its config files. Not known: none was found there; nothing is guessed."),
-            ("Your own", "Add app saves an app of your own in apps.json; the others come with AI Stackprint.")));
+        head.Children.Add(PageIntro.Titled(T.Get("apps.title"), T.Get("apps.about"),
+            (T.Get("apps.about.found"), T.Get("apps.about.found.text")),
+            (T.Get("apps.about.status"), T.Get("apps.about.status.text")),
+            (T.Get("apps.about.provider"), T.Get("apps.about.provider.text")),
+            (T.Get("apps.about.own"), T.Get("apps.about.own.text"))));
         return x.S.ShadowedApps.Count == 0
             ? Page(head, bar, Card(_table.Free()))
             : Page(head, NowBuiltIn(), bar, Card(_table.Free()));
@@ -72,18 +72,18 @@ internal partial class AppsView(Ctx x)
         var rows = x.S.ShadowedApps.Select(d => new TableRow(
         [
             Txt(d.Name, TextSize.Body, true), Mono(d.Id),
-            DangerBtn("Remove", () => AppActions.RemoveApp(x, d), "delete").With(b => b.MinHeight = Sizes.CompactControl)
+            DangerBtn(T.Get("item.remove"), () => AppActions.RemoveApp(x, d), "delete").With(b => b.MinHeight = Sizes.CompactControl)
         ]));
         var body = new StackPanel
         {
             Spacing = Space.M,
             Children =
             {
-                Txt("AI Stackprint now supports these tools itself, so the built-in apps are used and your entries in apps.json are not.", TextSize.Description, false, Muted),
-                Table.Build([new Col("App", "1.4*"), new Col("Id in apps.json", "2*"), new Col("", "Auto")], rows)
+                Txt(T.Get("apps.builtIn.text"), TextSize.Description, false, Muted),
+                Table.Build([new Col(T.Get("column.app"), "1.4*"), new Col(T.Get("apps.builtIn.id"), "2*"), new Col("", "Auto")], rows)
             }
         };
-        return Section("info", $"Now built in · {x.S.ShadowedApps.Count}", body);
+        return Section("info", T.Get("apps.builtIn.title", ("number", x.S.ShadowedApps.Count)), body);
     }
 
     private void OnSearch(object? s, TextChangedEventArgs e)
@@ -103,8 +103,8 @@ internal partial class AppsView(Ctx x)
         // A count column that is empty for every app is left out: less to read, and the rest fit. Decided over all apps, not the filtered ones, so the columns stay put while filtering
         var counts = Counts().Where(c => x.ShownApps.Any(a => c.Of(a) > 0)).ToList();
         var upd = ShowUpdates;   // the Update column, while the check has seen an app
-        var cols = new[] { Cols.Name("App"), Cols.Type("Category", HeaderHelp.Categories), Cols.Status(), new Col("Provider", "1.2*", Min: Widths.ColType) }.Concat(upd ? [new Col("Version", "0.8*", Min: 110)] : []).Concat(counts.Select(c => Cols.Count(c.Head))).ToArray();
-        var table = Table.Scrollable(Table.Build(cols, Rows(apps, counts, cols.Length, upd), "No apps match. Clear the search or filters."), Table.MinWidth(cols));
+        var cols = new[] { Cols.Name(T.Get("column.app")), Cols.Type(T.Get("filter.category"), HeaderHelp.Categories), Cols.Status(), new Col(T.Get("filter.provider"), "1.2*", Min: Widths.ColType) }.Concat(upd ? [new Col(T.Get("column.version"), "0.8*", Min: 110)] : []).Concat(counts.Select(c => Cols.Count(c.Head))).ToArray();
+        var table = Table.Scrollable(Table.Build(cols, Rows(apps, counts, cols.Length, upd), T.Get("apps.noMatch")), Table.MinWidth(cols));
         _all.IsVisible = _group.Count > 0;
         _table.Content = table;
     }
@@ -112,16 +112,16 @@ internal partial class AppsView(Ctx x)
     /// <summary>The count columns: their heading and how many of that kind an app has.</summary>
     private List<(string Head, Func<Models.AppInfo, int> Of)> Counts() =>
     [
-        ("Plugins", a => x.Count(a.Id, "Plugin")), ("Skills", a => x.Count(a.Id, "Skill")), ("Commands", a => x.Count(a.Id, "Command")), ("Agents", a => x.Count(a.Id, "Agent")),
-        ("Servers", a => x.S.Mcp.Count(m => m.Apps.Contains(a.Id))), ("Hooks", a => x.S.Hooks.Count(h => h.Apps.Contains(a.Id))), ("Config files", a => x.Count(a.Id, "Config"))
+        (T.Get("apps.column.plugins"), a => x.Count(a.Id, "Plugin")), (T.Get("apps.column.skills"), a => x.Count(a.Id, "Skill")), (T.Get("apps.column.commands"), a => x.Count(a.Id, "Command")), (T.Get("apps.column.agents"), a => x.Count(a.Id, "Agent")),
+        (T.Get("apps.column.servers"), a => x.S.Mcp.Count(m => m.Apps.Contains(a.Id))), (T.Get("apps.column.hooks"), a => x.S.Hooks.Count(h => h.Apps.Contains(a.Id))), (T.Get("apps.column.configs"), a => x.Count(a.Id, "Config"))
     ];
 
     private IEnumerable<TableRow> Rows(List<Models.AppInfo> apps, List<(string Head, Func<Models.AppInfo, int> Of)> counts, int cols, bool upd)
     {
         TableRow Row(Models.AppInfo a) => new(
         [
-            AppName(a.Logo, a.Category, a.Name).With(n => { if (!a.Installed) { n.Opacity = 0.6; } }), Txt(Cap(a.Category), TextSize.Description, false, Muted),
-            a.Installed ? Status("Installed") : Txt("Not found", TextSize.Description, false, Muted), ProviderCell(a),
+            AppName(a.Logo, a.Category, a.Name).With(n => { if (!a.Installed) { n.Opacity = 0.6; } }), Txt(AppCategories.One(a.Category), TextSize.Description, false, Muted),
+            a.Installed ? Status(T.Get("status.installed")) : Txt(T.Get("status.notFound"), TextSize.Description, false, Muted), ProviderCell(a),
             .. (upd ? [UpdateCell(a)] : Array.Empty<Control>()),
             .. counts.Select(c => Shown(c.Of(a), a.Installed))
         ], () => x.Go("App:" + a.Id));
@@ -139,7 +139,7 @@ internal partial class AppsView(Ctx x)
             var cells = new Control[cols];
             cells[0] = W.Row(Motion.Chevron(Icon("chevron_down", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, Muted), "apps:" + key, open),
                 ByCat ? Icon(Icons.ForCategory(first.Category), IconSize.S) : new Panel(), Title(name, TextSize.Body),
-                Txt(ByStat ? $"{g.Count()}" : $"{g.Count(a => a.Installed)} installed", TextSize.Description, false, Muted));   // how many are here, not how many the app could know; said, so "0" above a Not found row reads right
+                Txt(ByStat ? $"{g.Count()}" : T.Get("apps.installedCount", ("count", g.Count(a => a.Installed))), TextSize.Description, false, Muted));   // how many are here, not how many the app could know; said, so "0" above a Not found row reads right
             Grid.SetColumnSpan(cells[0], cols);   // the group title runs across the table
             for (var c = 1; c < cols; c++)
             {
@@ -163,7 +163,9 @@ internal partial class AppsView(Ctx x)
         }
     }
 
-    private static string StatusName(Models.AppInfo a) => a.Installed ? "Installed" : "Not found";
+    private static string StatusOf(Models.AppInfo a) => a.Installed ? "Installed" : "Not found";   // a value of the Status filter
+    private static string StatusName(Models.AppInfo a) => StatusName(StatusOf(a));
+    private static string StatusName(string status) => status == "Installed" ? T.Get("status.installed") : T.Get("status.notFound");
     private string Key(Models.AppInfo a) => (ByCat ? a.Category : "") + "|" + (ByStat ? (a.Installed ? "0" : "1") : "");
     private IEnumerable<string> Keys(IEnumerable<Models.AppInfo> apps) => apps.Select(Key).Distinct();
 

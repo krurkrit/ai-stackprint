@@ -20,7 +20,7 @@ internal static class AppChecklist
     {
         if (offered.Count == 0)
         {
-            return Txt("No AI app is installed. Install one, then rescan.", TextSize.Description, false, Muted);
+            return Txt(T.Get("apps.checklist.none"), TextSize.Description, false, Muted);
         }
 
         var grid = new UniformGrid { Columns = 2 };
@@ -35,7 +35,7 @@ internal static class AppChecklist
             };
             if (!a.Installed)
             {
-                ToolTip.SetTip(cb, "Not found on this computer");
+                ToolTip.SetTip(cb, T.Get("apps.checklist.notFound"));
             }
 
             cb.IsCheckedChanged += (_, _) =>

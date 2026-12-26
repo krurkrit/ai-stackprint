@@ -23,47 +23,5 @@ public static class UpdateSummary
         return [.. Kinds.Select(k => (k, list.Count(i => i.Kind == k))).Where(t => t.Item2 > 0)];
     }
 
-    /// <summary>"… and 2 more plugins" or "… and 3 more: 2 plugins, 1 skill" for the items past the first <paramref name="shown"/>; null when none are left.</summary>
-    public static string? More(IReadOnlyList<UpdateItem> items, int shown)
-    {
-        var rest = ByKind(items.Skip(shown));
-        return rest.Count switch
-        {
-            0 => null,
-            1 => $"… and {rest[0].Count} more {Noun(rest[0].Kind, rest[0].Count)}",
-            _ => $"… and {rest.Sum(r => r.Count)} more: {string.Join(", ", rest.Select(r => Count(r.Kind, r.Count)))}"
-        };
-    }
-
-    /// <summary>"2 plugins cannot be checked." or "3 cannot be checked: 2 plugins, 1 skill."; null when everything can be.</summary>
-    public static string? CannotCheck(IReadOnlyList<UpdateItem> unknown)
-    {
-        var kinds = ByKind(unknown);
-        return kinds.Count switch
-        {
-            0 => null,
-            1 => $"{Count(kinds[0].Kind, kinds[0].Count)} cannot be checked.",
-            _ => $"{kinds.Sum(k => k.Count)} cannot be checked: {string.Join(", ", kinds.Select(k => Count(k.Kind, k.Count)))}."
-        };
-    }
-
-    /// <summary>Why each one cannot be checked, a line each ("pdf-tools@mk (plugin): …"); past <paramref name="max"/> lines, how many more.</summary>
-    public static string Why(IReadOnlyList<UpdateItem> unknown, int max = 10)
-    {
-        var lines = unknown.Take(max).Select(i => $"{i.Name} ({Noun(i.Kind, 1)}): {i.Why ?? "no reason given"}").ToList();
-        if (unknown.Count > max)
-        {
-            lines.Add($"… and {unknown.Count - max} more");
-        }
-
-        return string.Join("\n", lines);
-    }
-
-    /// <summary>"1 plugin", "2 plugins".</summary>
-    public static string Count(string kind, int n) => $"{n} {Noun(kind, n)}";
-
-    /// <summary>"app", "plugins".</summary>
-    public static string Noun(string kind, int n) => kind.ToLowerInvariant() + (n == 1 ? "" : "s");
-
     private static int Rank(string kind) => Array.IndexOf(Kinds, kind) is var i and >= 0 ? i : Kinds.Length;
 }

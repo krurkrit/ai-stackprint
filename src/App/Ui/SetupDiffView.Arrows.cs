@@ -31,7 +31,7 @@ internal sealed partial class SetupDiffView
             }
 
             var block = b.Index;
-            var button = IconBtn(toRight ? "arrow_right" : "arrow_left", toRight ? "Copy this change from the left to the right" : "Copy this change from the right to the left", () => CopyBlock(block, toRight), Accent);
+            var button = IconBtn(toRight ? "arrow_right" : "arrow_left", toRight ? T.Get("sync.toRight") : T.Get("sync.toLeft"), () => CopyBlock(block, toRight), Accent);
             from.Marks.Add((button, line, toRight));
             _mid.Children.Add(button);
         }

@@ -43,14 +43,14 @@ internal class ProjectChecksSection(Ctx x)
         else
         {
             var defs = x.S.Defs.Where(d => ProjectApps.Uses(chosen, d.Id, x.S) && x.ShownApps.Any(a => a.Id == d.Id)).ToList();
-            Busy.Into(_host, "Checking AI files…", _ => ProjectChecks.Run(project, project, defs, PathUtil.Home), r =>
+            Busy.Into(_host, T.Get("checks.checking"), _ => ProjectChecks.Run(project, project, defs, PathUtil.Home), r =>
             {
                 _last = r;
                 return programs ? Programs(r) : Show(r);
             });
         }
 
-        return programs ? Section("server", "MCP servers and hooks", _host.Free()) : Section("warning", "Checks", _host.Free());
+        return programs ? Section("server", T.Get("checks.programs.title"), _host.Free()) : Section("warning", T.Get("item.checks"), _host.Free());
     }
 
     private StackPanel Show(ProjectCheck r)
@@ -58,29 +58,29 @@ internal class ProjectChecksSection(Ctx x)
         var sp = new StackPanel { Spacing = Space.L };
         var issues = r.Issues.OrderByDescending(i => i.Finding.Warning).ThenBy(i => i.File, StringComparer.OrdinalIgnoreCase).ToList();
         var warn = issues.Count(i => i.Finding.Warning);
-        sp.Children.Add(Txt(issues.Count == 0 ? "No problems found in this project's AI files."
-            : $"{ReadableLog.Plural(warn, "warning")}, {ReadableLog.Plural(issues.Count - warn, "suggestion")}.", TextSize.Description, false, Muted));
+        sp.Children.Add(Txt(issues.Count == 0 ? T.Get("checks.none")
+            : T.Get("checks.found", ("warnings", T.Get("checks.warnings", ("count", warn))), ("suggestions", T.Get("checks.suggestions", ("count", issues.Count - warn)))), TextSize.Description, false, Muted));
         if (issues.Count > 0)
         {
             var rows = issues.Select(i => new TableRow(
             [
                 Icon(i.Finding.Warning ? "warning" : "info", IconSize.S).Themed(TextElement.ForegroundProperty, i.Finding.Warning ? WarningMark : Muted),
                 Txt(i.Finding.Text, TextSize.TableCell), Txt(string.Join(", ", i.Apps.Select(a => x.S.Def(a)?.Name ?? a)), TextSize.TableCell, false, Muted),
-                i.File is { } f ? IconBtn("open", "Open file", () => PathUtil.OpenFile(f)) : new Panel()
+                i.File is { } f ? IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(f)) : new Panel()
             ]));
-            sp.Children.Add(Table.Build([new Col("", "24"), new Col("Finding", "5*"), Cols.App("Apps"), Cols.Action()], rows));
+            sp.Children.Add(Table.Build([new Col("", "24"), new Col(T.Get("health.column.finding"), "5*"), Cols.App(T.Get("apps.title")), Cols.Action()], rows));
         }
 
         if (r.Ignores.Count > 0)
         {
-            sp.Children.Add(Title($"Ignore files · {r.Ignores.Count}", TextSize.Subtitle));
-            sp.Children.Add(Txt("Files an app's ignore file keeps out of its view of this project.", TextSize.Description, false, Muted));
+            sp.Children.Add(Title(T.Get("checks.ignore.title", ("number", r.Ignores.Count)), TextSize.Subtitle));
+            sp.Children.Add(Txt(T.Get("checks.ignore.text"), TextSize.Description, false, Muted));
             var ignored = r.Ignores.Select(i => new TableRow(
             [
                 Mono(ProjectChecks.Rel(_project!, i.File)), Txt(string.Join(", ", i.Apps.Select(a => x.S.Def(a)?.Name ?? a)), TextSize.TableCell, false, Muted),
-                Txt($"{i.Hidden:N0} of {i.Total:N0} files", TextSize.TableCell), IconBtn("open", "Open file", () => PathUtil.OpenFile(i.File))
+                Txt(T.Get("common.filesOf", ("shown", i.Hidden), ("total", i.Total)), TextSize.TableCell), IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(i.File))
             ]));
-            sp.Children.Add(Table.Build([Cols.Name("File"), Cols.App(), new Col("Hides", "1.4*"), Cols.Action()], ignored));
+            sp.Children.Add(Table.Build([Cols.Name(T.Get("column.file")), Cols.App(), new Col(T.Get("checks.ignore.hides"), "1.4*"), Cols.Action()], ignored));
         }
 
         return sp;
@@ -90,15 +90,15 @@ internal class ProjectChecksSection(Ctx x)
     private StackPanel Programs(ProjectCheck r)
     {
         var sp = new StackPanel { Spacing = Space.L };
-        sp.Children.Add(Txt("Programs this project's config files start when an app uses them. They run with your rights; secret-looking values are hidden.", TextSize.Description, false, Muted));
+        sp.Children.Add(Txt(T.Get("checks.programs.text"), TextSize.Description, false, Muted));
         var programs = r.Programs.Select(p => new TableRow(
         [
             Txt(p.Name, TextSize.Body, true), Txt(p.Kind, TextSize.TableCell), Mono(p.What), Mono(ProjectChecks.Rel(_project!, p.File)),
             Txt(p.Note ?? "", TextSize.TableCell, false, p.Note?.StartsWith("Not pinned", StringComparison.Ordinal) == true ? WarningKey : Muted),
-            IconBtn("open", "Open file", () => PathUtil.OpenFile(p.File))
+            IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(p.File))
         ]));
-        sp.Children.Add(Table.Build([Cols.Name("Name", "1.2*"), Cols.Type(), new Col("Runs", "3*"), new Col("File", "1.4*"), new Col("Note", "1.6*"), Cols.Action()],
-            programs, "No MCP servers or hooks in this project's config files."));
+        sp.Children.Add(Table.Build([Cols.Name(T.Get("column.name"), "1.2*"), Cols.Type(), new Col(T.Get("column.runs"), "3*"), new Col(T.Get("column.file"), "1.4*"), new Col(T.Get("column.note"), "1.6*"), Cols.Action()],
+            programs, T.Get("checks.programs.none")));
         return sp;
     }
 }

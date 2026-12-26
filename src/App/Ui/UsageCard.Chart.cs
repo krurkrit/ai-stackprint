@@ -12,9 +12,11 @@ namespace AiStackprint.Ui;
 
 internal partial class UsageCard
 {
-    /// <summary>Per-day bars, stacked by token type (or one bar of cost). At most the last 90 days; gaps are empty days.</summary>
-    private static readonly string[] _costNames = ["Estimated cost"], _tokenNames = ["Input", "Output", "Cache write", "Cache read"];
+    private static string[] CostNames => [T.Get("usage.estimatedCost")];
 
+    private static string[] TokenNames => [T.Get("usage.input"), T.Get("usage.output"), T.Get("usage.cacheWrite"), T.Get("usage.cacheRead")];
+
+    /// <summary>Per-day bars, stacked by token type (or one bar of cost). At most the last 90 days; gaps are empty days.</summary>
     private Control Chart(List<UsageBucket> b, bool cost, bool priced, bool reads, bool writes, out Control legend)
     {
         var today = DateOnly.FromDateTime(DateTime.Today);
@@ -31,7 +33,7 @@ internal partial class UsageCard
         var totals = new double[] { shown.Sum(v => v.Input), shown.Sum(v => v.Output), shown.Sum(v => v.CacheWrite), shown.Sum(v => v.CacheRead) };
         var order = Enumerable.Range(0, keep.Length).Where(k => keep[k]).OrderByDescending(k => cost ? 0 : totals[k]).ToArray();
         var keys = order.Select((_, n) => ChartKey(n + 1)).ToArray();
-        var names = order.Select(k => (cost ? _costNames : _tokenNames)[k]).ToArray();
+        var names = order.Select(k => (cost ? CostNames : TokenNames)[k]).ToArray();
         legend = new WrapPanel { Children = { } };
         for (var k = 0; k < names.Length; k++)
         {
@@ -53,12 +55,13 @@ internal partial class UsageCard
                 kept.Add(d);
             }
 
-            bars.Add((d, parts, $"{d:yyyy-MM-dd}\nInput {Fmt(i)} · Output {Fmt(o)}\n" + (writes ? $"Cache write {Fmt(w)} · " : "") + $"Cache read {Fmt(c)}" + (priced ? $"\nEst. cost {Money(money)}" : "") + (isKept ? "\n" + DayBars.KeptTip : "")));
+            bars.Add((d, parts, $"{d:yyyy-MM-dd}\n" + T.Get("usage.day", ("input", Fmt(i)), ("output", Fmt(o))) + "\n" + (writes ? T.Get("usage.day.write", ("tokens", Fmt(w))) + " · " : "") + T.Get("usage.day.read", ("tokens", Fmt(c)))
+                + (priced ? "\n" + T.Get("usage.day.cost", ("cost", Money(money))) : "") + (isKept ? "\n" + DayBars.KeptTip : "")));
         }
         var max = bars.Max(v => v.Parts.Sum());
         if (max <= 0)
         {
-            return Txt(!cost ? "No tokens in this period." : "No cost to show: the models used in this period have no price.", TextSize.Description, false, Muted);
+            return Txt(!cost ? T.Get("usage.noTokens") : T.Get("usage.noPrices"), TextSize.Description, false, Muted);
         }
 
         return kept.Count == 0 ? DayBars.Build(bars, keys, cost) : new StackPanel
@@ -80,7 +83,7 @@ internal partial class UsageCard
         var sp = new StackPanel { Spacing = Space.M };
         // Apps with live limits show them in the Plan & limits card above
         var limits = LimitsView.Has(def) ? [] : live.Limits;
-        sp.Children.Add(Title(limits.Count > 0 ? "Limits" : "Recent use", TextSize.Body));
+        sp.Children.Add(Title(limits.Count > 0 ? T.Get("usage.limits") : T.Get("usage.recent"), TextSize.Body));
         foreach (var l in limits)
         {
             var stale = l.ResetsAt < DateTime.Now;   // window already reset: the reading is old
@@ -102,19 +105,19 @@ internal partial class UsageCard
                 Spacing = Space.XS,
                 Children =
                 {
-                    Row(Txt($"{l.Name} limit", TextSize.Badge, true), Txt(stale ? "window has reset" : $"{l.UsedPercent:0.#}% used · resets {Reset(l.ResetsAt)}", TextSize.Description, false, Muted)),
+                    Row(Txt(T.Get("usage.limit", ("window", l.Name)), TextSize.Badge, true), Txt(stale ? T.Get("usage.limit.reset") : T.Get("usage.limit.used", ("percent", l.UsedPercent.ToString("0.#")), ("time", Reset(l.ResetsAt))), TextSize.Description, false, Muted)),
                     bar
                 }
             });
         }
-        static string Win(WindowUse w) => $"{Fmt(w.Tokens)} tokens · {w.Messages:N0} messages" + (w.Cost is { } c ? " · " + Money(c) : "");
+        static string Win(WindowUse w) => T.Get("usage.window", ("tokens", Fmt(w.Tokens)), ("count", w.Messages)) + (w.Cost is { } c ? " · " + Money(c) : "");
         var rows = new List<Control>
         {
-            Txt("Last 5 hours: " + Win(live.Last5h), TextSize.Description), Txt("Last 7 days: " + Win(live.Last7d), TextSize.Description)
+            Txt(T.Get("usage.last5h", ("use", Win(live.Last5h))), TextSize.Description), Txt(T.Get("usage.last7d", ("use", Win(live.Last7d))), TextSize.Description)
         };
         if (live.Block != null && live.BlockStart is { } bs)
         {
-            rows.Add(Txt($"Current 5-hour block: {Win(live.Block)} · started {bs:HH:mm}, ends about {bs.AddHours(5):HH:mm}", TextSize.Description));
+            rows.Add(Txt(T.Get("usage.block", ("use", Win(live.Block)), ("start", bs.ToString("HH:mm")), ("end", bs.AddHours(5).ToString("HH:mm"))), TextSize.Description));
         }
 
         foreach (var r in rows)
@@ -122,12 +125,12 @@ internal partial class UsageCard
             sp.Children.Add(r);
         }
 
-        sp.Children.Add(Txt(limits.Count > 0 ? "Percent and reset time are what the app wrote in its log; they update when the app runs. Tokens exclude cache reads."
-            : "A block starts at the first message after a 5-hour gap. Tokens exclude cache reads.", TextSize.Description, false, Muted));
+        sp.Children.Add(Txt(limits.Count > 0 ? T.Get("usage.limits.note")
+            : T.Get("usage.block.note"), TextSize.Description, false, Muted));
         return sp;
     }
 
-    private static string Reset(DateTime t) => t.Date == DateTime.Today ? t.ToString("HH:mm") : t.ToString("ddd HH:mm");
+    private static string Reset(DateTime t) => t.Date == DateTime.Today ? t.ToString("HH:mm") : T.Date(t, "date.weekdayTimeOnly");
 
     private static decimal? CostOf(IEnumerable<UsageBucket> g)
     {
@@ -160,6 +163,10 @@ internal partial class UsageCard
             .Themed(Border.BackgroundProperty, Subtle);
 
     /// <summary>1.2K / 3.4M / 5.6B.</summary>
+    /// <summary>"1.2M tokens · $4.20", without the cost when it is not known.</summary>
+    internal static string TokensCost(long tokens, decimal? cost) =>
+        cost is { } c ? T.Get("common.tokensCost", ("tokens", Fmt(tokens)), ("cost", Money(c))) : T.Get("common.tokens", ("tokens", Fmt(tokens)));
+
     internal static string Fmt(long n) => n switch
     {
         >= 1_000_000_000 => (n / 1e9).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "B",
@@ -172,9 +179,9 @@ internal partial class UsageCard
     internal static Control ModelName(string name)
     {
         var key = ModelCatalog.PricedAs(name);
-        var note = key == null ? "no price" : !string.Equals(key, name, StringComparison.OrdinalIgnoreCase) ? "priced as " + key : null;
+        var note = key == null ? T.Get("usage.model.noPrice") : !string.Equals(key, name, StringComparison.OrdinalIgnoreCase) ? T.Get("usage.model.pricedAs", ("model", key)) : null;
         var t = Txt(name, TextSize.Badge, true);
-        ToolTip.SetTip(t, "Open on the Models page");
+        ToolTip.SetTip(t, T.Get("usage.model.open"));
         return note == null ? t : new StackPanel { Children = { t, Txt(note, TextSize.Description, false, Muted) } };
     }
 

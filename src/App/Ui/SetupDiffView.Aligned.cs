@@ -33,7 +33,7 @@ internal sealed partial class SetupDiffView
         _rows = SetupDiff.Aligned(SetupDiff.Clean(Current(left)), SetupDiff.Clean(Current(right)));
         _blocks.Clear();
         var count = _rows.Where(o => o.Block >= 0).Select(o => o.Block).Distinct().Count();
-        _count.Text = count == 0 ? "No differences in this file." : $"{count} difference{(count == 1 ? "" : "s")}";
+        _count.Text = Differences(count);
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions($"{Sizes.DiffNumber},*,{Sizes.DiffGutter},{Sizes.DiffNumber},*") };
         grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
         Put(grid, 0, 0, Head(left).With(h => Grid.SetColumnSpan(h, 2)));
@@ -90,7 +90,7 @@ internal sealed partial class SetupDiffView
         var bar = new DockPanel { Margin = new Thickness(Space.M, Space.S) };
         if (p.Editable)
         {
-            var edit = Btn("Edit", () => StartEdit(p), false, "edit").With(b => b.MinHeight = Sizes.CompactControl);
+            var edit = Btn(T.Get("sync.edit"), () => StartEdit(p), false, "edit").With(b => b.MinHeight = Sizes.CompactControl);
             DockPanel.SetDock(edit, Dock.Right);
             bar.Children.Add(edit);
             if (Edited(p) && AppsMenu(p) is { } saveTo)
@@ -100,15 +100,18 @@ internal sealed partial class SetupDiffView
             }
         }
 
-        bar.Children.Add(Row(Title(p), Edited(p) ? Txt("edited", TextSize.Description, false, WarningKey) : (Control)new Border()).With(r => r.VerticalAlignment = VerticalAlignment.Center));
+        bar.Children.Add(Row(Title(p), Edited(p) ? Txt(T.Get("sync.edited"), TextSize.Description, false, WarningKey) : (Control)new Border()).With(r => r.VerticalAlignment = VerticalAlignment.Center));
         return bar;
     }
 
+    private static string Differences(int count) => count == 0 ? T.Get("sync.noDifferences") : T.Get("sync.differences", ("count", count));
+
     private Control SaveBar()
     {
-        var sides = string.Join(" and ", _panes.Where(p => p != null && Edited(p)).Select(p => p!.Side == 0 ? "left" : "right"));
-        return Card(Row(Txt($"Changed, not saved yet: the {sides} copy.", TextSize.Badge, true), Btn("Save changes", () => Fire.Forget(SaveAsync([.. _panes.Where(p => p != null && Edited(p))!])), true),
-            Btn("Discard", () =>
+        var sides = _panes.Where(p => p != null && Edited(p)).Select(p => p!.Side).ToList();
+        var changed = sides.Count > 1 ? T.Get("sync.unsaved.both") : sides.Contains(0) ? T.Get("sync.unsaved.left") : T.Get("sync.unsaved.right");
+        return Card(Row(Txt(changed, TextSize.Badge, true), Btn(T.Get("sync.saveChanges"), () => Fire.Forget(SaveAsync([.. _panes.Where(p => p != null && Edited(p))!])), true),
+            Btn(T.Get("sync.discard"), () =>
             {
                 _edits.Clear();
                 Relayout();
@@ -133,7 +136,7 @@ internal sealed partial class SetupDiffView
     private static void Gap(Grid grid, int row, int count)
     {
         grid.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-        var note = Txt($"{count:N0} unchanged line{(count == 1 ? "" : "s")}", TextSize.Description, false, Muted).With(t => t.HorizontalAlignment = HorizontalAlignment.Center);
+        var note = Txt(T.Get("sync.unchangedLines", ("count", count)), TextSize.Description, false, Muted).With(t => t.HorizontalAlignment = HorizontalAlignment.Center);
         var cell = new Border { Padding = new Thickness(0, Space.XS), Child = note }.Themed(Border.BackgroundProperty, Subtle);
         Grid.SetRow(cell, row);
         Grid.SetColumnSpan(cell, 5);
@@ -208,12 +211,12 @@ internal sealed partial class SetupDiffView
         var arrows = new Grid { VerticalAlignment = VerticalAlignment.Top };
         if (_panes[1]?.Editable == true)
         {
-            arrows.Children.Add(IconBtn("arrow_right", "Copy this change from the left to the right", () => PutBlock(block, true)).With(b => b.HorizontalAlignment = HorizontalAlignment.Left));
+            arrows.Children.Add(IconBtn("arrow_right", T.Get("sync.toRight"), () => PutBlock(block, true)).With(b => b.HorizontalAlignment = HorizontalAlignment.Left));
         }
 
         if (_panes[0]?.Editable == true)
         {
-            arrows.Children.Add(IconBtn("arrow_left", "Copy this change from the right to the left", () => PutBlock(block, false)).With(b => b.HorizontalAlignment = HorizontalAlignment.Right));
+            arrows.Children.Add(IconBtn("arrow_left", T.Get("sync.toLeft"), () => PutBlock(block, false)).With(b => b.HorizontalAlignment = HorizontalAlignment.Right));
         }
 
         return arrows;

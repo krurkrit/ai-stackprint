@@ -40,7 +40,7 @@ internal sealed class SessionDots : Control
         _axis = AxisScale.For(sessions.Count == 0 ? 1 : sessions.Max(Value), whole: tokens);
         _maxTokens = sessions.Count == 0 ? 0 : sessions.Max(s => s.Tokens);
         ActualThemeVariantChanged += (_, _) => InvalidateVisual();
-        Avalonia.Automation.AutomationProperties.SetName(this, $"{sessions.Count} sessions by weekday, by {(tokens ? "tokens" : "minutes")}");
+        Avalonia.Automation.AutomationProperties.SetName(this, tokens ? T.Get("sessions.dots.tokens", ("count", sessions.Count)) : T.Get("sessions.dots.minutes", ("count", sessions.Count)));
     }
 
     private double Value(SessionUse s) => _tokens ? s.Tokens : s.Minutes;
@@ -86,7 +86,7 @@ internal sealed class SessionDots : Control
             context.DrawText(t, new Point(Left - Space.S - t.Width, y - (t.Height / 2)));
         }
 
-        var names = Enumerable.Range(0, Days).Select(i => CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((i + 1) % Days))).ToList();
+        var names = Enumerable.Range(0, Days).Select(i => T.Weekday((DayOfWeek)((i + 1) % Days))).ToList();
         for (var d = 0; d < Days; d++)
         {
             var t = Label(names[d], W.Muted);
@@ -129,7 +129,7 @@ internal sealed class SessionDots : Control
 
         _over = hit;
         Cursor = hit == null || Kept(hit) ? null : W.Hand;
-        ToolTip.SetTip(this, hit == null ? null : $"{hit.Start.ToString("ddd d MMM HH:mm", CultureInfo.CurrentCulture)} · {UsageView.Minutes(hit.Minutes)} · {UsageCard.Fmt(hit.Tokens)} tokens · {UsageMap.Name(hit.Project)}\n" + (_names.Of(hit.Path) is { } name ? name + "\n" : "") + (Kept(hit) ? "Kept by AI Stackprint: the conversation is gone" : "Click to open"));
+        ToolTip.SetTip(this, hit == null ? null : T.Get("sessions.dot", ("time", T.Date(hit.Start, "date.weekdayTime")), ("length", UsageView.Minutes(hit.Minutes)), ("tokens", UsageCard.Fmt(hit.Tokens)), ("project", UsageMap.Name(hit.Project))) + "\n" + (_names.Of(hit.Path) is { } name ? name + "\n" : "") + (Kept(hit) ? T.Get("sessions.dot.kept") : T.Get("sessions.dot.open")));
         InvalidateVisual();
     }
 

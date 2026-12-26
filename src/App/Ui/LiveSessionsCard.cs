@@ -17,7 +17,7 @@ internal static class LiveSessionsCard
     {
         var host = new ContentControl();
         var projects = x.S.Projects.ToList();
-        Busy.Into(host, "Reading running sessions…", _ =>
+        Busy.Into(host, T.Get("sessions.reading"), _ =>
         {
             var names = new SessionNames();
             return LiveSessions.Find(LogReader.Find(d, projects, usage: true), DateTime.Now).Select(s => (Session: s, Name: names.Of(s.Path))).ToList();
@@ -31,9 +31,9 @@ internal static class LiveSessionsCard
     private static Border Running(Ctx x, AppDefinition d, List<(LiveSession Session, string? Name)> found)
     {
         var named = found.Any(f => f.Name != null);
-        Col[] cols = [new("Project", "2*"), new("Model", "2*"), new("Context", "2*"), new("Last reply", "1*", true)];
-        return Section("chat_multiple", "Running sessions", Table.Build(
-            named ? [new Col("Session", "3*"), .. cols] : cols,
+        Col[] cols = [new(T.Get("projects.column.project"), "2*"), new(T.Get("provider.model"), "2*"), new(T.Get("sessions.context"), "2*"), new(T.Get("sessions.lastReply"), "1*", true)];
+        return Section("chat_multiple", T.Get("sessions.running"), Table.Build(
+            named ? [new Col(T.Get("project.column.session"), "3*"), .. cols] : cols,
             found.Select(f =>
             {
                 var s = f.Session;
@@ -52,6 +52,6 @@ internal static class LiveSessionsCard
     }
 
     private static TextBlock Fill(LiveSession s) => s.Percent is { } p
-        ? Txt($"{p:0}% of {UsageCard.Fmt(s.Window!.Value)}{(p >= LiveSession.WarnAt ? " · compacts soon" : "")}", TextSize.Description, false, p >= LiveSession.WarnAt ? WarningKey : W.Text)
-        : Txt($"{UsageCard.Fmt(s.Used)} tokens", TextSize.Description);
+        ? Txt(p >= LiveSession.WarnAt ? T.Get("sessions.fillSoon", ("percent", p.ToString("0")), ("window", UsageCard.Fmt(s.Window!.Value))) : T.Get("sessions.fill", ("percent", p.ToString("0")), ("window", UsageCard.Fmt(s.Window!.Value))), TextSize.Description, false, p >= LiveSession.WarnAt ? WarningKey : W.Text)
+        : Txt(T.Get("common.tokens", ("tokens", UsageCard.Fmt(s.Used))), TextSize.Description);
 }

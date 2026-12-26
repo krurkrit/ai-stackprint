@@ -29,6 +29,9 @@ internal static class T
         catch (FormatException) { return at.ToString(EnglishTexts.All[patternId].Text.Form(PluralRules.Other), _dates); }
     }
 
+    /// <summary>A weekday's short name ("Mon").</summary>
+    public static string Weekday(DayOfWeek day) => (_dates ??= Names()).GetAbbreviatedDayName(day);
+
     /// <summary>.NET has no month and day names here (InvariantGlobalization), so they are texts: lists with commas, used only when they have the right length.</summary>
     private static DateTimeFormatInfo Names()
     {

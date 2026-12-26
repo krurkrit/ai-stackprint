@@ -10,10 +10,10 @@ namespace AiStackprint.Ui;
 internal static partial class DashboardView
 {
     // What the first scan is doing, in the order it does it (shown in the page's loading block)
-    internal const string Finding = "Finding apps…";
-    internal const string Comparing = "Comparing changes…";
-    internal const string Configs = "Checking configs…";
-    internal static string Safety(int done, int total) => $"Safety check {done}/{total}";
+    internal static string Finding => T.Get("dashboard.scan.finding");
+    internal static string Comparing => T.Get("dashboard.scan.comparing");
+    internal static string Configs => T.Get("dashboard.scan.configs");
+    internal static string Safety(int done, int total) => T.Get("dashboard.scan.safety", ("done", done), ("total", total));
 
     /// <summary>
     /// The dashboard before the first scan is done: its title is the real one and one loading block, with what the scan is doing, stands for the whole page
@@ -23,7 +23,7 @@ internal static partial class DashboardView
     public static Control Loading(out Action<string> status)
     {
         var head = Head();
-        head.Children.Add(H1("Dashboard"));
+        head.Children.Add(H1(T.Get("dashboard.title")));
 
         var label = Txt(Finding, TextSize.Description, false, Muted).With(l => l.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center);
         status = text => label.Text = text;

@@ -24,11 +24,11 @@ internal sealed partial class SetupDiffView
         List<(string Name, string What, bool Warn)> entries;
         if (_left >= 0 && _right >= 0 && Directory.Exists(row.Versions[_left].Path) && Directory.Exists(row.Versions[_right].Path))
         {
-            entries = [.. SetupFiles.Compare(row.Versions[_left].Path, row.Versions[_right].Path).Select(f => (f.Name, State(f.State) + EditedNote(row, f.Name), f.State != SetupFileState.Same))];
+            entries = [.. SetupFiles.Compare(row.Versions[_left].Path, row.Versions[_right].Path).Select(f => (f.Name, State(f.State) + (IsEdited(row, f.Name) ? " · " + T.Get("sync.edited") : ""), f.State != SetupFileState.Same))];
         }
         else if (NewCopy(row) is { Why: null } n && Directory.Exists(n.Source))
         {
-            entries = [.. SkillManager.Files(n.Source).Select(f => (f, EditedNote(row, f, "copied as it is") is { Length: > 0 } e ? e : SetupDiff.IsBinary(n.Source, f) ? "binary: copied as it is" : "copied as it is", false))];
+            entries = [.. SkillManager.Files(n.Source).Select(f => (f, IsEdited(row, f) ? T.Get("sync.edited") : SetupDiff.IsBinary(n.Source, f) ? T.Get("sync.file.binary") : T.Get("sync.file.asItIs"), false))];
         }
         else
         {
@@ -63,13 +63,12 @@ internal sealed partial class SetupDiffView
         return Card(new ScrollViewer { MaxHeight = Sizes.DiffFiles, Content = list });
     }
 
-    /// <summary>", edited" when a side has typed changes in the file; <paramref name="plain"/> is said otherwise (nothing by default).</summary>
-    private string EditedNote(SetupRow row, string file, string plain = "")
+    /// <summary>True when a side has typed changes in the file.</summary>
+    private bool IsEdited(SetupRow row, string file)
     {
         var apps = new[] { _left, _right }.Where(v => v >= 0).Select(v => row.Versions[v].Apps[0]).Append(_app ?? "").ToHashSet();
-        var edited = _edits.Keys.Any(k => k.File == file && apps.Contains(k.App));
-        return edited ? (plain.Length > 0 ? "edited" : " · edited") : plain;
+        return _edits.Keys.Any(k => k.File == file && apps.Contains(k.App));
     }
 
-    private static string State(SetupFileState s) => s switch { SetupFileState.Changed => "changed", SetupFileState.OnlyLeft => "only on the left", SetupFileState.OnlyRight => "only on the right", _ => "same" };
+    private static string State(SetupFileState s) => s switch { SetupFileState.Changed => T.Get("sync.file.changed"), SetupFileState.OnlyLeft => T.Get("sync.file.left"), SetupFileState.OnlyRight => T.Get("sync.file.right"), _ => T.Get("sync.file.same") };
 }

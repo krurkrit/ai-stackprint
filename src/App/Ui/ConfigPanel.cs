@@ -40,7 +40,7 @@ internal class ConfigPanel : StackPanel
         Spacing = Space.M;
         if (Directory.Exists(path))
         {
-            Children.Add(Txt("Folder contents", TextSize.Description, false, Muted));
+            Children.Add(Txt(T.Get("editor.folder"), TextSize.Description, false, Muted));
             Children.Add(Mono(Entries(path)));
             return;
         }
@@ -50,8 +50,8 @@ internal class ConfigPanel : StackPanel
             (_original, _stamp) = ConfigEditor.Read(path);
             _code.Text = _original;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _status.Text = "Cannot read: " + e.Message; }
-        _code.Changed += (_, _) => { if (!_code.ReadOnly) { _status.Text = _code.Text == _original ? "Editing" : "Unsaved changes"; } };
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _status.Text = T.Get("item.cannotRead", ("error", e.Message)); }
+        _code.Changed += (_, _) => { if (!_code.ReadOnly) { _status.Text = _code.Text == _original ? T.Get("editor.editing") : T.Get("editor.unsaved"); } };
         var head = new DockPanel { Children = { _bar.With(b => DockPanel.SetDock(b, Dock.Right)), Row(Title(Path.GetFileName(path), TextSize.Body), _status) } };
         Children.Add(head);
         Children.Add(new Border
@@ -66,7 +66,7 @@ internal class ConfigPanel : StackPanel
     private static string Entries(string dir)
     {
         try { return string.Join("\n", Directory.EnumerateFileSystemEntries(dir).Select(Path.GetFileName).Order()); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return "Cannot read: " + e.Message; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return T.Get("item.cannotRead", ("error", e.Message)); }
     }
 
     private void ShowBar()
@@ -81,24 +81,24 @@ internal class ConfigPanel : StackPanel
         {
             if (ConfigEditor.CanEdit(_path))
             {
-                _bar.Children.Add(Btn("Edit", Edit, false, "edit"));
+                _bar.Children.Add(Btn(T.Get("editor.edit"), Edit, false, "edit"));
             }
             else
             {
-                _status.Text = "Read-only: larger than 2 MB";
+                _status.Text = T.Get("editor.tooLarge");
             }
         }
         else
         {
-            _bar.Children.Add(Btn("Cancel", Cancel));
-            _bar.Children.Add(Btn("Save", Save, true, "save"));
+            _bar.Children.Add(Btn(T.Get("common.cancel"), Cancel));
+            _bar.Children.Add(Btn(T.Get("common.save"), Save, true, "save"));
         }
     }
 
     private void Edit()
     {
         _code!.ReadOnly = false;
-        _status.Text = "Editing";
+        _status.Text = T.Get("editor.editing");
         ShowBar();
     }
 
@@ -121,11 +121,11 @@ internal class ConfigPanel : StackPanel
         }
         if (ConfigEditor.Validate(_path, _code.Text) is { } error)
         {
-            await Dialogs.Message(_x.Owner, "Not saved", error);
+            await Dialogs.Message(_x.Owner, T.Get("editor.notSaved"), error);
             return;
         }
-        if (!await Dialogs.Confirm(_x.Owner, $"Save {Path.GetFileName(_path)}?",
-                $"Writes {_path}.\nThe current file is copied to {DataFolder.Backups} first; Settings › History can put it back.", "Save"))
+        if (!await Dialogs.Confirm(_x.Owner, T.Get("editor.save.title", ("file", Path.GetFileName(_path))),
+                T.Get("editor.save.text", ("path", _path), ("backups", DataFolder.Backups)), T.Get("common.save")))
         {
             return;
         }
@@ -135,13 +135,13 @@ internal class ConfigPanel : StackPanel
             var backup = ConfigEditor.Save(_path, _code.Text, _stamp!, new ChangeNote(_app, Path.GetFileName(_path), "Saved in the editor"));
             (_original, _stamp) = ConfigEditor.Read(_path);
             _code.ReadOnly = true;
-            _status.Text = "Saved · backup kept";
+            _status.Text = T.Get("editor.saved");
             ToolTip.SetTip(_status, backup);
             ShowBar();
         }
         catch (FileChangedException e)
         {
-            if (await Dialogs.Confirm(_x.Owner, "File changed on disk", e.Message + "\nReload it? Your edits are discarded.", "Reload"))
+            if (await Dialogs.Confirm(_x.Owner, T.Get("editor.changed"), T.Get("editor.changed.text", ("error", e.Message)), T.Get("editor.reload")))
             {
                 (_original, _stamp) = ConfigEditor.Read(_path);
                 Cancel();
@@ -149,7 +149,7 @@ internal class ConfigPanel : StackPanel
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            await Dialogs.Message(_x.Owner, "Not saved", e.Message);
+            await Dialogs.Message(_x.Owner, T.Get("editor.notSaved"), e.Message);
         }
     }
 }

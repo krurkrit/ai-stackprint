@@ -40,7 +40,7 @@ internal sealed partial class FlowChart : Control
         ClipToBounds = false;
         Focusable = true;
         ActualThemeVariantChanged += (_, _) => InvalidateVisual();
-        Avalonia.Automation.AutomationProperties.SetName(this, $"Apps: {flow.Apps.Sum(a => a.Count)} items in {flow.Apps.Count} app nodes");
+        Avalonia.Automation.AutomationProperties.SetName(this, T.Get("dashboard.flow.name", ("items", flow.Apps.Sum(a => a.Count)), ("nodes", flow.Apps.Count)));
     }
 
     /// <summary>Plays the entrance the first time <paramref name="data"/> (what the chart shows) is new: each app's ribbons sweep in from the left one app after the other, then each kind's the same way to the levels, and the counts count up.</summary>
@@ -64,11 +64,14 @@ internal sealed partial class FlowChart : Control
     /// <summary>A count on its way up while the entrance plays.</summary>
     private int Shown(int n) => _time >= 1 ? n : (int)Math.Round(n * Ease(_time));
 
+    /// <summary>An app's name, or the node of the apps past the first ones (it has no id).</summary>
+    private static string AppName(ToolkitNode app) => app.Id == null ? T.Get("dashboard.flow.others") : app.Name;
+
     /// <summary>The ribbon's text: "Claude Code → Skills: 84".</summary>
-    internal static string Tip(AppToolkit flow, ToolkitRibbon r) => $"{flow.Apps[r.AppIndex].Name} → {AppToolkit.KindName(r.Kind)}: {r.Count.ToString("N0", CultureInfo.CurrentCulture)}";
+    internal static string Tip(AppToolkit flow, ToolkitRibbon r) => $"{AppName(flow.Apps[r.AppIndex])} → {ItemNames.Kinds(r.Kind)}: {r.Count.ToString("N0", CultureInfo.CurrentCulture)}";
 
     /// <summary>A kind-to-level ribbon's text: "Skills → User: 100".</summary>
-    internal static string Tip(ToolkitPlace p) => $"{AppToolkit.KindName(p.Kind)} → {p.Level}: {p.Count.ToString("N0", CultureInfo.CurrentCulture)}";
+    internal static string Tip(ToolkitPlace p) => $"{ItemNames.Kinds(p.Kind)} → {Levels.Name(p.Level)}: {p.Count.ToString("N0", CultureInfo.CurrentCulture)}";
 
     /// <summary>The text of ribbon <paramref name="n"/> of both sets, or of kind <paramref name="kind"/>: "Skills: 161 · User 100, Project 38".</summary>
     private string TipOf(int n, int kind)
@@ -79,8 +82,8 @@ internal sealed partial class FlowChart : Control
         }
 
         var k = _flow.Kinds[kind];
-        var places = _flow.Places.Where(p => p.Kind == k.Id).OrderByDescending(p => p.Count).Select(p => $"{p.Level} {p.Count.ToString("N0", CultureInfo.CurrentCulture)}");
-        return $"{k.Name}: {k.Count.ToString("N0", CultureInfo.CurrentCulture)} · {string.Join(", ", places)}";
+        var places = _flow.Places.Where(p => p.Kind == k.Id).OrderByDescending(p => p.Count).Select(p => $"{Levels.Name(p.Level)} {p.Count.ToString("N0", CultureInfo.CurrentCulture)}");
+        return $"{ItemNames.Kinds(k.Id!)}: {k.Count.ToString("N0", CultureInfo.CurrentCulture)} · {string.Join(", ", places)}";
     }
 
     protected override Size MeasureOverride(Size availableSize)

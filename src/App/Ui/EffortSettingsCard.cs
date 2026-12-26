@@ -22,7 +22,7 @@ internal static class EffortSettingsCard
         var host = new ContentControl { IsVisible = defs.Exists(d => d.Context is "claude" or "codex") };
         if (host.IsVisible)
         {
-            Busy.Into(host, "Reading effort settings…", _ => EffortSettings.Read(defs, items, project, PathUtil.Home), found =>
+            Busy.Into(host, T.Get("effortSettings.reading"), _ => EffortSettings.Read(defs, items, project, PathUtil.Home), found =>
             {
                 host.IsVisible = found.Count > 0;
                 return Show(x, app == null, found);
@@ -34,11 +34,11 @@ internal static class EffortSettingsCard
 
     private static Border Show(Ctx x, bool apps, List<EffortSetting> found)
     {
-        Col[] cols = [Cols.Level(), new("Where", "3*", Min: 160), Cols.Type("Effort"), Cols.Action()];
+        Col[] cols = [Cols.Level(), new(T.Get("keys.column.where"), "3*", Min: 160), Cols.Type(T.Get("effort.effort")), Cols.Action()];
         var rows = found.OrderBy(s => x.AppName(s.App), StringComparer.OrdinalIgnoreCase).ThenBy(s => s.Name != null).ThenBy(s => Array.IndexOf(Levels.Order, s.Level)).Select(s =>
         {
             var where = new StackPanel { Spacing = Space.XXS, Children = { s.Name == null ? Mono(KeysTable.Short(s.File)) : Txt(s.Name, TextSize.TableCell, true), Txt(s.Detail, TextSize.Description, false, Muted) } };
-            List<Control> cells = [Level(s.Level), where, DotText(Effort.Name(s.Value), EffortKey(s.Value)), IconBtn("open", "Open file", () => PathUtil.OpenFile(s.File))];
+            List<Control> cells = [Level(s.Level), where, DotText(ItemNames.Effort(s.Value), EffortKey(s.Value)), IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(s.File))];
             if (apps)
             {
                 cells.Insert(0, Txt(x.AppName(s.App), TextSize.TableCell));
@@ -46,13 +46,13 @@ internal static class EffortSettingsCard
 
             return new TableRow([.. cells]);
         });
-        return Section("top_speed", "Effort settings", new StackPanel
+        return Section("top_speed", T.Get("effortSettings.title"), new StackPanel
         {
             Spacing = Space.L,
             Children =
             {
                 Table.Build(apps ? [Cols.App(), .. cols] : cols, rows),
-                Txt("Read-only. A level picked in a session or given at its start (--effort) wins over the settings files, and CLAUDE_CODE_EFFORT_LEVEL over both. What was really used is on the Effort card of the Usage page and of each project.", TextSize.Description, false, Muted)
+                Txt(T.Get("effortSettings.note"), TextSize.Description, false, Muted)
             }
         });
     }

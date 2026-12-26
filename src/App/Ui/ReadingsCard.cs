@@ -18,7 +18,7 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal static class ReadingsCard
 {
-    public const string Tag = "from limit readings";
+    public static string Tag => T.Get("readings.tag");
 
     /// <param name="period">The period switch, at the left of the card's first line (on Usage › app); null on the Usage page, whose switch is above.</param>
     public static Border Build(Ctx x, AppDefinition d, ReadingDays r, int days, Control? period = null)
@@ -30,11 +30,11 @@ internal static class ReadingsCard
         {
             var tip = day.ToString("yyyy-MM-dd", CultureInfo.CurrentCulture) + "\n" + (byDay.TryGetValue(day, out var v)
                 ? string.Join("\n", v.Windows.Select(w => $"{w.Window}: {Percent(w.Percent)}"))
-                : "No reading");
+                : T.Get("readings.none"));
             bars.Add((day, [v?.High ?? 0], tip));
         }
 
-        var line = Txt($"Highest percent of its limits seen each day · {ReadableLog.Plural(r.Readings, "reading")} kept", TextSize.Description, false, Muted);
+        var line = Txt(T.Get("readings.kept", ("count", r.Readings)), TextSize.Description, false, Muted);
         var body = new StackPanel
         {
             Spacing = Space.L,

@@ -42,9 +42,9 @@ internal sealed partial class SetupDiffView
         }
 
         var left = apps.Count(a => !_skip[p.Side].Contains(a));
-        var menu = new FilterMenu(left == apps.Count ? $"Save to: all {left}" : $"Save to: {left} of {apps.Count}", () => [.. apps.Select(a => (x.AppName(a), a, -1))], _skip[p.Side], Relayout) { MinHeight = Sizes.CompactControl };
+        var menu = new FilterMenu(left == apps.Count ? T.Get("sync.saveTo.all", ("count", left)) : T.Get("sync.saveTo", ("number", left), ("total", apps.Count)), () => [.. apps.Select(a => (x.AppName(a), a, -1))], _skip[p.Side], Relayout) { MinHeight = Sizes.CompactControl };
         menu.Update(apps.Count);
-        Avalonia.Controls.ToolTip.SetTip(menu, "Which apps' files this side's edits are saved to");
+        Avalonia.Controls.ToolTip.SetTip(menu, T.Get("sync.saveTo.tip"));
         return p.Menu = menu;
     }
     private SideDiff _side = SideDiff.None;
@@ -110,8 +110,8 @@ internal sealed partial class SetupDiffView
         var menu = p.Editing ? AppsMenu(p) : null;   // for a copy several apps hold: which of them the typed text is saved to
         if (p.Editing)
         {
-            p.Discard = Btn("Discard", () => Discard(p), false).With(b => b.MinHeight = Sizes.CompactControl);
-            var end = p.New ? Btn("Save", () => Fire.Forget(SaveAsync([p])), true) : Btn("Done", () => Done(p), true);
+            p.Discard = Btn(T.Get("sync.discard"), () => Discard(p), false).With(b => b.MinHeight = Sizes.CompactControl);
+            var end = p.New ? Btn(T.Get("common.save"), () => Fire.Forget(SaveAsync([p])), true) : Btn(T.Get("sync.done"), () => Done(p), true);
             end.MinHeight = Sizes.CompactControl;
             (p.New ? ref p.Save : ref p.Done) = end;
             var buttons = Row(p.Note.With(s => s.VerticalAlignment = VerticalAlignment.Center), p.Discard, end);
@@ -129,12 +129,12 @@ internal sealed partial class SetupDiffView
         }
         else if (p.Editable)
         {
-            var edit = Btn("Edit", () => StartEdit(p), false, "edit").With(b => b.MinHeight = Sizes.CompactControl);
+            var edit = Btn(T.Get("sync.edit"), () => StartEdit(p), false, "edit").With(b => b.MinHeight = Sizes.CompactControl);
             DockPanel.SetDock(edit, Dock.Right);
             head.Children.Add(edit);
         }
 
-        head.Children.Add(Row(Title(p), p.New ? Txt("not created yet", TextSize.Description, false, WarningKey) : (Control)new Border()).With(r => r.VerticalAlignment = VerticalAlignment.Center));
+        head.Children.Add(Row(Title(p), p.New ? Txt(T.Get("sync.notCreated"), TextSize.Description, false, WarningKey) : (Control)new Border()).With(r => r.VerticalAlignment = VerticalAlignment.Center));
         var body = new Grid();
         if (p.Placeholder != null)
         {
@@ -174,7 +174,7 @@ internal sealed partial class SetupDiffView
     private void UpdateHeader(Pane p)
     {
         var files = p.App == null ? 0 : _edits.Keys.Count(k => k.App == p.App);
-        p.Note.Text = files == 0 ? "" : files == 1 ? "● changed" : $"● {files} files changed";
+        p.Note.Text = files == 0 ? "" : files == 1 ? T.Get("sync.changed") : T.Get("sync.changedFiles", ("count", files));
         p.Save?.IsEnabled = p.Editable && (files > 0 || p.New);
         p.Discard?.IsEnabled = true;   // while editing, Discard is always there: it drops the side's edits (a new copy goes back to a plain copy)
     }
@@ -226,7 +226,7 @@ internal sealed partial class SetupDiffView
         right.View?.Bands([.. _side.Right.Select(Brush)]);
         Arrows(left, right);
         Arrows(right, left);
-        _count.Text = left.View == null || right.View == null ? "" : !compare ? "Too long to compare here." : _side.Blocks.Count == 0 ? "No differences in this file." : $"{_side.Blocks.Count} difference{(_side.Blocks.Count == 1 ? "" : "s")}";
+        _count.Text = left.View == null || right.View == null ? "" : !compare ? T.Get("sync.tooLong") : Differences(_side.Blocks.Count);
         UpdateHeader(left);
         UpdateHeader(right);
     }

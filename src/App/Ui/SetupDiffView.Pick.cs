@@ -24,24 +24,25 @@ internal sealed partial class SetupDiffView
         }
 
         var other = p.Side == 0 ? _right : _left;
-        var otherSide = p.Side == 0 ? "right" : "left";
+        var swap = p.Side == 0 ? T.Get("sync.pick.onRight") : T.Get("sync.pick.onLeft");
         var otherText = other >= 0 ? Current(_panes[1 - p.Side] ?? p) : "";
         var choices = new List<Choice>();
         for (var v = 0; v < row.Versions.Count; v++)
         {
             var version = row.Versions[v];
-            var meta = $"edited {version.Edited:d MMM}" + (v == 0 ? row.Reference == null ? " · most common" : " · reference" : "");
+            var meta = T.Get("sync.pick.edited", ("date", T.Date(version.Edited, "date.day")))
+                + (v != 0 ? "" : " · " + (row.Reference == null ? T.Get("sync.pick.isMostCommon") : T.Get("sync.pick.isReference")));
             if (v != other && other >= 0 && Differs(row, version, otherText) is { } lines)
             {
-                meta += lines == 0 ? " · same as the other side" : $" · {lines} line{(lines == 1 ? "" : "s")} differ";
+                meta += " · " + (lines == 0 ? T.Get("sync.pick.same") : T.Get("sync.pick.lines", ("count", lines)));
             }
 
-            choices.Add(new(v, string.Join(", ", version.Apps.Select(x.AppName)), meta, v == other ? $"on the {otherSide}: pick it to swap sides" : null));
+            choices.Add(new(v, string.Join(", ", version.Apps.Select(x.AppName)), meta, v == other ? swap : null));
         }
 
         if (NewApp() is { } app && NewCopy(row) is { Why: null } && (p.New || other >= 0))
         {
-            choices.Add(new(-1, "New copy for " + x.AppName(app), "an app that has none gets a new copy", other < 0 ? $"on the {otherSide}: pick it to swap sides" : null));
+            choices.Add(new(-1, T.Get("sync.newCopy", ("app", x.AppName(app))), T.Get("sync.pick.new"), other < 0 ? swap : null));
         }
 
         if (choices.Count < 2 || choices.Find(c => c.Version == p.Version) is not { } current)
@@ -74,7 +75,7 @@ internal sealed partial class SetupDiffView
                 }
             }
         };
-        Avalonia.Controls.ToolTip.SetTip(picker, "Which copy this side shows");
+        Avalonia.Controls.ToolTip.SetTip(picker, T.Get("sync.pick.tip"));
         return picker;
     }
 
@@ -91,7 +92,7 @@ internal sealed partial class SetupDiffView
     /// <summary>Shows <paramref name="version"/> on <paramref name="side"/> (-1: a new copy); text typed on that side is dropped, after asking.</summary>
     private async Task ShowAsync(int side, int version)
     {
-        if (_panes[side] is { } p && Edited(p) && !await Dialogs.Confirm(x.Owner, "Discard your edits?", "Text you typed on this side is not saved yet. Showing another copy loses it.", "Discard", true))
+        if (_panes[side] is { } p && Edited(p) && !await Dialogs.Confirm(x.Owner, T.Get("sync.discard.title"), T.Get("sync.discard.side"), T.Get("sync.discard"), true))
         {
             Relayout();   // the drop-down shows the copy that is still there
             return;

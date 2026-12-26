@@ -28,9 +28,9 @@ internal partial class AppsView
             _search.Text = "";
         });
         _bar.Add("filter.category", _offCats, a => [a.Category], AppCategories.Plural);
-        _bar.Add("filter.status", _offStatus, a => [StatusName(a)], order: vs => vs.OrderBy(v => v == "Installed" ? 0 : 1));
-        _bar.Add("filter.provider", _offProviders, ProviderNames, order: vs => vs.OrderBy(v => v == NotKnown).ThenBy(v => v, StringComparer.OrdinalIgnoreCase));
-        _bar.Add("filter.updates", _offUpdates, a => [ShowUpdates ? UpdateOf(a)?.Status ?? NotChecked : NotChecked], order: _updateOrder);
+        _bar.Add("filter.status", _offStatus, a => [StatusOf(a)], StatusName, order: vs => vs.OrderBy(v => v == "Installed" ? 0 : 1));
+        _bar.Add("filter.provider", _offProviders, ProviderNames, ProviderName, order: vs => vs.OrderBy(v => v == NotKnown).ThenBy(v => v, StringComparer.OrdinalIgnoreCase));
+        _bar.Add("filter.updates", _offUpdates, a => [ShowUpdates ? UpdateOf(a)?.Status ?? NotChecked : NotChecked], ItemNames.Update, order: _updateOrder);
         _bar.GroupBy([("filter.category", ByCategory), ("filter.status", ByStatus)], _group, ByCategory);
         return _bar;
     }

@@ -13,7 +13,7 @@ namespace AiStackprint.Ui;
 /// <summary>The Provider column and filter on Apps (<see cref="AppProviders"/>): read in the background once per scan, so the column fills in after the page shows.</summary>
 internal partial class AppsView
 {
-    private const string NotKnown = "Not known";
+    private const string NotKnown = "Not known";   // a value of the Provider filter; shown with ProviderName
 
     private readonly HashSet<string> _offProviders = [];
     private Dictionary<string, AppProviders>? _providers;   // the last read, kept on screen while the next one runs
@@ -47,6 +47,8 @@ internal partial class AppsView
 
     private AppProviders? ProvidersOf(AppInfo a) => _providers?.GetValueOrDefault(a.Id);
 
+    private static string ProviderName(string value) => value == NotKnown ? T.Get("apps.provider.notKnown") : value;
+
     private IEnumerable<string> ProviderNames(AppInfo a) => ProvidersOf(a) is { Ids.Count: > 0 } p ? p.Ids.Select(Providers.Name) : [NotKnown];
 
     /// <summary>The app's providers and under them how that is known; quiet while not known.</summary>
@@ -54,10 +56,10 @@ internal partial class AppsView
     {
         if (!a.Installed || _providers == null)
         {
-            return Txt(a.Installed ? "Reading…" : "–", TextSize.Description, false, Muted);
+            return Txt(a.Installed ? T.Get("apps.reading") : "–", TextSize.Description, false, Muted);
         }
 
-        var names = string.Join(", ", ProviderNames(a));
+        var names = string.Join(", ", ProviderNames(a).Select(ProviderName));
         var known = ProvidersOf(a) is { Ids.Count: > 0 };
         return new StackPanel
         {

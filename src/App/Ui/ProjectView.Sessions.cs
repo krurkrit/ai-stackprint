@@ -35,7 +35,7 @@ internal partial class ProjectView
         try
         {
             var count = await Task.Run(() => Last(use.Value, days).Sessions.Count);
-            tab.Header = $"Sessions · {count:N0}";
+            tab.Header = T.Get("project.tab.sessionsCount", ("number", count));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }   // the tab itself shows the error
     }
@@ -45,23 +45,23 @@ internal partial class ProjectView
         var body = new ContentControl();
         var use = Use(project, chosen);
         var defs = x.S.Defs.Concat(x.S.Accounts).GroupBy(d => d.Id).ToDictionary(g => g.Key, g => g.First());
-        Busy.Into(body, "Reading its sessions…", _ =>
+        Busy.Into(body, T.Get("project.sessions.reading"), _ =>
         {
             var names = new SessionNames();
             return Last(use.Value, _sessionDays).Sessions.Select(s => (Session: s, Name: names.Of(s.Path), Resume: SessionResume.Command(s, defs.GetValueOrDefault(s.App)))).ToList();
         }, SessionList);
-        var period = Segmented([("90 days", "90"), ("30 days", "30"), ("7 days", "7")], _sessionDays.ToString(), v =>
+        var period = Segmented([(T.Get("common.days", ("count", 90)), "90"), (T.Get("common.days", ("count", 30)), "30"), (T.Get("common.days", ("count", 7)), "7")], _sessionDays.ToString(), v =>
         {
             _sessionDays = int.Parse(v);
             x.Refresh();
         });
-        return Section("chat", "Sessions", body, period);
+        return Section("chat", T.Get("projects.column.sessions"), body, period);
     }
 
     private StackPanel SessionList(List<(ProjectSession Session, string? Name, string? Resume)> all)
     {
         var table = new ContentControl();
-        var search = SearchBox("Search sessions");
+        var search = SearchBox(T.Get("project.sessions.search"));
         search.Width = Widths.Search;
         search.Text = _sessionSearch;
         var row = new WrapPanel { ItemSpacing = Space.M, LineSpacing = Space.M, Children = { search } };
@@ -76,7 +76,7 @@ internal partial class ProjectView
         if (apps.Count > 1)
         {
             KeepOffered(_sessionApps, [.. apps.Select(a => a.Value)]);
-            filter = new FilterMenu("App", () => apps, _sessionApps, Fill);
+            filter = new FilterMenu(T.Get("filter.app"), () => apps, _sessionApps, Fill);
             row.Children.Add(filter);
         }
 
@@ -92,38 +92,41 @@ internal partial class ProjectView
         var shown = all.Where(s => (!filtered || !_sessionApps.Contains(s.Session.App))
             && words.All(w => $"{Named(s.Session, s.Name)} {s.Session.Worktree} {x.AppName(s.Session.App)}".Contains(w, StringComparison.CurrentCultureIgnoreCase))).ToList();
         var efforts = all.Exists(s => s.Session.Efforts is { Count: > 0 });   // a column of only "–" says nothing
-        Col[] cols = [new("Session", "3*", Min: 160), Cols.App(), Cols.Fixed("Last used", Widths.ColRestore), .. efforts ? [Cols.Fixed("Effort", Widths.ColRestore)] : Array.Empty<Col>(), Cols.Fixed("In use", Widths.ColStatus, true), Cols.Count("Tokens"), Cols.Count("Est. cost"), Cols.Action()];
-        var table = Table.Build(cols, shown.Select(s => SessionRow(s.Session, s.Name, s.Resume, efforts)), all.Count == 0 ? $"No session of its apps in this project in the last {_sessionDays} days." : "No session matches.", 40);
+        Col[] cols = [new(T.Get("project.column.session"), "3*", Min: 160), Cols.App(), Cols.Fixed(T.Get("projects.column.lastUsed"), Widths.ColRestore), .. efforts ? [Cols.Fixed(T.Get("effort.effort"), Widths.ColRestore)] : Array.Empty<Col>(), Cols.Fixed(T.Get("project.column.inUse"), Widths.ColStatus, true), Cols.Count(T.Get("projects.column.tokens")), Cols.Count(T.Get("projects.column.cost")), Cols.Action()];
+        var table = Table.Build(cols, shown.Select(s => SessionRow(s.Session, s.Name, s.Resume, efforts)), all.Count == 0 ? T.Get("project.sessions.none", ("days", _sessionDays)) : T.Get("project.sessions.noMatch"), 40);
         var body = new StackPanel { Spacing = Space.L, Children = { table } };
         if (shown.Count > 0)
         {
             var sessions = shown.ConvertAll(s => s.Session);
             var cost = AppUsage.CostOf(sessions.SelectMany(s => s.Buckets));
-            body.Children.Add(Txt($"{shown.Count:N0} {(shown.Count == 1 ? "session" : "sessions")} · {UsageView.Minutes(sessions.Sum(s => s.Minutes))} · {UsageCard.Fmt(sessions.Sum(s => s.Tokens))} tokens"
-                + (cost is { } c ? $" · {UsageCard.Money(c)}" : "") + ". Click a session to open it in the log viewer. Tokens and cost are of this period." + (efforts ? " An arrow: the effort level changed during the session." : ""), TextSize.Description, false, Muted));
+            var (count, time, tokens) = (T.Get("common.sessions", ("count", shown.Count)), UsageView.Minutes(sessions.Sum(s => s.Minutes)), UsageCard.Fmt(sessions.Sum(s => s.Tokens)));
+            var about = cost is { } c
+                ? T.Get("project.sessions.countCost", ("sessions", count), ("time", time), ("tokens", tokens), ("cost", UsageCard.Money(c)))
+                : T.Get("project.sessions.count", ("sessions", count), ("time", time), ("tokens", tokens));
+            body.Children.Add(Txt(efforts ? about + " " + T.Get("project.sessions.arrow") : about, TextSize.Description, false, Muted));
         }
 
         return body;
     }
 
     /// <summary>What the app calls the session, else when it started.</summary>
-    private static string Named(ProjectSession s, string? name) => name ?? s.Start.ToString("MMM d HH:mm");
+    private static string Named(ProjectSession s, string? name) => name ?? T.Date(s.Start, "date.dayTime");
 
     private TableRow SessionRow(ProjectSession s, string? name, string? resume, bool efforts)
     {
         var title = new WrapPanel { ItemSpacing = Space.M, LineSpacing = Space.XXS, Children = { Txt(Named(s, name), TextSize.TableCell, false, Link).With(t => t.VerticalAlignment = VerticalAlignment.Center) } };
         if (s.End >= DateTime.Now.Subtract(LiveSessions.Recent))
         {
-            title.Children.Add(Chip("running", SuccessMark).With(c => ToolTip.SetTip(c, $"Its last reply is less than {LiveSessions.Recent.TotalMinutes:0} minutes old")));
+            title.Children.Add(Chip(T.Get("project.sessions.running"), SuccessMark).With(c => ToolTip.SetTip(c, T.Get("project.sessions.running.tip", ("minutes", LiveSessions.Recent.TotalMinutes.ToString("0"))))));
         }
 
         if (s.Worktree is { } tree)
         {
-            title.Children.Add(Chip("worktree " + tree));
+            title.Children.Add(Chip(T.Get("project.worktree", ("name", tree))));
         }
 
         Button? more = null;
-        more = IconBtn("copy", "Resume, copy or show this session", () => SessionMenu(s, resume).Open(more!));
+        more = IconBtn("copy", T.Get("project.sessions.menu"), () => SessionMenu(s, resume).Open(more!));
         return new([title, Txt(x.AppName(s.App), TextSize.TableCell), Txt(TimeText.Of(s.End), TextSize.TableCell), .. efforts ? [EffortCard.Steps(s.Efforts)] : Array.Empty<Control>(), Txt(UsageView.Minutes(s.Minutes), TextSize.TableCell),
             Txt(UsageCard.Fmt(s.Tokens), TextSize.TableCell), Txt(s.Cost is { } c ? UsageCard.Money(c) : "–", TextSize.TableCell), more], () => x.OpenSession(s.App, s.Path), Menu: () => SessionMenu(s, resume));
     }
@@ -139,18 +142,18 @@ internal partial class ProjectView
             menu.Items.Add(item);
         }
 
-        Add("Open in the log viewer", "arrow_right", () => x.OpenSession(s.App, s.Path));
+        Add(T.Get("project.sessions.open"), "arrow_right", () => x.OpenSession(s.App, s.Path));
         if (resume != null)
         {
-            Add("Copy resume command", "copy", () => Toast.Copy(x.Owner, resume, T.Get("toast.resumeCopied")));
+            Add(T.Get("project.sessions.copyResume"), "copy", () => Toast.Copy(x.Owner, resume, T.Get("toast.resumeCopied")));
         }
 
         if (SessionResume.Id(s.Path) is { } id)
         {
-            Add("Copy session id", "prompt", () => Toast.Copy(x.Owner, id, T.Get("toast.sessionIdCopied")));
+            Add(T.Get("project.sessions.copyId"), "prompt", () => Toast.Copy(x.Owner, id, T.Get("toast.sessionIdCopied")));
         }
 
-        Add("Show the log file", "folder_open", () => PathUtil.OpenFolder(s.Path));
+        Add(T.Get("project.sessions.showFile"), "folder_open", () => PathUtil.OpenFolder(s.Path));
         return menu;
     }
 }

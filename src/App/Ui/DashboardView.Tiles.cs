@@ -75,40 +75,49 @@ internal static partial class DashboardView
     private static Border Recent(Ctx x)
     {
         var c = x.S.Changes;
-        var title = c.Since is { } since ? $"Changed since {(since.Date == DateTime.Today ? since.ToString("HH:mm") : since.ToString("yyyy-MM-dd HH:mm"))}" : "Changes";
+        var title = c.Since is { } since ? T.Get("dashboard.changes.since", ("time", since.Date == DateTime.Today ? since.ToString("HH:mm") : T.Date(since, "date.sortable"))) : T.Get("dashboard.changes");
         Control body;
         if (x.S.Checking)
         {
-            title = "Changes";
-            body = Busy.Status("Checking for changes…", out _);   // the start shows the last scan: what changed since is known once the scan that checks it is done
+            title = T.Get("dashboard.changes");
+            body = Busy.Status(T.Get("dashboard.changes.checking"), out _);   // the start shows the last scan: what changed since is known once the scan that checks it is done
         }
         else if (c.Since == null)
         {
-            body = Txt("Changes show here from the next scan on.", TextSize.Description, false, Muted);
+            body = Txt(T.Get("dashboard.changes.first"), TextSize.Description, false, Muted);
         }
         else if (c.Changes.Count == 0)
         {
-            body = Txt("Nothing was added, removed or edited.", TextSize.Description, false, Muted);
+            body = Txt(T.Get("dashboard.changes.none"), TextSize.Description, false, Muted);
         }
         else
         {
             var rows = c.Changes.OrderBy(ch => ch.What).ThenBy(ch => ch.Name, StringComparer.OrdinalIgnoreCase).Take(12).Select(ch => new TableRow(
             [
-                Chip(ch.What, ch.What switch { "Added" => SuccessMark, "Removed" => ErrorMark, _ => WarningMark }), Txt(ch.Kind == "Config" ? "Config file" : ch.Kind, TextSize.TableCell, false, Muted),
+                Chip(ChangeName(ch.What), ch.What switch { "Added" => SuccessMark, "Removed" => ErrorMark, _ => WarningMark }), Txt(ItemNames.Kind(ch.Kind), TextSize.TableCell, false, Muted),
                 Txt(ch.Name, TextSize.Body, true), Txt(x.S.Def(ch.App)?.Name ?? ch.App, TextSize.TableCell, false, Muted), Txt(ch.Detail ?? "", TextSize.TableCell, false, Muted)
             ], ch.What == "Removed" ? null : ch.Kind is "MCP server" or "LSP server" ? () => x.Go("Mcp") : ch.Kind == "Hook" ? () => x.Go("Hooks") : () => { if (x.S.Items.FirstOrDefault(i => i.Path == ch.Path && i.Name == ch.Name) is { } it) { x.Open(it); } }));
             body = new StackPanel
             {
                 Spacing = Space.S,
-                Children = { Table.Build([new Col("", "100"), new Col("", ".9*"), new Col("Name", "1.6*"), new Col("App", "1.2*"), new Col("", "1.6*")], rows) }
+                Children = { Table.Build([new Col("", "100"), new Col("", ".9*"), new Col(T.Get("column.name"), "1.6*"), new Col(T.Get("column.app"), "1.2*"), new Col("", "1.6*")], rows) }
             };
             if (c.Changes.Count > 12)
             {
-                ((StackPanel)body).Children.Add(Txt($"… and {c.Changes.Count - 12} more", TextSize.Description, false, Muted));
+                ((StackPanel)body).Children.Add(Txt(T.Get("dashboard.changes.more", ("number", c.Changes.Count - 12)), TextSize.Description, false, Muted));
             }
         }
         return Section("arrow_sync", title, body).With(b => b.Name = ChangesName);
     }
+
+    /// <summary>A value of <see cref="Services.Change.What"/>.</summary>
+    private static string ChangeName(string what) => what switch
+    {
+        "Added" => T.Get("dashboard.change.added"),
+        "Removed" => T.Get("dashboard.change.removed"),
+        "Edited" => T.Get("dashboard.change.edited"),
+        _ => what
+    };
 
     private const string ChangesName = "dashboard-changes";
 

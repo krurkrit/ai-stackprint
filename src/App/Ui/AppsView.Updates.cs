@@ -12,7 +12,7 @@ namespace AiStackprint.Ui;
 /// <summary>The Apps page's Update column and Updates filter: what the daily check (<see cref="UpdateChecker"/>) found for each app.</summary>
 internal partial class AppsView
 {
-    private const string NotChecked = "Not checked";
+    private const string NotChecked = ItemBrowser.NotChecked;
     private readonly HashSet<string> _offUpdates = [];
 
     /// <summary>The column is there while the check is on and has seen an app.</summary>
@@ -41,7 +41,7 @@ internal partial class AppsView
 
         if (string.IsNullOrEmpty(u.Installed))
         {
-            return Txt("–", TextSize.Description, false, Muted).With(t => ToolTip.SetTip(t, u.Why ?? u.Status));
+            return Txt("–", TextSize.Description, false, Muted).With(t => ToolTip.SetTip(t, u.Why ?? ItemNames.Update(u.Status)));
         }
 
         var version = Mono(u.Installed);
@@ -53,25 +53,24 @@ internal partial class AppsView
         if (x.S.UpdatingApps.TryGetValue(a.Id, out var target))
         {
             var busy = Row(version, Busy.Spinner(IconSize.XS, SuccessKey));
-            ToolTip.SetTip(busy, $"Updating to {target}…");
+            ToolTip.SetTip(busy, T.Get("apps.update.busy", ("version", target)));
             return busy;
         }
 
         var def = x.S.Def(a.Id);
         var can = def != null && UpdateManager.Command(def, u) != null;
         var icon = Icon("arrow_sync", IconSize.XS).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, SuccessKey);
-        var tip = $"{u.Installed} → {u.Latest}";
         if (!can)
         {
             var plain = Row(version, icon);
-            ToolTip.SetTip(plain, tip + " · open the app to update");
+            ToolTip.SetTip(plain, T.Get("apps.update.openApp", ("old", u.Installed), ("new", u.Latest ?? "")));
             return plain;
         }
 
         var click = new Button { Content = icon, Padding = new(0), Background = Avalonia.Media.Brushes.Transparent, BorderThickness = new(0), Cursor = new(Avalonia.Input.StandardCursorType.Hand) };
         click.Click += (_, _) => UpdateView.UpdateApp(x, def!, u);
-        Avalonia.Automation.AutomationProperties.SetName(click, $"Update {a.Name}");
-        ToolTip.SetTip(click, tip + " · click to update");
+        Avalonia.Automation.AutomationProperties.SetName(click, T.Get("update.title", ("name", a.Name)));
+        ToolTip.SetTip(click, T.Get("apps.update.click", ("old", u.Installed), ("new", u.Latest ?? "")));
         return Row(version, click);
     }
 }

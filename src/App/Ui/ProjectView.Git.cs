@@ -15,8 +15,8 @@ internal partial class ProjectView
     private static Border Git(string project)
     {
         var host = new ContentControl();
-        Busy.Into(host, "Reading the repository…", _ => GitDetails.Read(project), g => g == null
-            ? Txt("This folder is not in a git repository.", TextSize.Description, false, Muted)
+        Busy.Into(host, T.Get("git.reading"), _ => GitDetails.Read(project), g => g == null
+            ? Txt(T.Get("git.none"), TextSize.Description, false, Muted)
             : GitBody(project, g));
         return Section("branch", "Git", host);
     }
@@ -37,13 +37,13 @@ internal partial class ProjectView
 
         if (!ProjectStore.Same(g.Repo.Folder, project))
         {
-            Line("Repository", Mono(g.Repo.Folder));
+            Line(T.Get("git.repository"), Mono(g.Repo.Folder));
         }
 
-        Line("Branch", g.Repo.Branch is { } branch ? Txt(branch, TextSize.Description, true) : Txt("None (a detached HEAD)", TextSize.Description, false, Muted));
+        Line(T.Get("git.branch"), g.Repo.Branch is { } branch ? Txt(branch, TextSize.Description, true) : Txt(T.Get("git.branch.none"), TextSize.Description, false, Muted));
         if (g.Follows is { } follows)
         {
-            Line("Follows", Txt(follows, TextSize.Description));
+            Line(T.Get("git.follows"), Txt(follows, TextSize.Description));
         }
 
         if (g.Repo.Commit is { } commit)
@@ -54,24 +54,24 @@ internal partial class ProjectView
                 details.Add(Txt(string.Join(" · ", new[] { g.Subject == null ? null : GitRepo.Short(commit), g.When is { } at ? TimeText.Of(at) : null }.OfType<string>()), TextSize.Description, false, Muted));
             }
 
-            Line("Last commit", [.. details]);
+            Line(T.Get("git.lastCommit"), [.. details]);
         }
         else
         {
-            Line("Last commit", Txt("None yet", TextSize.Description, false, Muted));
+            Line(T.Get("git.lastCommit"), Txt(T.Get("git.lastCommit.none"), TextSize.Description, false, Muted));
         }
 
         if (g.Repo.Shown is { } remote)
         {
-            Line("Remote", Txt(remote, TextSize.Description));
+            Line(T.Get("git.remote"), Txt(remote, TextSize.Description));
         }
 
         if (g.Worktrees.Count > 0)
         {
-            Line("Worktrees", [.. g.Worktrees.Select(w => Txt($"{Shown(w.Folder, g.Repo.Folder)} · {w.Branch ?? "detached"}", TextSize.Description))]);
+            Line(T.Get("git.worktrees"), [.. g.Worktrees.Select(w => Txt(Shown(w.Folder, g.Repo.Folder) + " · " + (w.Branch ?? T.Get("git.detached")), TextSize.Description))]);
         }
 
-        body.Children.Add(Txt("Read from the .git files; git is not run, so changed files are not counted.", TextSize.Description, false, Muted));
+        body.Children.Add(Txt(T.Get("git.note"), TextSize.Description, false, Muted));
         return body;
     }
 

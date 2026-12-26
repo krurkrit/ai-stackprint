@@ -42,8 +42,8 @@ internal partial class UsageView(Ctx x)
             _last = null;
         }
         var head = Head();
-        head.Children.Add(H1("Usage"));
-        var intro = Txt("Tokens and estimated cost from the session logs of every app that keeps them. Cost is the app's own figure where its log has one, else an estimate from list prices; edit prices on the Models page.", TextSize.Description, false, Muted);
+        head.Children.Add(H1(T.Get("usage.title")));
+        var intro = Txt(T.Get("usage.intro"), TextSize.Description, false, Muted);
         var bar = Row(ProviderMenu(), Period());
         if (_last != null)
         {
@@ -56,7 +56,7 @@ internal partial class UsageView(Ctx x)
             var days = _days;
             var since = DateTime.Today.AddDays(1 - days);
             var history = x.Limits?.History;
-            Busy.Into(_host, "Calculating usage from the logs…", ct =>
+            Busy.Into(_host, T.Get("usage.calculating"), ct =>
             {
                 var apps = UsageReport.Compute(defs, projects, since, ct, x.Archive);
                 var providers = ProviderUse.For(apps, x.Routes(), ModelCatalog.Load());
@@ -76,7 +76,7 @@ internal partial class UsageView(Ctx x)
     }
 
     /// <summary>The period of everything below (90, 30 or 7 days, 30 at first): above the totals it sets, so the page reads top to bottom.</summary>
-    private Control Period() => Segmented([("90 days", "90"), ("30 days", "30"), ("7 days", "7")], _days.ToString(), v =>
+    private Control Period() => Segmented([(T.Get("common.days", ("count", 90)), "90"), (T.Get("common.days", ("count", 30)), "30"), (T.Get("common.days", ("count", 7)), "7")], _days.ToString(), v =>
     {
         _days = int.Parse(v);
         _host = new();   // a read still running for the old period draws into the control left behind
@@ -97,7 +97,7 @@ internal partial class UsageView(Ctx x)
             sp.Children.Add(Txt(DayBars.KeptNote, TextSize.Description, false, Muted));
         }
 
-        return Section("board", "By day", sp);
+        return Section("board", T.Get("usage.byDay"), sp);
     }
 
     /// <summary>"When you work": tokens by hour of day for each weekday, an average day of the period (30 or 7 days, like the chart above).</summary>
@@ -107,9 +107,9 @@ internal partial class UsageView(Ctx x)
         var days = UsageHours.ByWeekday(all.SelectMany(a => a.Result.Hours ?? []), today.AddDays(1 - _days), today);
         Control body = days.Any(d => d.Any(v => v > 0))
             ? WorkHours.Build(days)
-            : Txt("No hourly use yet in this period.", TextSize.Description, false, Muted);
-        var note = Txt($"Tokens by hour of day on an average day of the last {_days} days (local time), all weekdays on the same scale. Hover a weekday for its busiest hour.", TextSize.Description, false, Muted);
-        return Section("weather_sunny", "When you work", new StackPanel { Spacing = Space.L, Children = { body, note } });
+            : Txt(T.Get("usage.rhythm.none"), TextSize.Description, false, Muted);
+        var note = Txt(T.Get("usage.rhythm.note", ("count", _days)), TextSize.Description, false, Muted);
+        return Section("weather_sunny", T.Get("usage.rhythm"), new StackPanel { Spacing = Space.L, Children = { body, note } });
     }
 
     /// <summary>The cards of apps that keep no token counts, from their limit readings (<see cref="ReadingsCard"/>): those with a reading in the period.</summary>
@@ -123,7 +123,7 @@ internal partial class UsageView(Ctx x)
         if (apps.Count == 0)
         {
             var empty = new StackPanel { Spacing = Space.XL };
-            empty.Children.Add(Days(Txt("No usage in this period. Apps that keep session logs (Claude Code, Codex, OpenCode and others) show up here.", TextSize.Description, false, Muted)));
+            empty.Children.Add(Days(Txt(T.Get("usage.none.period"), TextSize.Description, false, Muted)));
             empty.Children.AddRange(ReadingCards(apps, readings));
             return empty;
         }
@@ -132,26 +132,26 @@ internal partial class UsageView(Ctx x)
         var cost = AppUsage.CostOf(all);
         var tiles = new WrapPanel();
         void Tile(string label, string value) => tiles.Children.Add(UsageCard.Stat(label, value).With(s => s.Margin = new Thickness(0, 0, Space.L, Space.L)));
-        Tile("Input", UsageCard.Fmt(all.Sum(b => b.Input)));
-        Tile("Output", UsageCard.Fmt(all.Sum(b => b.Output)));
-        Tile("Cache read", UsageCard.Fmt(all.Sum(b => b.CacheRead)));
+        Tile(T.Get("usage.input"), UsageCard.Fmt(all.Sum(b => b.Input)));
+        Tile(T.Get("usage.output"), UsageCard.Fmt(all.Sum(b => b.Output)));
+        Tile(T.Get("usage.cacheRead"), UsageCard.Fmt(all.Sum(b => b.CacheRead)));
         if (cost is { } c)
         {
-            Tile("Est. cost", UsageCard.Money(c));
+            Tile(T.Get("usage.cost"), UsageCard.Money(c));
         }
 
         if (all.Sum(b => b.WebSearches) is > 0 and var searches)
         {
-            Tile("Web searches", searches.ToString("N0"));
+            Tile(T.Get("usage.webSearches"), searches.ToString("N0"));
         }
 
-        Tile("Sessions", apps.Sum(a => a.Result.Sessions).ToString("N0"));
+        Tile(T.Get("usage.sessions"), apps.Sum(a => a.Result.Sessions).ToString("N0"));
 
         var keys = RankKeys([.. apps.Select(a => (double)a.Tokens)]);   // the app with the most tokens in color 1
         var own = Enumerable.Range(0, apps.Count).Where(i => keys[i] != Muted).ToList();   // apps with a color of their own; the rest are "Other"
         string[] series = [.. own.Select(i => keys[i]), .. own.Count < apps.Count ? [Muted] : Array.Empty<string>()];
         var legend = new WrapPanel();
-        foreach (var (name, key) in own.Select(i => (apps[i].App.Name, keys[i])).Append(("Other", Muted)).Take(series.Length))
+        foreach (var (name, key) in own.Select(i => (apps[i].App.Name, keys[i])).Append((T.Get("usage.otherApps"), Muted)).Take(series.Length))
         {
             legend.Children.Add(DotText(name, key).With(s => s.Margin = new Thickness(0, 0, Space.XL, 0)));
         }
@@ -183,10 +183,10 @@ internal partial class UsageView(Ctx x)
                 lines.Add(DayBars.KeptTip);
             }
 
-            bars.Add((d, parts, d.ToString("yyyy-MM-dd") + (lines.Count > 0 ? "\n" + string.Join("\n", lines) : "\nNo usage")));
+            bars.Add((d, parts, d.ToString("yyyy-MM-dd") + (lines.Count > 0 ? "\n" + string.Join("\n", lines) : "\n" + T.Get("usage.none"))));
         }
 
-        var chart = bars.Max(b => b.Parts.Sum()) > 0 ? Days(legend, DayBars.Build(bars, series, archived: kept), kept.Count > 0) : Days(Txt("No tokens in this period.", TextSize.Description, false, Muted));
+        var chart = bars.Max(b => b.Parts.Sum()) > 0 ? Days(legend, DayBars.Build(bars, series, archived: kept), kept.Count > 0) : Days(Txt(T.Get("usage.noTokens"), TextSize.Description, false, Muted));
 
         var appRows = apps.Select(a => new TableRow(
         [
@@ -199,21 +199,21 @@ internal partial class UsageView(Ctx x)
 
         var data = ModelCatalog.Load().Updated;
         var stale = ModelDataUpdate.Stale(data, DateTime.UtcNow)
-            ? $" Prices are from model data of {data}, over {ModelDataUpdate.StaleAfter.Days} days old: turn on Settings › Updates, or update AI Stackprint, for newer prices."
+            ? " " + T.Get("usage.stalePrices", ("date", data ?? ""), ("count", ModelDataUpdate.StaleAfter.Days))
             : "";
-        var note = Txt("Tokens are input, output and cache writes; cache reads are counted apart. Models without a price are left out of the cost; a model row opens it on the Models page, to add or change its price." + stale, TextSize.Description, false, Muted);
+        var note = Txt(T.Get("usage.note") + stale, TextSize.Description, false, Muted);
         var page = new StackPanel
         {
             Spacing = Space.XL,
             Children =
             {
                 tiles, chart, LinesCard.Build(x, apps, _days, _linesOff, x.Refresh), Rhythm(apps), Where(apps),
-                Section("data_pie", "By app", Table.Build([new Col("App", "2*"), new Col("Tokens", "1*", true), new Col("Cache read", "1*", true), new Col("Est. cost", "1*", true), new Col("Sessions", "1*", true)], appRows)),
-                Section("brain_circuit", "By model", Table.Build([new Col("Model", "2*"), new Col("Tokens", "1*", true), new Col("Cache read", "1*", true), new Col("Est. cost", "1*", true)], modelRows)),
+                Section("data_pie", T.Get("usage.byApp"), Table.Build([new Col(T.Get("column.app"), "2*"), new Col(T.Get("usage.tokens"), "1*", true), new Col(T.Get("usage.cacheRead"), "1*", true), new Col(T.Get("usage.cost"), "1*", true), new Col(T.Get("usage.sessions"), "1*", true)], appRows)),
+                Section("brain_circuit", T.Get("usage.byModel"), Table.Build([new Col(T.Get("usage.model"), "2*"), new Col(T.Get("usage.tokens"), "1*", true), new Col(T.Get("usage.cacheRead"), "1*", true), new Col(T.Get("usage.cost"), "1*", true)], modelRows)),
                 note
             }
         };
-        if (EffortCard.Build("Effort", all, _days, _effortOff) is { } effort)
+        if (EffortCard.Build(T.Get("effort.effort"), all, _days, _effortOff) is { } effort)
         {
             page.Children.Insert(page.Children.Count - 1, effort);   // after By model: the same models, by how hard they were asked to work
         }

@@ -16,6 +16,14 @@ internal class ClaudeSettingsSection(Ctx x)
     private object? _scan;
     private ClaudeSettingsInfo? _info;
 
+    private static string EffectName(string effect) => effect switch
+    {
+        "allow" => T.Get("claudeSettings.effect.allow"),
+        "ask" => T.Get("claudeSettings.effect.ask"),
+        "deny" => T.Get("claudeSettings.effect.deny"),
+        _ => effect
+    };
+
     public Control Build(string project)
     {
         if (_project != project || !ReferenceEquals(_scan, x.S.Items))
@@ -32,26 +40,26 @@ internal class ClaudeSettingsSection(Ctx x)
 
         var rules = _info.Rules.Select(r => new TableRow(
         [
-            Mono(r.Rule), Txt(r.Level, TextSize.TableCell), Chip(r.Effect, r.Effect == "deny" ? ErrorMark : r.Effect == "ask" ? WarningMark : Accent),
-            Txt(r.Note ?? "", TextSize.TableCell, false, r.Note?.StartsWith("Never", StringComparison.Ordinal) == true ? WarningKey : Muted), IconBtn("open", "Open file", () => PathUtil.OpenFile(r.File))
+            Mono(r.Rule), Txt(Levels.Name(r.Level), TextSize.TableCell), Chip(EffectName(r.Effect), r.Effect == "deny" ? ErrorMark : r.Effect == "ask" ? WarningMark : Accent),
+            Txt(r.Note ?? "", TextSize.TableCell, false, r.Note?.StartsWith("Never", StringComparison.Ordinal) == true ? WarningKey : Muted), IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(r.File))
         ]));
         var settings = _info.Settings.Select(s => new TableRow(
         [
-            Txt(s.Key, TextSize.Body, true), Txt(s.Level, TextSize.TableCell), Mono(s.Value), Txt(s.Overrides == null ? "" : "Overrides " + s.Overrides, TextSize.TableCell, false, Muted),
-            IconBtn("open", "Open file", () => PathUtil.OpenFile(s.File))
+            Txt(s.Key, TextSize.Body, true), Txt(Levels.Name(s.Level), TextSize.TableCell), Mono(s.Value), Txt(s.Overrides == null ? "" : T.Get("claudeSettings.overrides", ("level", string.Join(", ", s.Overrides.Split(", ").Select(Levels.Name)))), TextSize.TableCell, false, Muted),
+            IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(s.File))
         ]));
         var body = new StackPanel
         {
             Spacing = Space.L,
             Children =
             {
-                Txt("Levels are read highest priority first: System (managed), Local, Project, User. A deny rule at any level wins. Secret-looking values are hidden; env shows names only.", TextSize.Description, false, Muted),
-                Title($"Permission rules · {_info.Rules.Count}", TextSize.Subtitle),
-                Table.Build([Cols.Name("Rule", "3*"), Cols.Level(), Cols.Type("Effect"), new Col("Note", "2*"), Cols.Action()], rules, "No permission rules."),
-                Title($"Settings · {_info.Settings.Count}", TextSize.Subtitle),
-                Table.Build([Cols.Name("Setting", "1.4*"), Cols.Level(), new Col("Value", "3*"), new Col("Note", "2*"), Cols.Action()], settings, "No settings of this kind.")
+                Txt(T.Get("claudeSettings.levels"), TextSize.Description, false, Muted),
+                Title(T.Get("claudeSettings.rules", ("number", _info.Rules.Count)), TextSize.Subtitle),
+                Table.Build([Cols.Name(T.Get("permissions.column.rule"), "3*"), Cols.Level(), Cols.Type(T.Get("claudeSettings.effect")), new Col(T.Get("column.note"), "2*"), Cols.Action()], rules, T.Get("claudeSettings.rules.none")),
+                Title(T.Get("claudeSettings.settings", ("number", _info.Settings.Count)), TextSize.Subtitle),
+                Table.Build([Cols.Name(T.Get("claudeSettings.setting"), "1.4*"), Cols.Level(), new Col(T.Get("claudeSettings.value"), "3*"), new Col(T.Get("column.note"), "2*"), Cols.Action()], settings, T.Get("claudeSettings.settings.none"))
             }
         };
-        return Section("settings", "Claude Code settings", body);
+        return Section("settings", T.Get("claudeSettings.title"), body);
     }
 }

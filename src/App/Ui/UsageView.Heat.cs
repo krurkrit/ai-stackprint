@@ -27,9 +27,9 @@ internal partial class UsageView
         var first = today.AddDays(1 - _days);
         var map = UsageMap.Build(apps.SelectMany(a => a.Result.Buckets), first, today, HeatRows);
         Control body = map.Rows.Count == 0
-            ? Txt("No cost in this period.", TextSize.Description, false, Muted)
+            ? Txt(T.Get("usage.noCost"), TextSize.Description, false, Muted)
             : new StackPanel { Spacing = Space.L, Children = { HeatGrid(map, first), HeatLegend(map), Sessions(apps, map) } };
-        return Section("data_pie", "Where it went", body);
+        return Section("data_pie", T.Get("usage.where"), body);
     }
 
     /// <summary>The step's opacity: the darkest step is fully opaque.</summary>
@@ -125,8 +125,8 @@ internal partial class UsageView
             cell.Themed(Border.BorderBrushProperty, Text);
         }
 
-        var shown = v > 0 ? (map.Money ? UsageCard.Money((decimal)v) : UsageCard.Fmt((long)v) + " tokens") : "no use";
-        ToolTip.SetTip(cell, $"{row.Name} · {day.ToString("ddd d MMM", CultureInfo.CurrentCulture)}\n{shown}");
+        var shown = v > 0 ? (map.Money ? UsageCard.Money((decimal)v) : T.Get("common.tokens", ("tokens", UsageCard.Fmt((long)v)))) : T.Get("usage.noUse");
+        ToolTip.SetTip(cell, T.Get("usage.heat.tokensIn", ("project", row.Name), ("date", T.Date(day.ToDateTime(TimeOnly.MinValue), "date.weekday")), ("value", shown)));
         Avalonia.Automation.AutomationProperties.SetName(cell, $"{row.Name}, {day:yyyy-MM-dd}: {shown}");
         if (v > 0)
         {
@@ -151,9 +151,9 @@ internal partial class UsageView
             sw.Children.Add(new Border { Width = CellHeight, Height = CellHeight / 2, CornerRadius = new CornerRadius(Radius.XS), Opacity = StepOf(l) }.Themed(Border.BackgroundProperty, ChartKey(1)));
         }
 
-        var max = map.Money ? UsageCard.Money((decimal)map.Max) : UsageCard.Fmt((long)map.Max) + " tokens";
-        var what = map.Money ? "Cost per project per day." : "Tokens per project per day (no model here has a price).";
-        return Row(Txt("Less", TextSize.Description, false, Muted), sw, Txt($"More (up to {max} a day)", TextSize.Description, false, Muted), Txt(what + " Click a day for its sessions.", TextSize.Description, false, Muted));
+        var max = map.Money ? UsageCard.Money((decimal)map.Max) : T.Get("common.tokens", ("tokens", UsageCard.Fmt((long)map.Max)));
+        var what = map.Money ? T.Get("usage.heat.cost") : T.Get("usage.heat.tokens");
+        return Row(Txt(T.Get("usage.heat.less"), TextSize.Description, false, Muted), sw, Txt(T.Get("usage.heat.more", ("max", max)), TextSize.Description, false, Muted), Txt(what, TextSize.Description, false, Muted));
     }
 
     /// <summary>The sessions of the clicked cell: when, which app, how long, tokens; a row opens the session in the log viewer.</summary>
@@ -169,7 +169,7 @@ internal partial class UsageView
         var title = Txt($"{row.Name} · {c.Day.ToString("dddd d MMMM", CultureInfo.CurrentCulture)}", TextSize.Body, true);
         if (list.Count == 0)
         {
-            return new StackPanel { Spacing = Space.M, Children = { title, Txt("No session file of an app with readable logs covers this day (a database such as OpenCode's keeps many sessions in one file).", TextSize.Description, false, Muted) } };
+            return new StackPanel { Spacing = Space.M, Children = { title, Txt(T.Get("usage.heat.noSessions"), TextSize.Description, false, Muted) } };
         }
 
         var names = new SessionNames();
@@ -193,11 +193,12 @@ internal partial class UsageView
         {
             Spacing = Space.M,
             Children = { title, Table.Build(named
-                ? [new Col("Started", "1*"), new Col("Session", "3*"), new Col("App", "2*"), new Col("In use", "1*", true), new Col("Tokens", "1*", true)]
-                : [new Col("Started", "1*"), new Col("App", "2*"), new Col("In use", "1*", true), new Col("Tokens", "1*", true)], rows) }
+                ? [new Col(T.Get("usage.started"), "1*"), new Col(T.Get("usage.session"), "3*"), new Col(T.Get("column.app"), "2*"), new Col(T.Get("usage.inUse"), "1*", true), new Col(T.Get("usage.tokens"), "1*", true)]
+                : [new Col(T.Get("usage.started"), "1*"), new Col(T.Get("column.app"), "2*"), new Col(T.Get("usage.inUse"), "1*", true), new Col(T.Get("usage.tokens"), "1*", true)], rows) }
         };
     }
 
     /// <summary>"42 min", "1 h 20 min", "under a minute".</summary>
-    internal static string Minutes(double minutes) => minutes < 1 ? "under a minute" : minutes < 60 ? $"{minutes:0} min" : $"{(int)(minutes / 60)} h {(int)(minutes % 60):00} min";
+    internal static string Minutes(double minutes) => minutes < 1 ? T.Get("time.underMinute")
+        : minutes < 60 ? T.Get("time.minutes", ("minutes", minutes.ToString("0"))) : T.Get("time.hoursMinutes", ("hours", (int)(minutes / 60)), ("minutes", ((int)(minutes % 60)).ToString("00")));
 }

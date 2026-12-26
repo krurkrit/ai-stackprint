@@ -19,11 +19,11 @@ internal partial class AppDetailView
     /// <summary>Usage › app (or one account of it): the limits card and the usage card, and a button back to the app page.</summary>
     private Control UsagePage(AppDefinition d)
     {
-        var appPage = Btn("App page", () => x.Go("App:" + d.Id), false, "apps").With(b => b.VerticalAlignment = VerticalAlignment.Top);
+        var appPage = Btn(T.Get("app.page"), () => x.Go("App:" + d.Id), false, "apps").With(b => b.VerticalAlignment = VerticalAlignment.Top);
         var head = new DockPanel();
         DockPanel.SetDock(appPage, Dock.Right);
         head.Children.Add(appPage);
-        head.Children.Add(Row(AppLogo(d.Logo, d.Category, Sizes.LogoXL), H1("Usage", "Usage", d.Name)));
+        head.Children.Add(Row(AppLogo(d.Logo, d.Category, Sizes.LogoXL), H1(T.Get("usage.title"), "Usage", d.Name)));
         var cards = new List<Control> { head };
         if (LimitsView.Has(d))
         {
@@ -42,7 +42,7 @@ internal partial class AppDetailView
 
         if (cards.Count == 1)
         {
-            cards.Add(Txt("No usage data: no limits or token counts.", TextSize.Description, false, Muted));
+            cards.Add(Txt(T.Get("app.noUsage"), TextSize.Description, false, Muted));
         }
 
         return Page([.. cards]);
@@ -56,8 +56,8 @@ internal partial class AppDetailView
         var host = new ContentControl();
         var days = _readingDays;
         var today = DateOnly.FromDateTime(DateTime.Today);
-        Busy.Into(host, "Reading the saved limit readings…", _ => history.Daily(today.AddDays(1 - days), today).GetValueOrDefault(d.Id), r => r is { Days.Count: > 0 }
-            ? ReadingsCard.Build(x, d, r, days, Segmented([("90 days", "90"), ("30 days", "30"), ("7 days", "7")], days.ToString(System.Globalization.CultureInfo.InvariantCulture), v =>
+        Busy.Into(host, T.Get("app.readings.reading"), _ => history.Daily(today.AddDays(1 - days), today).GetValueOrDefault(d.Id), r => r is { Days.Count: > 0 }
+            ? ReadingsCard.Build(x, d, r, days, Segmented([(T.Get("common.days", ("count", 90)), "90"), (T.Get("common.days", ("count", 30)), "30"), (T.Get("common.days", ("count", 7)), "7")], days.ToString(System.Globalization.CultureInfo.InvariantCulture), v =>
             {
                 _readingDays = int.Parse(v, System.Globalization.CultureInfo.InvariantCulture);
                 x.Refresh();

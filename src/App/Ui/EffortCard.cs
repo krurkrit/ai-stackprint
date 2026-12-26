@@ -38,7 +38,7 @@ internal static class EffortCard
 
         if (models.Count > 1)
         {
-            menu = new FilterMenu("Model", () => models, off, Fill);
+            menu = new FilterMenu(T.Get("provider.model"), () => models, off, Fill);
         }
 
         Fill();
@@ -49,11 +49,11 @@ internal static class EffortCard
     {
         var use = Effort.Use(buckets);
         var legend = new WrapPanel { ItemSpacing = Space.XL, LineSpacing = Space.XS };
-        legend.Children.AddRange(use.Select(u => DotText(Effort.Name(u.Level), EffortKey(u.Level))));
+        legend.Children.AddRange(use.Select(u => DotText(ItemNames.Effort(u.Level), EffortKey(u.Level))));
         var total = use.Sum(u => u.Cost ?? 0);
         var rows = use.Select(u => new TableRow(
         [
-            DotText(Effort.Name(u.Level), EffortKey(u.Level)), Share(total > 0 && u.Cost is { } part ? (double)(part / total) : null), Txt(u.Replies.ToString("N0"), TextSize.TableCell),
+            DotText(ItemNames.Effort(u.Level), EffortKey(u.Level)), Share(total > 0 && u.Cost is { } part ? (double)(part / total) : null), Txt(u.Replies.ToString("N0"), TextSize.TableCell),
             Txt(UsageCard.Fmt(u.Output), TextSize.TableCell), Txt(u.Cost is { } c ? UsageCard.Money(c) : "–", TextSize.TableCell), Txt(u.CostPerReply is { } per ? $"${per:0.000}" : "–", TextSize.TableCell)
         ]));
         return new StackPanel
@@ -62,9 +62,8 @@ internal static class EffortCard
             Children =
             {
                 legend, DayBars.Build(Bars(buckets, use, days), [.. use.Select(u => EffortKey(u.Level))]),
-                Table.Build([new Col("Effort", "2*", Min: 110), new Col("Share of cost", "3*"), new Col("Replies", "1*", true), new Col("Output tokens", "1*", true), new Col("Est. cost", "1*", true), new Col("Cost per reply", "1*", true)], rows),
-                Txt("Higher effort is often chosen for harder work, so cost per reply does not say what the same task would cost at another level."
-                    + (use.Exists(u => u.Level == null) ? " Not recorded: the log does not say." : "") + " The bars are tokens per day.", TextSize.Description, false, Muted)
+                Table.Build([new Col(T.Get("effort.effort"), "2*", Min: 110), new Col(T.Get("effort.share"), "3*"), new Col(T.Get("effort.replies"), "1*", true), new Col(T.Get("effort.output"), "1*", true), new Col(T.Get("projects.column.cost"), "1*", true), new Col(T.Get("effort.perReply"), "1*", true)], rows),
+                Txt(T.Get("effort.note") + (use.Exists(u => u.Level == null) ? " " + T.Get("effort.note.notRecorded") : "") + " " + T.Get("effort.note.bars"), TextSize.Description, false, Muted)
             }
         };
     }
@@ -76,8 +75,8 @@ internal static class EffortCard
         return [.. Enumerable.Range(0, days).Select(i => today.AddDays(1 - days + i)).Select(d =>
         {
             double[] parts = [.. use.Select(u => (double)ProjectUse.TokensOf(byDay[d].Where(b => b.Effort == u.Level)))];
-            var lines = use.Select((u, i) => (u.Level, Tokens: parts[i])).Where(p => p.Tokens > 0).Select(p => $"{Effort.Name(p.Level)} {UsageCard.Fmt((long)p.Tokens)}").ToList();
-            return (d, parts, $"{d:yyyy-MM-dd}\n" + (lines.Count == 0 ? "No usage" : string.Join("\n", lines)));
+            var lines = use.Select((u, i) => (u.Level, Tokens: parts[i])).Where(p => p.Tokens > 0).Select(p => $"{ItemNames.Effort(p.Level)} {UsageCard.Fmt((long)p.Tokens)}").ToList();
+            return (d, parts, $"{d:yyyy-MM-dd}\n" + (lines.Count == 0 ? T.Get("usage.none") : string.Join("\n", lines)));
         })];
     }
 
@@ -112,15 +111,15 @@ internal static class EffortCard
 
         if (steps.Count == 1)
         {
-            return DotText(Effort.Name(steps[0]), EffortKey(steps[0]));
+            return DotText(ItemNames.Effort(steps[0]), EffortKey(steps[0]));
         }
 
-        var row = new WrapPanel { ItemSpacing = Space.XS, Children = { DotText(Effort.Name(steps[0]), EffortKey(steps[0])), Txt("→", TextSize.Description, false, Muted), DotText(Effort.Name(steps[^1]), EffortKey(steps[^1])) } };
-        ToolTip.SetTip(row, "Changed during the session: " + StepsText(steps));
+        var row = new WrapPanel { ItemSpacing = Space.XS, Children = { DotText(ItemNames.Effort(steps[0]), EffortKey(steps[0])), Txt("→", TextSize.Description, false, Muted), DotText(ItemNames.Effort(steps[^1]), EffortKey(steps[^1])) } };
+        ToolTip.SetTip(row, T.Get("effort.changed", ("steps", StepsText(steps))));
         return row;
     }
 
     /// <summary>"Medium → High → Max"; the middle of a long row of changes is left out.</summary>
     public static string StepsText(IReadOnlyList<string> steps) =>
-        string.Join(" → ", steps.Count <= 8 ? steps.Select(Effort.Name) : [.. steps.Take(4).Select(Effort.Name), "…", .. steps.TakeLast(3).Select(Effort.Name)]);
+        string.Join(" → ", steps.Count <= 8 ? steps.Select(ItemNames.Effort) : [.. steps.Take(4).Select(ItemNames.Effort), "…", .. steps.TakeLast(3).Select(ItemNames.Effort)]);
 }

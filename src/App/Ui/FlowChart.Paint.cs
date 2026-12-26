@@ -46,13 +46,13 @@ internal sealed partial class FlowChart
         for (var i = 0; i < _flow.Apps.Count; i++)
         {
             context.DrawRectangle(Brush(W.BorderKey), null, layout.Apps[i], Radius.XS, Radius.XS);
-            Label(context, layout.Apps[i], _flow.Apps[i].Name, Count(_flow.Apps[i].Count), false);
+            Label(context, layout.Apps[i], AppName(_flow.Apps[i]), Count(_flow.Apps[i].Count), false);
         }
 
         for (var i = 0; i < _flow.Levels.Count; i++)
         {
             context.DrawRectangle(Brush(W.BorderKey), null, layout.Levels[i], Radius.XS, Radius.XS);
-            Label(context, layout.Levels[i], _flow.Levels[i].Name, Count(_flow.Levels[i].Count), true);
+            Label(context, layout.Levels[i], Levels.Name(_flow.Levels[i].Name), Count(_flow.Levels[i].Count), true);
         }
 
         for (var i = 0; i < _flow.Kinds.Count; i++)
@@ -70,7 +70,7 @@ internal sealed partial class FlowChart
     private string Count(int n) => Shown(n).ToString("N0", CultureInfo.CurrentCulture);
 
     /// <summary>A kind's label: "Skills · 161".</summary>
-    private string KindLabel(int kind, int count) => _flow.Kinds[kind].Name + " · " + count.ToString("N0", CultureInfo.CurrentCulture);
+    private string KindLabel(int kind, int count) => ItemNames.Kinds(_flow.Kinds[kind].Id!) + " · " + count.ToString("N0", CultureInfo.CurrentCulture);
 
     /// <summary>A node's name and count on one line beside its bar, every label the same: "Claude Code · 150".</summary>
     private void Label(DrawingContext c, Rect bar, string name, string count, bool right)

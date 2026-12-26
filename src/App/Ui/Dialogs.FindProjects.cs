@@ -19,7 +19,7 @@ internal static partial class Dialogs
         Window? w = null;
         var on = new HashSet<string>(StringComparer.Ordinal);
         var all = new List<FoundProject>();
-        var ok = Btn("Add projects", () =>
+        var ok = Btn(T.Get("findProjects.add"), () =>
         {
             done([.. all.Where(f => on.Contains(f.Path))]);
             w!.Close(true);
@@ -27,12 +27,12 @@ internal static partial class Dialogs
         void Changed()
         {
             ok.IsEnabled = on.Count > 0;
-            ok.Content = on.Count switch { 0 => "Add projects", 1 => "Add 1 project", _ => $"Add {on.Count:N0} projects" };
+            ok.Content = on.Count == 0 ? T.Get("findProjects.add") : T.Get("findProjects.addCount", ("count", on.Count));
         }
 
         Changed();
         var list = new ContentControl();
-        Busy.Into(list, "Looking through the session logs…", find, found =>
+        Busy.Into(list, T.Get("findProjects.looking"), find, found =>
         {
             all = found;
             return FoundList(found, appName, on, Changed);
@@ -40,9 +40,9 @@ internal static partial class Dialogs
         var body = new StackPanel
         {
             Spacing = Space.L,
-            Children = { Txt("Folders where your AI apps ran and that are not in your list, the last used first. Adding one only puts it in the list; nothing in the folder changes.", TextSize.Description, false, Muted), list }
+            Children = { Txt(T.Get("findProjects.text"), TextSize.Description, false, Muted), list }
         };
-        w = Shell("Find projects", body, Btn("Cancel", () =>
+        w = Shell(T.Get("projects.find"), body, Btn(T.Get("common.cancel"), () =>
         {
             done(null);
             w!.Close(false);
@@ -62,7 +62,7 @@ internal static partial class Dialogs
     {
         if (found.Count == 0)
         {
-            return Txt("Nothing new: every folder the session logs name is in your list, or no longer exists.");
+            return Txt(T.Get("findProjects.none"));
         }
 
         var minor = found.Count(f => f.Minor);
@@ -77,7 +77,7 @@ internal static partial class Dialogs
 
             if (rows.Children.Count == 0)
             {
-                rows.Children.Add(Txt("Only folders with one session, or inside another project.", TextSize.Description, false, Muted));
+                rows.Children.Add(Txt(T.Get("findProjects.onlyMinor"), TextSize.Description, false, Muted));
             }
         }
 
@@ -85,7 +85,7 @@ internal static partial class Dialogs
         var body = new StackPanel { Spacing = Space.L, Children = { new ScrollViewer { MaxHeight = Heights.Viewer, Content = rows } } };
         if (minor > 0)
         {
-            var more = new CheckBox { Content = Txt($"Show folders with one session and folders inside another project ({minor:N0})", TextSize.Description) };
+            var more = new CheckBox { Content = Txt(T.Get("findProjects.showMinor", ("number", minor)), TextSize.Description) };
             more.IsCheckedChanged += (_, _) =>
             {
                 if (more.IsChecked != true)
@@ -114,7 +114,7 @@ internal static partial class Dialogs
             Spacing = Space.XXS,
             Children =
             {
-                Txt(f.Sessions == 1 ? "1 session" : $"{f.Sessions:N0} sessions", TextSize.Description).With(t => t.HorizontalAlignment = HorizontalAlignment.Right),
+                Txt(T.Get("common.sessions", ("count", f.Sessions)), TextSize.Description).With(t => t.HorizontalAlignment = HorizontalAlignment.Right),
                 Txt(TimeText.Of(f.Last), TextSize.Description, false, Muted).With(t => t.HorizontalAlignment = HorizontalAlignment.Right)
             }
         };

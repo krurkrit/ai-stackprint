@@ -37,8 +37,8 @@ internal sealed partial class SetupDiffView
         var dest = skill
             ? SkillManager.TargetRoot(def, "User", null) is { } root ? Path.Combine(root, Path.GetFileName(source.TrimEnd('/', '\\'))) : null
             : SetupSync.InstructionsFile(def);
-        var why = dest == null ? x.AppName(app) + (skill ? " has no skills folder to copy to." : " has no instruction file to copy to.")
-            : Directory.Exists(dest) || File.Exists(dest) ? dest + " is already there, so it is left alone."
+        var why = dest == null ? skill ? T.Get("sync.noSkillsFolder", ("app", x.AppName(app))) : T.Get("sync.noFileToCopyTo", ("app", x.AppName(app)))
+            : Directory.Exists(dest) || File.Exists(dest) ? T.Get("sync.alreadyThere", ("path", dest))
             : null;
         return new(app, def, dest ?? "", source, skill, why);
     }
@@ -51,13 +51,15 @@ internal sealed partial class SetupDiffView
         }
 
         var app = x.AppName(n.App);
-        var side = _left < 0 ? "left" : "right";   // the side of the new copy
-        var files = n.Skill && Directory.Exists(n.Source) ? $" with {SkillManager.Files(n.Source).Count} files" : "";
-        return Offer(app + (n.Skill ? " does not have this skill." : " has no instruction file."),
-            n.Why ?? $"Save on the {side} creates {n.Dest}{files}. Nothing is replaced, and the other copy is not changed.");
+        var left = _left < 0;   // the side of the new copy
+        int? files = n.Skill && Directory.Exists(n.Source) ? SkillManager.Files(n.Source).Count : null;
+        var how = files is { } count
+            ? left ? T.Get("sync.new.leftFiles", ("path", n.Dest), ("count", count)) : T.Get("sync.new.rightFiles", ("path", n.Dest), ("count", count))
+            : left ? T.Get("sync.new.left", ("path", n.Dest)) : T.Get("sync.new.right", ("path", n.Dest));
+        return Offer(n.Skill ? T.Get("sync.new.noSkill", ("app", app)) : T.Get("sync.new.noFile", ("app", app)), n.Why ?? how);
     }
 
-    private Control Copied() => Offer("Copied.", _copied!, Btn("Back to Agents sync", () => x.Go("Setup")));
+    private Control Copied() => Offer(T.Get("sync.copied"), _copied!, Btn(T.Get("sync.back"), () => x.Go("Setup")));
 
     private static Control Offer(string title, string text, params Control[] buttons) => Card(new StackPanel
     {

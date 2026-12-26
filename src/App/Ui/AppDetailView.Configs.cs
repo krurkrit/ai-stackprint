@@ -48,7 +48,7 @@ internal partial class AppDetailView
         }
 
         var cfg = items.Where(i => i.Kind == "Config").OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase).ThenBy(i => Levels.Rank(i.Level)).ToList();
-        var cols = new[] { Cols.Path(), Cols.Level(), Cols.Type(), new Col("Holds", "1.6*"), Cols.Actions() };
+        var cols = new[] { Cols.Path(), Cols.Level(), Cols.Type(), new Col(T.Get("app.column.holds"), "1.6*"), Cols.Actions() };
         var table = new ContentControl();
         void Fill()   // re-renders only the table, so the tool bar keeps its focus and open menu
         {
@@ -57,17 +57,17 @@ internal partial class AppDetailView
             var rows = bar.Apply(searched, cfg).Select(i => new TableRow(
             [
                 ItemBrowser.PathCell(i.Path), LevelCell(i), Txt(i.Description, TextSize.TableCell), HoldsCell.For(x, i),
-                Row(IconBtn("open", "Open file", () => PathUtil.OpenFile(i.Path)), IconBtn("folder_open", "Open folder", () => PathUtil.OpenFolder(i.Path)), IconBtn("copy", "Copy path", () => Toast.Copy(x.Owner, i.Path)))
+                Row(IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(i.Path)), IconBtn("folder_open", T.Get("common.openFolder"), () => PathUtil.OpenFolder(i.Path)), IconBtn("copy", T.Get("library.copyPath"), () => Toast.Copy(x.Owner, i.Path)))
             ], () =>
             {
                 _preview = _preview == i.Path ? null : i.Path;
                 x.Refresh();
             }, _preview == i.Path));
-            table.Content = Table.Build(cols, rows, cfg.Count == 0 ? "No instruction or settings files found. Project files show after you add project folders." : "Nothing matches. Clear the search or filters.");
+            table.Content = Table.Build(cols, rows, cfg.Count == 0 ? T.Get("app.configs.none") : T.Get("common.noMatch"));
         }
 
         _configFill = Fill;
-        var search = _configSearch = SearchBox("Search file name, path or project").With(b => b.Text = _configQuery).OnPause(q =>
+        var search = _configSearch = SearchBox(T.Get("app.configs.search")).With(b => b.Text = _configQuery).OnPause(q =>
         {
             _configQuery = q.Trim();
             Fill();

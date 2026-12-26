@@ -31,7 +31,7 @@ internal static partial class DashboardView
             HorizontalAlignment = HorizontalAlignment.Right,
             Children =
             {
-                Txt("Level", TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center),
+                Txt(T.Get("column.level"), TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center),
                 Levels.InfoButton().With(i =>
                 {
                     i.Padding = new Avalonia.Thickness(Space.XXS, 0, 0, 0);   // as snug as the text around it, nothing before the colon: "Level ⓘ: User"
@@ -39,12 +39,12 @@ internal static partial class DashboardView
                     i.MinHeight = 0;
                     i.VerticalAlignment = VerticalAlignment.Center;
                 }),
-                Txt(": " + string.Join(", ", flow.Levels.Select(l => l.Name)), TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center),
+                Txt(": " + string.Join(", ", flow.Levels.Select(l => Levels.Name(l.Name))), TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center),
             }
         };
         var chart = new FlowChart(flow, r => Open(x, flow, r), p => Open(x, p.Kind, p.Level), k => Open(x, k, null));
         chart.Enter("toolkit:" + string.Join(",", flow.Ribbons.Select(r => $"{r.AppIndex}{r.Kind}{r.Count}")));   // sweeps in app by app, the numbers count up
-        return Section("apps", "Apps", chart, levels);   // no kind legend: every kind is labelled on the chart
+        return Section("apps", T.Get("kind.apps"), chart, levels);   // no kind legend: every kind is labelled on the chart
     }
 
     /// <summary>A kind opens its list, a kind-to-level ribbon the list at that <paramref name="level"/>; servers open the Servers page.</summary>

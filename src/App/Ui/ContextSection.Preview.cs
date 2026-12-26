@@ -21,8 +21,8 @@ internal partial class ContextSection
     {
         var over = r.Files.Where(f => f.Path == path).Select(f => (File: f, From: r.OverFrom(f))).FirstOrDefault(o => o.From != null);
         var (title, body) = over.From is { } from ? (Over(app, r, over.File), Marked(path, r, from)) : ((Control?)null, Rendered(path));
-        var head = Row(Txt(ShortPath(path), TextSize.Path, true).With(t => t.FontFamily = PathFont), IconBtn("open", "Open file", () => PathUtil.OpenFile(path)),
-            IconBtn("copy", "Copy path", () => Toast.Copy(x.Owner, path)));
+        var head = Row(Txt(ShortPath(path), TextSize.Path, true).With(t => t.FontFamily = PathFont), IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(path)),
+            IconBtn("copy", T.Get("library.copyPath"), () => Toast.Copy(x.Owner, path)));
         var sp = new StackPanel { Spacing = Space.M, Children = { head } };
         if (title != null)
         {
@@ -41,8 +41,10 @@ internal partial class ContextSection
     /// <summary>"In red: past Codex CLI's 32,768-byte limit, not loaded." (Codex cuts there) or "… past Claude Code's 40,000-character limit." (it warns).</summary>
     private static Control Over(AppDefinitionRef app, ContextReport r, ContextFile f)
     {
-        var unit = r.Unit == "bytes" ? "byte" : "character";
-        var text = $"In red: past {app.Name}'s {r.Limit:N0}-{unit} limit" + (f.Cut ? ", not loaded." : ".");
+        (string, object)[] values = [("app", app.Name), ("limit", r.Limit ?? 0)];
+        var text = r.Unit == "bytes"
+            ? f.Cut ? T.Get("context.red.bytes.cut", values) : T.Get("context.red.bytes", values)
+            : f.Cut ? T.Get("context.red.characters.cut", values) : T.Get("context.red.characters", values);
         return Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, ErrorMark),
             Txt(text, TextSize.Description, false, ErrorKey).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
     }

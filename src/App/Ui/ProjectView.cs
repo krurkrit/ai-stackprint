@@ -64,8 +64,8 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
             return _browser.Build([], skills, "Project:" + project);   // a skill's page, opened from the Skills tab
         }
 
-        (string Name, string Header)[] tabs = [("Overview", "Overview"), ("Sessions", "Sessions"), ("Instructions", "Instructions"), .. MemoryTab(project, chosen), ("Skills", $"Skills · {skills.Count}"),
-            ("Commands", $"Commands and agents · {parts}"), ("Files", $"Files · {files}"), ("Servers", "Servers and hooks")];
+        (string Name, string Header)[] tabs = [("Overview", T.Get("project.tab.overview")), ("Sessions", T.Get("projects.column.sessions")), ("Instructions", T.Get("project.tab.instructions")), .. MemoryTab(project, chosen), ("Skills", T.Get("app.skills", ("count", skills.Count))),
+            ("Commands", T.Get("project.tab.commands", ("number", parts))), ("Files", T.Get("project.tab.files", ("number", files))), ("Servers", T.Get("project.tab.servers"))];
         var tab = Math.Max(0, Array.FindIndex(tabs, t => t.Name == x.S.State.ProjectTab));
         var strip = TabStrip(tab, tabs);
         CountSessions((TabItem)strip.Items[1]!, project, chosen);
@@ -117,15 +117,15 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
     private DockPanel Head(string project)
     {
         Button? tags = null;
-        tags = Btn("Tags", () => TagUi.ButtonMenu(x, Tags.ProjectKey(project), () => x.Go("Project:" + project)).Open(tags!), false, "tag");
-        var actions = Row(Btn("Add skill", () => AppActions.AddSkillPickApp(x, project), true, "add"),
-            Btn("Open folder", () => PathUtil.OpenFolder(project), false, "folder_open"), tags,
-            DangerBtn("Remove from list", () => removeProject(project), "delete"));   // asks first; only drops the folder from the list
+        tags = Btn(T.Get("tags.menu"), () => TagUi.ButtonMenu(x, Tags.ProjectKey(project), () => x.Go("Project:" + project)).Open(tags!), false, "tag");
+        var actions = Row(Btn(T.Get("library.addSkill"), () => AppActions.AddSkillPickApp(x, project), true, "add"),
+            Btn(T.Get("common.openFolder"), () => PathUtil.OpenFolder(project), false, "folder_open"), tags,
+            DangerBtn(T.Get("project.removeFromList"), () => removeProject(project), "delete"));   // asks first; only drops the folder from the list
         actions.VerticalAlignment = VerticalAlignment.Top;
         var title = new StackPanel
         {
             Spacing = Space.S,
-            Children = { H1("Projects", "Projects", Ctx.ProjectName(project)), Mono(project) }
+            Children = { H1(T.Get("projects.title"), "Projects", Ctx.ProjectName(project)), Mono(project) }
         };
         if (TagUi.Labels(Tags.Of(x.S.Tags, Tags.ProjectKey(project))) is { } labels)
         {
@@ -142,7 +142,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
     private WrapPanel Apps(string project, IReadOnlySet<string> chosen)
     {
         var row = new WrapPanel { ItemSpacing = Space.L, LineSpacing = Space.S };
-        row.Children.Add(Txt("AI apps", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
+        row.Children.Add(Txt(T.Get("project.apps"), TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
         foreach (var d in chosen.Select(x.S.Def).OfType<AppDefinition>().OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase))   // a hidden or removed app is left out
         {
             var id = d.Id;
@@ -152,12 +152,12 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
                 if (x.Info(id)?.Installed != true)
                 {
                     n.Opacity = Sizes.Dimmed;
-                    ToolTip.SetTip(n, "Not found on this computer");
+                    ToolTip.SetTip(n, T.Get("apps.checklist.notFound"));
                 }
             }));
         }
 
-        row.Children.Add(Btn("Change", () => x.ChooseProjectApps(project), false, "edit").With(b => b.MinHeight = Sizes.CompactControl));
+        row.Children.Add(Btn(T.Get("project.apps.change"), () => x.ChooseProjectApps(project), false, "edit").With(b => b.MinHeight = Sizes.CompactControl));
         return row;
     }
 
@@ -191,16 +191,16 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
             Spacing = Space.L,
             Children =
             {
-                Txt($"This folder no longer exists: {project}. If the project moved, choose its new location; it keeps its place in the list.", TextSize.Body),
-                Row(Btn("Choose new location", () => relocateProject(project), true, "folder_open"), DangerBtn("Remove from list", () => removeProject(project), "delete"))
+                Txt(T.Get("project.missing.text", ("path", project)), TextSize.Body),
+                Row(Btn(T.Get("project.missing.choose"), () => relocateProject(project), true, "folder_open"), DangerBtn(T.Get("project.removeFromList"), () => removeProject(project), "delete"))
             }
         };
         var title = new StackPanel
         {
             Spacing = Space.S,
-            Children = { H1("Projects", "Projects", Ctx.ProjectName(project)), Mono(project) }
+            Children = { H1(T.Get("projects.title"), "Projects", Ctx.ProjectName(project)), Mono(project) }
         };
-        return Page(Row(IconTile("folder", Sizes.LogoXL), title), Section("warning", "Folder not found", text));
+        return Page(Row(IconTile("folder", Sizes.LogoXL), title), Section("warning", T.Get("project.missing.title"), text));
     }
 
     /// <summary>Instruction/settings files read in this project, one row per file with every app that reads it.</summary>
@@ -215,10 +215,10 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
                 [
                     ItemBrowser.PathCell(i.Path), Txt(string.Join(", ", g.Select(c => c.Source).Distinct()), TextSize.TableCell), AppDetailView.LevelCell(i),
                     Txt(i.Description, TextSize.TableCell), HoldsCell.For(x, i),
-                    IconBtn("open", "Open file", () => PathUtil.OpenFile(i.Path))
+                    IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(i.Path))
                 ]);
             });
-        var cols = new[] { Cols.Path(), Cols.App("Read by"), Cols.Level(), Cols.Type(), new Col("Holds", "1.6*"), Cols.Action() };
-        return Section("document", "Instructions & settings", Table.Build(cols, rows, "No instruction or settings files apply."));
+        var cols = new[] { Cols.Path(), Cols.App(T.Get("project.files.readBy")), Cols.Level(), Cols.Type(), new Col(T.Get("app.column.holds"), "1.6*"), Cols.Action() };
+        return Section("document", T.Get("project.files.title"), Table.Build(cols, rows, T.Get("project.files.none")));
     }
 }

@@ -23,7 +23,7 @@ internal static partial class Dialogs
             on.Add(offered[0].Id);   // none of the defaults is here: the first app, so the project lists something
         }
 
-        var ok = Btn(adding ? "Add project" : "Save", () =>
+        var ok = Btn(adding ? T.Get("projectApps.add") : T.Get("common.save"), () =>
         {
             done([.. offered.Where(a => on.Contains(a.Id)).Select(a => a.Id)]);
             w!.Close(true);
@@ -37,12 +37,11 @@ internal static partial class Dialogs
             Spacing = Space.L,
             Children =
             {
-                Txt("Which AI apps work in this project? Its page lists only what they read: instruction files, skills, commands, servers and checks. " +
-                    (adding ? "Change it any time from the project page; the starting choice is in Settings › Projects." : "Nothing in the folder changes."), TextSize.Description, false, Muted),
+                Txt(adding ? T.Get("projectApps.text.add") : T.Get("projectApps.text.change"), TextSize.Description, false, Muted),
                 new ScrollViewer { MaxHeight = Heights.Viewer, Content = AppChecklist.Build(offered, on, () => { }) }
             }
         };
-        w = Shell($"AI apps for {Ctx.ProjectName(project)}", body, Btn("Cancel", () =>
+        w = Shell(T.Get("projectApps.title", ("project", Ctx.ProjectName(project))), body, Btn(T.Get("common.cancel"), () =>
         {
             done(null);
             w!.Close(false);

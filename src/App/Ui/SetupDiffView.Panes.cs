@@ -40,12 +40,12 @@ internal sealed partial class SetupDiffView
         var rel = row.Kind == SetupCompare.Skills ? file : null;
         if (SetupDiff.IsBinary(v.Path, rel))
         {
-            return ("", "Binary file: it is compared by content and copied as it is.");
+            return ("", T.Get("sync.binary"));
         }
 
         var text = SetupDiff.Read(v.Path, rel);
         var path = Directory.Exists(v.Path) ? Path.Combine(v.Path, rel ?? "SKILL.md") : v.Path;
-        return text == null && System.IO.File.Exists(path) ? ("", "Too big to show here.") : (SetupDiff.Clean(text), null);
+        return text == null && System.IO.File.Exists(path) ? ("", T.Get("sync.tooBig")) : (SetupDiff.Clean(text), null);
     }
 
     private Pane MakePane(SetupRow row, int side)
@@ -65,13 +65,13 @@ internal sealed partial class SetupDiffView
         {
             p.App = n.App;
             p.New = true;
-            p.Title = "New copy for " + x.AppName(n.App);
+            p.Title = T.Get("sync.newCopy", ("app", x.AppName(n.App)));
             (p.Base, p.Placeholder) = Read(row, row.Versions[other], p.File);
             p.Editable = p.Placeholder == null;
         }
         else
         {
-            p.Title = "No copy";
+            p.Title = T.Get("sync.noCopy");
         }
 
         p.Editing = p.Editable && (p.New || _editing[side]);

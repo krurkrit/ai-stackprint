@@ -35,7 +35,7 @@ internal partial class AppDetailView
     private ComboBox AccountPick(AppDefinition app, List<AppDefinition> accounts)
     {
         string?[] ids = [null, app.Id, .. accounts.Select(a => a.Id)];
-        return AlertHoursPick.Pick(["All accounts", "Default", .. accounts.Select(a => a.AccountName!)], Math.Max(0, Array.IndexOf(ids, _account)), i =>
+        return AlertHoursPick.Pick([T.Get("accounts.all"), T.Get("accounts.default"), .. accounts.Select(a => a.AccountName!)], Math.Max(0, Array.IndexOf(ids, _account)), i =>
         {
             if (ids[i] == _account)
             {
@@ -44,6 +44,6 @@ internal partial class AppDetailView
 
             _account = ids[i] == app.Id ? app.Id : null;
             x.Go("App:" + (ids[i] ?? app.Id));
-        }).With(c => Avalonia.Automation.AutomationProperties.SetName(c, "Account"));
+        }).With(c => Avalonia.Automation.AutomationProperties.SetName(c, T.Get("accounts.account")));
     }
 }

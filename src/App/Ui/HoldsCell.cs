@@ -25,7 +25,7 @@ internal static class HoldsCell
             if (p.Page is { } page)
             {
                 t.Cursor = Hand;
-                ToolTip.SetTip(t, page == "Mcp" ? "Open the Servers page" : "Open the Hooks page");
+                ToolTip.SetTip(t, page == "Mcp" ? T.Get("app.holds.servers") : T.Get("app.holds.hooks"));
                 t.Keys(() => x.Go(page));
                 t.PointerReleased += (_, e) =>
                 {

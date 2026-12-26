@@ -21,8 +21,8 @@ internal partial class ProjectView
     {
         var host = new ContentControl();
         var use = Use(project, chosen);
-        Busy.Into(host, "Reading its logs…", _ => Last(use.Value, LinesDays), LinesBody);
-        return Section("code", $"Lines changed · {LinesDays} days", host);
+        Busy.Into(host, T.Get("project.readingLogs"), _ => Last(use.Value, LinesDays), LinesBody);
+        return Section("code", T.Get("project.lines.title", ("count", LinesDays)), host);
     }
 
     private static Control LinesBody(ProjectUse use)
@@ -30,7 +30,7 @@ internal partial class ProjectView
         var edits = LinesChanged.Of(use.Edits, new HashSet<string> { LineCount.Code });
         if (edits.Count == 0)
         {
-            return Txt("No code edits by an agent in this project in the last 30 days.", TextSize.Description, false, Muted);
+            return Txt(T.Get("project.lines.none"), TextSize.Description, false, Muted);
         }
 
         var total = LinesChanged.Sum(edits);
@@ -38,10 +38,10 @@ internal partial class ProjectView
         var today = DateOnly.FromDateTime(DateTime.Today);
         var bars = LinesChanged.ByDay(edits, today.AddDays(1 - LinesDays), today)
             .Select(d => (d.Day, new double[] { d.Added, d.Removed }, $"{d.Day:yyyy-MM-dd}\n+{d.Added:N0} −{d.Removed:N0}")).ToList();
-        var parts = new List<Control> { LinesCard.Plus(total.Added), LinesCard.Minus(total.Removed), Txt($"{total.Files:N0} files", TextSize.Description) };
+        var parts = new List<Control> { LinesCard.Plus(total.Added), LinesCard.Minus(total.Removed), Txt(T.Get("common.files", ("count", total.Files)), TextSize.Description) };
         if (LinesChanged.PerHundredAdded(cost, total.Added) is { } per)
         {
-            parts.Add(Txt($"{UsageCard.Money(per)} per 100 lines added", TextSize.Description, false, Muted));
+            parts.Add(Txt(T.Get("project.lines.per", ("cost", UsageCard.Money(per))), TextSize.Description, false, Muted));
         }
 
         var line = Row([.. parts]);
@@ -54,8 +54,8 @@ internal partial class ProjectView
             {
                 line,
                 DayBars.Build(bars, [SuccessMark, ErrorMark]),
-                Txt("Code files only: lines the agent added and removed by its successful edits. Usage › Lines changed has the other kinds.", TextSize.Description, false, Muted),
-                Table.Build([new Col("Most changed files", "4*", Min: 140), new Col("Added", "*", true), new Col("Removed", "*", true)], files)
+                Txt(T.Get("project.lines.note"), TextSize.Description, false, Muted),
+                Table.Build([new Col(T.Get("project.lines.most"), "4*", Min: 140), new Col(T.Get("lines.added"), "*", true), new Col(T.Get("lines.removed"), "*", true)], files)
             }
         };
     }

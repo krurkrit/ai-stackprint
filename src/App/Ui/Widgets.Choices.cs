@@ -8,6 +8,9 @@ namespace AiStackprint.Ui;
 
 internal static partial class W
 {
+    /// <summary>For a drop-down whose items are values of the app: shows each by its name in the language.</summary>
+    public static Avalonia.Controls.Templates.FuncDataTemplate<string> Shown(Func<string, string> name) => new((v, _) => Txt(v == null ? "" : name(v)));
+
     /// <summary>
     /// Calls <paramref name="changed"/> with the text once typing pauses (150 ms), not on every key, and only when the text differs from the
     /// last one reported (a text set in code, or typed and undone, is no change). Nothing is reported once the box has left the window:

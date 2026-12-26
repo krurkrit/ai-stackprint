@@ -23,7 +23,7 @@ internal static partial class DashboardView
     {
         var apps = x.ShownApps.ToList();
         var head = Head();
-        head.Children.Add(H1("Dashboard"));
+        head.Children.Add(H1(T.Get("dashboard.title")));
 
         // Apps by category (one part) beside Usage (the live limits, three parts); the kinds' tiles are in the "Apps" chart, Health has its page
         var tiles = new Grid
@@ -45,7 +45,7 @@ internal static partial class DashboardView
         var left = new StackPanel
         {
             Spacing = Space.XL,
-            Children = { Section("wrench_screwdriver", "What plugins add", PluginContents(x)), Section("sparkle", "Skills by app", ByApp(x, "Skill")) }
+            Children = { Section("wrench_screwdriver", T.Get("dashboard.adds"), PluginContents(x)), Section("sparkle", T.Get("dashboard.skillsByApp"), ByApp(x, "Skill")) }
         };
         var right = new StackPanel { Spacing = Space.XL };
         if (Updates(x) is { } updates)
@@ -53,7 +53,7 @@ internal static partial class DashboardView
             right.Children.Add(updates);   // only while the daily check is on
         }
 
-        right.Children.Add(Section("people", PluginsFirst(x) ? "Plugins and skills by author" : "Skills and plugins by author", ByAuthor(x)));
+        right.Children.Add(Section("people", PluginsFirst(x) ? T.Get("dashboard.authors.pluginsFirst") : T.Get("dashboard.authors.skillsFirst"), ByAuthor(x)));
         right.Children.Add(Recent(x));
         Grid.SetColumn(right, 1);
         charts.Children.Add(left);
@@ -77,7 +77,7 @@ internal static partial class DashboardView
         var groups = x.S.Items.Where(i => i.Kind == kind).GroupBy(i => i.App).OrderByDescending(g => g.Count()).ToList();
         if (groups.Count == 0)
         {
-            return Txt(kind == "Skill" ? "No skills found." : "No plugins found.", TextSize.Description, false, Muted);
+            return Txt(kind == "Skill" ? T.Get("library.skills.none") : T.Get("library.plugins.none"), TextSize.Description, false, Muted);
         }
 
         var max = groups.Max(g => g.Count());
@@ -107,14 +107,14 @@ internal static partial class DashboardView
         var author = ItemAuthor.For(items);   // a plugin's skills count for the plugin's author
         if (items.Count == 0)
         {
-            return Txt("No skills or plugins found.", TextSize.Description, false, Muted);
+            return Txt(T.Get("dashboard.authors.none"), TextSize.Description, false, Muted);
         }
 
         var groups = items.GroupBy(author).OrderByDescending(g => g.Count()).ToList();
         var top = groups.Take(TopAuthors).Select(g => (Name: g.Key, Skills: g.Count(i => i.Kind == "Skill"), Plugins: g.Count(i => i.Kind == "Plugin"), Other: false)).ToList();
         if (groups.Count > TopAuthors)
         {
-            top.Add(("Other", groups.Skip(TopAuthors).Sum(g => g.Count(i => i.Kind == "Skill")), groups.Skip(TopAuthors).Sum(g => g.Count(i => i.Kind == "Plugin")), true));
+            top.Add((T.Get("dashboard.author.other"), groups.Skip(TopAuthors).Sum(g => g.Count(i => i.Kind == "Skill")), groups.Skip(TopAuthors).Sum(g => g.Count(i => i.Kind == "Plugin")), true));
         }
 
         var max = top.Max(t => t.Skills + t.Plugins);
@@ -125,12 +125,12 @@ internal static partial class DashboardView
         foreach (var (name, skills, plugins, other) in top)
         {
             sp.Children.Add(Bar(Txt(name, TextSize.Badge, true).With(b => b.TextTrimming = TextTrimming.CharacterEllipsis), pluginsFirst ? [(plugins, pluginKey), (skills, skillKey)] : [(skills, skillKey), (plugins, pluginKey)], skills + plugins, max,
-                other ? null : () => x.Browse(skills >= plugins ? "Skill" : "Plugin", null, $"author:\"{name}\""), $"{name}\nSkills: {skills}\nPlugins: {plugins}"));
+                other ? null : () => x.Browse(skills >= plugins ? "Skill" : "Plugin", null, $"author:\"{name}\""), T.Get("dashboard.author.tip", ("author", name), ("skills", skills), ("plugins", plugins))));
         }
 
         sp.Children.Add(new WrapPanel
         {
-            Children = { DotText(pluginsFirst ? "Plugins" : "Skills", ChartKey(1)).With(t => t.Margin = new Thickness(0, Space.XS, Space.XL, 0)), DotText(pluginsFirst ? "Skills" : "Plugins", ChartKey(2)).With(t => t.Margin = new Thickness(0, Space.XS, Space.XL, 0)) }
+            Children = { DotText(pluginsFirst ? T.Get("kind.plugins") : T.Get("kind.skills"), ChartKey(1)).With(t => t.Margin = new Thickness(0, Space.XS, Space.XL, 0)), DotText(pluginsFirst ? T.Get("kind.skills") : T.Get("kind.plugins"), ChartKey(2)).With(t => t.Margin = new Thickness(0, Space.XS, Space.XL, 0)) }
         });
         return sp;
     }

@@ -33,22 +33,22 @@ internal sealed partial class SetupDiffView
         var source = row.Versions[from].Path;
         var app = x.AppName(_app);
         var letter = (char)('A' + from);
-        var title = app + (row.Versions[cell.Version].Edited < row.Versions[from].Edited ? " has an older copy." : " has a different copy.");
+        var title = row.Versions[cell.Version].Edited < row.Versions[from].Edited ? T.Get("sync.older", ("app", app)) : T.Get("sync.different", ("app", app));
         if (x.S.Def(_app) is not { } def)
         {
             return null;
         }
 
-        var why = SetupSync.CannotReplace(target, def) ?? (_stale ? "It changed on disk after this page opened. Reload to compare again." : null);
-        var button = Btn($"Replace {app}'s copy…", () => Fire.Forget(ReplaceAsync(row.Name, def, source, target, letter)), true);
+        var why = SetupSync.CannotReplace(target, def) ?? (_stale ? T.Get("sync.stale") : null);
+        var button = Btn(T.Get("sync.replace", ("app", app)), () => Fire.Forget(ReplaceAsync(row.Name, def, source, target, letter)), true);
         button.IsEnabled = why == null;
         if (why != null)
         {
-            return _stale ? Offer(title, why, button, Btn("Reload", Reload, false, "arrow_sync")) : Offer(title, why, button);
+            return _stale ? Offer(title, why, button, Btn(T.Get("sync.reload"), Reload, false, "arrow_sync")) : Offer(title, why, button);
         }
 
         _seen ??= ChangeBackups.Stamp(target);
-        return Offer(title, $"Replace all of {target} with version {letter}: {SetupSync.Summary(SetupSync.ReplaceFiles(target, source))}.", button);
+        return Offer(title, T.Get("sync.replace.offer", ("path", target), ("letter", letter.ToString()), ("changes", SetupSync.Summary(SetupSync.ReplaceFiles(target, source)))), button);
     }
 
     private void Reload()
@@ -58,8 +58,8 @@ internal sealed partial class SetupDiffView
         x.Go("Setup:" + _key);
     }
 
-    private Control Replaced() => Offer(_replacedTitle!, $"{_replaced!.What} · backup in {_replaced.Folder}",
-        Btn("Restore", () => Fire.Forget(UndoAsync()), false, "arrow_reset"), Btn("Back to Agents sync", () => x.Go("Setup")));
+    private Control Replaced() => Offer(_replacedTitle!, T.Get("sync.replaced.backup", ("what", _replaced!.What), ("folder", _replaced.Folder)),
+        Btn(T.Get("sync.restore"), () => Fire.Forget(UndoAsync()), false, "arrow_reset"), Btn(T.Get("sync.back"), () => x.Go("Setup")));
 
     private async Task UndoAsync()
     {
@@ -74,13 +74,18 @@ internal sealed partial class SetupDiffView
     {
         var app = def.Name;
         var files = SetupSync.ReplaceFiles(target, source);
-        var lines = string.Join("\n", files.Take(Listed).Select(f => $"• {f.Name}  {(f.State == SetupFileState.Changed ? "replaced" : f.State == SetupFileState.OnlyRight ? "added" : "removed (kept in the backup)")}"));
-        var more = files.Count > Listed ? $"\nand {files.Count - Listed} more" : "";
-        var hidden = Directory.EnumerateFileSystemEntries(target).Any(p => Path.GetFileName(p).StartsWith('.')) ? "\n\nIts hidden files (such as .git) are removed too, and kept in the backup." : "";
-        var shared = Shared(target) ? $"\n\nThis is the Shared agents folder: other apps that read it get version {letter} too." : "";
-        var message = $"{app}'s copy becomes version {letter}. Its folder is copied to the backups folder first, so Restore can put it back.\n\n{target}\n{lines}{more}"
-            + $"\n\nBackup: {Path.Combine(DataFolder.Backups, "sync-…")}{hidden}{shared}\n\nA skill can contain scripts that the app may run. Replace only with a copy you trust.";
-        if (!await Dialogs.Confirm(x.Owner, $"Replace {name} in {app}?", message, "Replace"))
+        var lines = string.Join("\n", files.Take(Listed).Select(f => "• " + f.State switch
+        {
+            SetupFileState.Changed => T.Get("sync.replace.changed", ("file", f.Name)),
+            SetupFileState.OnlyRight => T.Get("sync.replace.added", ("file", f.Name)),
+            _ => T.Get("sync.replace.removed", ("file", f.Name))
+        }));
+        var more = files.Count > Listed ? "\n" + T.Get("sync.andMore", ("number", files.Count - Listed)) : "";
+        var hidden = Directory.EnumerateFileSystemEntries(target).Any(p => Path.GetFileName(p).StartsWith('.')) ? "\n\n" + T.Get("sync.replace.hidden") : "";
+        var shared = Shared(target) ? "\n\n" + T.Get("sync.replace.shared", ("letter", letter.ToString())) : "";
+        var message = T.Get("sync.replace.text", ("app", app), ("letter", letter.ToString())) + $"\n\n{target}\n{lines}{more}\n\n"
+            + T.Get("sync.replace.backup", ("path", Path.Combine(DataFolder.Backups, "sync-…"))) + hidden + shared + "\n\n" + T.Get("sync.replace.trust");
+        if (!await Dialogs.Confirm(x.Owner, T.Get("sync.replace.title", ("name", name), ("app", app)), message, T.Get("sync.replace.button")))
         {
             return;
         }
@@ -89,7 +94,7 @@ internal sealed partial class SetupDiffView
         {
             var folder = SetupSync.Replace(source, target, def, _seen, DataFolder.Backups, name);
             _replaced = ChangeBackups.List(DataFolder.Backups).FirstOrDefault(b => b.Folder == folder);
-            _replacedTitle = $"Replaced {app}'s copy with version {letter}.";
+            _replacedTitle = T.Get("sync.replaced", ("app", app), ("letter", letter.ToString()));
             _seen = null;
             x.Rescan();
             x.Go("Setup:" + _key);
@@ -97,12 +102,12 @@ internal sealed partial class SetupDiffView
         catch (SyncConflictException e)
         {
             _stale = true;
-            await Dialogs.Message(x.Owner, "Not replaced", e.Message);
+            await Dialogs.Message(x.Owner, T.Get("sync.notReplaced"), e.Message);
             _body.Content = Compose();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            await Dialogs.Message(x.Owner, "Not replaced", e.Message, warn: true);
+            await Dialogs.Message(x.Owner, T.Get("sync.notReplaced"), e.Message, warn: true);
             x.Rescan();
             x.Go("Setup:" + _key);
         }

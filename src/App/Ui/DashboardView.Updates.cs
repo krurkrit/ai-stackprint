@@ -30,34 +30,34 @@ internal static partial class DashboardView
 
         var r = x.S.Updates;
         var checking = x.S.CheckingUpdates;
-        var now = IconBtn("arrow_sync", "Check now", () => Fire.Forget(UpdateView.CheckItems(x, x.S.Updates)));
+        var now = IconBtn("arrow_sync", T.Get("update.checkNow"), () => Fire.Forget(UpdateView.CheckItems(x, x.S.Updates)));
         now.IsEnabled = !checking;
-        Avalonia.Automation.AutomationProperties.SetName(now, "Check now");
-        var note = Busy.Inline(checking, checking ? "Checking…" : r.CheckedUtc is { } t ? Checked(t) : "Not checked yet").With(n => n.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center);   // on the line of Check now
+        Avalonia.Automation.AutomationProperties.SetName(now, T.Get("update.checkNow"));
+        var note = Busy.Inline(checking, checking ? T.Get("common.checking") : r.CheckedUtc is { } t ? Checked(t) : T.Get("update.notCheckedYet")).With(n => n.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center);   // on the line of Check now
         var body = new StackPanel { Spacing = Space.M };
         var available = UpdateSummary.Of(r, UpdateStatus.Available);
         if (r.CheckedUtc == null)
         {
-            body.Children.Add(Txt("Check now asks the sources allowed in Settings › Updates for the latest versions.", TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
+            body.Children.Add(Txt(T.Get("dashboard.updates.intro"), TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
         }
         else if (available.Count == 0)
         {
-            body.Children.Add(Txt("Everything that can be checked is up to date.", TextSize.Description));
+            body.Children.Add(Txt(T.Get("dashboard.updates.none"), TextSize.Description));
         }
         else
         {
             body.Children.Add(KindBars(x, available));
-            body.Children.Add(Table.Build([new Col("Name", "1.4*"), new Col("Kind", ".7*"), new Col("Version", "1*")], available.Take(FirstUpdates).Select(u => UpdateRow(x, u))));
-            if (UpdateSummary.More(available, FirstUpdates) is { } more)
+            body.Children.Add(Table.Build([new Col(T.Get("column.name"), "1.4*"), new Col(T.Get("filter.kind"), ".7*"), new Col(T.Get("column.version"), "1*")], available.Take(FirstUpdates).Select(u => UpdateRow(x, u))));
+            if (UpdateNames.More(available, FirstUpdates) is { } more)
             {
                 body.Children.Add(Txt(more, TextSize.Description, false, Muted));
             }
         }
 
         var unknown = UpdateSummary.Of(r, UpdateStatus.Unknown);
-        if (UpdateSummary.CannotCheck(unknown) is { } cannot)
+        if (UpdateNames.CannotCheck(unknown) is { } cannot)
         {
-            body.Children.Add(Txt(cannot, TextSize.Description, false, Muted).With(c => ToolTip.SetTip(c, UpdateSummary.Why(unknown))));
+            body.Children.Add(Txt(cannot, TextSize.Description, false, Muted).With(c => ToolTip.SetTip(c, UpdateNames.Why(unknown))));
         }
 
         foreach (var failed in r.Sources.Values.Where(s => !s.Ok))
@@ -65,7 +65,7 @@ internal static partial class DashboardView
             body.Children.Add(Failed(failed.Message));
         }
 
-        return Section("arrow_circle_up", "Updates", body, note, now).With(b => b.Name = UpdatesName);
+        return Section("arrow_circle_up", T.Get("filter.updates"), body, note, now).With(b => b.Name = UpdatesName);
     }
 
     /// <summary>A bar per kind with updates, colored by rank like the other bars; a click opens that page showing only them.</summary>
@@ -77,8 +77,8 @@ internal static partial class DashboardView
         var sp = new StackPanel { Spacing = Space.M };
         foreach (var ((kind, n), key) in kinds.Zip(keys))
         {
-            var page = kind + "s";
-            sp.Children.Add(Bar(Txt(page, TextSize.Badge, true), [(n, key)], n, max, () => x.BrowseUpdates(kind), $"Open {page}, showing the {UpdateSummary.Count(kind, n)} with a newer version"));
+            var page = ItemNames.Kinds(kind);
+            sp.Children.Add(Bar(Txt(page, TextSize.Badge, true), [(n, key)], n, max, () => x.BrowseUpdates(kind), T.Get("dashboard.updates.open", ("page", page), ("items", UpdateNames.Count(kind, n)))));
         }
 
         return sp;
@@ -91,7 +91,7 @@ internal static partial class DashboardView
         return new TableRow(
         [
             Txt(u.Name, TextSize.Body, true).With(t => t.TextTrimming = TextTrimming.CharacterEllipsis),
-            Txt(u.Kind, TextSize.TableCell, false, Muted),
+            Txt(ItemNames.Kind(u.Kind), TextSize.TableCell, false, Muted),
             Txt($"{Short(u.Installed)} → {Short(u.Latest)}", TextSize.TableCell, false, SuccessKey).With(t => t.TextWrapping = TextWrapping.Wrap)
         ], () => OpenUpdate(x, u));
     }
@@ -132,8 +132,9 @@ internal static partial class DashboardView
     private static string Checked(DateTime utc)
     {
         var at = utc.ToLocalTime();
-        var day = at.Date == DateTime.Today ? "today" : at.Date == DateTime.Today.AddDays(-1) ? "yesterday" : at.ToString("yyyy-MM-dd");
-        return $"Checked {day} {at:HH:mm}";
+        return at.Date == DateTime.Today ? T.Get("dashboard.updates.checkedToday", ("time", at.ToString("HH:mm")))
+            : at.Date == DateTime.Today.AddDays(-1) ? T.Get("dashboard.updates.checkedYesterday", ("time", at.ToString("HH:mm")))
+            : T.Get("dashboard.updates.checked", ("date", T.Date(at, "date.sortable")));
     }
 
     /// <summary>Draws the Updates card of a shown dashboard again, and nothing else (a check started or ended); false when the page has none to replace.</summary>

@@ -28,23 +28,23 @@ internal static class AccountsCard
 
         var rows = accounts.Prepend(d).Select(a => new TableRow(
         [
-            Txt(a.AccountName ?? "Default", TextSize.Body, true), Mono(a.AccountFolder ?? PathUtil.Expand(d.Home?.Path ?? "")), Limits(x, a),
-            a.AccountOf == null ? Txt("Always", TextSize.TableCell, false, Muted) : Usage(x, a),
-            a.AccountOf == null ? new Panel() : Row(IconBtn("edit", "Rename", () => Fire.Forget(RenameAsync(x, a))), IconBtn("delete", "Remove this account", () => LimitsView.RemoveAccount(x, a)))
+            Txt(a.AccountName ?? T.Get("accounts.default"), TextSize.Body, true), Mono(a.AccountFolder ?? PathUtil.Expand(d.Home?.Path ?? "")), Limits(x, a),
+            a.AccountOf == null ? Txt(T.Get("accounts.usage.always"), TextSize.TableCell, false, Muted) : Usage(x, a),
+            a.AccountOf == null ? new Panel() : Row(IconBtn("edit", T.Get("accounts.rename"), () => Fire.Forget(RenameAsync(x, a))), IconBtn("delete", T.Get("accounts.remove"), () => LimitsView.RemoveAccount(x, a)))
         ]));
-        var note = Txt("Live limits asks the provider, after a consent dialog. Usage only reads the session logs in the folder: off leaves them out of Usage, Logs and projects.", TextSize.Description, false, Muted)
+        var note = Txt(T.Get("accounts.note"), TextSize.Description, false, Muted)
             .With(t => t.TextWrapping = TextWrapping.Wrap);
-        return Section("people", "Accounts", new StackPanel
+        return Section("people", T.Get("accounts.title"), new StackPanel
         {
             Spacing = Space.L,
-            Children = { Table.Build([Cols.Name("Account", "1*"), new Col("Folder", "2*"), Cols.Fixed("Live limits", Widths.ColStatus), Cols.Fixed("Usage", Widths.ColStatus), Cols.Actions()], rows), note }
+            Children = { Table.Build([Cols.Name(T.Get("accounts.account"), "1*"), new Col(T.Get("accounts.folder"), "2*"), Cols.Fixed(T.Get("accounts.limits"), Widths.ColStatus), Cols.Fixed(T.Get("usage.title"), Widths.ColStatus), Cols.Actions()], rows), note }
         });
     }
 
     private static ToggleSwitch Limits(Ctx x, AppDefinition a)
     {
         var on = x.S.Settings.LimitsEnabled;
-        var sw = Switch(on.Contains(a.Id), "Live limits of " + a.Name);
+        var sw = Switch(on.Contains(a.Id), T.Get("accounts.limitsOf", ("account", a.Name)));
         sw.IsCheckedChanged += (_, _) =>
         {
             if (sw.IsChecked == true && !on.Contains(a.Id))
@@ -62,7 +62,7 @@ internal static class AccountsCard
 
     private static ToggleSwitch Usage(Ctx x, AppDefinition a)
     {
-        var sw = Switch(x.S.Settings.LimitAccounts.Find(l => LimitAccounts.Id(l) == a.Id)?.Usage == true, "Usage of " + a.Name);
+        var sw = Switch(x.S.Settings.LimitAccounts.Find(l => LimitAccounts.Id(l) == a.Id)?.Usage == true, T.Get("accounts.usageOf", ("account", a.Name)));
         sw.IsCheckedChanged += (_, _) => Change(x, a, l => l with { Usage = sw.IsChecked == true });
         return sw;
     }
@@ -72,7 +72,7 @@ internal static class AccountsCard
 
     private static async Task RenameAsync(Ctx x, AppDefinition a)
     {
-        if (await Dialogs.Text(x.Owner, "Rename account", $"The name shown for {a.AccountFolder}. The folder keeps its name.", a.AccountName ?? "", "Rename") is { Length: > 0 } name)
+        if (await Dialogs.Text(x.Owner, T.Get("accounts.rename.title"), T.Get("accounts.rename.text", ("folder", a.AccountFolder ?? "")), a.AccountName ?? "", T.Get("accounts.rename")) is { Length: > 0 } name)
         {
             Change(x, a, l => l with { Label = name == l.Name ? null : name });
         }
@@ -96,9 +96,9 @@ internal static class AccountsCard
         var text = new StackPanel
         {
             Spacing = Space.XXS,
-            Children = { Txt($"Found another {app.Name} folder", TextSize.Body, true), Txt($"{folder} has its own settings or sessions. Add it as an account to see its usage, limits, skills and logs.", TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap) }
+            Children = { Txt(T.Get("accounts.found", ("app", app.Name)), TextSize.Body, true), Txt(T.Get("accounts.found.text", ("folder", folder)), TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap) }
         };
-        var buttons = Row(Btn("Not now", () => Decline(x, folder)), Btn("Add account", () => Fire.Forget(LimitsView.AddFoundAsync(x, app, folder)), true, "add"));
+        var buttons = Row(Btn(T.Get("accounts.found.notNow"), () => Decline(x, folder)), Btn(T.Get("accounts.add"), () => Fire.Forget(LimitsView.AddFoundAsync(x, app, folder)), true, "add"));
         var row = new DockPanel();
         buttons.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
         DockPanel.SetDock(buttons, Dock.Right);

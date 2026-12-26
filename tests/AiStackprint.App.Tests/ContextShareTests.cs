@@ -16,9 +16,9 @@ public sealed class ContextShareTests
     [AvaloniaFact]
     public void The_project_page_shows_the_share_of_the_last_model_s_window_or_nothing()
     {
-        Assert.Equal(" · 0.5% of claude-opus-5-5's 1M window", ContextSection.Share(5_000, "claude-opus-5-5"));
-        Assert.Equal("", ContextSection.Share(5_000, null));
-        Assert.Equal("", ContextSection.Share(5_000, "no-such-model"));
+        Assert.Equal("≈5,000 tokens · 0.5% of claude-opus-5-5's 1M window", ContextSection.Share("≈5,000 tokens", 5_000, "claude-opus-5-5"));
+        Assert.Equal("≈5,000 tokens", ContextSection.Share("≈5,000 tokens", 5_000, null));
+        Assert.Equal("≈5,000 tokens", ContextSection.Share("≈5,000 tokens", 5_000, "no-such-model"));
     }
 
     [AvaloniaFact]

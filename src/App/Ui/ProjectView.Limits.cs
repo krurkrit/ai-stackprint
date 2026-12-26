@@ -18,12 +18,12 @@ internal partial class ProjectView
 {
     private Control Limits(string project, IReadOnlySet<string> chosen)
     {
-        var open = Btn("Open Instructions", () => OpenTab("Instructions"), false, "document");
+        var open = Btn(T.Get("project.openInstructions"), () => OpenTab("Instructions"), false, "document");
         var lines = new StackPanel { Spacing = Space.S };
         if (!x.S.HealthReady || !x.S.ContextProjects.Contains(project))
         {
-            lines.Children.Add(Busy.Status("Checking projects…", out _));
-            return Section("brain_circuit", "Instructions", lines, open);
+            lines.Children.Add(Busy.Status(T.Get("health.checkingProjects"), out _));
+            return Section("brain_circuit", T.Get("project.tab.instructions"), lines, open);
         }
 
         var uses = x.S.ContextUses.Where(u => ContextBudget.Same(u.Project, project) && ContextBudget.Same(u.Start, project) && chosen.Contains(u.AppId))
@@ -32,16 +32,18 @@ internal partial class ProjectView
         {
             var level = u.Level;
             var icon = Dot(level switch { ContextLevel.Over => ErrorMark, ContextLevel.Near => WarningMark, _ => SuccessMark });
-            var text = $"{x.AppName(u.AppId)}: {u.Used:N0} of {u.Limit:N0} {u.Unit} ({u.Percent:0}%)" + (level == ContextLevel.Over ? ", over the limit" : "");
+            var text = level == ContextLevel.Over
+                ? T.Get("context.usedOver", ("app", x.AppName(u.AppId)), ("used", u.Used), ("limit", u.Limit), ("unit", ItemNames.Unit(u.Unit)), ("percent", u.Percent.ToString("0")))
+                : T.Get("context.used", ("app", x.AppName(u.AppId)), ("used", u.Used), ("limit", u.Limit), ("unit", ItemNames.Unit(u.Unit)), ("percent", u.Percent.ToString("0")));
             lines.Children.Add(Row(icon, Txt(text, TextSize.Description, false, level == ContextLevel.Fine ? Text : ContextSection.LevelText(level))).With(r => r.VerticalAlignment = VerticalAlignment.Center));
         }
 
         if (uses.Count == 0)
         {
-            lines.Children.Add(Txt("No instruction file here counts against a known size limit.", TextSize.Description, false, Muted));
+            lines.Children.Add(Txt(T.Get("project.instructions.none"), TextSize.Description, false, Muted));
         }
 
-        return Section("brain_circuit", "Instructions", lines, open);
+        return Section("brain_circuit", T.Get("project.tab.instructions"), lines, open);
     }
 
     /// <summary>Shows tab <paramref name="name"/> (a name in <see cref="Build"/>), remembered like a click on it.</summary>

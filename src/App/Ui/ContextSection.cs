@@ -55,7 +55,7 @@ internal partial class ContextSection(Ctx x)
             .Select(d => new AppDefinitionRef(d.Id, d.Name, d.Logo, d.Category)).ToList();
         if (apps.Count == 0)
         {
-            return Section("brain_circuit", "Loaded into context", Txt(NoFormat(chosen), TextSize.Description, false, Muted));
+            return Section("brain_circuit", T.Get("context.title"), Txt(NoFormat(chosen), TextSize.Description, false, Muted));
         }
 
         string start = _start!, home = PathUtil.Home;
@@ -66,7 +66,7 @@ internal partial class ContextSection(Ctx x)
         else
         {
             var projects = x.S.Projects.ToList();
-            Busy.Into(_host, "Reading instruction files…", ct => apps.Select(a => (a with { Model = UsageStats.Supports(x.S.Def(a.Id)!) ? UsageStats.LastModel(LogReader.Find(x.S.Def(a.Id)!, projects, usage: true), ct) : null },
+            Busy.Into(_host, T.Get("context.reading"), ct => apps.Select(a => (a with { Model = UsageStats.Supports(x.S.Def(a.Id)!) ? UsageStats.LastModel(LogReader.Find(x.S.Def(a.Id)!, projects, usage: true), ct) : null },
                 ContextBudget.Find(x.S.Def(a.Id)!.Context)!.Read(project, start, home))).ToList(),
             r =>
             {
@@ -75,18 +75,18 @@ internal partial class ContextSection(Ctx x)
             });
         }
 
-        var pick = Btn(ContextBudget.Same(start, project) ? "Start in…" : "Start in: " + Path.GetRelativePath(project, start), () => { }, false, "folder_open");
+        var pick = Btn(ContextBudget.Same(start, project) ? T.Get("context.startIn") : T.Get("context.startIn.folder", ("folder", Path.GetRelativePath(project, start))), () => { }, false, "folder_open");
         pick.Click += (_, _) => StartMenu(project, pick);
-        ToolTip.SetTip(pick, "Which files load depends on the folder a session starts in: a folder with its own instruction files, or any folder inside the project.");
-        var reset = ContextBudget.Same(start, project) ? null : IconBtn("dismiss", "Start in the project folder", () =>
+        ToolTip.SetTip(pick, T.Get("context.start.tip"));
+        var reset = ContextBudget.Same(start, project) ? null : IconBtn("dismiss", T.Get("context.start.reset"), () =>
         {
             _start = project;
             _last = null;
             x.Refresh();
         });
-        var export = Btn("Export to AGENTS.md", () => Export(project), false, "document_edit");
-        ToolTip.SetTip(export, "Combine the instruction files the apps load here into one AGENTS.md. You see it first; an existing AGENTS.md is backed up before it is replaced.");
-        return Section("brain_circuit", "Loaded into context", _host.Free(), reset == null ? [export, pick] : [export, pick, reset]);
+        var export = Btn(T.Get("export.title"), () => Export(project), false, "document_edit");
+        ToolTip.SetTip(export, T.Get("export.tip"));
+        return Section("brain_circuit", T.Get("context.title"), _host.Free(), reset == null ? [export, pick] : [export, pick, reset]);
     }
 
     /// <summary>An app's files in load order (header, bar, findings, table) with how the app reads them at the right, then the clicked file.</summary>
@@ -96,9 +96,10 @@ internal partial class ContextSection(Ctx x)
         var page = new StackPanel { Spacing = Space.L, Children = { WithHow(sp, app, r) } };
         var launch = r.Files.Count(f => f.Load is LoadWhen.Always or LoadWhen.Imported);
         var total = r.Wanted;   // a chain Codex cuts shows as over the limit, not as exactly full
-        var size = r.Limit != null && r.Files.Count > 0 ? "" : $"{total:N0} {r.Unit} · ";   // the bar says it
+        var tokens = total / 4;
+        var size = r.Limit != null && r.Files.Count > 0 ? T.Get("context.tokens", ("tokens", tokens)) : T.Get("context.size", ("size", total), ("unit", ItemNames.Unit(r.Unit)), ("tokens", tokens));   // the bar says the size
         sp.Children.Add(Row(AppName(app.Logo, app.Category, app.Name, Sizes.LogoS),
-            Txt(r.Files.Count == 0 ? "No instruction files here" : $"{ReadableLog.Plural(launch, "file")} at launch · {size}≈{total / 4:N0} tokens{Share(total / 4, app.Model)}", TextSize.Description, false, Muted)));
+            Txt(r.Files.Count == 0 ? T.Get("context.noneHere") : T.Get("context.total", ("files", T.Get("common.files", ("count", launch))), ("size", Share(size, tokens, app.Model))), TextSize.Description, false, Muted)));
         if (r.Limit is { } limit && r.Files.Count > 0)
         {
             sp.Children.Add(Bar(r, limit));
@@ -130,7 +131,7 @@ internal partial class ContextSection(Ctx x)
             });
             if (f.Via != null)
             {
-                ToolTip.SetTip(name, "Imported by " + f.Via);
+                ToolTip.SetTip(name, T.Get("context.importedBy", ("file", f.Via)));
             }
 
             return new TableRow(
@@ -143,8 +144,8 @@ internal partial class ContextSection(Ctx x)
                 if (_last != null) { _host.Content = Show(_last); }
             }, _preview == f.Path);
         }).ToList();
-        sp.Children.Add(Table.Build([ new Col("#", "40"), new Col("File", "2.4*"), new Col("Loads", "1.1*"), new Col(r.Unit == "bytes" ? "Bytes" : "Characters", ".8*", true),
-            new Col("≈Tokens", ".7*", true), new Col("Running total", ".9*", true), new Col("Note", "1.8*") ], rows));
+        sp.Children.Add(Table.Build([ new Col("#", "40"), new Col(T.Get("column.file"), "2.4*"), new Col(T.Get("context.loads"), "1.1*"), new Col(r.Unit == "bytes" ? T.Get("context.bytes") : T.Get("context.characters"), ".8*", true),
+            new Col(T.Get("context.tokensColumn"), ".7*", true), new Col(T.Get("context.running"), ".9*", true), new Col(T.Get("column.note"), "1.8*") ], rows));
         if (_preview != null && r.Files.Any(f => f.Path == _preview))
         {
             page.Children.Add(Preview(_preview, app, r));   // under the How panel too: the whole width
@@ -153,11 +154,11 @@ internal partial class ContextSection(Ctx x)
         return page;
     }
 
-    /// <summary>" · 0.4% of claude-opus-5-5's 1M window", or nothing when the model or its window is unknown.</summary>
-    internal static string Share(long tokens, string? model) =>
+    /// <summary><paramref name="size"/> with " · 0.4% of claude-opus-5-5's 1M window" after it, or as it is when the model or its window is unknown.</summary>
+    internal static string Share(string size, long tokens, string? model) =>
         model != null && ModelCatalog.Info(model)?.ContextWindow is > 0 and var window
-            ? $" · {100.0 * tokens / window:0.#}% of {model}'s {UsageCard.Fmt(window)} window"
-            : "";
+            ? T.Get("context.share", ("size", size), ("percent", (100.0 * tokens / window).ToString("0.#")), ("model", model), ("window", UsageCard.Fmt(window)))
+            : size;
 
     /// <summary>Why the section is empty: no app is chosen, the chosen ones are hidden, or none of the shown ones has an instruction-file format AI Stackprint reads.</summary>
     private string NoFormat(IReadOnlySet<string> chosen)
@@ -165,23 +166,23 @@ internal partial class ContextSection(Ctx x)
         var shown = chosen.Where(id => x.ShownApps.Any(a => a.Id == id)).Select(x.AppName).Order(StringComparer.OrdinalIgnoreCase).ToList();
         if (chosen.Count == 0)
         {
-            return "No AI apps are chosen for this project. Use Change under the title.";
+            return T.Get("context.noApps");
         }
 
         return shown.Count == 0
-            ? "This project's AI apps are hidden in Settings › App visibility."
-            : $"AI Stackprint does not know which instruction files {string.Join(", ", shown)} load{(shown.Count == 1 ? "s" : "")}, so it cannot show what goes into context.";
+            ? T.Get("context.hiddenApps")
+            : T.Get("context.unknownApps", ("count", shown.Count), ("apps", string.Join(", ", shown)));
     }
 
     private static string Label(LoadWhen w) => w switch
     {
-        LoadWhen.Always => "At launch",
-        LoadWhen.Imported => "At launch (import)",
-        LoadWhen.OnDemand => "On demand",
-        LoadWhen.Conditional => "Matching files",
-        LoadWhen.AgentDecides => "Agent decides",
-        LoadWhen.Manual => "When mentioned",
-        _ => "Ignored"
+        LoadWhen.Always => T.Get("context.launch"),
+        LoadWhen.Imported => T.Get("context.import"),
+        LoadWhen.OnDemand => T.Get("context.short.demand"),
+        LoadWhen.Conditional => T.Get("context.matching"),
+        LoadWhen.AgentDecides => T.Get("context.agent"),
+        LoadWhen.Manual => T.Get("context.mention"),
+        _ => T.Get("context.short.ignored")
     };
 
     private string ShortPath(string path) =>

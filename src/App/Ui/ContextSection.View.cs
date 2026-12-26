@@ -23,7 +23,7 @@ internal partial class ContextSection
         var shown = reports.Where(r => r.Report.Files.Count > 0 || x.Info(r.App.Id)?.Installed == true).ToList();
         if (shown.Count == 0)
         {
-            return Txt("No instruction files found for the installed apps.", TextSize.Description, false, Muted);
+            return Txt(T.Get("context.none"), TextSize.Description, false, Muted);
         }
 
         _offApps.IntersectWith(shown.Select(r => r.App.Id));
@@ -42,7 +42,7 @@ internal partial class ContextSection
         {
             var tabs = new TabControl
             {
-                ItemsSource = new[] { new TabItem { Header = "By app" }, new TabItem { Header = "By file" } },
+                ItemsSource = new[] { new TabItem { Header = T.Get("context.byApp") }, new TabItem { Header = T.Get("context.byFile") } },
                 SelectedIndex = _byFile ? 1 : 0
             };
             tabs.SelectionChanged += (_, e) =>
@@ -58,7 +58,7 @@ internal partial class ContextSection
 
         if (shown.Count > 1)
         {
-            menu = new FilterMenu("App", () => [.. shown.Select(r => (r.App.Name, r.App.Id, r.Report.Files.Count))], _offApps, Fill)
+            menu = new FilterMenu(T.Get("filter.app"), () => [.. shown.Select(r => (r.App.Name, r.App.Id, r.Report.Files.Count))], _offApps, Fill)
             {
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Center

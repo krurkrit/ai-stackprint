@@ -19,21 +19,23 @@ internal partial class AddAppDialog : Window
 {
     private static readonly TimeSpan TypingPause = TimeSpan.FromMilliseconds(250);
 
-    private static readonly Dictionary<string, (string Title, string Hint, string Placeholder)> _sections = new()
+    private static (string Title, string Hint, string Example) About(string list) => list switch
     {
-        ["skills"] = ("Skills", "Folders of skills (a SKILL.md in each).", "e.g. ~/.myapp/skills"),
-        ["configs"] = ("Config files", "Instruction, settings, MCP, ignore and hook files.", "e.g. ~/.myapp/AGENTS.md"),
-        ["commands"] = ("Commands", "Folders of command files (saved prompts).", "e.g. .myapp/commands"),
-        ["agents"] = ("Agents", "Folders of agent files (sub-agents).", "e.g. ~/.myapp/agents"),
-        ["logs"] = ("Logs", "Log files, or folders of them.", "e.g. ~/.myapp/logs")
+        "skills" => (T.Get("addApp.skills"), T.Get("addApp.skills.hint"), "~/.myapp/skills"),
+        "configs" => (T.Get("addApp.configs"), T.Get("addApp.configs.hint"), "~/.myapp/AGENTS.md"),
+        "commands" => (T.Get("addApp.commands"), T.Get("addApp.commands.hint"), ".myapp/commands"),
+        "agents" => (T.Get("addApp.agents"), T.Get("addApp.agents.hint"), "~/.myapp/agents"),
+        "logs" => (T.Get("addApp.logs"), T.Get("addApp.logs.hint"), "~/.myapp/logs"),
+        _ => (list, "", "")
     };
 
-    private readonly TextBox _name = new() { PlaceholderText = "e.g. My Agent" };
-    private readonly TextBox _folder = new() { PlaceholderText = "e.g. ~/.myapp" };
+    private readonly TextBox _name = new() { PlaceholderText = T.Get("common.example", ("value", "My Agent")) };
+    private readonly TextBox _folder = new() { PlaceholderText = T.Get("common.example", ("value", "~/.myapp")) };
     private readonly TextBlock _status = Txt("", TextSize.Description, false, Muted);
     private readonly TextBlock _refused = Txt("", TextSize.Description, false, ErrorKey).With(t => t.IsVisible = false);
     private readonly ComboBox _cat = new()
     {
+        ItemTemplate = Shown(AppCategories.One),
         ItemsSource = AppCategories.Order,   // the same kinds, A to Z, as the Category menu and help on the Apps page
         SelectedItem = "agent",              // most new tools are agents
         HorizontalAlignment = HorizontalAlignment.Stretch
@@ -58,8 +60,8 @@ internal partial class AddAppDialog : Window
 
     public AddAppDialog()
     {
-        var browse = Btn("Browse...", () => Fire.Forget(BrowseAsync()));
-        var ok = Btn("Save", Save, true);
+        var browse = Btn(T.Get("addApp.browse"), () => Fire.Forget(BrowseAsync()));
+        var ok = Btn(T.Get("common.save"), Save, true);
         ok.IsDefault = true;
         _folder.PropertyChanged += (_, e) =>
         {
@@ -75,9 +77,9 @@ internal partial class AddAppDialog : Window
             ColumnSpacing = Space.M,
             RowSpacing = Space.M
         };
-        AddRow(form, "Name", _name);
-        AddRow(form, "Category", _cat);
-        AddRow(form, "Config folder", new StackPanel
+        AddRow(form, T.Get("column.name"), _name);
+        AddRow(form, T.Get("filter.category"), _cat);
+        AddRow(form, T.Get("addApp.folder"), new StackPanel
         {
             Spacing = Space.XS,
             Children =
@@ -111,11 +113,11 @@ internal partial class AddAppDialog : Window
                     Content = sections
                 },
                 _refused,
-                Txt("Saved to apps.json in the same lists. Project and Local paths are relative to each project folder; ~ is your home folder.", TextSize.Description, false, Muted)
+                Txt(T.Get("addApp.note"), TextSize.Description, false, Muted)
                     .With(t => t.TextWrapping = TextWrapping.Wrap)
             }
         };
-        Dialogs.Chrome(this, null, "Add an app to scan", body, Widths.DialogL, Btn("Cancel", () => Close(null)).With(b => b.IsCancel = true), ok);
+        Dialogs.Chrome(this, null, T.Get("addApp.title"), body, Widths.DialogL, Btn(T.Get("common.cancel"), () => Close(null)).With(b => b.IsCancel = true), ok);
     }
 
     /// <summary>Every row with a path, in apps.json order.</summary>
@@ -137,10 +139,10 @@ internal partial class AddAppDialog : Window
     /// <summary>A list's heading (its name and its apps.json key), Add, its rows and what goes in it.</summary>
     private Control Section(string list)
     {
-        var (title, hint, _) = _sections[list];
+        var (title, hint, _) = About(list);
         var rows = new StackPanel { Spacing = Space.S };
         _lists[list] = rows;
-        var add = Btn("Add", () => AddEntry(new AppEntry(list, "", "User", list == "configs" ? "instructions" : ""), false).Path.Focus(), icon: "add");
+        var add = Btn(T.Get("common.add"), () => AddEntry(new AppEntry(list, "", "User", list == "configs" ? "instructions" : ""), false).Path.Focus(), icon: "add");
         var head = new DockPanel();
         DockPanel.SetDock(add, Dock.Right);
         head.Children.Add(add);
@@ -157,10 +159,11 @@ internal partial class AddAppDialog : Window
         var path = new TextBox
         {
             Text = e.Path,
-            PlaceholderText = _sections[e.List].Placeholder
+            PlaceholderText = T.Get("common.example", ("value", About(e.List).Example))
         };
         var level = new ComboBox
         {
+            ItemTemplate = Shown(Levels.Name),
             ItemsSource = Levels.Order,
             SelectedItem = e.Level,
             Width = Widths.FieldS
@@ -177,7 +180,7 @@ internal partial class AddAppDialog : Window
             ColumnSpacing = Space.S
         };
         EntryRow? row = null;
-        var remove = IconBtn("delete", "Remove", () => Fire.Forget(RemoveAsync()), danger: true);
+        var remove = IconBtn("delete", T.Get("item.remove"), () => Fire.Forget(RemoveAsync()), danger: true);
         async Task RemoveAsync()
         {
             _rows.Remove(row!);

@@ -19,7 +19,7 @@ internal sealed partial class SetupDiffView
             return true;
         }
 
-        if (!await Dialogs.Confirm(x.Owner, "Discard your edits?", "Text you typed on the Agents sync page is not saved yet. Leaving the page loses it.", "Discard", true))
+        if (!await Dialogs.Confirm(x.Owner, T.Get("sync.discard.title"), T.Get("sync.discard.page"), T.Get("sync.discard"), true))
         {
             return false;
         }
@@ -103,8 +103,8 @@ internal sealed partial class SetupDiffView
 
         var apps = panes.SelectMany(p => _row.Versions[p.Version].Apps.Where(a => !_skip[p.Side].Contains(a))).Distinct().Select(x.AppName);
         var what = _row.Kind == SetupCompare.Skills ? "Skill files · changes saved" : "Instruction file · changes saved";
-        var list = string.Join("\n", writes.Take(Listed).Select(w => "• " + w.File)) + (writes.Count > Listed ? $"\nand {writes.Count - Listed} more" : "");
-        if (!await Dialogs.Confirm(x.Owner, "Save the changes?", $"These files are replaced:\n{list}\n\nEach old file is copied to the backups folder first; Settings › History puts them back.", "Save"))
+        var list = string.Join("\n", writes.Take(Listed).Select(w => "• " + w.File)) + (writes.Count > Listed ? "\n" + T.Get("sync.andMore", ("number", writes.Count - Listed)) : "");
+        if (!await Dialogs.Confirm(x.Owner, T.Get("sync.save.title"), T.Get("sync.save.text") + "\n" + list + "\n\n" + T.Get("sync.save.backup"), T.Get("common.save")))
         {
             return;
         }
@@ -114,14 +114,14 @@ internal sealed partial class SetupDiffView
             var backup = SetupSync.Write(writes, DataFolder.Backups, null, string.Join(", ", apps), _row.Name, what);
             _edits.Clear();
             ResetSides();
-            await Dialogs.Message(x.Owner, "Saved", $"The old files are in {backup}.");
+            await Dialogs.Message(x.Owner, T.Get("sync.saved"), T.Get("sync.saved.text", ("folder", backup)));
             _left = int.MinValue;
             x.Rescan();
             x.Go("Setup:" + _key);
         }
         catch (IOException e)
         {
-            await Dialogs.Message(x.Owner, "Not saved", e.Message);
+            await Dialogs.Message(x.Owner, T.Get("sync.notSaved"), e.Message);
         }
     }
 
@@ -134,15 +134,15 @@ internal sealed partial class SetupDiffView
         }
 
         var typed = _edits.Where(e => e.Key.App == n.App).ToDictionary(e => e.Key.File, e => e.Value);
-        var yours = typed.Count == 0 ? "copied as it is" : $"{typed.Count} file{(typed.Count == 1 ? "" : "s")} with your text";
+        var yours = typed.Count == 0 ? T.Get("sync.create.asItIs") : T.Get("sync.create.yourFiles", ("count", typed.Count));
         var files = n.Skill ? SkillManager.Files(n.Source) : [Path.GetFileName(n.Dest)];
-        var list = string.Join("\n", files.Take(Listed).Select(f => $"• {f}" + (typed.ContainsKey(n.Skill ? f : "") ? " (your text)" : "")));
-        var more = files.Count > Listed ? $"\nand {files.Count - Listed} more" : "";
-        var others = n.Skill ? (n.Def.SharedSkills != null ? "\n\nThis is the Shared agents folder: other apps that read it get the skill too." : "")
-            : Sharing(n.Def.Id, n.Dest) is { Length: > 0 } also ? $"\n\n{string.Join(", ", also)} read this file too." : "";
-        var message = $"{(n.Skill ? "A new folder is created" : "A new file is created")}: {yours}. Nothing is replaced.\n\n{n.Dest}\n{list}{more}{others}"
-            + (n.Skill ? "\n\nA skill can contain scripts that the app may run. Copy only skills you trust." : "");
-        if (!await Dialogs.Confirm(x.Owner, "Create the new copy?", message, "Create"))
+        var list = string.Join("\n", files.Take(Listed).Select(f => "• " + (typed.ContainsKey(n.Skill ? f : "") ? T.Get("sync.create.yourText", ("file", f)) : f)));
+        var more = files.Count > Listed ? "\n" + T.Get("sync.andMore", ("number", files.Count - Listed)) : "";
+        var others = n.Skill ? (n.Def.SharedSkills != null ? "\n\n" + T.Get("sync.create.sharedFolder") : "")
+            : Sharing(n.Def.Id, n.Dest) is { Length: > 0 } also ? "\n\n" + T.Get("sync.create.alsoRead", ("apps", string.Join(", ", also))) : "";
+        var message = (n.Skill ? T.Get("sync.create.folder", ("content", yours)) : T.Get("sync.create.file", ("content", yours))) + $"\n\n{n.Dest}\n{list}{more}{others}"
+            + (n.Skill ? "\n\n" + T.Get("sync.create.trust") : "");
+        if (!await Dialogs.Confirm(x.Owner, T.Get("sync.create.title"), message, T.Get("sync.create.button")))
         {
             return;
         }
@@ -171,14 +171,14 @@ internal sealed partial class SetupDiffView
 
             _edits.Clear();
             ResetSides();
-            _copied = n.Dest + " · Settings › History can undo it.";
+            _copied = T.Get("sync.copied.undo", ("path", n.Dest));
             _left = int.MinValue;
             x.Rescan();
             x.Go("Setup:" + _key);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            await Dialogs.Message(x.Owner, "Not copied", e.Message);
+            await Dialogs.Message(x.Owner, T.Get("sync.notCopied"), e.Message);
         }
         finally
         {

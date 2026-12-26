@@ -21,6 +21,19 @@ internal static class AppCategories
         _ => ""
     };
 
+    /// <summary>One app's category: "Agent", "Editor".</summary>
+    public static string One(string category) => category switch
+    {
+        "agent" => T.Get("category.agent.one"),
+        "editor" => T.Get("category.editor.one"),
+        "chat" => T.Get("category.chat.one"),
+        "orchestrator" => T.Get("category.orchestrator.one"),
+        "runtime" => T.Get("category.runtime.one"),
+        "shared" => T.Get("category.shared.one"),
+        "custom" => T.Get("category.custom.one"),
+        _ => AppsView.Cap(category)
+    };
+
     /// <summary>A category as a filter value: "Agents", "Editors".</summary>
     public static string Plural(string category) => category switch
     {

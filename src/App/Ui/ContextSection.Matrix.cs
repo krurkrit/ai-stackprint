@@ -26,18 +26,18 @@ internal partial class ContextSection
                 ? Txt(Short(f.Load), TextSize.TableCell, false, f.Load == LoadWhen.Ignored ? Muted : Text)
                 : Txt("", TextSize.TableCell))
         ]));
-        var cols = new[] { new Col("File", "3*") }.Concat(apps.Select(a => new Col(a.App.Name, "1*", false, 90))).ToArray();
+        var cols = new[] { new Col(T.Get("column.file"), "3*") }.Concat(apps.Select(a => new Col(a.App.Name, "1*", false, 90))).ToArray();
         return Table.Build(cols, rows);
     }
 
     private static string Short(LoadWhen w) => w switch
     {
-        LoadWhen.Always => "Launch",
-        LoadWhen.Imported => "Import",
-        LoadWhen.OnDemand => "On demand",
-        LoadWhen.Conditional => "Matching",
-        LoadWhen.AgentDecides => "Agent",
-        LoadWhen.Manual => "Mention",
-        _ => "Ignored"
+        LoadWhen.Always => T.Get("context.short.launch"),
+        LoadWhen.Imported => T.Get("context.short.import"),
+        LoadWhen.OnDemand => T.Get("context.short.demand"),
+        LoadWhen.Conditional => T.Get("context.short.matching"),
+        LoadWhen.AgentDecides => T.Get("context.short.agent"),
+        LoadWhen.Manual => T.Get("context.short.mention"),
+        _ => T.Get("context.short.ignored")
     };
 }

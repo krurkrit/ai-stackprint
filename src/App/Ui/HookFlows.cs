@@ -6,7 +6,7 @@ namespace AiStackprint.Ui;
 /// <summary>The hook event diagrams of the apps that have hooks, from each app's own documentation (checked Nov 2026).</summary>
 internal static class HookFlows
 {
-    private const string Unordered = "The documentation lists these events but not the order they fire in; the boxes group them by what they do.";
+    private const string Unordered = "hookFlow.documentationListsThese";
 
     private static FlowStep S(string hint, params string[] events) => new(events, hint);
 
@@ -14,117 +14,117 @@ internal static class HookFlows
     [
         new("Claude Code", ["claude-code"],
         [
-            S("A session begins or resumes", "SessionStart"),
-            new FlowBox("Each turn", true, true,
-                S("You send a prompt", "UserPromptSubmit"),
-                new FlowBox("Agentic loop, once per tool call", false, false,
-                    S("Before the tool runs; can block it", "PreToolUse"),
-                    S("A permission dialog would show", "PermissionRequest"),
+            S("hookFlow.sessionBeginsResumes", "SessionStart"),
+            new FlowBox("hookFlow.eachTurn", true, true,
+                S("hookFlow.sendPrompt", "UserPromptSubmit"),
+                new FlowBox("hookFlow.agenticLoopOnce", false, false,
+                    S("hookFlow.beforeToolRuns", "PreToolUse"),
+                    S("hookFlow.permissionDialogWould", "PermissionRequest"),
                     new FlowTool(),
-                    S("The tool ran, or failed", "PostToolUse", "PostToolUseFailure"),
-                    S("Every parallel call is done", "PostToolBatch"),
-                    S("A sub-agent starts or stops", "SubagentStart", "SubagentStop"),
-                    S("A task is made or finished", "TaskCreated", "TaskCompleted")),
-                S("The agent finishes its answer; the next prompt starts a new turn", "Stop", "StopFailure")),
-            S("A teammate idles, the context is compacted", "TeammateIdle", "PreCompact", "PostCompact"),
-            S("The session closes", "SessionEnd")
+                    S("hookFlow.toolRanFailed", "PostToolUse", "PostToolUseFailure"),
+                    S("hookFlow.everyParallelCall", "PostToolBatch"),
+                    S("hookFlow.subAgentStarts", "SubagentStart", "SubagentStop"),
+                    S("hookFlow.taskMadeFinished", "TaskCreated", "TaskCompleted")),
+                S("hookFlow.agentFinishesAnswer", "Stop", "StopFailure")),
+            S("hookFlow.teammateIdlesContext", "TeammateIdle", "PreCompact", "PostCompact"),
+            S("hookFlow.sessionCloses", "SessionEnd")
         ],
         [
-            ("Setup", "Opt-in start"), ("UserPromptExpansion", "A slash command expands"), ("PermissionDenied", "Auto mode denied a call"),
-            ("Elicitation", "An MCP server asks you"), ("ElicitationResult", "You answered it"), ("Notification", "Async"), ("ConfigChange", "Async"),
-            ("PreModelSwitch", "Sequential"), ("PostModelSwitch", "Async"), ("WorktreeCreate", "Isolation"), ("WorktreeRemove", "Teardown"),
-            ("CwdChanged", "The folder changed"), ("FileChanged", "A watched file changed"), ("DirectoryAdded", "A folder was added"),
-            ("InstructionsLoaded", "Async"), ("MessageDisplay", "Display")
+            ("Setup", "hookFlow.optStart"), ("UserPromptExpansion", "hookFlow.slashCommandExpands"), ("PermissionDenied", "hookFlow.autoModeDenied"),
+            ("Elicitation", "hookFlow.mcpServerAsks"), ("ElicitationResult", "hookFlow.answered"), ("Notification", "hookFlow.async"), ("ConfigChange", "hookFlow.async"),
+            ("PreModelSwitch", "hookFlow.sequential"), ("PostModelSwitch", "hookFlow.async"), ("WorktreeCreate", "hookFlow.isolation"), ("WorktreeRemove", "hookFlow.teardown"),
+            ("CwdChanged", "hookFlow.folderChanged"), ("FileChanged", "hookFlow.watchedFileChanged"), ("DirectoryAdded", "hookFlow.folderAdded"),
+            ("InstructionsLoaded", "hookFlow.async"), ("MessageDisplay", "hookFlow.display")
         ]),
 
         new("Gemini CLI", ["gemini-cli"],
         [
-            S("Startup, resume or clear; can add context", "SessionStart"),
-            new FlowBox("Each turn", true, true,
-                S("After you submit a prompt, before planning; can block the turn", "BeforeAgent"),
-                new FlowBox("Per model call", false, false,
-                    S("Before the request; can change it or answer in its place", "BeforeModel"),
-                    S("Before the model picks tools; can filter them", "BeforeToolSelection"),
-                    S("After each response chunk; can replace it", "AfterModel")),
-                new FlowBox("Per tool call", false, false,
-                    S("Before the tool runs; can block or rewrite it", "BeforeTool"),
+            S("hookFlow.startupResumeClear", "SessionStart"),
+            new FlowBox("hookFlow.eachTurn", true, true,
+                S("hookFlow.afterSubmitPrompt", "BeforeAgent"),
+                new FlowBox("hookFlow.perModelCall", false, false,
+                    S("hookFlow.beforeRequestCan", "BeforeModel"),
+                    S("hookFlow.beforeModelPicks", "BeforeToolSelection"),
+                    S("hookFlow.afterEachResponse", "AfterModel")),
+                new FlowBox("hookFlow.perToolCall", false, false,
+                    S("hookFlow.beforeToolRunsCan", "BeforeTool"),
                     new FlowTool(),
-                    S("After it ran; can replace the result", "AfterTool")),
-                S("The final response; can reject it and force a retry", "AfterAgent")),
-            S("Exit or clear; best effort, cannot block", "SessionEnd")
+                    S("hookFlow.afterRanCan", "AfterTool")),
+                S("hookFlow.finalResponseCan", "AfterAgent")),
+            S("hookFlow.exitClearBest", "SessionEnd")
         ],
-        [("PreCompress", "Before the history is summarized"), ("Notification", "A system alert, e.g. a tool permission")], Unordered),
+        [("PreCompress", "hookFlow.beforeHistorySummarized"), ("Notification", "hookFlow.systemAlertE")], Unordered),
 
         new("Cursor", ["cursor"],
         [
-            S("A conversation begins", "sessionStart"),
-            new FlowBox("Each turn", true, true,
-                S("Before a prompt is sent; can block it", "beforeSubmitPrompt"),
-                new FlowBox("Agentic loop", false, false,
-                    S("Before any tool call; can deny or change it", "preToolUse"),
-                    S("Before and after a shell command", "beforeShellExecution", "afterShellExecution"),
-                    S("Before and after an MCP tool", "beforeMCPExecution", "afterMCPExecution"),
-                    S("Before the agent reads a file; can deny", "beforeReadFile"),
+            S("hookFlow.conversationBegins", "sessionStart"),
+            new FlowBox("hookFlow.eachTurn", true, true,
+                S("hookFlow.beforePromptSent", "beforeSubmitPrompt"),
+                new FlowBox("hookFlow.agenticLoop", false, false,
+                    S("hookFlow.beforeAnyTool", "preToolUse"),
+                    S("hookFlow.beforeAfterShell", "beforeShellExecution", "afterShellExecution"),
+                    S("hookFlow.beforeAfterMcp", "beforeMCPExecution", "afterMCPExecution"),
+                    S("hookFlow.beforeAgentReads", "beforeReadFile"),
                     new FlowTool(),
-                    S("After the agent edits a file", "afterFileEdit"),
-                    S("After a tool call, or when it fails", "postToolUse", "postToolUseFailure"),
-                    S("A sub-agent starts or stops", "subagentStart", "subagentStop"),
-                    S("After each thought and response", "afterAgentThought", "afterAgentResponse")),
-                S("The agent loop ends", "stop")),
-            S("The conversation ends", "sessionEnd")
+                    S("hookFlow.afterAgentEdits", "afterFileEdit"),
+                    S("hookFlow.afterToolCall", "postToolUse", "postToolUseFailure"),
+                    S("hookFlow.subAgentStarts", "subagentStart", "subagentStop"),
+                    S("hookFlow.afterEachThought", "afterAgentThought", "afterAgentResponse")),
+                S("hookFlow.agentLoopEnds", "stop")),
+            S("hookFlow.conversationEnds", "sessionEnd")
         ],
         [
-            ("preCompact", "Before the context is compacted"), ("workspaceOpen", "A workspace opens or its folders change"),
-            ("beforeTabFileRead", "Tab (inline completion) reads a file"), ("afterTabFileEdit", "Tab edited a file")
+            ("preCompact", "hookFlow.beforeContextCompacted"), ("workspaceOpen", "hookFlow.workspaceOpensFolders"),
+            ("beforeTabFileRead", "hookFlow.tabInlineCompletion"), ("afterTabFileEdit", "hookFlow.tabEditedFile")
         ], Unordered),
 
         new("Copilot", ["github-copilot"],
         [
-            S("A session begins or resumes", "sessionStart"),
-            new FlowBox("Each turn", true, true,
-                S("You submit a prompt", "userPromptSubmitted"),
-                S("The prompt was transformed for the model; can rewrite it", "userPromptTransformed"),
-                new FlowBox("Agentic loop", false, false,
-                    S("Before each tool; can allow, deny or change it", "preToolUse"),
-                    S("Before the permission check; can allow or deny (CLI)", "permissionRequest"),
+            S("hookFlow.sessionBeginsResumes", "sessionStart"),
+            new FlowBox("hookFlow.eachTurn", true, true,
+                S("hookFlow.submitPrompt", "userPromptSubmitted"),
+                S("hookFlow.promptTransformedModel", "userPromptTransformed"),
+                new FlowBox("hookFlow.agenticLoop", false, false,
+                    S("hookFlow.beforeEachTool", "preToolUse"),
+                    S("hookFlow.beforePermissionCheck", "permissionRequest"),
                     new FlowTool(),
-                    S("After a tool, or when it fails", "postToolUse", "postToolUseFailure"),
-                    S("A sub-agent starts or stops; stopping can be forced to continue", "subagentStart", "subagentStop")),
-                S("The main agent finishes; can force another turn", "agentStop")),
-            S("The session ends", "sessionEnd")
+                    S("hookFlow.afterToolWhen", "postToolUse", "postToolUseFailure"),
+                    S("hookFlow.subAgentStartsStops", "subagentStart", "subagentStop")),
+                S("hookFlow.mainAgentFinishes", "agentStop")),
+            S("hookFlow.sessionEnds", "sessionEnd")
         ],
-        [("errorOccurred", "An error occurs"), ("notification", "A system notification (CLI)"), ("preCompact", "Before the context is compacted")], Unordered),
+        [("errorOccurred", "hookFlow.errorOccurs"), ("notification", "hookFlow.systemNotificationCli"), ("preCompact", "hookFlow.beforeContextCompacted")], Unordered),
 
         new("Antigravity", ["antigravity-cli", "antigravity"],
         [
-            S("A new session starts, before the first model call", "SessionStart"),
-            new FlowBox("Agent loop", true, false,
-                S("Before each model call; can stop the loop", "PreInvocation"),
-                S("Before a tool runs; can allow, deny, ask or change it", "PreToolUse"),
+            S("hookFlow.newSessionStarts", "SessionStart"),
+            new FlowBox("hookFlow.agentLoop", true, false,
+                S("hookFlow.beforeEachModel", "PreInvocation"),
+                S("hookFlow.beforeToolRunsCanAllow", "PreToolUse"),
                 new FlowTool(),
-                S("After a tool completes", "PostToolUse"),
-                S("After each model call; can force the loop to go on or stop", "PostInvocation")),
-            S("The loop ends; can keep the agent running", "Stop")
+                S("hookFlow.afterToolCompletes", "PostToolUse"),
+                S("hookFlow.afterEachModel", "PostInvocation")),
+            S("hookFlow.loopEndsCan", "Stop")
         ], [], Unordered),
 
         new("Kiro", ["kiro"],
         [
-            S("A new chat session starts", "SessionStart"),
-            new FlowBox("Each turn", true, true,
-                S("You submit a prompt (the IDE can block it)", "PromptSubmit"),
-                new FlowBox("Agentic loop", false, false,
-                    S("Before a tool call; can block or change it", "PreToolUse"),
-                    S("Before a permission prompt; can allow or deny", "PermissionRequest"),
+            S("hookFlow.newChatSession", "SessionStart"),
+            new FlowBox("hookFlow.eachTurn", true, true,
+                S("hookFlow.submitPromptIde", "PromptSubmit"),
+                new FlowBox("hookFlow.agenticLoop", false, false,
+                    S("hookFlow.beforeToolCall", "PreToolUse"),
+                    S("hookFlow.beforePermissionPrompt", "PermissionRequest"),
                     new FlowTool(),
-                    S("After a tool call", "PostToolUse"),
-                    S("A spec task begins or completes", "PreTaskExecution", "PostTaskExecution")),
-                S("The agent finishes its turn", "AgentStop")),
-            S("A session is torn down (CLI)", "SessionEnd")
+                    S("hookFlow.afterToolCall2", "PostToolUse"),
+                    S("hookFlow.specTaskBegins", "PreTaskExecution", "PostTaskExecution")),
+                S("hookFlow.agentFinishesTurn", "AgentStop")),
+            S("hookFlow.sessionTornDown", "SessionEnd")
         ],
         [
-            ("PreCompact", "Before compaction; can cancel it"), ("PostCompact", "After compaction"),
-            ("FileCreate", "The agent creates a file"), ("FileSave", "The agent saves a file"), ("FileDelete", "The agent deletes a file"),
-            ("AgentSpawn", "Older name of session start (CLI)"), ("Manual", "On demand")
+            ("PreCompact", "hookFlow.beforeCompactionCan"), ("PostCompact", "hookFlow.afterCompaction"),
+            ("FileCreate", "hookFlow.agentCreatesFile"), ("FileSave", "hookFlow.agentSavesFile"), ("FileDelete", "hookFlow.agentDeletesFile"),
+            ("AgentSpawn", "hookFlow.olderNameSession"), ("Manual", "hookFlow.onDemand")
         ], Unordered)
     ];
 

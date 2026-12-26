@@ -42,14 +42,14 @@ internal partial class MainWindow
 
     private async Task AddProjectAsync()
     {
-        if (await PickFolder("Project folder") is not { } p)
+        if (await PickFolder(T.Get("projects.pick")) is not { } p)
         {
             return;
         }
 
         if (_s.Projects.Find(o => ProjectStore.Same(o, p)) is { } known)
         {
-            await Dialogs.Message(this, "Project already added", $"{Ctx.ProjectName(known)} is already in the list ({known}). It opens instead; a folder is listed once.", warn: true);
+            await Dialogs.Message(this, T.Get("projects.already"), T.Get("projects.already.opens", ("project", Ctx.ProjectName(known)), ("path", known)), warn: true);
             Go("Project:" + known);
             return;
         }
@@ -97,7 +97,7 @@ internal partial class MainWindow
 
     private async Task RemoveProjectAsync(string p)
     {
-        if (!await Dialogs.Confirm(this, "Remove project", $"Remove {Ctx.ProjectName(p)} from the list?\n{p}\n\nThe folder and its files are not touched; add it again at any time.", "Remove", danger: true))
+        if (!await Dialogs.Confirm(this, T.Get("projects.remove.title"), T.Get("projects.remove.text", ("project", Ctx.ProjectName(p)), ("path", p)), T.Get("actions.remove"), danger: true))
         {
             return;
         }
@@ -122,7 +122,7 @@ internal partial class MainWindow
 
     private async Task RelocateProjectAsync(string old)
     {
-        if (await PickFolder($"New location of {Ctx.ProjectName(old)}") is not { } p)
+        if (await PickFolder(T.Get("projects.pick.moved", ("project", Ctx.ProjectName(old)))) is not { } p)
         {
             return;
         }
@@ -135,7 +135,7 @@ internal partial class MainWindow
 
         if (_s.Projects.Find(o => o != old && ProjectStore.Same(o, p)) is { } known)
         {
-            await Dialogs.Message(this, "Project already added", $"{Ctx.ProjectName(known)} is already in the list ({known}). Choose another folder, or remove {Ctx.ProjectName(old)} from the list.", warn: true);
+            await Dialogs.Message(this, T.Get("projects.already"), T.Get("projects.already.other", ("project", Ctx.ProjectName(known)), ("path", known), ("old", Ctx.ProjectName(old))), warn: true);
             return;
         }
 
@@ -177,13 +177,13 @@ internal partial class MainWindow
     {
         if (!_navOpen)
         {
-            return new StackPanel { Children = { Section("PROJECTS"), Go("folder_open", "Projects", "Projects") } };
+            return new StackPanel { Children = { Section(T.Get("projects.menu")), Go("folder_open", T.Get("projects.title"), "Projects") } };
         }
 
         var key = _view == "Projects" ? Accent : Muted;
         var title = new Button
         {
-            Content = Row(Txt("PROJECTS", TextSize.MenuSection, false, key), Icon("chevron_right", IconSize.XS).Themed(ForegroundProperty, key)),
+            Content = Row(Txt(T.Get("projects.menu"), TextSize.MenuSection, false, key), Icon("chevron_right", IconSize.XS).Themed(ForegroundProperty, key)),
             Background = Avalonia.Media.Brushes.Transparent,
             BorderThickness = new Avalonia.Thickness(0),
             Padding = new Avalonia.Thickness(Space.L, Space.XS),
@@ -191,8 +191,8 @@ internal partial class MainWindow
             HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch,
             HorizontalContentAlignment = Avalonia.Layout.HorizontalAlignment.Left
         };
-        ToolTip.SetTip(title, "Every project side by side: use, cost and health");
-        Avalonia.Automation.AutomationProperties.SetName(title, "Projects");
+        ToolTip.SetTip(title, T.Get("projects.menu.tip"));
+        Avalonia.Automation.AutomationProperties.SetName(title, T.Get("projects.title"));
         title.Click += (_, _) => Go("Projects");
         return title;
     }
@@ -229,13 +229,13 @@ internal partial class MainWindow
         }
 
         var row = NavBtn("folder", Ctx.ProjectName(p), () => RelocateProject(p)).Themed(Button.ForegroundProperty, Muted);
-        ToolTip.SetTip(row, $"Folder not found: {p}\nClick to choose where it moved.");
+        ToolTip.SetTip(row, T.Get("projects.missing.tip", ("path", p)));
         if (!_navOpen)
         {
             return row;
         }
 
-        var bin = IconBtn("delete", "Remove from the list", () => RemoveProject(p));
+        var bin = IconBtn("delete", T.Get("projects.remove.tip"), () => RemoveProject(p));
         var dock = new DockPanel();
         DockPanel.SetDock(bin, Dock.Right);
         dock.Children.Add(bin);

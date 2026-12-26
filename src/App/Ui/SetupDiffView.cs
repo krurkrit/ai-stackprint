@@ -56,13 +56,13 @@ internal sealed partial class SetupDiffView(Ctx x)
         _app = parts.Length > 2 && parts[2].Length > 0 ? parts[2] : null;
         _reference = parts.Length > 3 && parts[3].Length > 0 ? parts[3] : null;
         _body = new();
-        Busy.Into(_body, "Comparing the copies…", _ => SetupCompare.Build(x.S.Items, x.S.Mcp, x.S.Defs, new HashSet<string>(x.ShownApps.Where(a => a.Installed).Select(a => a.Id)), null, _reference).Rows
+        Busy.Into(_body, T.Get("sync.comparingCopies"), _ => SetupCompare.Build(x.S.Items, x.S.Mcp, x.S.Defs, new HashSet<string>(x.ShownApps.Where(a => a.Installed).Select(a => a.Id)), null, _reference).Rows
             .FirstOrDefault(r => r.Kind == kind && r.Name == name), row =>
         {
             _row = row;
             return Compose();
         });
-        return Page(H1("Agents sync", "Setup", name), _body.Free());
+        return Page(H1(T.Get("sync.title"), "Setup", name), _body.Free());
     }
 
     private Control Compose()
@@ -80,7 +80,7 @@ internal sealed partial class SetupDiffView(Ctx x)
                 return Replaced();
             }
 
-            return Txt(_row == null ? "This item is not found any more. Go back and look again." : "Every app that has it holds the same copy.", TextSize.Description, false, Muted);
+            return Txt(_row == null ? T.Get("sync.notFound") : T.Get("sync.allSame"), TextSize.Description, false, Muted);
         }
 
         if (_left == int.MinValue)
@@ -95,7 +95,8 @@ internal sealed partial class SetupDiffView(Ctx x)
         _right = Math.Clamp(_right, -1, row.Versions.Count - 1);
         var stack = new StackPanel { Spacing = Space.XL };
         var who = Compared(row);
-        stack.Children.Add(Txt($"{row.Kind} · {row.Versions.Sum(v => v.Apps.Count)} apps have it, in {row.Versions.Count} version{(row.Versions.Count == 1 ? "" : "s")}{(who.Length > 0 ? " · " + who : "")}", TextSize.Description, false, Muted));
+        stack.Children.Add(Txt(T.Get("sync.summary", ("kind", SetupSyncView.KindName(row.Kind)), ("count", row.Versions.Sum(v => v.Apps.Count)), ("versions", T.Get("sync.version", ("count", row.Versions.Count))))
+            + (who.Length > 0 ? " · " + who : ""), TextSize.Description, false, Muted));
         if (_copied != null)
         {
             stack.Children.Add(Copied());
@@ -109,7 +110,7 @@ internal sealed partial class SetupDiffView(Ctx x)
             stack.Children.Add(offer);
         }
 
-        stack.Children.Add(Txt("Edit turns a side into a text editor; Done lines the rows up again. An arrow copies a change to the other side's text. Nothing is written until you press Save changes (or Save) and confirm: the old files are then copied to the backups folder.", TextSize.Description, false, Muted)
+        stack.Children.Add(Txt(T.Get("sync.how"), TextSize.Description, false, Muted)
             .With(t => t.TextWrapping = TextWrapping.Wrap));   // how Edit, the arrows and Save work: before the controls
 
         if (Files(row) is { } files)
@@ -126,16 +127,19 @@ internal sealed partial class SetupDiffView(Ctx x)
     /// <summary>The two copies on screen, left against right, each named by the apps holding it.</summary>
     private string Compared(SetupRow row)
     {
-        string Name(int v) => string.Join(", ", row.Versions[v].Apps.Select(x.AppName))
-            + (v != 0 ? "" : row.Reference != null ? " (the reference)" : " (the most common copy)");
+        string Name(int v)
+        {
+            var apps = string.Join(", ", row.Versions[v].Apps.Select(x.AppName));
+            return v != 0 ? apps : row.Reference != null ? T.Get("sync.isReference", ("app", apps)) : T.Get("sync.isMostCommon", ("app", apps));
+        }
 
         if (_left >= 0 && _right >= 0)
         {
-            return Name(_left) + " against " + Name(_right);
+            return T.Get("sync.against", ("left", Name(_left)), ("right", Name(_right)));
         }
 
         var shown = Math.Max(_left, _right);
-        return shown >= 0 && NewApp() is { } app ? Name(shown) + " against a new copy for " + x.AppName(app) : "";
+        return shown >= 0 && NewApp() is { } app ? T.Get("sync.againstNew", ("left", Name(shown)), ("app", x.AppName(app))) : "";
     }
 
     private void Swap()
@@ -149,20 +153,20 @@ internal sealed partial class SetupDiffView(Ctx x)
     /// <summary>Previous and next difference, how many there are, and what the colors mean.</summary>
     private Control Toolbar()
     {
-        var next = Btn("Next difference", () => Step(1), false, "chevron_down").With(b => b.MinHeight = Sizes.CompactControl);
-        var prev = Btn("Previous difference", () => Step(-1), false, "chevron_up").With(b => b.MinHeight = Sizes.CompactControl);
+        var next = Btn(T.Get("sync.next"), () => Step(1), false, "chevron_down").With(b => b.MinHeight = Sizes.CompactControl);
+        var prev = Btn(T.Get("sync.previous"), () => Step(-1), false, "chevron_up").With(b => b.MinHeight = Sizes.CompactControl);
         var bar = new DockPanel();
-        var key = Wrap(Key(DiffChanged, "changed"), Key(DiffAdded, "only on the right"), Key(DiffRemoved, "only on the left"));
+        var key = Wrap(Key(DiffChanged, T.Get("sync.file.changed")), Key(DiffAdded, T.Get("sync.file.right")), Key(DiffRemoved, T.Get("sync.file.left")));
         key.VerticalAlignment = VerticalAlignment.Center;
         DockPanel.SetDock(key, Dock.Right);
         bar.Children.Add(key);
-        var all = _allSwitch = TraySettings.Switch("Show unchanged lines", _all, on =>
+        var all = _allSwitch = TraySettings.Switch(T.Get("sync.showUnchanged"), _all, on =>
         {
             _all = on;
             Relayout();
         });
         all.IsVisible = _aligned;   // only the lined-up view has unchanged lines to hide
-        bar.Children.Add(Row(prev, next, all, Btn("Swap sides", Swap, false, "arrow_swap").With(b => b.MinHeight = Sizes.CompactControl), _count.Free().With(c => c.VerticalAlignment = VerticalAlignment.Center)));
+        bar.Children.Add(Row(prev, next, all, Btn(T.Get("sync.swap"), Swap, false, "arrow_swap").With(b => b.MinHeight = Sizes.CompactControl), _count.Free().With(c => c.VerticalAlignment = VerticalAlignment.Center)));
         return bar;
     }
 

@@ -142,6 +142,29 @@ public sealed class OtherLanguageTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void The_dashboard_and_the_hook_diagrams_are_in_the_language()
+    {
+        var s = new AppState
+        {
+            Apps = [new AppInfo("claude-code", "Claude Code", "cli", null, true, null)],
+            Items = [new Item("Skill", "review", "Does it", "Claude Code", "User", "/u/.claude/skills/review/SKILL.md") { App = "claude-code" }]
+        };
+        T.Use(Language());
+        var w = new Window { Width = 1400, Height = 1000 };
+        w.Content = DashboardView.AppToolkits(new Ctx(s, w, _ => { }, () => { }));
+        w.Show();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Contains(Marked("Apps"), Ui.Texts(w));
+        w.Close();
+
+        var flow = Ui.Show(new HookFlow([new Hook("Stop", null, "echo a", "command", "/u/.claude/settings.json") { Apps = ["claude-code"] }]));   // opens on the app that has hooks
+        Assert.Contains(Marked("Each turn"), Ui.Texts(flow));
+        Assert.Contains(Marked("The tool runs"), Ui.Texts(flow));
+        Assert.DoesNotContain(Ui.Texts(flow), t => t.Contains("hookFlow.", StringComparison.Ordinal));   // the ids are read, not shown
+        flow.Close();
+    }
+
+    [AvaloniaFact]
     public void Help_is_in_the_language()
     {
         T.Use(Language());

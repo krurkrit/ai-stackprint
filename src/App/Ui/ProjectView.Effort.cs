@@ -14,9 +14,9 @@ internal partial class ProjectView
     {
         var use = Use(project, chosen);
         var host = new ContentControl();
-        Busy.Into(host, "Reading its logs…", _ => Last(use.Value, UsageDays).Buckets.ToList(), buckets =>
+        Busy.Into(host, T.Get("project.readingLogs"), _ => Last(use.Value, UsageDays).Buckets.ToList(), buckets =>
         {
-            var card = EffortCard.Build($"Effort · {UsageDays} days", buckets, UsageDays, _effortOff);
+            var card = EffortCard.Build(T.Get("project.effort", ("count", UsageDays)), buckets, UsageDays, _effortOff);
             host.IsVisible = card != null;   // no card, and no gap
             return card ?? (Control)new Panel();
         });

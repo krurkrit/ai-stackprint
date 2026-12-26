@@ -45,7 +45,7 @@ internal sealed partial class HookFlow : StackPanel
         host.Children[0] = Segmented(HookFlows.All.Select(f => (f.Label, f.Label)), flow.Label, v => Show(HookFlows.All.First(f => f.Label == v), host));
 
         var body = new StackPanel { Spacing = Space.S };
-        body.Children.Add(Txt(_mine.Count == 0 ? $"None of these events is in your {flow.Label} hooks yet." : "A blue number: how many of your hooks use that event. Hover a step to see what happens there.", TextSize.Description, false, Muted));
+        body.Children.Add(Txt(_mine.Count == 0 ? T.Get("hookFlow.noneYet", ("app", flow.Label)) : T.Get("hookFlow.legend"), TextSize.Description, false, Muted));
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions(flow.Other.Length > 0 ? "*,Auto" : "*"), ColumnSpacing = Space.L };
         grid.Children.Add(Nodes(flow.Main, true));
         if (flow.Other.Length > 0)
@@ -56,7 +56,7 @@ internal sealed partial class HookFlow : StackPanel
         body.Children.Add(grid);
         if (flow.Note != null)
         {
-            body.Children.Add(Txt(flow.Note, TextSize.Description, false, Muted));
+            body.Children.Add(Txt(T.Get(flow.Note), TextSize.Description, false, Muted));
         }
 
         _body.Content = body;

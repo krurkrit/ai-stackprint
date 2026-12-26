@@ -49,16 +49,16 @@ internal partial class ContextSection
             n++;
             var size = r.Wants(f);
             var inside = Math.Clamp(limit - at, 0, size);
-            var name = $"{n}. {ShortPath(f.Path)}: {size:N0} {r.Unit}";
+            var name = T.Get("context.file", ("number", n), ("file", ShortPath(f.Path)), ("size", size), ("unit", ItemNames.Unit(r.Unit)));
             Segment(inside, keys[n - 1], name);
-            Segment(size - inside, ErrorMark, name + (f.Cut ? $", {size - inside:N0} past the limit, not loaded" : $", {size - inside:N0} past the limit"));
+            Segment(size - inside, ErrorMark, f.Cut ? T.Get("context.file.cut", ("file", name), ("size", size - inside)) : T.Get("context.file.past", ("file", name), ("size", size - inside)));
             at += size;
         }
 
-        Segment(limit - at, Subtle, $"{Math.Max(0, limit - at):N0} {r.Unit} left");
+        Segment(limit - at, Subtle, T.Get("context.left", ("size", Math.Max(0, limit - at)), ("unit", r.Unit)));
         var track = new Border { CornerRadius = new CornerRadius(Radius.S), ClipToBounds = true, Child = bar };
         var pct = limit == 0 ? 0 : 100.0 * used / limit;
-        var caption = Txt((level == ContextLevel.Over ? $"{used:N0} of {limit:N0} {r.Unit} ({pct:0}%): over the limit. " : $"{used:N0} of {limit:N0} {r.Unit} ({pct:0}%). ") + r.LimitNote,
+        var caption = Txt((level == ContextLevel.Over ? T.Get("context.bar.over", ("used", used), ("limit", limit), ("unit", ItemNames.Unit(r.Unit)), ("percent", pct.ToString("0"))) : T.Get("context.bar", ("used", used), ("limit", limit), ("unit", ItemNames.Unit(r.Unit)), ("percent", pct.ToString("0")))) + " " + r.LimitNote,
             TextSize.Description, false, LevelText(level)).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
         Control shown = track;
         if (used > limit)
@@ -67,7 +67,7 @@ internal partial class ContextSection
             Grid.SetColumnSpan(track, 2);
             var line = new Border { Width = Stroke.Medium, Margin = new Thickness(0, -Space.XS, 0, -Space.XS), HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left }
                 .Themed(Border.BackgroundProperty, Text);
-            ToolTip.SetTip(line, $"The limit: {limit:N0} {r.Unit}");
+            ToolTip.SetTip(line, T.Get("context.limit", ("limit", limit), ("unit", r.Unit)));
             Grid.SetColumn(line, 1);
             mark.Children.Add(line);
             shown = mark;
@@ -85,7 +85,7 @@ internal partial class ContextSection
         var n = Counted(r).IndexOf(f) + 1;
         if (n == 0)
         {
-            return Txt("–", TextSize.Description, false, Muted).With(t => ToolTip.SetTip(t, f.Load is LoadWhen.Always or LoadWhen.Imported ? "Loads, but not counted toward the limit" : "Not at launch"));
+            return Txt("–", TextSize.Description, false, Muted).With(t => ToolTip.SetTip(t, f.Load is LoadWhen.Always or LoadWhen.Imported ? T.Get("context.notCounted") : T.Get("context.notAtLaunch")));
         }
 
         return Row(new Border { Width = Sizes.Dot, Height = Sizes.Dot, CornerRadius = new CornerRadius(Radius.XS), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }

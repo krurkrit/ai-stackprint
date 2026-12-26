@@ -14,22 +14,23 @@ internal partial class ContextSection
     {
         if (_last == null)
         {
-            Toast.Show("Still reading the instruction files", "info");
+            Toast.Show(T.Get("export.stillReading"), "info");
             return;
         }
 
         var (sources, text) = AgentsExport.Build(project, _last.Select(r => r.Report), DateTime.Today);
         if (text == null)
         {
-            Toast.Show("No instruction files here to export", "info");
+            Toast.Show(T.Get("export.none"), "info");
             return;
         }
 
         var path = Path.Combine(project, "AGENTS.md");
         var exists = File.Exists(path);
         var stamp = exists ? ConfigEditor.StampOf(path) : null;
-        var intro = $"From {ReadableLog.Plural(sources.Count, "file")}: {string.Join(", ", sources)}. " + (exists ? "AGENTS.md exists: it is copied to the backups folder, then replaced." : "AGENTS.md does not exist yet.");
-        if (!await Dialogs.Preview(x.Owner, "Export to AGENTS.md", intro, text, exists ? "Replace AGENTS.md (backup first)" : "Save AGENTS.md"))
+        var files = string.Join(", ", sources);
+        var intro = exists ? T.Get("export.intro.replace", ("count", sources.Count), ("files", files)) : T.Get("export.intro", ("count", sources.Count), ("files", files));
+        if (!await Dialogs.Preview(x.Owner, T.Get("export.title"), intro, text, exists ? T.Get("export.replace") : T.Get("export.save")))
         {
             return;
         }
@@ -45,15 +46,15 @@ internal partial class ContextSection
                 ConfigEditor.Create(path, text, Note(project, sources.Count));
             }
 
-            Toast.Show("AGENTS.md saved", "info");
+            Toast.Show(T.Get("export.saved"), "info");
             x.Rescan();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            Toast.Show(e is FileChangedException ? "AGENTS.md changed after the preview opened: nothing was written. Try again." : "Could not write AGENTS.md: " + e.Message, "warning", 8);
+            Toast.Show(e is FileChangedException ? T.Get("export.changed") : T.Get("export.failed", ("error", e.Message)), "warning", 8);
         }
     }
 
     /// <summary>What the History page says about the export.</summary>
-    private static ChangeNote Note(string project, int files) => new(Ctx.ProjectName(project), "AGENTS.md", $"Export to AGENTS.md, from {ReadableLog.Plural(files, "file")}");
+    private static ChangeNote Note(string project, int files) => new(Ctx.ProjectName(project), "AGENTS.md", "Export to AGENTS.md, from " + ReadableLog.Plural(files, "file"));
 }

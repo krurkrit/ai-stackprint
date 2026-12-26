@@ -23,7 +23,7 @@ internal partial class ContextSection
         }
         if (!ContextBudget.Same(_start!, project))
         {
-            Add("Project folder", () => Use(project));
+            Add(T.Get("projects.pick"), () => Use(project));
         }
 
         foreach (var f in ProjectChecks.StartFolders(project, x.S.Defs))
@@ -36,7 +36,7 @@ internal partial class ContextSection
             menu.Items.Add(new Separator());
         }
 
-        Add("Other folder…", () => PickStart(project));
+        Add(T.Get("context.start.other"), () => PickStart(project));
         menu.Open(at);
     }
 
@@ -55,7 +55,7 @@ internal partial class ContextSection
         var start = await x.Owner.StorageProvider.TryGetFolderFromPathAsync(project);
         var r = await x.Owner.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
         {
-            Title = "Session starts in",
+            Title = T.Get("context.start.pick"),
             SuggestedStartLocation = start
         });
         if (r.Count == 0 || r[0].TryGetLocalPath() is not { } p)
@@ -65,7 +65,7 @@ internal partial class ContextSection
 
         if (!ContextBudget.Same(p, project) && !ContextBudget.Inside(p, project))
         {
-            Toast.Show("Pick a folder inside the project", "warning");
+            Toast.Show(T.Get("context.start.outside"), "warning");
             return;
         }
         Use(p);

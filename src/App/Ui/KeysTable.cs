@@ -25,9 +25,9 @@ internal static class KeysTable
     public static Col[] Columns(bool app) =>
     [
         .. app ? [Cols.App()] : Array.Empty<Col>(),
-        new("How it signs in", "2*", Min: 120),
-        new("Where", "3*", Min: 160),
-        Cols.Status() with { Head = "Now" },
+        new(T.Get("keys.column.how"), "2*", Min: 120),
+        new(T.Get("keys.column.where"), "3*", Min: 160),
+        Cols.Status() with { Head = T.Get("filter.now") },
         new("", "3*"),
         Cols.Action()
     ];
@@ -35,7 +35,7 @@ internal static class KeysTable
     public static TableRow Row(Ctx x, KeyRow r, bool app)
     {
         var file = r.Found.FirstOrDefault(f => f.Path != null)?.Path;
-        Control action = file != null ? IconBtn("open", "Open " + Path.GetFileName(file), () => PathUtil.OpenFile(file)) : new Panel();
+        Control action = file != null ? IconBtn("open", T.Get("keys.openFile", ("file", Path.GetFileName(file))), () => PathUtil.OpenFile(file)) : new Panel();
         Control[] cells = [How(r), Where(r), Now(r), Note(r), action];
         return new TableRow(app ? [Txt(x.AppName(r.App), TextSize.Body, true), .. cells] : cells);
     }
@@ -58,13 +58,13 @@ internal static class KeysTable
     {
         if (r.Found.Count == 0)
         {
-            return Txt(r.Now == KeyScan.NotRead ? "Not opened" : "None found", TextSize.Description, false, Muted);
+            return Txt(r.Now == KeyScan.NotRead ? T.Get("keys.notOpened") : T.Get("keys.noneFound"), TextSize.Description, false, Muted);
         }
 
         var list = new StackPanel { Spacing = Space.XS };
         foreach (var f in r.Found)
         {
-            var where = f.Line > 0 ? $"{f.Where} · line {f.Line}" : f.Where;
+            var where = f.Line > 0 ? T.Get("keys.line", ("where", f.Where), ("line", f.Line.ToString(System.Globalization.CultureInfo.InvariantCulture))) : f.Where;
             var text = new StackPanel { Children = { Mono(f.Path != null ? ItemBrowser.Breakable(Short(f.Path)) : f.Name), Txt(where, TextSize.Description, false, Muted) } };
             if (f.Path != null)
             {

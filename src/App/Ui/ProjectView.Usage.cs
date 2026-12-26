@@ -45,11 +45,11 @@ internal partial class ProjectView
     {
         var host = new ContentControl();
         var use = Use(project, chosen);
-        Busy.Into(host, "Reading its logs…", _ => Last(use.Value, UsageDays), UsageBody);
+        Busy.Into(host, T.Get("project.readingLogs"), _ => Last(use.Value, UsageDays), UsageBody);
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("5*,3*"), ColumnSpacing = Space.XL };
         var git = Git(project);
         Grid.SetColumn(git, 1);
-        row.Children.Add(Section("data_pie", $"Usage · {UsageDays} days", host));
+        row.Children.Add(Section("data_pie", T.Get("project.usage.title", ("count", UsageDays)), host));
         row.Children.Add(git);
         return row;
     }
@@ -59,38 +59,38 @@ internal partial class ProjectView
         var all = use.Buckets.ToList();
         if (all.Count == 0)
         {
-            return Txt($"No use of its apps in this project in the last {UsageDays} days. Apps that keep session logs (Claude Code, Codex and others) show up here.", TextSize.Description, false, Muted);
+            return Txt(T.Get("project.usage.none", ("days", UsageDays)), TextSize.Description, false, Muted);
         }
 
         var tiles = new WrapPanel();
         void Tile(string label, string value) => tiles.Children.Add(UsageCard.Stat(label, value).With(s => s.Margin = new Thickness(0, 0, Space.M, Space.M)));
         if (AppUsage.CostOf(all) is { } cost)
         {
-            Tile("Est. cost", UsageCard.Money(cost));
+            Tile(T.Get("projects.column.cost"), UsageCard.Money(cost));
         }
 
-        Tile("Tokens", UsageCard.Fmt(ProjectUse.TokensOf(all)));
+        Tile(T.Get("projects.column.tokens"), UsageCard.Fmt(ProjectUse.TokensOf(all)));
         if (use.Sessions.Count > 0)
         {
-            Tile("Sessions", use.Sessions.Count.ToString("N0"));
-            Tile("Time in use", UsageView.Minutes(use.Sessions.Sum(s => s.Minutes)));
+            Tile(T.Get("projects.column.sessions"), use.Sessions.Count.ToString("N0"));
+            Tile(T.Get("usage.timeInUse"), UsageView.Minutes(use.Sessions.Sum(s => s.Minutes)));
         }
 
-        Tile("Active days", $"{all.Select(b => b.Day).Distinct().Count()} of {UsageDays}");
+        Tile(T.Get("usage.activeDays"), T.Get("usage.dayOf", ("days", all.Select(b => b.Day).Distinct().Count()), ("total", UsageDays)));
 
         var models = all.GroupBy(b => b.Model).Select(g => (Name: g.Key, Tokens: ProjectUse.TokensOf(g), Cost: AppUsage.CostOf(g))).OrderByDescending(m => m.Tokens).ToList();
         var own = models.Take(ModelsShown).ToList();
         if (models.Count > ModelsShown)
         {
             var rest = models.Skip(ModelsShown).ToList();
-            own.Add(("Other", rest.Sum(m => m.Tokens), rest.Exists(m => m.Cost != null) ? rest.Sum(m => m.Cost ?? 0) : null));
+            own.Add((T.Get("usage.otherModels"), rest.Sum(m => m.Tokens), rest.Exists(m => m.Cost != null) ? rest.Sum(m => m.Cost ?? 0) : null));
         }
 
         var legend = new WrapPanel { ItemSpacing = Space.XL, LineSpacing = Space.XS };
         string[] keys = [.. own.Select((_, i) => i < ModelsShown ? ChartKey(i + 1) : Muted)];
         for (var i = 0; i < own.Count; i++)
         {
-            legend.Children.Add(DotText($"{own[i].Name}  {UsageCard.Fmt(own[i].Tokens)}{(own[i].Cost is { } c ? " · " + UsageCard.Money(c) : "")}", keys[i]));
+            legend.Children.Add(DotText(own[i].Name + "  " + UsageCard.Fmt(own[i].Tokens) + (own[i].Cost is { } c ? " · " + UsageCard.Money(c) : ""), keys[i]));
         }
 
         var body = new StackPanel { Spacing = Space.L, Children = { tiles, DayBars.Build(Bars(all, [.. own.Take(ModelsShown).Select(m => m.Name)], keys.Length), keys, archived: use.Kept), legend } };
@@ -116,7 +116,7 @@ internal partial class ProjectView
             }
 
             var tokens = ProjectUse.TokensOf(byDay[d]);
-            bars.Add((d, values, $"{d:yyyy-MM-dd}\n" + (tokens == 0 ? "No usage" : $"{UsageCard.Fmt(tokens)} tokens{(AppUsage.CostOf(byDay[d]) is { } c ? " · " + UsageCard.Money(c) : "")}")));
+            bars.Add((d, values, $"{d:yyyy-MM-dd}\n" + (tokens == 0 ? T.Get("usage.none") : UsageCard.TokensCost(tokens, AppUsage.CostOf(byDay[d])))));
         }
 
         return bars;

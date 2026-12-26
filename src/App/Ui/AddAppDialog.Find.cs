@@ -11,7 +11,7 @@ internal partial class AddAppDialog
 {
     private async Task BrowseAsync()
     {
-        var r = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "App config folder" });
+        var r = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = T.Get("addApp.pick") });
         if (r.Count > 0 && r[0].TryGetLocalPath() is { } p)
         {
             _folder.Text = p;   // the property change looks into it
@@ -30,7 +30,7 @@ internal partial class AddAppDialog
             return;
         }
 
-        _status.Text = "Looking in the folder…";
+        _status.Text = T.Get("addApp.looking");
         await Task.Delay(TypingPause);
         if (look != _look)
         {
@@ -64,10 +64,10 @@ internal partial class AddAppDialog
     private void ShowStatus(int found = 0)
     {
         var folder = (_folder.Text ?? "").Trim();
-        _status.Text = folder == "" ? "Detects the app. What it holds is filled in below."
-            : found > 0 ? $"Found {found} item{(found == 1 ? "" : "s")}: filled in below."
-            : Directory.Exists(PathUtil.Expand(folder)) ? "Nothing known found here. Add rows below."
-            : "Folder not found.";
+        _status.Text = folder == "" ? T.Get("addApp.intro")
+            : found > 0 ? T.Get("addApp.found", ("count", found))
+            : Directory.Exists(PathUtil.Expand(folder)) ? T.Get("addApp.nothing")
+            : T.Get("addApp.noFolder");
     }
 
     private void Save()
@@ -76,7 +76,7 @@ internal partial class AddAppDialog
         var folder = (_folder.Text ?? "").Trim();
         if (name == "" || folder == "")
         {
-            Refused("Enter the app's name and its config folder.");
+            Refused(T.Get("addApp.refused"));
             return;
         }
 

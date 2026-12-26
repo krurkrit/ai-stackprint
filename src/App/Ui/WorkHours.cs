@@ -27,17 +27,17 @@ internal static class WorkHours
         for (var w = 0; w < days.Length; w++)
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-            var name = DayNames.Names[w];
+            var name = T.Weekday((DayOfWeek)((w + 1) % 7));
             var total = days[w].Sum();
             var busiest = Array.IndexOf(days[w], days[w].Max());
             var tip = total > 0
-                ? $"{name}: {UsageCard.Fmt((long)total)} tokens on an average day\nBusiest hour {busiest:00}:00–{busiest + 1:00}:00 ({UsageCard.Fmt((long)days[w][busiest])})"
-                : $"{name}: no use";
+                ? T.Get("hours.tip", ("day", name), ("tokens", UsageCard.Fmt((long)total)), ("from", $"{busiest:00}:00"), ("to", $"{busiest + 1:00}:00"), ("most", UsageCard.Fmt((long)days[w][busiest])))
+                : T.Get("hours.none", ("day", name));
             var panel = new StackPanel
             {
                 Spacing = Space.XS,
                 Background = Avalonia.Media.Brushes.Transparent,   // the tip works over the whole panel
-                Children = { Txt(name, TextSize.Description, false, Muted), new HourLine(days[w], max, $"{name}: {tip.Replace('\n', ',')}") }
+                Children = { Txt(name, TextSize.Description, false, Muted), new HourLine(days[w], max, tip.Replace('\n', ',')) }
             };
             ToolTip.SetTip(panel, tip);
             Grid.SetColumn(panel, w);
@@ -48,11 +48,6 @@ internal static class WorkHours
     }
 
     /// <summary>Weekday names, Monday first, in the user's language.</summary>
-    private static class DayNames
-    {
-        public static readonly string[] Names = [.. Enumerable.Range(0, 7).Select(i => CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((i + 1) % 7)))];
-    }
-
     /// <summary>One weekday's 24 hours as a smooth line over a baseline, with 0, 12 and 24 under it.</summary>
     private sealed class HourLine : Control
     {

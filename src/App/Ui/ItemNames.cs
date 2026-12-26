@@ -25,6 +25,66 @@ internal static class ItemNames
         _ => value
     };
 
+    /// <summary>One thing of a kind (<see cref="Models.Item.Kind"/>, <see cref="Change.Kind"/>, <see cref="UpdateItem.Kind"/>).</summary>
+    public static string Kind(string value) => value switch
+    {
+        "App" => T.Get("column.app"),
+        "Plugin" => T.Get("library.column.plugin"),
+        "Skill" => T.Get("library.column.skill"),
+        "Command" => T.Get("library.column.command"),
+        "Agent" => T.Get("library.column.agent"),
+        "Config" => T.Get("kind.config"),
+        "MCP server" => T.Get("kind.mcp"),
+        "LSP server" => T.Get("kind.lsp"),
+        "Hook" => T.Get("kind.hook"),
+        _ => value
+    };
+
+    /// <summary>A kind as the name of a list: "Plugins"; also a part a plugin adds (<see cref="PluginParts"/>).</summary>
+    public static string Kinds(string value) => value switch
+    {
+        "App" => T.Get("kind.apps"),
+        "Plugin" => T.Get("kind.plugins"),
+        "Skill" or "skills" => T.Get("kind.skills"),
+        "Command" or "commands" => T.Get("kind.commands"),
+        "Agent" or "agents" => T.Get("kind.agents"),
+        "Server" => T.Get("kind.servers"),
+        "hooks" => T.Get("kind.hooks"),
+        "mcp" => T.Get("kind.mcps"),
+        "lsp" => T.Get("kind.lsps"),
+        _ => value
+    };
+
+    /// <summary>What a context report counts in, after a number.</summary>
+    public static string Unit(string value) => value switch
+    {
+        "bytes" => T.Get("unit.bytes"),
+        "characters" => T.Get("unit.characters"),
+        _ => value
+    };
+
+    /// <summary>An effort level as the log or the settings write it; null when none is recorded.</summary>
+    public static string Effort(string? level) => level switch
+    {
+        null => T.Get("effort.notRecorded"),
+        "low" => T.Get("effort.low"),
+        "medium" => T.Get("effort.medium"),
+        "high" => T.Get("effort.high"),
+        "xhigh" => T.Get("effort.xhigh"),
+        "max" => T.Get("effort.max"),
+        _ => Services.Effort.Name(level)
+    };
+
+    /// <summary>A kind of file in <see cref="LineCount.Kinds"/>.</summary>
+    public static string LineKind(string value) => value switch
+    {
+        LineCount.Code => T.Get("lines.kind.code"),
+        LineCount.Docs => T.Get("lines.kind.docs"),
+        LineCount.Config => T.Get("lines.kind.config"),
+        LineCount.Other => T.Get("lines.kind.other"),
+        _ => value
+    };
+
     /// <summary>A value of <see cref="UpdateStatus"/>, or <see cref="ItemBrowser.NotChecked"/>.</summary>
     public static string Update(string value) => value switch
     {

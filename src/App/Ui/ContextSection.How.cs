@@ -22,7 +22,7 @@ internal partial class ContextSection
         }
 
         var how = new StackPanel { Spacing = Space.M };
-        how.Children.Add(Txt($"How {app.Name} reads", TextSize.Badge, true));
+        how.Children.Add(Txt(T.Get("context.how", ("app", app.Name)), TextSize.Badge, true));
         foreach (var (topic, text) in lines)
         {
             how.Children.Add(new StackPanel

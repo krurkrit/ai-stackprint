@@ -30,7 +30,7 @@ internal partial class AppDetailView(Ctx x)
     {
         if ((x.S.Def(appId) ?? x.S.Def(LimitAccounts.AppOf(appId))) is not { } d)   // an account just removed: the app's own page
         {
-            return Page(Txt("This app is hidden or no longer defined.", TextSize.Body, false, Muted));
+            return Page(Txt(T.Get("app.gone"), TextSize.Body, false, Muted));
         }
 
         if (parent == "Usage")
@@ -105,18 +105,18 @@ internal partial class AppDetailView(Ctx x)
     private StackPanel Header(AppDefinition d, AppInfo? info, string parent, List<AppDefinition> accounts)
     {
         var installed = info?.Installed == true;
-        var chips = (StackPanel)Row(Chip(AppsView.Cap(d.Category)),
-            installed ? Status("Installed") : Chip("Not found", BorderKey));
+        var chips = (StackPanel)Row(Chip(AppCategories.One(d.Category)),
+            installed ? Status(T.Get("status.installed")) : Chip(T.Get("status.notFound"), BorderKey));
         if (d.Origin == AppOrigin.Custom)
         {
-            chips.Children.Add(Chip("Custom app"));
+            chips.Children.Add(Chip(T.Get("app.custom")));
         }
 
         var title = new StackPanel
         {
             Spacing = Space.M,
             VerticalAlignment = VerticalAlignment.Center,
-            Children = { H1(parent, parent, d.Name), chips }
+            Children = { H1(T.Get("apps.title"), parent, d.Name), chips }
         };
 
         var actions = new StackPanel
@@ -132,23 +132,23 @@ internal partial class AppDetailView(Ctx x)
 
         if (LimitsView.CanAddAccount(d) && installed)
         {
-            actions.Children.Add(Btn("Add account", () => LimitsView.AddAccount(x, d), false, "add"));
+            actions.Children.Add(Btn(T.Get("accounts.add"), () => LimitsView.AddAccount(x, d), false, "add"));
         }
 
         if ((accounts.Find(a => a.Id == _account)?.AccountFolder ?? info?.Folder) is { } folder)
         {
-            actions.Children.Add(Btn("Open config folder", () => PathUtil.OpenFolder(folder), false, "folder_open"));
+            actions.Children.Add(Btn(T.Get("app.openConfigFolder"), () => PathUtil.OpenFolder(folder), false, "folder_open"));
         }
 
         if (d.Logs.Count > 0)
         {
-            actions.Children.Add(Btn("View logs", () => x.Go("Logs:" + (_account ?? d.Id)), false, "document_text"));
+            actions.Children.Add(Btn(T.Get("app.viewLogs"), () => x.Go("Logs:" + (_account ?? d.Id)), false, "document_text"));
         }
 
-        actions.Children.Add(Btn("Hide", () => AppActions.Hide(x, d), false, "eye_off").With(b => ToolTip.SetTip(b, "Hide this app everywhere. Undo in Settings.")));
+        actions.Children.Add(Btn(T.Get("app.hide"), () => AppActions.Hide(x, d), false, "eye_off").With(b => ToolTip.SetTip(b, T.Get("app.hide.tip"))));
         if (d.Origin == AppOrigin.Custom)
         {
-            actions.Children.Add(DangerBtn("Remove app", () => AppActions.RemoveApp(x, d), "delete"));
+            actions.Children.Add(DangerBtn(T.Get("actions.removeApp"), () => AppActions.RemoveApp(x, d), "delete"));
         }
 
         var head = new DockPanel();
@@ -163,7 +163,7 @@ internal partial class AppDetailView(Ctx x)
         };
         if (info?.Folder is { } f)
         {
-            sp.Children.Add(Row(Txt("Config folder", TextSize.Description, false, Muted), Mono(f)));
+            sp.Children.Add(Row(Txt(T.Get("addApp.folder"), TextSize.Description, false, Muted), Mono(f)));
         }
 
         if (d.Notes != null)
@@ -188,11 +188,11 @@ internal partial class AppDetailView(Ctx x)
         [
             Table.NameDesc(p.Name, p.Description == "" ? p.Path : p.Description, true), LevelCell(p), p.Version is { Length: > 0 } v ? Txt(v, TextSize.TableCell) : Txt("–", TextSize.TableCell, false, Muted),
             Txt(items.Count(i => i.Plugin == p.Name && i.Kind == "Skill").ToString()),
-            Row(IconBtn("copy", "Copy path", () => Toast.Copy(x.Owner, p.Path)), manage && p.Account == null ? IconBtn("delete", "Remove plugin", () => AppActions.RemovePlugin(x, d, p)) : new Panel())
+            Row(IconBtn("copy", T.Get("library.copyPath"), () => Toast.Copy(x.Owner, p.Path)), manage && p.Account == null ? IconBtn("delete", T.Get("library.removePlugin"), () => AppActions.RemovePlugin(x, d, p)) : new Panel())
         ], () => x.Open(p)));
-        var cols = new[] { Cols.Name("Plugin", "3*"), Cols.Level(), Cols.Version(), Cols.Count("Skills"), Cols.Actions() };
-        return Section("puzzle_piece", $"Plugins · {plugins.Count}", Table.Build(cols, rows, "No plugins installed."),
-            manage ? [Btn("Add plugin", () => AppActions.AddPlugin(x, d), true, "add")] : []);
+        var cols = new[] { Cols.Name(T.Get("library.column.plugin"), "3*"), Cols.Level(), Cols.Version(), Cols.Count(T.Get("apps.column.skills")), Cols.Actions() };
+        return Section("puzzle_piece", T.Get("app.plugins", ("count", plugins.Count)), Table.Build(cols, rows, T.Get("app.plugins.none")),
+            manage ? [Btn(T.Get("library.addPlugin"), () => AppActions.AddPlugin(x, d), true, "add")] : []);
     }
 
     /// <summary>The page was left: see <see cref="ItemBrowser.Leave"/>.</summary>
@@ -224,24 +224,24 @@ internal partial class AppDetailView(Ctx x)
         TableRow Row(Item s) => new(
         [
             Table.NameDesc(s.Name, s.Description, marks: query), LevelCell(s), InvokeCell(s), Txt(From(s), TextSize.Description, false, Muted),
-            W.Row(IconBtn("folder_open", "Open folder", () => PathUtil.OpenFolder(s.Path)), IconBtn("copy", "Copy path", () => Toast.Copy(x.Owner, s.Path)),
-                SkillManager.CannotRemove(s) == null ? IconBtn("delete", "Remove skill", () => AppActions.RemoveSkill(x, s)) : new Panel())
+            W.Row(IconBtn("folder_open", T.Get("common.openFolder"), () => PathUtil.OpenFolder(s.Path)), IconBtn("copy", T.Get("library.copyPath"), () => Toast.Copy(x.Owner, s.Path)),
+                SkillManager.CannotRemove(s) == null ? IconBtn("delete", T.Get("library.removeSkill"), () => AppActions.RemoveSkill(x, s)) : new Panel())
         ], () => x.Open(s));
-        var cols = new[] { Cols.Name("Skill", "2.6*"), Cols.Level(), Cols.Type("Invoked by", HeaderHelp.InvokedBy), new Col("From", ".9*"), Cols.Actions() };
+        var cols = new[] { Cols.Name(T.Get("library.column.skill"), "2.6*"), Cols.Level(), Cols.Type(T.Get("filter.invokedBy"), HeaderHelp.InvokedBy), new Col(T.Get("filter.from"), ".9*"), Cols.Actions() };
         var body = new ContentControl();
         void Fill()   // re-renders only the table, so the tool bar keeps its focus and open menu
         {
             if (skills.Count == 0)
             {
-                body.Content = Table.Build(cols, [], "No skills found.");
+                body.Content = Table.Build(cols, [], T.Get("library.skills.none"));
                 return;
             }
 
             query = SearchQuery.Parse(_skillQuery);
-            body.Content = Table.Virtual(cols, filter.RowMakers(filter.Apply([.. index.Find(query)], skills), Row, cols.Length, Fill), "No skills match the search or these filters.");
+            body.Content = Table.Virtual(cols, filter.RowMakers(filter.Apply([.. index.Find(query)], skills), Row, cols.Length, Fill), T.Get("app.skills.noMatch"));
         }
         _skillFill = Fill;
-        var search = _skillSearch = SearchBox("Search skills by name, description or author").With(b => b.Text = _skillQuery)
+        var search = _skillSearch = SearchBox(T.Get("app.skills.search")).With(b => b.Text = _skillQuery)
             .OnPause(q =>
             {
                 _skillQuery = q;
@@ -249,8 +249,8 @@ internal partial class AppDetailView(Ctx x)
             });
         var bar = filter.Bar.Build(search, SearchHelp.Button()).With(b => b.IsVisible = skills.Count > 0);
         Fill();
-        var add = AppActions.CanAddSkill(x, d) ? [Btn("Add skill", () => AppActions.AddSkill(x, d), true, "add")] : Array.Empty<Control>();
-        return Section("sparkle", $"Skills · {skills.Count}", new StackPanel
+        var add = AppActions.CanAddSkill(x, d) ? [Btn(T.Get("library.addSkill"), () => AppActions.AddSkill(x, d), true, "add")] : Array.Empty<Control>();
+        return Section("sparkle", T.Get("app.skills", ("count", skills.Count)), new StackPanel
         {
             Spacing = Space.XL,
             Children = { bar, body }

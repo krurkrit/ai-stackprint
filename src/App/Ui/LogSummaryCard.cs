@@ -24,7 +24,7 @@ internal class LogSummaryCard
     {
         _files = files;
         var range = new ContentControl();
-        void Switch() => range.Content = W.Segmented([("All", "0"), ("30 days", "30"), ("7 days", "7")], Days.ToString(), v =>   // biggest first, like every period switch
+        void Switch() => range.Content = W.Segmented([(T.Get("common.all"), "0"), (T.Get("common.days", ("count", 30)), "30"), (T.Get("common.days", ("count", 7)), "7")], Days.ToString(), v =>   // biggest first, like every period switch
         {
             Days = int.Parse(v);
             Switch();
@@ -32,7 +32,7 @@ internal class LogSummaryCard
         });
         Switch();
         Refresh();
-        return Section("data_pie", "Summary", _body.Free(), range);
+        return Section("data_pie", T.Get("logSummary.title"), _body.Free(), range);
     }
 
     /// <summary>Leaving the page: stop any calculation and drop the shown result.</summary>
@@ -62,7 +62,7 @@ internal class LogSummaryCard
 #pragma warning disable S2930 // disposed in the finally below when done or replaced
         var cts = _cts = new CancellationTokenSource();
 #pragma warning restore S2930
-        _body.Content ??= Busy.Loading("Calculating the summary…");   // a refresh keeps the last result on screen
+        _body.Content ??= Busy.Loading(T.Get("logSummary.calculating"));   // a refresh keeps the last result on screen
 
         var files = _files;
         var since = Days == 0 ? (DateTime?)null : DateTime.Today.AddDays(1 - Days);
@@ -92,40 +92,40 @@ internal class LogSummaryCard
     {
         var w = new WrapPanel();
         void Add(string t, string? key = null) => w.Children.Add(Chip(t, key).With(c => c.Margin = new Thickness(0, 0, Space.M, Space.M)));
-        Add(ReadableLog.Plural(s.Files, "file") + " · " + LogViewer.Size(s.Bytes));
+        Add(T.Get("logSummary.files", ("files", T.Get("common.files", ("count", s.Files))), ("size", LogViewer.Size(s.Bytes))));
         if (s.Newest is { } n)
         {
-            Add($"Last activity {n:yyyy-MM-dd HH:mm}");
+            Add(T.Get("logSummary.lastActivity", ("date", T.Date(n, "date.sortable"))));
         }
 
         if (s.Oldest is { } o && s.Files > 1)
         {
-            Add($"Oldest {o:yyyy-MM-dd}");
+            Add(T.Get("logSummary.oldest", ("date", o.ToString("yyyy-MM-dd"))));
         }
 
         if (s.Errors + s.Warnings > 0 || hasTextLogs)   // zeros only where there is a text log to count
         {
-            Add(ReadableLog.Plural(s.Errors, "error line"), s.Errors > 0 ? ErrorMark : null);
-            Add(ReadableLog.Plural(s.Warnings, "warning line"), s.Warnings > 0 ? WarningMark : null);
+            Add(T.Get("logSummary.errorLines", ("count", s.Errors)), s.Errors > 0 ? ErrorMark : null);
+            Add(T.Get("logSummary.warningLines", ("count", s.Warnings)), s.Warnings > 0 ? WarningMark : null);
         }
         if (s.TextCapped)
         {
-            Add("Error count covers the newest 50 MB of text logs");
+            Add(T.Get("logSummary.capped"));
         }
 
         if (s.Sessions > 0)
         {
-            Add(ReadableLog.Plural(s.Sessions, "session"));
-            Add(ReadableLog.Plural(s.Prompts, "prompt"));
-            Add(ReadableLog.Plural(s.ToolCalls, "tool call"));
+            Add(T.Get("common.sessions", ("count", s.Sessions)));
+            Add(T.Get("logSummary.prompts", ("count", s.Prompts)));
+            Add(T.Get("logSummary.toolCalls", ("count", s.ToolCalls)));
             if (s.SubAgentSteps > 0)
             {
-                Add(ReadableLog.Plural(s.SubAgentSteps, "sub-agent step"));
+                Add(T.Get("logSummary.subAgentSteps", ("count", s.SubAgentSteps)));
             }
 
             if (s.InputTokens + s.OutputTokens > 0)
             {
-                Add($"{s.InputTokens:N0} in · {s.OutputTokens:N0} out tokens");
+                Add(T.Get("logSummary.tokens", ("in", s.InputTokens), ("out", s.OutputTokens)));
             }
 
             if (s.Models.Count > 0)
@@ -140,17 +140,17 @@ internal class LogSummaryCard
         };
         if (s.TopTools.Count > 0)
         {
-            sp.Children.Add(Txt("Top tools: " + string.Join(" · ", s.TopTools.Select(t => $"{t.Tool} {t.Count:N0}")), TextSize.Description, false, Muted));
+            sp.Children.Add(Txt(T.Get("logSummary.topTools", ("tools", string.Join(" · ", s.TopTools.Select(t => $"{t.Tool} {t.Count:N0}")))), TextSize.Description, false, Muted));
         }
 
         if (s.Largest.Count > 0)
         {
-            sp.Children.Add(Txt("Largest: " + string.Join(" · ", s.Largest.Select(f => $"{Path.GetFileName(f.Path)} {LogViewer.Size(f.Size)}")), TextSize.Description, false, Muted));
+            sp.Children.Add(Txt(T.Get("logSummary.largest", ("files", string.Join(" · ", s.Largest.Select(f => $"{Path.GetFileName(f.Path)} {LogViewer.Size(f.Size)}")))), TextSize.Description, false, Muted));
         }
 
         if (s.Files == 0)
         {
-            sp.Children.Add(Txt("No log files in this period.", TextSize.Description, false, Muted));
+            sp.Children.Add(Txt(T.Get("logSummary.none"), TextSize.Description, false, Muted));
         }
 
         return sp;

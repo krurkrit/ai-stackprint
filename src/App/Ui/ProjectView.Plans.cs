@@ -24,7 +24,7 @@ internal partial class ProjectView
 
         var use = Use(project, chosen);
         var host = new ContentControl();
-        Busy.Into(host, "Looking for plans…", ct =>
+        Busy.Into(host, T.Get("project.plans.looking"), ct =>
         {
             var names = new SessionNames();
             var sessions = use.Value.Sessions.Where(s => s.App == ClaudeCode).OrderBy(s => s.Start).ToList();
@@ -41,10 +41,10 @@ internal partial class ProjectView
     private Border PlansCard(string folder, List<(ClaudePlan Plan, string Session)> plans)
     {
         var list = PreviewList.Build([.. plans.Select(p => new PreviewList.Entry(p.Plan.Path, p.Plan.Title, "", () => From(p.Plan, p.Session), p.Plan.Modified))], _plan, path => _plan = path);
-        return Section("text_bullet_list", $"Plans · {plans.Count:N0}", new StackPanel
+        return Section("text_bullet_list", T.Get("project.plans.title", ("number", plans.Count)), new StackPanel
         {
             Spacing = Space.L,
-            Children = { list, Txt($"Files in {KeysTable.Short(folder)}, matched by the plan name each session log of the last {MostDays} days holds. A plan no session names is not shown.", TextSize.Description, false, Muted) }
+            Children = { list, Txt(T.Get("project.plans.note", ("folder", KeysTable.Short(folder)), ("days", MostDays)), TextSize.Description, false, Muted) }
         });
     }
 
@@ -64,6 +64,6 @@ internal partial class ProjectView
             x.OpenSession(ClaudeCode, plan.Session);
         };
         link.Keys(() => x.OpenSession(ClaudeCode, plan.Session));
-        return new() { ItemSpacing = Space.XS, Children = { Txt("from session", TextSize.Description, false, Muted), link } };
+        return new() { ItemSpacing = Space.XS, Children = { Txt(T.Get("project.plans.from"), TextSize.Description, false, Muted), link } };
     }
 }

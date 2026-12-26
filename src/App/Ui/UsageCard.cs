@@ -36,7 +36,7 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
     public Control Build()
     {
         var range = new ContentControl();
-        void Switch() => range.Content = Segmented([("All", "0"), ("30 days", "30"), ("7 days", "7")], prefs.Days.ToString(), v =>   // biggest first, 30 days at first
+        void Switch() => range.Content = Segmented([(T.Get("common.all"), "0"), (T.Get("common.days", ("count", 30)), "30"), (T.Get("common.days", ("count", 7)), "7")], prefs.Days.ToString(), v =>   // biggest first, 30 days at first
         {
             prefs.Days = int.Parse(v);
             Switch();
@@ -45,7 +45,7 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
         Switch();
         // Read top to bottom: what the period does not change, then the switch, then what it does
         range.HorizontalAlignment = HorizontalAlignment.Left;
-        var card = Section("data_pie", "Usage", new StackPanel { Spacing = Space.L, Children = { _recent, range, _body } }, _account);
+        var card = Section("data_pie", T.Get("usage.title"), new StackPanel { Spacing = Space.L, Children = { _recent, range, _body } }, _account);
         card.DetachedFromVisualTree += (_, _) =>
         {
             _cts?.Cancel();
@@ -68,7 +68,7 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
 #pragma warning restore S2930
         if (_last == null)
         {
-            _body.Content = Busy.Loading("Calculating usage from the logs…");
+            _body.Content = Busy.Loading(T.Get("usage.calculating"));
         }
 
         var projects = x.S.Projects.ToList();
@@ -108,7 +108,7 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             _recent.IsVisible = false;
-            _body.Content = Txt("Cannot read logs: " + e.Message, TextSize.Description, false, Muted);
+            _body.Content = Txt(T.Get("usage.unreadable", ("error", e.Message)), TextSize.Description, false, Muted);
         }
         finally
         {
@@ -137,7 +137,7 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
             return;
         }
 
-        string[] names = ["All accounts", .. _accounts];
+        string[] names = [T.Get("usage.allAccounts"), .. _accounts.Select(a => a == "Default" ? T.Get("usage.defaultAccount") : a)];
         var pick = AlertHoursPick.Pick(names, Math.Max(0, _accounts.IndexOf(prefs.Account) + 1), i =>
         {
             var account = i == 0 ? "" : _accounts[i - 1];
@@ -147,8 +147,8 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
                 Refresh();
             }
         });
-        ToolTip.SetTip(pick, "Account");
-        AutomationProperties.SetName(pick, "Account");
+        ToolTip.SetTip(pick, T.Get("usage.account"));
+        AutomationProperties.SetName(pick, T.Get("usage.account"));
         _account.Content = pick;
     }
 
@@ -157,7 +157,7 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
         var b = r.Buckets;
         if (b.Count == 0)
         {
-            return Txt(r.Files == 0 ? "No session logs found for this app." : "No usage in this period.", TextSize.Description, false, Muted);
+            return Txt(r.Files == 0 ? T.Get("usage.none.app") : T.Get("usage.none.inPeriod"), TextSize.Description, false, Muted);
         }
 
         long inp = b.Sum(v => v.Input), outp = b.Sum(v => v.Output), cw = b.Sum(v => v.CacheWrite), cr = b.Sum(v => v.CacheRead);
@@ -189,30 +189,30 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
 
             tiles.Children.Add(t);
         }
-        Tile("Input", Fmt(inp), "Input tokens that were not served from the cache");
-        Tile("Output", Fmt(outp));
+        Tile(T.Get("usage.input"), Fmt(inp), T.Get("usage.input.tip"));
+        Tile(T.Get("usage.output"), Fmt(outp));
         if (writes)
         {
-            Tile("Cache write", Fmt(cw));
+            Tile(T.Get("usage.cacheWrite"), Fmt(cw));
         }
 
-        Tile("Cache read", Fmt(cr), "Input served from the cache (cheaper)");
+        Tile(T.Get("usage.cacheRead"), Fmt(cr), T.Get("usage.cacheRead.tip"));
         if (priced)
         {
-            Tile("Est. cost", Money(total), "The app's own figure where its log has one, else an estimate from the model data's list prices");
+            Tile(T.Get("usage.cost"), Money(total), T.Get("usage.cost.tip"));
         }
 
         if (b.Sum(v => v.WebSearches) is > 0 and var searches)
         {
             var sc = b.Sum(v => ModelCatalog.SearchCost(v.Model, v.WebSearches) ?? 0);
-            Tile("Web searches", searches.ToString("N0"), sc > 0 ? $"{Money(sc)} at the model's price per search, part of the cost" : "No price per search in the model data");
+            Tile(T.Get("usage.webSearches"), searches.ToString("N0"), sc > 0 ? T.Get("usage.searches.price", ("cost", Money(sc))) : T.Get("usage.searches.noPrice"));
         }
 
-        Tile("Sessions", r.Sessions.ToString("N0"));
-        Tile("Messages", msgs.ToString("N0"), sub > 0 ? $"{sub:N0} from sub-agents" : null);
+        Tile(T.Get("usage.sessions"), r.Sessions.ToString("N0"));
+        Tile(T.Get("usage.messages"), msgs.ToString("N0"), sub > 0 ? T.Get("usage.subAgents", ("number", sub)) : null);
 
         var metric = priced
-            ? Segmented([("Tokens", "t"), ("Cost", "c")], cost ? "c" : "t", v =>
+            ? Segmented([(T.Get("usage.tokens"), "t"), (T.Get("usage.costSwitch"), "c")], cost ? "c" : "t", v =>
             {
                 prefs.Cost = v == "c";
                 Render();
@@ -220,7 +220,7 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
             : null;
         var cache = new CheckBox
         {
-            Content = "Include cache reads",
+            Content = T.Get("usage.includeReads"),
             IsChecked = prefs.CacheReads,
             IsVisible = !cost && cr > 0,
             VerticalAlignment = VerticalAlignment.Center
@@ -242,25 +242,25 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
         var notes = new StackPanel { Spacing = Space.XS };
         if (unpriced.Count > 0)
         {
-            notes.Children.Add(Txt("No price for: " + string.Join(", ", unpriced) + (priced ? ". Cost counts only models with a price." : ".") + " \"Add price\" opens the Models page to add the first; a model row there or here opens it too.", TextSize.Description, false, Muted));
+            notes.Children.Add(Txt(priced ? T.Get("usage.noPriceForSome", ("models", string.Join(", ", unpriced))) : T.Get("usage.noPriceFor", ("models", string.Join(", ", unpriced))), TextSize.Description, false, Muted));
         }
 
         if (r.Capped)
         {
-            notes.Children.Add(Txt("Files over 8 MB: only the newest 8 MB of each is counted.", TextSize.Description, false, Muted));
+            notes.Children.Add(Txt(T.Get("usage.bigFiles"), TextSize.Description, false, Muted));
         }
 
         if (r.Files >= LogReader.MaxFiles)
         {
-            notes.Children.Add(Txt($"Counts the newest {LogReader.MaxFiles} log files.", TextSize.Description, false, Muted));
+            notes.Children.Add(Txt(T.Get("usage.newestFiles", ("count", LogReader.MaxFiles)), TextSize.Description, false, Muted));
         }
 
         if (priced)
         {
-            notes.Children.Add(Txt("Cost is the app's own figure where its log has one, else an estimate from list prices: per reply, with the long-context price over a model's tier, the 1-hour cache price, and fast mode or US-only processing where the log records them. Cache read and write are counted apart from input.", TextSize.Description, false, Muted));
+            notes.Children.Add(Txt(T.Get("usage.cost.note"), TextSize.Description, false, Muted));
         }
 
-        var edit = Btn(unpriced.Count > 0 ? "Add price" : "Edit prices", () => x.Go(unpriced.Count > 0 ? ModelRoute(unpriced.Min!) : "Models"), false, "edit").With(e => e.HorizontalAlignment = HorizontalAlignment.Left);
+        var edit = Btn(unpriced.Count > 0 ? T.Get("usage.addPrice") : T.Get("usage.editPrices"), () => x.Go(unpriced.Count > 0 ? ModelRoute(unpriced.Min!) : "Models"), false, "edit").With(e => e.HorizontalAlignment = HorizontalAlignment.Left);
 
         return new StackPanel
         {
@@ -271,8 +271,8 @@ internal partial class UsageCard(Ctx x, AppDefinition def, UsageCard.Prefs prefs
                 cache,
                 LegendRow(legend, metric),   // like the limit chart: the switch at the left of the legend's line, then the bars
                 chart,
-                Title("By model", TextSize.Body), Table.Build([.. new[] { new Col("Model", "2*"), new Col("Input", "1*", true), new Col("Output", "1*", true), writes ? new Col("Cache write", "1*", true) : null, new Col("Cache read", "1*", true), priced ? new Col("Est. cost", "1*", true) : null }.OfType<Col>()], modelRows),
-                Title("By project", TextSize.Body), Table.Build([.. new[] { new Col("Project", "2*"), new Col("Messages", "1*", true), new Col("Tokens (no cache reads)", "1.4*", true), priced ? new Col("Est. cost", "1*", true) : null }.OfType<Col>()], projectRows),
+                Title(T.Get("usage.byModel"), TextSize.Body), Table.Build([.. new[] { new Col(T.Get("usage.model"), "2*"), new Col(T.Get("usage.input"), "1*", true), new Col(T.Get("usage.output"), "1*", true), writes ? new Col(T.Get("usage.cacheWrite"), "1*", true) : null, new Col(T.Get("usage.cacheRead"), "1*", true), priced ? new Col(T.Get("usage.cost"), "1*", true) : null }.OfType<Col>()], modelRows),
+                Title(T.Get("usage.byProject"), TextSize.Body), Table.Build([.. new[] { new Col(T.Get("filter.project"), "2*"), new Col(T.Get("usage.messages"), "1*", true), new Col(T.Get("usage.tokensNoReads"), "1.4*", true), priced ? new Col(T.Get("usage.cost"), "1*", true) : null }.OfType<Col>()], projectRows),
                 notes, edit
             }
         };

@@ -38,14 +38,14 @@ internal sealed partial class SetupSyncView(Ctx x)
     public Control Build()
     {
         var head = Head();
-        head.Children.Add(PageIntro.Titled("Agents sync", "About Agents sync",
-            ("What", "Compare your instruction files, skills and servers across apps, and copy a change across. Nothing is written until you confirm; every replaced file is backed up first."),
-            ("Compare with", "Each copy is compared with a reference: the copy most apps hold, or the one in the app you choose. Its column has an outline."),
-            ("Dots", "Green: the same as the reference. Amber: a different copy. An empty ring: no copy."),
-            ("Click", "An amber dot or an empty ring opens that app's copy next to the reference. A green dot and the reference column have nothing to compare."),
-            ("Same", "The copies hold the same text (line endings and trailing spaces do not count). A skill is its whole folder."),
-            ("Backups", "Each replace or save keeps the old files in the backups folder first. Backups lists them, and Restore puts one back."),
-            ("Servers", "Compared by name and definition; secret values are never shown, and servers are not written.")));
+        head.Children.Add(PageIntro.Titled(T.Get("sync.title"), T.Get("sync.about"),
+            (T.Get("sync.about.what"), T.Get("sync.about.what.text")),
+            (T.Get("sync.compareWith"), T.Get("sync.about.compareWith.text")),
+            (T.Get("sync.about.dots"), T.Get("sync.about.dots.text")),
+            (T.Get("sync.about.click"), T.Get("sync.about.click.text")),
+            (T.Get("sync.about.same"), T.Get("sync.about.same.text")),
+            (T.Get("sync.backups"), T.Get("sync.about.backups.text")),
+            (T.Get("kind.servers"), T.Get("sync.about.servers.text"))));
         _body = new();
         _toolbar.Content = Toolbar();
         Recompare();
@@ -55,13 +55,13 @@ internal sealed partial class SetupSyncView(Ctx x)
     /// <summary>The bar of the other list pages: the search on the left, the filters on the right, Reset last.</summary>
     private Control Toolbar()
     {
-        var search = SearchBox("Search name").With(b => b.Text = _query).OnPause(q =>
+        var search = SearchBox(T.Get("sync.search")).With(b => b.Text = _query).OnPause(q =>
         {
             _query = q.Trim();
             Redraw();
         });
         search.MinWidth = Widths.Search;
-        _reset = IconBtn("arrow_reset", "Reset the search, filters and compare with", () =>
+        _reset = IconBtn("arrow_reset", T.Get("sync.reset"), () =>
         {
             _query = "";
             _reference = null;
@@ -81,8 +81,8 @@ internal sealed partial class SetupSyncView(Ctx x)
                 c.Opacity = reset.IsEnabled ? 1 : .35;
             }
         };
-        var backups = Btn("Backups", () => x.BrowseHistory(ChangeKind.Sync), false, "history");
-        ToolTip.SetTip(backups, "What Agents sync changed, and Restore, in Settings › History");
+        var backups = Btn(T.Get("sync.backups"), () => x.BrowseHistory(ChangeKind.Sync), false, "history");
+        ToolTip.SetTip(backups, T.Get("sync.backups.tip"));
         var right = new WrapPanel { ItemSpacing = Space.M, LineSpacing = Space.M, HorizontalAlignment = HorizontalAlignment.Right, Children = { ReferencePicker(), AppFilter(), _chips.Free(), reset, backups } };
         return new ToolbarPanel { Children = { search, right } };
     }
@@ -96,8 +96,8 @@ internal sealed partial class SetupSyncView(Ctx x)
     private Control ReferencePicker()
     {
         var ids = Installed().OrderBy(x.AppName, StringComparer.OrdinalIgnoreCase).ToList();
-        var combo = new ComboBox { ItemsSource = new[] { "Most common copy" }.Concat(ids.Select(x.AppName)).ToList(), SelectedIndex = _reference == null ? 0 : ids.IndexOf(_reference) + 1, MinWidth = Widths.Field };
-        Avalonia.Automation.AutomationProperties.SetName(combo, "Compare with");
+        var combo = new ComboBox { ItemsSource = new[] { T.Get("sync.pick.mostCommon") }.Concat(ids.Select(x.AppName)).ToList(), SelectedIndex = _reference == null ? 0 : ids.IndexOf(_reference) + 1, MinWidth = Widths.Field };
+        Avalonia.Automation.AutomationProperties.SetName(combo, T.Get("sync.compareWith"));
         combo.SelectionChanged += (_, _) =>
         {
             var pick = combo.SelectedIndex > 0 ? ids[combo.SelectedIndex - 1] : null;
@@ -107,12 +107,12 @@ internal sealed partial class SetupSyncView(Ctx x)
                 Avalonia.Threading.Dispatcher.UIThread.Post(Recompare);   // posted: not while the drop-down closes
             }
         };
-        return Row(Txt("Compare with", TextSize.Badge, true), combo);
+        return Row(Txt(T.Get("sync.compareWith"), TextSize.Badge, true), combo);
     }
 
-    private FilterMenu AppFilter() => new("Apps", () => [.. AppIds().Select(id => (x.AppName(id), id, _grid!.Rows.Count(r => r.Cells.TryGetValue(id, out var c) && c.State is SyncCell.Same or SyncCell.Differs)))], _off, Redraw);
+    private FilterMenu AppFilter() => new(T.Get("kind.apps"), () => [.. AppIds().Select(id => (x.AppName(id), id, _grid!.Rows.Count(r => r.Cells.TryGetValue(id, out var c) && c.State is SyncCell.Same or SyncCell.Differs)))], _off, Redraw);
 
-    private void Recompare() => Busy.Into(_body, "Comparing your apps…", _ => SetupCompare.Build(x.S.Items, x.S.Mcp, x.S.Defs, Installed(), null, _reference), grid =>
+    private void Recompare() => Busy.Into(_body, T.Get("sync.comparing"), _ => SetupCompare.Build(x.S.Items, x.S.Mcp, x.S.Defs, Installed(), null, _reference), grid =>
     {
         _grid = grid;
         return Compose();
@@ -126,11 +126,16 @@ internal sealed partial class SetupSyncView(Ctx x)
         }
     }
 
+    /// <summary>A kind of row (<see cref="SetupCompare"/>) as the page names it.</summary>
+    internal static string KindName(string kind) => kind == SetupCompare.Instructions ? T.Get("sync.kind.instructions")
+        : kind == SetupCompare.Skills ? T.Get("kind.skills")
+        : kind == SetupCompare.Servers ? T.Get("kind.mcps") : kind;
+
     private Control Compose()
     {
         var grid = _grid!;
         var stack = new StackPanel { Spacing = Space.XXL };
-        var chips = Toggles([($"{grid.Count(SyncStatus.Differs)} differ", nameof(SyncStatus.Differs)), ($"{grid.Count(SyncStatus.Missing)} missing", nameof(SyncStatus.Missing)), ($"{grid.Count(SyncStatus.Same)} same", nameof(SyncStatus.Same))],
+        var chips = Toggles([(T.Get("sync.show.differ", ("count", grid.Count(SyncStatus.Differs))), nameof(SyncStatus.Differs)), (T.Get("sync.missing", ("count", grid.Count(SyncStatus.Missing))), nameof(SyncStatus.Missing)), (T.Get("sync.show.same", ("count", grid.Count(SyncStatus.Same))), nameof(SyncStatus.Same))],
             _status, s =>
             {
                 if (!_status.Remove(s))
@@ -140,7 +145,7 @@ internal sealed partial class SetupSyncView(Ctx x)
 
                 Redraw();
             });
-        _chips.Content = Row(Txt("Show", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), chips);
+        _chips.Content = Row(Txt(T.Get("sync.show"), TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), chips);
         _reset?.IsEnabled = !AtStart;
 
         var any = false;
@@ -151,11 +156,11 @@ internal sealed partial class SetupSyncView(Ctx x)
             if (columns.Count > 0 && rows.Count > 0)
             {
                 any = true;
-                stack.Children.Add(Section(icon, kind, Table(rows, columns)));
+                stack.Children.Add(Section(icon, KindName(kind), Table(rows, columns)));
             }
         }
 
-        stack.Children.Add(any ? Legend() : Txt(grid.Rows.Count == 0 ? "Nothing to compare here: no app has an instruction file, skills or servers." : "No row to show. Turn on more of the filters above or clear the search.", TextSize.Description, false, Muted));
+        stack.Children.Add(any ? Legend() : Txt(grid.Rows.Count == 0 ? T.Get("sync.nothing") : T.Get("sync.noRow"), TextSize.Description, false, Muted));
         return stack;
     }
 }

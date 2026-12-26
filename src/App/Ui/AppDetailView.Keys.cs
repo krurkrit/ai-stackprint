@@ -20,7 +20,7 @@ internal partial class AppDetailView
             return null;
         }
 
-        var all = Btn("Every app", x.ShowKeys, false, "key").With(b => ToolTip.SetTip(b, "Keys and sign-in of every app, on the Permissions page"));
-        return Section("key", "Keys and sign-in", Table.Build(KeysTable.Columns(false), [.. rows.Select(r => KeysTable.Row(x, r, false))], ""), all);
+        var all = Btn(T.Get("app.everyApp"), x.ShowKeys, false, "key").With(b => ToolTip.SetTip(b, T.Get("app.keys.every.tip")));
+        return Section("key", T.Get("permissions.tab.keys"), Table.Build(KeysTable.Columns(false), [.. rows.Select(r => KeysTable.Row(x, r, false))], ""), all);
     }
 }
