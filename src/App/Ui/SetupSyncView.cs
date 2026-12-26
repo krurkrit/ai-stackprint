@@ -81,7 +81,7 @@ internal sealed partial class SetupSyncView(Ctx x)
                 c.Opacity = reset.IsEnabled ? 1 : .35;
             }
         };
-        var backups = Btn("Backups", () => x.BrowseHistory(HistoryView.Kind(ChangeKind.Sync).Label), false, "history");
+        var backups = Btn("Backups", () => x.BrowseHistory(ChangeKind.Sync), false, "history");
         ToolTip.SetTip(backups, "What Agents sync changed, and Restore, in Settings › History");
         var right = new WrapPanel { ItemSpacing = Space.M, LineSpacing = Space.M, HorizontalAlignment = HorizontalAlignment.Right, Children = { ReferencePicker(), AppFilter(), _chips.Free(), reset, backups } };
         return new ToolbarPanel { Children = { search, right } };

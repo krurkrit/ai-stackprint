@@ -1,8 +1,6 @@
 // Copyright (c) AI Stackprint contributors.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
-using System.Globalization;
-
 using AiStackprint.Services;
 
 namespace AiStackprint.Ui;
@@ -20,16 +18,17 @@ internal static class ChangeRestore
     {
         if (ChangeBackups.Why(c) is { } why)
         {
-            await Dialogs.Message(x.Owner, "Not restored", why + ".");
+            await Dialogs.Message(x.Owner, T.Get("history.restore.failed"), why + ".");
             return false;
         }
 
         var lines = c.Entries.SelectMany(e => Lines(c, e)).ToList();
-        var more = lines.Count > Listed ? $"\nand {lines.Count - Listed} more" : "";
-        var usage = c.Kind == ChangeKind.Import && c.Item.Contains("usage", StringComparison.Ordinal) ? "\n\nThe usage days the import added stay." : "";
-        var message = $"Puts back the copy from {c.When.ToString("d MMM HH:mm", CultureInfo.CurrentCulture)} ({c.What}). What is there now goes to the backups folder first, so this can be undone the same way."
+        var more = lines.Count > Listed ? "\n" + T.Get("history.more", ("count", lines.Count - Listed)) : "";
+        var usage = c.Kind == ChangeKind.Import && c.Item.Contains("usage", StringComparison.Ordinal) ? "\n\n" + T.Get("history.restore.usage") : "";
+        var message = T.Get("history.restore.confirm", ("time", T.Date(c.When, "date.dayMonthTime")), ("what", c.What))
             + $"{usage}\n\n{string.Join("\n", lines.Take(Listed))}{more}";
-        if (!await Dialogs.Confirm(x.Owner, $"Restore {c.Item}{(c.Apps == "" ? "" : " in " + c.Apps)}?", message, "Restore"))
+        var title = c.Apps == "" ? T.Get("history.restore.title", ("item", c.Item)) : T.Get("history.restore.titleApps", ("item", c.Item), ("apps", c.Apps));
+        if (!await Dialogs.Confirm(x.Owner, title, message, T.Get("history.about.restore")))
         {
             return false;
         }
@@ -40,7 +39,7 @@ internal static class ChangeRestore
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            await Dialogs.Message(x.Owner, "Not restored", e.Message);
+            await Dialogs.Message(x.Owner, T.Get("history.restore.failed"), e.Message);
             return false;
         }
 
@@ -60,20 +59,20 @@ internal static class ChangeRestore
     {
         if (e.Copy == null)
         {
-            return [$"• {e.Path}  removed (kept in the new backup)"];
+            return ["• " + T.Get("history.restore.removed", ("path", e.Path))];
         }
 
         if (!e.IsFolder)
         {
-            return [$"• {e.Path}  back to the old text"];
+            return ["• " + T.Get("history.restore.oldText", ("path", e.Path))];
         }
 
         if (!Directory.Exists(e.Path))
         {
-            return [$"• {e.Path}  back"];
+            return ["• " + T.Get("history.restore.back", ("path", e.Path))];
         }
 
         return [e.Path, .. SetupFiles.Compare(e.Path, Path.Combine(c.Folder, e.Copy)).Where(f => f.State != SetupFileState.Same)
-            .Select(f => $"• {f.Name}  {(f.State == SetupFileState.Changed ? "back to the old text" : f.State == SetupFileState.OnlyLeft ? "removed (kept in the new backup)" : "back")}")];
+            .Select(f => "• " + (f.State == SetupFileState.Changed ? T.Get("history.restore.oldText", ("path", f.Name)) : f.State == SetupFileState.OnlyLeft ? T.Get("history.restore.removed", ("path", f.Name)) : T.Get("history.restore.back", ("path", f.Name))))];
     }
 }

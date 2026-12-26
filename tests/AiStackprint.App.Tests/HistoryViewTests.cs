@@ -69,7 +69,7 @@ public sealed class HistoryViewTests
         File.WriteAllText(file, "old");
         SetupSync.Write([new SetupWrite(file, "new")], DataFolder.Backups, null, "Gemini CLI", "Global instructions", "Instruction file · changes saved");
         var view = new HistoryView(Context());
-        view.Only("Agents sync");
+        view.Only(ChangeKind.Sync);
         var w = Ui.Show(view.Build());
         Ui.WaitUntil(() => Ui.Texts(w).Contains("Global instructions"), 15000);
 

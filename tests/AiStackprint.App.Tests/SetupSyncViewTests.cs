@@ -283,6 +283,6 @@ public sealed class SetupSyncViewTests : IDisposable
         Ui.WaitUntil(() => Ui.Texts(w).Contains("Skills"), 15000);
 
         Ui.Click(w.GetVisualDescendants().OfType<Button>().First(b => Ui.Texts(b).Contains("Backups")));
-        Assert.Equal("Agents sync", shown);
+        Assert.Equal(ChangeKind.Sync, shown);
     }
 }

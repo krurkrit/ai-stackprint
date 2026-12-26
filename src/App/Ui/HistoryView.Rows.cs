@@ -19,27 +19,27 @@ internal partial class HistoryView
     /// <summary>The icon and the Change column's label of a <see cref="ChangeKind"/> (an unknown kind shows as it is).</summary>
     internal static (string Icon, string Label) Kind(string kind) => kind switch
     {
-        ChangeKind.Config => ("settings", "Config file"),
-        ChangeKind.SkillAdd => ("sparkle", "Added skill"),
-        ChangeKind.SkillRemove => ("delete", "Removed skill"),
-        ChangeKind.SkillUpdate => ("arrow_circle_up", "Updated skill"),
-        ChangeKind.Sync => ("agents_sync", "Agents sync"),
-        ChangeKind.Import => ("arrow_swap", "Imported"),
-        ChangeKind.Trash => ("delete", "Logs to " + (OperatingSystem.IsWindows() ? "Recycle Bin" : "Trash")),
-        ChangeKind.PluginInstall => ("puzzle_piece", "Added plugin"),
-        ChangeKind.PluginRemove => ("puzzle_piece", "Removed plugin"),
-        ChangeKind.PluginUpdate => ("puzzle_piece", "Updated plugin"),
-        ChangeKind.AppUpdate => ("arrow_circle_up", "Updated app"),
-        ChangeKind.VersionChange => ("arrow_reset", "Went back a version"),
-        ChangeKind.Restore => ("arrow_reset", "Restored"),
+        ChangeKind.Config => ("settings", T.Get("history.kind.config")),
+        ChangeKind.SkillAdd => ("sparkle", T.Get("history.kind.skillAdd")),
+        ChangeKind.SkillRemove => ("delete", T.Get("history.kind.skillRemove")),
+        ChangeKind.SkillUpdate => ("arrow_circle_up", T.Get("history.kind.skillUpdate")),
+        ChangeKind.Sync => ("agents_sync", T.Get("history.kind.sync")),
+        ChangeKind.Import => ("arrow_swap", T.Get("history.kind.import")),
+        ChangeKind.Trash => ("delete", OperatingSystem.IsWindows() ? T.Get("history.kind.recycleBin") : T.Get("history.kind.trash")),
+        ChangeKind.PluginInstall => ("puzzle_piece", T.Get("history.kind.pluginInstall")),
+        ChangeKind.PluginRemove => ("puzzle_piece", T.Get("history.kind.pluginRemove")),
+        ChangeKind.PluginUpdate => ("puzzle_piece", T.Get("history.kind.pluginUpdate")),
+        ChangeKind.AppUpdate => ("arrow_circle_up", T.Get("history.kind.appUpdate")),
+        ChangeKind.VersionChange => ("arrow_reset", T.Get("history.kind.versionChange")),
+        ChangeKind.Restore => ("arrow_reset", T.Get("history.kind.restore")),
         _ => ("archive", kind)
     };
 
-    private static string SizeText(long bytes) => $"Backups take {LogViewer.Size(bytes)} in {DataFolder.Backups}";
+    private static string SizeText(long bytes) => T.Get("history.size", ("size", LogViewer.Size(bytes)), ("folder", DataFolder.Backups));
 
     /// <summary>"Today", "Yesterday", "Mon 14 Dec" (with the year when it is not this year).</summary>
     internal static string Day(DateTime day, DateTime today) =>
-        day == today ? "Today" : day == today.AddDays(-1) ? "Yesterday" : day.ToString(day.Year == today.Year ? "ddd d MMM" : "ddd d MMM yyyy", CultureInfo.CurrentCulture);
+        day == today ? T.Get("date.today") : day == today.AddDays(-1) ? T.Get("date.yesterday") : T.Date(day, day.Year == today.Year ? "date.weekday" : "date.weekdayYear");
 
     private Control Cards()
     {
@@ -51,19 +51,19 @@ internal partial class HistoryView
         var cards = new StackPanel { Spacing = Space.L };
         if (d.Rows.Count == 0 && d.Older.Count == 0)
         {
-            cards.Children.Add(Note("Nothing yet. Each time AI Stackprint changes one of your files (removes a skill, saves a config, moves logs to the Trash, updates a skill, syncs agents or imports), it is listed here with its backup and Restore."));
+            cards.Children.Add(Note(T.Get("history.empty")));
         }
         else if (shown.Count == 0 && d.Rows.Count > 0)
         {
-            cards.Children.Add(Note("Nothing matches. Clear the search or filters."));
+            cards.Children.Add(Note(T.Get("common.noMatch")));
         }
 
-        Col[] cols = [Cols.Fixed("When", Widths.ColCount), Cols.Fixed("Change", Widths.ColApp), Cols.App(), new("What", "3*"), new("Now", "2*"), Cols.Fixed("", Widths.ColRestore, true)];
+        Col[] cols = [Cols.Fixed(T.Get("history.column.when"), Widths.ColCount), Cols.Fixed(T.Get("filter.change"), Widths.ColApp), Cols.App(), new(T.Get("history.column.what"), "3*"), new(T.Get("filter.now"), "2*"), Cols.Fixed("", Widths.ColRestore, true)];
         var today = DateTime.Today;
         foreach (var g in shown.GroupBy(r => r.Change.When.Date))
         {
             var rows = g.Select(r => (Func<TableRow>)(() => ChangeRow(r))).ToList();
-            cards.Children.Add(Section("history", $"{Day(g.Key, today)} · {g.Count():N0}", Table.Virtual(cols, rows)));
+            cards.Children.Add(Section("history", Day(g.Key, today) + $" · {g.Count():N0}", Table.Virtual(cols, rows)));
         }
 
         if (d.Older.Count > 0 && Bar().AtStart)
@@ -95,7 +95,7 @@ internal partial class HistoryView
             Row(Icon(icon, IconSize.S).Themed(TextElement.ForegroundProperty, Muted), Txt(label, TextSize.Description)),
             Txt(c.Apps, TextSize.Body, true),
             new StackPanel { Children = { Txt(c.Item, TextSize.Body, true), Txt(c.What, TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap) } },
-            NowCell(r.Why ?? "Unchanged since", warn),
+            NowCell(r.Why ?? T.Get("history.unchanged"), warn),
             Actions(r)
         ];
         return new TableRow(cells, () => Details(r));
@@ -126,29 +126,29 @@ internal partial class HistoryView
             return new Panel();
         }
 
-        var restore = Btn("Restore…", () => Restore(r.Change), false, "arrow_reset").With(b => b.IsEnabled = r.Why == null);
+        var restore = Btn(T.Get("history.restore"), () => Restore(r.Change), false, "arrow_reset").With(b => b.IsEnabled = r.Why == null);
         if (r.Why != null)
         {
             ToolTip.SetTip(restore, r.Why);
         }
 
-        var folder = IconBtn("folder_open", "Open the backup folder", () => PathUtil.OpenFolder(r.Change.Folder));
+        var folder = IconBtn("folder_open", T.Get("history.openOne"), () => PathUtil.OpenFolder(r.Change.Folder));
         return new StackPanel { Orientation = Orientation.Horizontal, Spacing = Space.XS, HorizontalAlignment = HorizontalAlignment.Right, Children = { restore, folder } };
     }
 
     /// <summary>The backups kept before records existed: date, what kind, what it holds, and Open folder (where they came from is not known).</summary>
     private static Border OlderCard(IReadOnlyList<OlderBackup> older)
     {
-        Col[] cols = [Cols.Fixed("When", Widths.ColType), Cols.Fixed("Change", Widths.ColApp), Cols.Name("What"), Cols.Button()];
+        Col[] cols = [Cols.Fixed(T.Get("history.column.when"), Widths.ColType), Cols.Fixed(T.Get("filter.change"), Widths.ColApp), Cols.Name(T.Get("history.column.what")), Cols.Button()];
         var rows = older.Select(o => (Func<TableRow>)(() => new TableRow(
         [
-            Txt(o.When.ToString("d MMM yyyy", CultureInfo.CurrentCulture), TextSize.Body),
+            Txt(T.Date(o.When, "date.dayMonthYear"), TextSize.Body),
             Txt(Kind(o.Kind).Label, TextSize.TableCell, false, Muted),
             Txt(o.Name, TextSize.Body, true).With(t => t.TextTrimming = TextTrimming.CharacterEllipsis),
-            Btn("Open folder", () => PathUtil.OpenFolder(o.Folder), false, "folder_open").With(b => b.HorizontalAlignment = HorizontalAlignment.Right)
+            Btn(T.Get("common.openFolder"), () => PathUtil.OpenFolder(o.Folder), false, "folder_open").With(b => b.HorizontalAlignment = HorizontalAlignment.Right)
         ], () => PathUtil.OpenFolder(o.Folder)))).ToList();
-        var note = Txt("Kept before this list existed: where each came from was not recorded, so they cannot be put back from here. Open the folder to copy one back yourself.",
+        var note = Txt(T.Get("history.older.note"),
             TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap);
-        return Section("archive", $"Older backups · {older.Count:N0}", new StackPanel { Spacing = Space.M, Children = { note, Table.Virtual(cols, rows) } });
+        return Section("archive", T.Get("history.older") + $" · {older.Count:N0}", new StackPanel { Spacing = Space.M, Children = { note, Table.Virtual(cols, rows) } });
     }
 }

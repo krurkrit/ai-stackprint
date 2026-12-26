@@ -110,10 +110,10 @@ internal partial class MainWindow
         Go(kind);
     }
 
-    /// <summary>Opens Settings › History showing only one kind of change ("Agents sync").</summary>
-    private void BrowseHistory(string change)
+    /// <summary>Opens Settings › History showing only one kind of change (a <c>ChangeKind</c>).</summary>
+    private void BrowseHistory(string kind)
     {
-        _history.Only(change);
+        _history.Only(kind);
         Go(HistoryPage);
     }
 

@@ -36,7 +36,7 @@ internal class Ctx(AppState s, Window owner, Action<string> go, Action rescan)
     public Action<string, string> BrowseLevel { get; init; } = (_, _) => { };
     /// <summary>Opens the Apps, Plugins or Skills page showing only what has a newer version (kind: App, Plugin or Skill).</summary>
     public Action<string> BrowseUpdates { get; init; } = _ => { };
-    /// <summary>Opens History showing only one kind of change (its Change label: "Agents sync").</summary>
+    /// <summary>Opens History showing only one kind of change (a <c>ChangeKind</c>).</summary>
     public Action<string> BrowseHistory { get; init; } = _ => { };
     /// <summary>Opens the Permissions page on its Keys and sign-in tab.</summary>
     public Action ShowKeys { get; init; } = () => { };

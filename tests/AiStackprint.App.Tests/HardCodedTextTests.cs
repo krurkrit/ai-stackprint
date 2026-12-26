@@ -18,7 +18,7 @@ public partial class HardCodedTextTests
     private static readonly string[] _moved =
     [
         "AppCategories.cs", "Busy.cs", "Cols.cs", "DayBars.cs", "Dialogs.cs", "Dialogs.Chrome.cs",
-        "FilterBar.cs", "FilterBar.Group.cs", "FilterMenu.cs", "HeaderHelp.cs", "HooksView.cs", "McpView.cs", "Levels.cs", "PermissionsView.cs", "PermissionsView.Keys.cs", "Dialogs.HookEvents.cs", "PreviewList.cs",
+        "FilterBar.cs", "FilterBar.Group.cs", "FilterMenu.cs", "HeaderHelp.cs", "HooksView.cs", "HistoryView.cs", "HistoryView.Rows.cs", "HistoryDetails.cs", "ChangeRestore.cs", "McpView.cs", "Levels.cs", "PermissionsView.cs", "PermissionsView.Keys.cs", "Dialogs.HookEvents.cs", "PreviewList.cs",
         "ProjectField.cs", "ProjectsView.cs", "SearchHelp.cs", "SourceCell.cs", "T.cs", "Table.cs",
         "Table.Build.cs", "TagUi.cs", "TimeText.cs", "Toast.cs", "Widgets.Cards.cs", "Widgets.Choices.cs",
         "Widgets.Filters.cs", "Widgets.cs", "Widgets.Hover.cs", "Widgets.Inputs.cs", "Widgets.Keys.cs", "Widgets.Stepper.cs"
