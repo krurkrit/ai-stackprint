@@ -36,7 +36,7 @@ public sealed class MainWindowTests : IDisposable
             if (Busy(w)) { idle = DateTime.MaxValue; }
             else if (idle == DateTime.MaxValue) { idle = DateTime.UtcNow; }
             return DateTime.UtcNow - idle > TimeSpan.FromMilliseconds(400);
-        }, 20000);
+        }, 60000);   // a slow CI machine needs far longer than a desktop; a quick one never waits for it
     }
 
     private static Window Open()

@@ -19,7 +19,7 @@ $out = Join-Path $root 'artifacts/coverage'
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
 Push-Location $root
 try {
-    dotnet test --nologo -v q --settings build/coverage.runsettings --collect:'XPlat Code Coverage' --results-directory (Join-Path $out 'raw')
+    dotnet test --nologo -v q --logger 'console;verbosity=minimal' --settings build/coverage.runsettings --collect:'XPlat Code Coverage' --results-directory (Join-Path $out 'raw')
     $testCode = $LASTEXITCODE
     reportgenerator "-reports:$out/raw/**/coverage.cobertura.xml" "-targetdir:$out" '-reporttypes:Html;TextSummary;JsonSummary;Cobertura' | Out-Null
 } finally { Pop-Location }

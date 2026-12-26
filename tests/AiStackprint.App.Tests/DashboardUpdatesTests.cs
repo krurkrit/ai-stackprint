@@ -74,6 +74,8 @@ public sealed class DashboardUpdatesTests
     /// <summary>A real mouse click on a text inside the card (the same names show elsewhere on the Dashboard).</summary>
     private static void Click(Window w, string text)
     {
+        // The other cards still load: one that fills in between would move this one away from under the click
+        Ui.WaitUntil(() => !w.GetVisualDescendants().Any(v => v.Classes.Contains(Ui.BusyClass) && v.IsEffectivelyVisible), 60000);
         AvaloniaHeadlessPlatform.ForceRenderTimerTick();
         Dispatcher.UIThread.RunJobs();
         var cell = Card(w)!.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == text);
