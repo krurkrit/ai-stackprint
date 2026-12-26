@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Provider filter on Apps and Usage</title><script src="kit.js"></script><script src="kit-tables.js"></script></head><body><script>
+// Mock only, sample data. Not decided.
+page(t => `${head(t, "Provider filter on Apps and Usage")}
+  ${step(1, "Usage: a filter bar at the top; every card on the page follows it", "", t)}
+  ${title(t, "Usage", `<span style="position:relative">${drop(t, "Provider", "Anthropic", true)}${menu(t, [[false, "Select all", ""], [0, "-"], [true, "Anthropic", "$173"], [false, "OpenAI", "$13"], [false, "Google", "$2"], [false, "Local", "$0"], [false, "Not matched", "–"]])}</span>${seg(t, ["90 days", "30 days", "7 days"], "30 days")}`)}
+  <div style="padding-right:470px">${card(t, "bars", "Totals", "", tiles(t, [["Input", "3.6M"], ["Output", "1.7M"], ["Cache read", "198M"], ["Est. cost", "$173"]]))}</div>
+  <div style="height:62px"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+  ${card(t, "layers", "By app", "", table(t, [["App"], ["Tokens", 1], ["Est. cost", 1]], [[app(t, 0, "Claude Code"), "5.1M", "$165"], [app(t, 3, "OpenCode"), "0.2M", "$8"]]))}
+  ${card(t, "cpu", "By model", "", table(t, [["Model"], ["Tokens", 1], ["Est. cost", 1]], [["Opus", "2.9M", "$128"], ["Sonnet", "2.4M", "$45"]]))}</div>
+  ${muted(t, "Only Anthropic is shown. Days kept in the archive are filtered too, by their model name.")}
+  ${step(2, "Apps: the same filter, and a Provider column", "", t)}
+  ${card(t, "layers", "Apps", "", `<div style="display:flex;gap:8px;margin-bottom:12px">${search(t, "Search apps")}${drop(t, "Category", "All")}${drop(t, "Provider", "All")}</div>` + table(t, [["App"], ["Category"], ["Provider"], ["Known from"], ["Version"]], [
+    [app(t, 0, "Claude Code"), "Terminal agent", "Anthropic", muted(t, "sessions, 30 days"), "2.4.1"],
+    [app(t, 2, "Codex CLI"), "Terminal agent", "OpenAI", muted(t, "sessions, 30 days"), "0.98.0"],
+    [app(t, 3, "OpenCode"), "Terminal agent", "Anthropic, Google", muted(t, "sessions and config"), "1.6.2"],
+    [app(t, 4, "Ollama"), "Local models", "Local", muted(t, "the app itself"), "0.14.0"],
+    ["Cursor", "Editor", muted(t, "Not known", 13), muted(t, "no model names in its files"), "3.1"]]))}
+  ${cap(t, "To decide: is a Provider column on Apps wanted, or only the filter? Apps with nothing to read stay under \"Not known\" and are never guessed. Reading providers from sessions happens in the background, so the column fills in after the page shows.")}`, 1100);
+</script></body></html>

@@ -6,10 +6,10 @@ namespace AiStackprint.Services;
 /// <summary>When the work happens: tokens by hour of day, for each weekday. Kept per file with the usage buckets, so a log is read once for both.</summary>
 public static class UsageHours
 {
-    /// <summary>Per day and hour, from the replies' own times.</summary>
+    /// <summary>Per day, hour and model, from the replies' own times.</summary>
     public static List<HourUse> Bucket(IEnumerable<UsageEvent> events) =>
-        [.. events.GroupBy(e => (Day: DateOnly.FromDateTime(e.Time), e.Time.Hour))
-            .Select(g => new HourUse(g.Key.Day, g.Key.Hour, g.Sum(e => e.Input + e.Output + e.CacheWrite)))];
+        [.. events.GroupBy(e => (Day: DateOnly.FromDateTime(e.Time), e.Time.Hour, e.Model))
+            .Select(g => new HourUse(g.Key.Day, g.Key.Hour, g.Sum(e => e.Input + e.Output + e.CacheWrite), g.Key.Model))];
 
     /// <summary>A pause between two replies longer than this counts as this much: the user went away.</summary>
     public static readonly TimeSpan IdleAfter = TimeSpan.FromMinutes(30);
@@ -25,7 +25,7 @@ public static class UsageHours
         var project = events.GroupBy(e => e.Project).OrderByDescending(g => g.Sum(e => e.Input + e.Output + e.CacheWrite)).First().Key;
         var times = events.Select(e => e.Time).Order().ToList();
         var active = times.Zip(times.Skip(1), (a, b) => (b - a) < IdleAfter ? (b - a) : IdleAfter).Aggregate(TimeSpan.Zero, (sum, g) => sum + g);
-        return new(project, times[0], times[^1], events.Sum(e => e.Input + e.Output + e.CacheWrite), events.Count, active.TotalMinutes);
+        return new(project, times[0], times[^1], events.Sum(e => e.Input + e.Output + e.CacheWrite), events.Count, active.TotalMinutes, string.Join('\n', events.Select(e => e.Model).Where(m => m.Length > 0).Distinct().Order(StringComparer.Ordinal)));
     }
 
     /// <summary>A steady number from 0 up to (not including) 1 for a path, to spread dots sideways: the same session is always in the same place.</summary>

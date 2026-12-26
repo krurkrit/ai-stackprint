@@ -807,7 +807,7 @@
       "notes": "Data folders follow Cherry Studio's storage docs (the docs name the macOS folder CherryStudioDev; both are detected). MCP servers and assistants are kept in the app's internal storage, not in files. Log paths are best-effort."
     },
     {
-      "id": "ollama", "name": "Ollama", "category": "runtime", "logo": "ollama",
+      "id": "ollama", "runsModels": true, "name": "Ollama", "category": "runtime", "logo": "ollama",
       "detect": ["~/.ollama"],
       "logs": [
         {"path": "%LOCALAPPDATA%/Ollama", "label": "Logs", "os": "windows"},
@@ -815,7 +815,7 @@
       ]
     },
     {
-      "id": "lm-studio", "name": "LM Studio", "category": "runtime", "logo": "lmstudio",
+      "id": "lm-studio", "runsModels": true, "name": "LM Studio", "category": "runtime", "logo": "lmstudio",
       "detect": ["~/.lmstudio", "~/.cache/lm-studio"],
       "logs": [
         {"path": "~/.lmstudio/server-logs", "label": "Logs", "depth": 2}

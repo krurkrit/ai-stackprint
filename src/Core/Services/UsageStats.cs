@@ -17,7 +17,7 @@ public static partial class UsageStats
     private static Parsed Read(LogFile f, ILogParser parser)
     {
         var table = ModelCatalog.Load();   // its tier thresholds split the buckets: changed thresholds read the logs again
-        return _parsed.GetOrAdd(f, table.TierKey + "|sessions1|edits1|effort1|" + LogSummary.Build + "|" + f.Format, () =>   // edits1: files read before Lines changed are read again
+        return _parsed.GetOrAdd(f, table.TierKey + "|sessions1|edits1|effort1|models1|" + LogSummary.Build + "|" + f.Format, () =>   // edits1, models1: files read before Lines changed, or before hours and sessions named their models, are read again
         {
             var recent = DateTime.Now.AddDays(-8);
             var events = parser.UsageFile(f.Path).ToList();
@@ -94,7 +94,7 @@ public static partial class UsageStats
                     edits.AddRange((read.Edits ?? []).Where(e => e.Day >= first).Select(e => e with { Session = f.Path }));
                     if (!parser.WholeFile && read.Span is { } span)   // a database holds many sessions: not one
                     {
-                        spans.Add(new(f.Path, span.Project, span.Start, span.End, span.Tokens, span.Messages, span.Active));
+                        spans.Add(new(f.Path, span.Project, span.Start, span.End, span.Tokens, span.Messages, span.Active, span.Models));
                     }
                 }
             }

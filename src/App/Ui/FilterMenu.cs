@@ -18,7 +18,9 @@ internal sealed class FilterMenu : Button
     protected override Type StyleKeyOverride => typeof(Button);   // styled as a button
 
     /// <param name="opts">The values offered now, read each time the menu opens (the counts follow the search and the other filters; a count below 0 is not shown).</param>
-    public FilterMenu(string label, Func<IReadOnlyList<(string Label, string Value, int Count)>> opts, HashSet<string> off, Action changed)
+    /// <param name="note">What is said beside a value instead of its count (its cost).</param>
+    /// <param name="selectAll">A first row that ticks every value; unticked, only the first one stays on.</param>
+    public FilterMenu(string label, Func<IReadOnlyList<(string Label, string Value, int Count)>> opts, HashSet<string> off, Action changed, Func<string, string>? note = null, bool selectAll = false)
     {
         _off = off;
         // a plain text block takes the button's text color, so it follows the hover color (W.Txt has a fixed one)
@@ -39,11 +41,48 @@ internal sealed class FilterMenu : Button
             var now = opts();
             list.MinWidth = Math.Max(0, Bounds.Width - (2 * (Space.XS + Stroke.Thin)));   // (not laid out yet: no minimum)
             list.Children.Clear();
+            var boxes = new List<CheckBox>();
+            var every = selectAll && now.Count > 1 ? new CheckBox { Content = W.Txt("Select all", TextSize.Body), IsChecked = now.All(o => !_off.Contains(o.Value)) } : null;
+            var setting = false;   // the boxes follow each other: only the one clicked reports a change
+            if (every != null)
+            {
+                every.IsCheckedChanged += (_, _) =>
+                {
+                    if (setting)
+                    {
+                        return;
+                    }
+
+                    _off.ExceptWith(now.Select(o => o.Value));
+                    if (every.IsChecked != true)
+                    {
+                        _off.UnionWith(now.Skip(1).Select(o => o.Value));
+                    }
+
+                    setting = true;
+                    for (var i = 0; i < boxes.Count; i++)
+                    {
+                        boxes[i].IsChecked = !_off.Contains(now[i].Value);
+                    }
+
+                    setting = false;
+                    changed();
+                };
+                list.Children.Add(Line(every));
+            }
+
             foreach (var (text, value, count) in now)
             {
-                var cb = new CheckBox { Content = count < 0 ? W.Txt(text, TextSize.Body) : W.Counted(W.Txt(text, TextSize.Body), count), IsChecked = !_off.Contains(value) };
+                var name = W.Txt(text, TextSize.Body);
+                var cb = new CheckBox { Content = note != null ? W.Row(name, W.Txt(note(value), TextSize.Badge, false, W.Muted)) : count < 0 ? name : W.Counted(name, count), IsChecked = !_off.Contains(value) };
+                boxes.Add(cb);
                 cb.IsCheckedChanged += (_, _) =>
                 {
+                    if (setting)
+                    {
+                        return;
+                    }
+
                     if (cb.IsChecked == true)
                     {
                         _off.Remove(value);
@@ -58,21 +97,34 @@ internal sealed class FilterMenu : Button
                         _off.Add(value);
                     }
 
+                    if (every != null)
+                    {
+                        setting = true;
+                        every.IsChecked = now.All(o => !_off.Contains(o.Value));
+                        setting = false;
+                    }
+
                     changed();
                 };
-                cb.HorizontalAlignment = HorizontalAlignment.Stretch;
-                var row = new Border
-                {
-                    Child = cb,
-                    Padding = new Thickness(Space.L, 0),   // the box where a drop-down's item text starts
-                    CornerRadius = new CornerRadius(Radius.M),
-                    Background = Avalonia.Media.Brushes.Transparent
-                };
-                row.Hover();
-                list.Children.Add(row);
+                list.Children.Add(Line(cb));
             }
         };
         Update(0);
+    }
+
+    /// <summary>A row of the menu, lit under the pointer.</summary>
+    private static Border Line(CheckBox box)
+    {
+        box.HorizontalAlignment = HorizontalAlignment.Stretch;
+        var row = new Border
+        {
+            Child = box,
+            Padding = new Thickness(Space.L, 0),   // the box where a drop-down's item text starts
+            CornerRadius = new CornerRadius(Radius.M),
+            Background = Avalonia.Media.Brushes.Transparent
+        };
+        row.Hover();
+        return row;
     }
 
     /// <summary>The class of the menu's presenter: <see cref="Theme"/> gives it a drop-down list's inner padding.</summary>

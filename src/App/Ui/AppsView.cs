@@ -20,9 +20,11 @@ internal partial class AppsView(Ctx x)
     private TextBox _search = SearchBox("Search apps");
     private ContentControl _table = new();
     private StackPanel _all = new();
+    private bool _open;
     /// <summary>The page was left: new controls for the next visit, so nothing here keeps the old page in memory (see <see cref="ItemBrowser.Leave"/>).</summary>
     public void Leave()
     {
+        _open = false;
         _search = SearchBox("Search apps");
         _search.Text = _q;
         _table = new();
@@ -46,7 +48,9 @@ internal partial class AppsView(Ctx x)
             Fill();
         }));
         var bar = Bar().Build(_search, tools: _all);
+        _open = true;
         Fill();
+        ReadProviders();
         var head = Head();
         var btns = Row(Btn("Open apps.json", () => PathUtil.OpenFolder(Path.GetDirectoryName(AppCatalog.UserFile)!), false, "document_edit"),
             Btn("Add app", x.AddApp, true, "add"));
@@ -55,6 +59,7 @@ internal partial class AppsView(Ctx x)
         head.Children.Add(PageIntro.Titled("Apps", "About apps",
             ("Found", "An app is found from its documented install folders and config files. Nothing is run."),
             ("Status", "Installed: its files are here. Not found: none of its documented places exist on this computer."),
+            ("Provider", "Whose models it uses, from the model names in its sessions of the last 30 days and its config files. Not known: none was found there; nothing is guessed."),
             ("Your own", "Add app saves an app of your own in apps.json; the others come with AI Stackprint.")));
         return x.S.ShadowedApps.Count == 0
             ? Page(head, bar, Card(_table.Free()))
@@ -98,7 +103,7 @@ internal partial class AppsView(Ctx x)
         // A count column that is empty for every app is left out: less to read, and the rest fit. Decided over all apps, not the filtered ones, so the columns stay put while filtering
         var counts = Counts().Where(c => x.ShownApps.Any(a => c.Of(a) > 0)).ToList();
         var upd = ShowUpdates;   // the Update column, while the check has seen an app
-        var cols = new[] { Cols.Name("App"), Cols.Type("Category", HeaderHelp.Categories), Cols.Status() }.Concat(upd ? [new Col("Version", "0.8*", Min: 110)] : []).Concat(counts.Select(c => Cols.Count(c.Head))).ToArray();
+        var cols = new[] { Cols.Name("App"), Cols.Type("Category", HeaderHelp.Categories), Cols.Status(), new Col("Provider", "1.2*", Min: Widths.ColType) }.Concat(upd ? [new Col("Version", "0.8*", Min: 110)] : []).Concat(counts.Select(c => Cols.Count(c.Head))).ToArray();
         var table = Table.Scrollable(Table.Build(cols, Rows(apps, counts, cols.Length, upd), "No apps match. Clear the search or filters."), Table.MinWidth(cols));
         _all.IsVisible = _group.Count > 0;
         _table.Content = table;
@@ -116,7 +121,7 @@ internal partial class AppsView(Ctx x)
         TableRow Row(Models.AppInfo a) => new(
         [
             AppName(a.Logo, a.Category, a.Name).With(n => { if (!a.Installed) { n.Opacity = 0.6; } }), Txt(Cap(a.Category), TextSize.Description, false, Muted),
-            a.Installed ? Status("Installed") : Txt("Not found", TextSize.Description, false, Muted),
+            a.Installed ? Status("Installed") : Txt("Not found", TextSize.Description, false, Muted), ProviderCell(a),
             .. (upd ? [UpdateCell(a)] : Array.Empty<Control>()),
             .. counts.Select(c => Shown(c.Of(a), a.Installed))
         ], () => x.Go("App:" + a.Id));

@@ -30,6 +30,7 @@ public class AppDefinition
     public string? Resume { get; set; }                        // command that continues a session in a terminal, {id} = its id: only copied, never run
     public List<KeySource> Keys { get; set; } = [];       // where the app takes credentials from (Keys and sign-in): never read for the value
     public List<RouteSource> Routes { get; set; } = [];   // settings that say where the app sends requests (Providers): a switch or a base URL (host only)
+    public bool RunsModels { get; set; }                       // it runs models on this computer itself: its provider is Local
     public AppHome? Home { get; set; }                         // its folder, when the app can use another one for a second account
     public string? Notes { get; set; }
     [JsonIgnore] public AppOrigin Origin { get; set; }

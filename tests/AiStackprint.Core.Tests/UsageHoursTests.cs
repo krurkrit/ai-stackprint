@@ -21,9 +21,9 @@ public sealed class UsageHoursTests
         var hours = UsageHours.Bucket(events);
 
         Assert.Equal(3, hours.Count);
-        Assert.Contains(new HourUse(new(2026, 11, 9), 9, 20), hours);   // 10 + 5 + 1 + 1 + 3, the cache read apart
-        Assert.Contains(new HourUse(new(2026, 11, 9), 10, 7), hours);
-        Assert.Contains(new HourUse(new(2026, 11, 10), 9, 2), hours);
+        Assert.Contains(new HourUse(new(2026, 11, 9), 9, 20, "m"), hours);   // 10 + 5 + 1 + 1 + 3, the cache read apart
+        Assert.Contains(new HourUse(new(2026, 11, 9), 10, 7, "m"), hours);
+        Assert.Contains(new HourUse(new(2026, 11, 10), 9, 2, "m"), hours);
     }
 
     [Fact]

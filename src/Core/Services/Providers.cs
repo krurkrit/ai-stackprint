@@ -55,6 +55,12 @@ public static class Providers
         return m.StartsWith("vertex_ai/") ? new("through Vertex", false) : m.StartsWith("openrouter/") ? new("through openrouter.ai", false) : null;
     }
 
+    /// <summary>The provider id of a model name as an app logs or names it; null when the model data has none for it (Not matched).</summary>
+    /// <param name="localApp">The app sends its requests to this computer (<see cref="RouteScan.Of"/>): a name the model data does not know is Local.</param>
+    public static string? Of(string model, ModelTable? table, bool localApp) =>
+        RouteOf(model)?.Local == true ? Local
+        : (ModelCatalog.InfoKey(model, table) == null ? null : ModelCatalog.Info(model, table)?.Provider.ToLowerInvariant()) ?? (localApp ? Local : null);
+
     /// <param name="home">Shortens config paths to <c>~/…</c>.</param>
     public static ProviderMap Build(IEnumerable<AppDefinition> apps, IEnumerable<AppUsage> usage, IEnumerable<Item> items, Func<AppDefinition, IReadOnlyList<KeyRow>> keys,
         RouteScan routes, ModelTable? table, string home)
@@ -77,8 +83,7 @@ public static class Providers
             {
                 var route = RouteOf(raw);
                 var key = route?.Local == true ? null : ModelCatalog.InfoKey(raw, table);
-                var info = key == null ? null : ModelCatalog.Info(raw, table);
-                var provider = route?.Local == true ? Local : info?.Provider.ToLowerInvariant() ?? (appRoute?.Local == true ? Local : null);
+                var provider = Of(raw, table, appRoute?.Local == true);
                 if (provider == null)
                 {
                     if (s.Logged || LooksLikeModel(raw))

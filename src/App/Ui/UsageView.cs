@@ -20,13 +20,18 @@ internal partial class UsageView(Ctx x)
     private int _days = 30;
     private object? _scan;
     private int _cachedDays;
-    private (List<AppUsage> Apps, Dictionary<string, ReadingDays> Readings)? _last;
+    private Use? _last;
     private ContentControl _host = new();
     private readonly HashSet<string> _linesOff = LinesCard.DefaultOff();   // Lines changed: kinds not counted (code only at first)
     private readonly HashSet<string> _effortOff = [];   // Effort: models the card's menu leaves out
 
     /// <summary>The page was left: new controls for the next visit, so nothing here keeps the old page in memory (see <see cref="ItemBrowser.Leave"/>).</summary>
-    public void Leave() => _host = new();
+    public void Leave()
+    {
+        _host = new();
+        _providers?.Release();
+        _providers = null;
+    }
 
     public Control Build()
     {
@@ -39,9 +44,10 @@ internal partial class UsageView(Ctx x)
         var head = Head();
         head.Children.Add(H1("Usage"));
         var intro = Txt("Tokens and estimated cost from the session logs of every app that keeps them. Cost is the app's own figure where its log has one, else an estimate from list prices; edit prices on the Models page.", TextSize.Description, false, Muted);
+        var bar = Row(ProviderMenu(), Period());
         if (_last != null)
         {
-            _host.Content = Show(_last.Value.Apps, _last.Value.Readings);
+            _host.Content = Filtered(_last);
         }
         else
         {
@@ -50,18 +56,23 @@ internal partial class UsageView(Ctx x)
             var days = _days;
             var since = DateTime.Today.AddDays(1 - days);
             var history = x.Limits?.History;
-            Busy.Into(_host, "Calculating usage from the logs…", ct => (UsageReport.Compute(defs, projects, since, ct, x.Archive), history?.Daily(DateOnly.FromDateTime(since), DateOnly.FromDateTime(DateTime.Today)) ?? []), r =>
+            Busy.Into(_host, "Calculating usage from the logs…", ct =>
+            {
+                var apps = UsageReport.Compute(defs, projects, since, ct, x.Archive);
+                var providers = ProviderUse.For(apps, x.Routes(), ModelCatalog.Load());
+                return new Use(apps, history?.Daily(DateOnly.FromDateTime(since), DateOnly.FromDateTime(DateTime.Today)) ?? [], providers, providers.Costs(apps));
+            }, r =>
             {
                 if (days == _days)
                 {
                     _last = r;
                 }
 
-                return Show(r.Item1, r.Item2);
+                return Filtered(r);
             });
         }
 
-        return Page(head, new Border { MinHeight = Theme.InputHeight, Child = intro.With(t => t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center) }, Period(), _host.Free());   // as tall as an intro with its ⓘ
+        return Page(head, new Border { MinHeight = Theme.InputHeight, Child = intro.With(t => t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center) }, bar.With(b => b.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left), _host.Free());   // as tall as an intro with its ⓘ
     }
 
     /// <summary>The period of everything below (90, 30 or 7 days, 30 at first): above the totals it sets, so the page reads top to bottom.</summary>
