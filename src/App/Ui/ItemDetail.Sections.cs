@@ -36,19 +36,24 @@ internal partial class ItemDetail
             ItemSpacing = Space.S,
             LineSpacing = Space.S
         };
-        foreach (var (key, label, n) in new[] { ("skills", "skills", skills), ("commands", "commands", Count("commands", "*.md")), ("agents", "agents", Count("agents", "*.md")) })
+        foreach (var (key, name, counted, n) in new[]
+        {
+            ("skills", "library.skills.title", "item.part.skills", skills),
+            ("commands", "library.commands.title", "item.part.commands", Count("commands", "*.md")),
+            ("agents", "library.agents.title", "item.part.agents", Count("agents", "*.md"))
+        })
         {
             if (n > 0 || Has(key))
             {
-                parts.Children.Add(Chip(n > 0 ? $"{n} {(n == 1 ? label[..^1] : label)}" : PluginParts.Name(key)));   // named in the manifest at another place: no count
+                parts.Children.Add(Chip(n > 0 ? T.Get(counted, ("count", n)) : T.Get(name)));   // named in the manifest at another place: no count
             }
         }
 
         foreach (var (key, label, tip) in new[]
         {
-            ("hooks", "Hooks · runs commands", "Hooks run commands on this computer when the app does certain things."),
-            ("mcp", "MCP servers · runs programs", "MCP servers are programs the app starts on this computer."),
-            ("lsp", "LSP servers · runs programs", "Language servers are programs the app starts on this computer for code intelligence.")
+            ("hooks", T.Get("item.part.hooks"), T.Get("item.part.hooks.tip")),
+            ("mcp", T.Get("item.part.mcp"), T.Get("item.part.mcp.tip")),
+            ("lsp", T.Get("item.part.lsp"), T.Get("item.part.lsp.tip"))
         })
         {
             if (Has(key))
@@ -93,7 +98,7 @@ internal partial class ItemDetail
             HorizontalAlignment = HorizontalAlignment.Left,
             Child = logo ? Beside(AppLogo(d?.Logo, d?.Category ?? "custom", Sizes.LogoS), name) : name
         };
-        ToolTip.SetTip(b, "Open the app page");
+        ToolTip.SetTip(b, T.Get("item.openApp"));
         void Color(string key) => name.Themed(TextElement.ForegroundProperty, key);
         b.PointerEntered += (_, _) => Color(Accent);
         b.PointerExited += (_, _) => Color(W.Text);

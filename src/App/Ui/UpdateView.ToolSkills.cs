@@ -13,18 +13,17 @@ internal static partial class UpdateView
     private static async Task UpdateToolSkillAsync(Ctx x, Models.Item skill, UpdateItem item)
     {
         var tool = await Task.Run(() => SkillsLock.Read().Find(item.Id));   // read again: the command never comes from the saved check
-        var why = tool == null ? "The skills tool's lock file no longer lists it." : await Task.Run(() => UpdateManager.CannotUpdate(tool));
+        var why = tool == null ? T.Get("update.skill.notListed") : await Task.Run(() => UpdateManager.CannotUpdate(tool));
         var command = tool == null ? null : UpdateManager.ToolCommand(tool);
         if (tool == null || command == null || why != null)
         {
-            await Dialogs.Message(x.Owner, $"Cannot update {skill.Name}", why ?? "Its name is not one AI Stackprint passes to a command.", warn: true);
+            await Dialogs.Message(x.Owner, T.Get("update.cannot", ("name", skill.Name)), why ?? T.Get("update.skill.badName"), warn: true);
             return;
         }
 
-        if (!await Dialogs.Confirm(x.Owner, $"Update skill {skill.Name}",
-                $"Gets the newest copy from {(tool.OnGitHub ? "github.com/" : "")}{tool.Source} with the tool that installed it. It runs with your rights, with no shell:\n\n{UpdateManager.Show(command)}\n\n" +
-                $"The folder is copied to {DataFolder.Backups} first. npx may download the skills tool from npm, and the tool itself contacts GitHub and skills.sh, whose security warnings it only prints. " +
-                "A skill can contain scripts: update only from a source you trust.", "Update"))
+        var source = (tool.OnGitHub ? "github.com/" : "") + tool.Source;
+        if (!await Dialogs.Confirm(x.Owner, T.Get("update.skill.toolTitle", ("name", skill.Name)),
+                T.Get("update.skill.tool", ("source", source), ("backups", DataFolder.Backups), ("command", UpdateManager.Show(command))), T.Get("update.button")))
         {
             return;
         }

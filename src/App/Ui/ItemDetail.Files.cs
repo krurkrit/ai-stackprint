@@ -17,26 +17,26 @@ internal partial class ItemDetail
         var bar = new WrapPanel { ItemSpacing = Space.M, LineSpacing = Space.S };
         if (_back.Count > 0)
         {
-            bar.Children.Add(Btn("Back", GoBack, false, "arrow_left").With(b => ToolTip.SetTip(b, "Back to " + Rel(_back.Peek() ?? MainFile))));
+            bar.Children.Add(Btn(T.Get("item.back"), GoBack, false, "arrow_left").With(b => ToolTip.SetTip(b, T.Get("item.backTo", ("file", Rel(_back.Peek() ?? MainFile))))));
         }
 
         Control body;
         if (Current is not { } file)
         {
-            body = Txt("Nothing to show for this item.", TextSize.Description, false, Muted);
+            body = Txt(T.Get("item.nothing"), TextSize.Description, false, Muted);
         }
         else
         {
             if (FileView.IsMarkdown(file))
             {
-                bar.Children.Add(Btn(_raw ? "Rendered" : "Source", () =>
+                bar.Children.Add(Btn(_raw ? T.Get("item.rendered") : T.Get("item.source"), () =>
                 {
                     _raw = !_raw;
                     RenderContent();
                 }, false, _raw ? "document_text" : "code"));
             }
 
-            bar.Children.Add(IconBtn("open", "Open in its app", () => PathUtil.OpenFile(file)));
+            bar.Children.Add(IconBtn("open", T.Get("item.openInApp"), () => PathUtil.OpenFile(file)));
             body = FileView.Open(file, _raw, Link, new Pictures(src => SkillDoc.Resolve(Root, file, src), x.S.Settings.LoadWebImages, () => Fire.Forget(AllowWebImagesAsync())));
         }
 
@@ -53,8 +53,7 @@ internal partial class ItemDetail
 
     private async Task AllowWebImagesAsync()
     {
-        if (await Dialogs.Confirm(x.Owner, "Load web images",
-            "Previewed files then fetch their web images from the addresses written in them, so those sites see your IP address. Only HTTPS, no cookies. Turn it off in Settings › Appearance.", "Load web images"))
+        if (await Dialogs.Confirm(x.Owner, T.Get("item.webImages"), T.Get("item.webImages.text"), T.Get("item.webImages")))
         {
             x.S.Settings.LoadWebImages = true;
             SettingsStore.Save(x.S.Settings);
@@ -126,10 +125,10 @@ internal partial class ItemDetail
         try { outside = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(from) ?? Root, Uri.UnescapeDataString(link.Split('#')[0]))); }
         catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            Toast.Show("Not a valid link: " + link, "warning");
+            Toast.Show(T.Get("item.badLink", ("link", link)), "warning");
             return;
         }
-        if (await Dialogs.Confirm(x.Owner, "Link outside this folder", $"\"{link}\" points outside {Path.GetFileName(Root)}:\n{outside}\n\nOpen that location in the file manager?", "Open location"))
+        if (await Dialogs.Confirm(x.Owner, T.Get("item.outside"), T.Get("item.outside.text", ("link", link), ("folder", Path.GetFileName(Root)), ("path", outside)), T.Get("item.outside.open")))
         {
             PathUtil.OpenFolder(File.Exists(outside) || Directory.Exists(outside) ? outside : Path.GetDirectoryName(outside) ?? outside);
         }

@@ -44,7 +44,7 @@ internal class McpView(Ctx x)
         _bar.Add("filter.app", _offApps, s => s.Apps, x.AppName, vs => vs.OrderBy(x.AppName, StringComparer.OrdinalIgnoreCase));
         _bar.Add("filter.level", _offLevels, s => [s.Level], Levels.Name, vs => Levels.Order.Where(vs.Contains));
         ProjectField.Add(_bar, _offProjects, s => s.Project);
-        _bar.Add("common.tag", _offTags, s => Tags.FilterValues(x.S.Tags, Tags.Key(s)), order: Tags.FilterOrder);
+        _bar.Add("common.tag", _offTags, s => Tags.FilterValues(x.S.Tags, Tags.Key(s)), TagUi.Name, Tags.FilterOrder);
         _bar.Add("filter.type", _offTypes, s => [s.Kind]);
         _bar.Add("filter.status", _offStatus, s => [s.Warn ? "Warning" : "OK"], v => v == "OK" ? T.Get("status.ok") : T.Get("status.warning"), vs => vs.OrderByDescending(v => v == "OK"));
         return _bar;

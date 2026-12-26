@@ -17,14 +17,14 @@ internal static class AppActions
         var t = new List<(string, string)>();
         if (SkillManager.TargetRoot(d, "User", null) is { } u)
         {
-            t.Add(($"User level  ({u})", u));
+            t.Add((T.Get("actions.target.user", ("path", u)), u));
         }
 
         foreach (var p in Ctx.ByName(x.S.Projects))
         {
             if (SkillManager.TargetRoot(d, "Project", p) is { } r)
             {
-                t.Add(($"Project: {Ctx.ProjectName(p)}  ({r})", r));
+                t.Add((T.Get("actions.target.project", ("project", Ctx.ProjectName(p)), ("path", r)), r));
             }
         }
 
@@ -42,10 +42,10 @@ internal static class AppActions
             .OrderByDescending(d => x.Info(d.Id)!.Installed).ThenBy(d => d.Name).ToList();
         if (apps.Count == 0)
         {
-            await Dialogs.Message(x.Owner, "Add skill", "No shown app has a skills folder for this.");
+            await Dialogs.Message(x.Owner, T.Get("library.addSkill"), T.Get("actions.addSkill.noApp"));
             return;
         }
-        var ans = await Dialogs.Ask(x.Owner, "Add skill", "Which app should get the skill?", null, "App", [.. apps.Select(d => d.Name)], "Next");
+        var ans = await Dialogs.Ask(x.Owner, T.Get("library.addSkill"), T.Get("actions.addSkill.which"), null, T.Get("actions.app"), [.. apps.Select(d => d.Name)], T.Get("actions.next"));
         if (ans is not { } a)
         {
             return;
@@ -64,7 +64,7 @@ internal static class AppActions
             AddPlugin(x, apps[0]);
             return;
         }
-        var ans = await Dialogs.Ask(x.Owner, "Add plugin", "Which app should get the plugin?", null, "App", [.. apps.Select(d => d.Name)], "Next");
+        var ans = await Dialogs.Ask(x.Owner, T.Get("library.addPlugin"), T.Get("actions.addPlugin.which"), null, T.Get("actions.app"), [.. apps.Select(d => d.Name)], T.Get("actions.next"));
         if (ans is { } a)
         {
             AddPlugin(x, apps[a.Choice]);
@@ -75,7 +75,7 @@ internal static class AppActions
 
     private static async Task AddSkillAsync(Ctx x, AppDefinition d, string? project = null)
     {
-        var picked = await x.Owner.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Skill folder (contains SKILL.md)" });
+        var picked = await x.Owner.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = T.Get("actions.addSkill.pick") });
         if (picked.Count == 0 || picked[0].TryGetLocalPath() is not { } src)
         {
             return;
@@ -84,20 +84,20 @@ internal static class AppActions
         var targets = Targets(x, d);
         if (project != null && SkillManager.TargetRoot(d, "Project", project) is { } pr)
         {
-            targets = [($"Project: {Ctx.ProjectName(project)}  ({pr})", pr)];
+            targets = [(T.Get("actions.target.project", ("project", Ctx.ProjectName(project)), ("path", pr)), pr)];
         }
 
-        var ans = await Dialogs.Ask(x.Owner, $"Add skill to {d.Name}", $"Copies \"{Path.GetFileName(src.TrimEnd('/', '\\'))}\" into the chosen skills folder. The original stays where it is.",
-            null, "Install to", [.. targets.Select(t => t.Label)], "Add skill");
+        var ans = await Dialogs.Ask(x.Owner, T.Get("actions.addSkill.title", ("app", d.Name)), T.Get("actions.addSkill.text", ("folder", Path.GetFileName(src.TrimEnd('/', '\\')))),
+            null, T.Get("actions.addSkill.to"), [.. targets.Select(t => t.Label)], T.Get("library.addSkill"));
         if (ans is not { } a)
         {
             return;
         }
 
-        await Try(x, "Add skill", () =>
+        await Try(x, T.Get("library.addSkill"), T.Get("actions.addSkill.failed"), () =>
         {
             var dest = SkillManager.Install(src, targets[a.Choice].Root, new ChangeNote(d.Name, Path.GetFileName(src.TrimEnd('/', '\\')), "Copied from " + src));
-            return $"Added to {dest}";
+            return T.Get("actions.addSkill.done", ("path", dest));
         });
     }
 
@@ -107,37 +107,38 @@ internal static class AppActions
     {
         if (SkillManager.CannotRemove(skill) is { } why)
         {
-            await Dialogs.Message(x.Owner, "Cannot remove skill", why);
+            await Dialogs.Message(x.Owner, T.Get("actions.removeSkill.cannot"), why);
             return;
         }
-        if (!await Dialogs.Confirm(x.Owner, $"Remove {skill.Name}?",
-                $"The skill is moved out of {skill.Source} into the backups folder; Settings › History can put it back:\n{DataFolder.Backups}", "Remove", true))
+        if (!await Dialogs.Confirm(x.Owner, T.Get("actions.remove.title", ("name", skill.Name)),
+                T.Get("actions.removeSkill.text", ("source", skill.Source), ("path", DataFolder.Backups)), T.Get("actions.remove"), true))
         {
             return;
         }
 
-        await Try(x, "Remove skill", () => $"Moved to {SkillManager.Remove(skill, new ChangeNote(x.AppName(skill.App), skill.Name, "Moved to the backups folder"))}");
+        await Try(x, T.Get("library.removeSkill"), T.Get("actions.removeSkill.failed"),
+            () => T.Get("actions.removeSkill.done", ("path", SkillManager.Remove(skill, new ChangeNote(x.AppName(skill.App), skill.Name, "Moved to the backups folder")))));
     }
 
     public static void AddPlugin(Ctx x, AppDefinition d) => Fire.Forget(AddPluginAsync(x, d));
 
     private static async Task AddPluginAsync(Ctx x, AppDefinition d)
     {
-        var scopes = new List<(string Label, string Scope, string? Project)> { ("User (all projects)", "user", null) };
+        var scopes = new List<(string Label, string Scope, string? Project)> { (T.Get("actions.scope.user"), "user", null) };
         foreach (var p in Ctx.ByName(x.S.Projects))
         {
-            scopes.Add(($"Project: {Ctx.ProjectName(p)} (shared with the repo)", "project", p));
+            scopes.Add((T.Get("actions.scope.project", ("project", Ctx.ProjectName(p))), "project", p));
         }
 
-        var ans = await Dialogs.Ask(x.Owner, $"Add plugin to {d.Name}", $"Runs the app's own CLI: {string.Join(' ', d.PluginCommands!.Install)}",
-            "name@marketplace", "Scope", [.. scopes.Select(s => s.Label)], "Install");
+        var ans = await Dialogs.Ask(x.Owner, T.Get("actions.addPlugin.title", ("app", d.Name)), T.Get("actions.addPlugin.text", ("command", string.Join(' ', d.PluginCommands!.Install))),
+            "name@marketplace", T.Get("actions.addPlugin.scope"), [.. scopes.Select(s => s.Label)], T.Get("actions.addPlugin.install"));
         if (ans is not { } a)
         {
             return;
         }
 
         var (_, scope, project) = scopes[a.Choice];
-        await Run(x, "Install plugin", () => PluginManager.Install(d, a.Text, scope, project),
+        await Run(x, T.Get("actions.installPlugin"), T.Get("actions.installPlugin.failed"), "actions.installPlugin.failedCode", () => PluginManager.Install(d, a.Text, scope, project),
             () => Note(ChangeKind.PluginInstall, d, a.Text, PluginManager.Build(d.PluginCommands.Install, a.Text, scope)));
     }
 
@@ -149,16 +150,17 @@ internal static class AppActions
         try { cmd = PluginManager.Build(d.PluginCommands!.Remove, plugin.Name, plugin.Scope ?? "user"); }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException)
         {
-            await Dialogs.Message(x.Owner, "Cannot remove plugin", e.Message);
+            await Dialogs.Message(x.Owner, T.Get("actions.removePlugin.cannot"), e.Message);
             return;
         }
-        var where = plugin.Project != null ? $" in {plugin.Project}" : "";
-        if (!await Dialogs.Confirm(x.Owner, $"Remove {plugin.Name}?", $"Runs{where}:\n{string.Join(' ', cmd)}", "Remove", true))
+        var line = string.Join(' ', cmd);
+        var text = plugin.Project is { } project ? T.Get("actions.removePlugin.textIn", ("project", project), ("command", line)) : T.Get("actions.removePlugin.text", ("command", line));
+        if (!await Dialogs.Confirm(x.Owner, T.Get("actions.remove.title", ("name", plugin.Name)), text, T.Get("actions.remove"), true))
         {
             return;
         }
 
-        await Run(x, "Remove plugin", () => PluginManager.Remove(d, plugin), () => Note(ChangeKind.PluginRemove, d, plugin.Name, cmd));
+        await Run(x, T.Get("library.removePlugin"), T.Get("actions.removePlugin.failed"), "actions.removePlugin.failedCode", () => PluginManager.Remove(d, plugin), () => Note(ChangeKind.PluginRemove, d, plugin.Name, cmd));
     }
 
     public static void RemoveApp(Ctx x, AppDefinition d) => Fire.Forget(RemoveAppAsync(x, d));
@@ -166,14 +168,14 @@ internal static class AppActions
     private static async Task RemoveAppAsync(Ctx x, AppDefinition d)
     {
         var builtIn = d.Origin == AppOrigin.Custom && x.S.Def(d.Id) != d;   // your entry for a tool that is now built in
-        if (!await Dialogs.Confirm(x.Owner, $"Remove {d.Name}?",
-                builtIn ? $"{d.Name} is now built in, so your entry in apps.json is not used. Removing it deletes only that entry." : "Deletes the app from apps.json. Its files on disk are not touched.",
-                "Remove", true))
+        if (!await Dialogs.Confirm(x.Owner, T.Get("actions.remove.title", ("name", d.Name)),
+                builtIn ? T.Get("actions.removeApp.builtIn", ("app", d.Name)) : T.Get("actions.removeApp.text"),
+                T.Get("actions.remove"), true))
         {
             return;
         }
 
-        await Try(x, "Remove app", () =>
+        await Try(x, T.Get("actions.removeApp"), T.Get("actions.removeApp.failed"), () =>
         {
             AppCatalog.RemoveUser(d.Id);
             x.S.Use(AppCatalog.Read());
@@ -193,7 +195,7 @@ internal static class AppActions
         x.Rescan();
     }
 
-    private static async Task Try(Ctx x, string title, Func<string> act, bool back = false)
+    private static async Task Try(Ctx x, string title, string failed, Func<string> act, bool back = false)
     {
         try
         {
@@ -205,7 +207,7 @@ internal static class AppActions
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            await Dialogs.Message(x.Owner, title + " failed", e.Message);
+            await Dialogs.Message(x.Owner, failed, e.Message);
         }
         if (back)
         {
@@ -220,7 +222,8 @@ internal static class AppActions
         ChangeBackups.Note(DataFolder.Backups, kind, new ChangeNote(d.Name, item, string.Join(' ', command)), DateTime.Now, command: command);
 
     /// <summary>Runs an app's own command and shows what it said; <paramref name="done"/> runs when it succeeded.</summary>
-    private static async Task Run(Ctx x, string title, Func<Task<(int Code, string Output)>> act, Action done)
+    /// <param name="failedCode">The id of the title when the command ended with a code other than 0.</param>
+    private static async Task Run(Ctx x, string title, string failed, string failedCode, Func<Task<(int Code, string Output)>> act, Action done)
     {
         try
         {
@@ -230,11 +233,11 @@ internal static class AppActions
                 done();
             }
 
-            await Dialogs.Message(x.Owner, code == 0 ? title : $"{title} failed (exit {code})", output, mono: true);
+            await Dialogs.Message(x.Owner, code == 0 ? title : T.Get(failedCode, ("code", code)), output, mono: true);
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or FileNotFoundException or System.ComponentModel.Win32Exception)
         {
-            await Dialogs.Message(x.Owner, title + " failed", e.Message);
+            await Dialogs.Message(x.Owner, failed, e.Message);
         }
         x.Rescan();
     }

@@ -17,15 +17,14 @@ internal static partial class UpdateView
         var folder = item.Id;
         if (await Task.Run(() => UpdateManager.CannotUpdate(folder)) is { } why)
         {
-            await Dialogs.Message(x.Owner, $"Cannot update {skill.Name}", why + " Commit or undo them in the folder first; AI Stackprint does not overwrite your own changes.", warn: true);
+            await Dialogs.Message(x.Owner, T.Get("update.cannot", ("name", skill.Name)), T.Get("update.commitFirst", ("why", why)), warn: true);
             return;
         }
 
         var command = UpdateManager.GitCommand(folder);
-        if (!await Dialogs.Confirm(x.Owner, $"Update {skill.Name}",
-                $"Changes {GitRepo.Short(item.Installed)} to {GitRepo.Short(item.Latest)} ({item.Source}). " +
-                $"The folder is copied to {DataFolder.Backups} first, then git runs with your rights, with no shell:\n\n{UpdateManager.Show(command)}\n\n" +
-                "git refuses the pull when it is not a fast-forward. Apps read the new version at their next session.", "Update"))
+        if (!await Dialogs.Confirm(x.Owner, T.Get("update.title", ("name", skill.Name)),
+                T.Get("update.skill.git", ("old", GitRepo.Short(item.Installed)), ("new", GitRepo.Short(item.Latest)), ("source", item.Source ?? ""), ("backups", DataFolder.Backups), ("command", UpdateManager.Show(command))),
+                T.Get("update.button")))
         {
             return;
         }
@@ -38,7 +37,7 @@ internal static partial class UpdateView
     /// <param name="versions">The installed id before and after, read once the command is done.</param>
     private static async Task RunSkillUpdate(Ctx x, Models.Item skill, string folder, List<string> command, string did, Func<(string Old, string New)> versions)
     {
-        Toast.Show($"Updating {skill.Name}…", "arrow_sync", 6);
+        Toast.Show(T.Get("update.updating", ("name", skill.Name)), "arrow_sync", 6);
         string title, output;
         var when = DateTime.Now;
         string? change = null;
@@ -50,12 +49,12 @@ internal static partial class UpdateView
             var (old, now) = versions();
             var same = code == 0 && old == now;   // the command can end well without doing anything
             what = code != 0 ? $"{did} failed (exit {code})" : same ? $"{did}: not changed" : $"{did}: {old} → {now}";
-            title = same ? $"{skill.Name} was not changed" : code == 0 ? $"{skill.Name} updated" : $"Update of {skill.Name} failed" + (code > 0 ? $" (exit {code})" : "");
-            output = said + $"\n\nThe folder as it was: {change}\nSettings › History can put it back.";
+            title = same ? T.Get("update.same", ("name", skill.Name)) : code == 0 ? T.Get("update.done", ("name", skill.Name)) : FailedTitle(skill.Name, code);
+            output = T.Get("update.output", ("output", said), ("path", change));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            (title, output) = ($"Update of {skill.Name} failed", e.Message);
+            (title, output) = (T.Get("update.failed", ("name", skill.Name)), e.Message);
         }
         finally
         {
@@ -71,14 +70,17 @@ internal static partial class UpdateView
         await CheckItems(x, x.S.Updates);
     }
 
+    /// <summary>The title when a command failed; a code below 0 says nothing (it was stopped).</summary>
+    private static string FailedTitle(string name, int code) => code > 0 ? T.Get("update.failedCode", ("name", name), ("code", code)) : T.Get("update.failed", ("name", name));
+
     /// <summary>Update for a cloned skill or one a skills tool installed; off, with the reason, while its files have your own changes.</summary>
     internal static Button SkillButton(Ctx x, Models.Item skill, UpdateItem u)
     {
         var tool = u.Via == ToolSkillUpdates.Tool;
         var why = tool
-            ? u.Changes switch { null => "Cannot update: your own changes cannot be told apart.", 0 => null, _ => "Cannot update: changed on this computer since it was installed." }
-            : u.Changes switch { null => "Cannot update: its git index cannot be read.", 0 => null, 1 => "Cannot update: 1 file has your own changes.", var n => $"Cannot update: {n} files have your own changes." };
-        var b = W.Btn("Update", () =>
+            ? u.Changes switch { null => T.Get("update.off.toolUnknown"), 0 => null, _ => T.Get("update.off.toolChanged") }
+            : u.Changes switch { null => T.Get("update.off.gitUnknown"), 0 => null, { } n => T.Get("update.off.gitChanged", ("count", n)) };
+        var b = W.Btn(T.Get("update.button"), () =>
         {
             if (tool)
             {
@@ -90,12 +92,12 @@ internal static partial class UpdateView
             }
         }, false, "arrow_sync");
         b.IsEnabled = why == null;
-        ToolTip.SetTip(b, why ?? (tool ? "Update it with the skills tool that installed it" : $"Pull {GitRepo.Short(u.Latest)} into this skill's folder"));
+        ToolTip.SetTip(b, why ?? (tool ? T.Get("update.tip.tool") : T.Get("update.tip.git", ("version", GitRepo.Short(u.Latest)))));
         ToolTip.SetShowOnDisabled(b, true);
         return b;
     }
 
-    private static Task<bool> ConfirmHost(Ctx x, string host) => Dialogs.Confirm(x.Owner, $"Check {host}?", Asked(x, host), "Allow");
+    private static Task<bool> ConfirmHost(Ctx x, string host) => Dialogs.Confirm(x.Owner, T.Get("update.host.title", ("host", host)), Asked(x, host), T.Get("update.host.allow"));
 
     /// <summary>Shows what a host is asked about (the ⓘ on Settings › Network).</summary>
     internal static void ShowAsked(Ctx x, string host) => Fire.Forget(Dialogs.Message(x.Owner, host, Asked(x, host)));
@@ -129,14 +131,11 @@ internal static partial class UpdateView
     {
         if (host == GitSkillUpdates.ApiHost)
         {
-            static string List(IReadOnlyList<string> repos) => repos.Count == 0 ? "(none here yet)" : string.Join("\n", repos);
-            return $"Once a day, AI Stackprint will ask {host}, one request per repository, without signing in.\n\nThe latest commit of the branch each cloned skill follows:\n" + List(GitSkillUpdates.Asked(x.S.Items)) +
-                "\n\nThe list of files of each repository a skills tool installed skills from:\n" + List(ToolSkillUpdates.Asked(x.S.Items, SkillsLock.Read())) +
-                "\n\nand the repository of any skill you clone or install from GitHub later.\n\nEach request names a repository and a branch. Nothing about you or this computer is sent. You can turn it off here at any time.";
+            static string List(IReadOnlyList<string> repos) => repos.Count == 0 ? T.Get("update.host.none") : string.Join("\n", repos);
+            return T.Get("update.host.github", ("host", host), ("clones", List(GitSkillUpdates.Asked(x.S.Items))), ("tools", List(ToolSkillUpdates.Asked(x.S.Items, SkillsLock.Read()))));
         }
 
         var packages = string.Join(", ", x.S.Defs.Select(d => d.Update?.Npm).OfType<string>().Order());
-        return $"Once a day, AI Stackprint will ask {host} for the latest version of these packages, one request each:\n\n{packages}\n\n" +
-            "Each request names a package. Nothing about you or this computer is sent. You can turn it off here at any time.";
+        return T.Get("update.host.packages", ("host", host), ("packages", packages));
     }
 }

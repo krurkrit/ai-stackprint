@@ -26,30 +26,36 @@ internal class LibraryView(Ctx x, string kind)
     public static bool Holds(string kind, Item i) => i.Kind == kind;
 
     /// <summary>The page title of a kind: Skills, Plugins, Commands, Agents.</summary>
-    public static string Title(string kind) => kind + "s";
+    public static string Title(string kind) => T.Get(kind switch
+    {
+        "Plugin" => "library.plugins.title",
+        "Skill" => "library.skills.title",
+        "Command" => "library.commands.title",
+        _ => "library.agents.title"
+    });
 
     /// <summary>The page ⓘ: what the kind is and what the page may change.</summary>
     private static (string Head, string Body)[] About(string kind) => kind switch
     {
         "Plugin" =>
         [
-            ("Plugins", "A plugin bundles skills, commands, agents, hooks and servers for one app."),
-            ("Changes", "Adding or removing a plugin runs the app's own command, after you confirm it.")
+            (T.Get("library.plugins.title"), T.Get("library.plugins.about.text")),
+            (T.Get("library.about.changes"), T.Get("library.plugins.about.changes"))
         ],
         "Skill" =>
         [
-            ("Skills", "A skill is a folder with a SKILL.md: the agent loads it when its description fits the task, or when you call it."),
-            ("Changes", "A removed skill goes to the backups folder; nothing is deleted.")
+            (T.Get("library.skills.title"), T.Get("library.skills.about.text")),
+            (T.Get("library.about.changes"), T.Get("library.skills.about.changes"))
         ],
         "Command" =>
         [
-            ("Commands", "A slash command is a prompt saved in a file; it runs when you type its name."),
-            ("Changes", "Read only: add and change commands in the apps themselves.")
+            (T.Get("library.commands.title"), T.Get("library.commands.about.text")),
+            (T.Get("library.about.changes"), T.Get("library.commands.about.changes"))
         ],
         _ =>
         [
-            ("Agents", "A sub-agent is a prompt and a tool list that an agent can hand a task to."),
-            ("Changes", "Read only: add and change agents in the apps themselves.")
+            (T.Get("library.agents.title"), T.Get("library.agents.about.text")),
+            (T.Get("library.about.changes"), T.Get("library.agents.about.changes"))
         ]
     };
 
@@ -59,8 +65,8 @@ internal class LibraryView(Ctx x, string kind)
         var all = x.S.Items.Where(i => Holds(kind, i)).ToList();
         Control? right = kind switch
         {
-            "Skill" => Btn("Add skill", () => AppActions.AddSkillPickApp(x, null), true, "add"),
-            "Plugin" when x.S.Defs.Any(d => d.PluginCommands != null) => Btn("Add plugin", () => AppActions.AddPluginPickApp(x), true, "add"),
+            "Skill" => Btn(T.Get("library.addSkill"), () => AppActions.AddSkillPickApp(x, null), true, "add"),
+            "Plugin" when x.S.Defs.Any(d => d.PluginCommands != null) => Btn(T.Get("library.addPlugin"), () => AppActions.AddPluginPickApp(x), true, "add"),
             _ => null   // commands and agents are added in the apps themselves
         };
         if (right != null)
@@ -68,7 +74,13 @@ internal class LibraryView(Ctx x, string kind)
             DockPanel.SetDock(right, Dock.Right);
             head.Children.Add(right);
         }
-        head.Children.Add(PageIntro.Titled(Title(kind), $"About {Title(kind).ToLowerInvariant()}", About(kind)));
+        head.Children.Add(PageIntro.Titled(Title(kind), T.Get(kind switch
+        {
+            "Plugin" => "library.plugins.about",
+            "Skill" => "library.skills.about",
+            "Command" => "library.commands.about",
+            _ => "library.agents.about"
+        }), About(kind)));
         return _browser.Build([head], all, kind);
     }
 }

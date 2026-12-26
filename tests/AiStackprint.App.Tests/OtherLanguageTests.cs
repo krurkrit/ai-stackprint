@@ -102,6 +102,46 @@ public sealed class OtherLanguageTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Skills_and_a_skills_page_are_in_the_language_and_keep_filters_and_grouping()
+    {
+        using var home = new FakeHome();
+        Item Skill(string name, params string[] by) => new("Skill", name, "Does it", "Claude Code", "User", Path.Combine(home.Root, ".claude", "skills", name, "SKILL.md")) { App = "claude-code", Invokers = by };
+        var s = new AppState { Items = [Skill("review", "Agent", "User"), Skill("pdf-tools", "User")] };
+        var w = new Window { Width = 1200, Height = 800 };
+        var x = new Ctx(s, w, _ => { }, () => { });
+        var view = new LibraryView(x, "Skill");
+        w.Content = view.Build();
+        w.Show();
+        Dispatcher.UIThread.RunJobs();
+        Ui.FilterOnly(w, "Invoked by", "User only");
+        Assert.DoesNotContain("review", Ui.Texts(w));
+
+        T.Use(Language());
+        w.Content = view.Build();
+        Dispatcher.UIThread.RunJobs();
+        var texts = Ui.Texts(w);
+        Assert.Contains(Marked("Skills"), texts);
+        Assert.Contains(Marked("Skill"), texts);
+        Assert.Contains(Marked("User only"), texts);
+        Assert.Contains("pdf-tools", texts);
+        Assert.DoesNotContain("review", texts);
+        Assert.DoesNotContain(texts, t => t is "User only" or "Skills" or "none recorded" or "Invoked by");
+        Ui.FilterOnly(w, Marked("From"), Marked("Folder"));
+        Assert.Contains("pdf-tools", Ui.Texts(w));
+
+        x.Item = ItemBrowser.Key(s.Items[0]);
+        w.Content = view.Build();
+        Dispatcher.UIThread.RunJobs();
+        texts = Ui.Texts(w);
+        Assert.Contains(Marked("Description"), texts);
+        Assert.Contains(Marked("Agent and User"), texts);
+        Assert.Contains(Marked("In context"), texts);
+        Assert.Contains(Marked("Details"), texts);
+        Assert.DoesNotContain(texts, t => t is "Description" or "Path" or "Size" or "Tags" or "Details" or "Content" or "From" or "Folder" or "User");
+        w.Close();
+    }
+
+    [AvaloniaFact]
     public void Help_is_in_the_language()
     {
         T.Use(Language());

@@ -25,7 +25,7 @@ internal static partial class LimitsView
     public static string Ago(DateTime utc)
     {
         var s = (DateTime.UtcNow - utc).TotalSeconds;
-        return s < 60 ? $"{Math.Max(1, (int)s)} s ago" : s < 3600 ? $"{(int)(s / 60)} min ago" : $"{(int)(s / 3600)} h ago";
+        return s < 60 ? T.Get("time.secondsAgo", ("count", Math.Max(1, (int)s))) : s < 3600 ? T.Get("time.minutesAgo", ("count", (int)(s / 60))) : T.Get("time.hoursAgo", ("count", (int)(s / 3600)));
     }
 
     /// <summary>Explains what turning on live limits does, then turns it on for this app.</summary>

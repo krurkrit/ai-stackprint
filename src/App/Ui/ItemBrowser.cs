@@ -62,7 +62,7 @@ internal partial class ItemBrowser
     public void Leave()
     {
         _wait.Stop();
-        var search = _search = SearchBox("Search name, description or author");
+        var search = _search = SearchBox(T.Get("library.search"));
         search.Text = _q;
         // search after a short pause in typing; the text set from _q is no change, and an old box says nothing
         search.TextChanged += (_, _) =>
@@ -164,6 +164,12 @@ internal partial class ItemBrowser
             return _detail.Build(item, parent, page);
         }
 
-        return Page(H1(parent, page, "Not found"), Txt($"This {_kind.ToLowerInvariant()} is no longer here.", TextSize.Body, false, Muted));
+        return Page(H1(parent, page, T.Get("library.notFound")), Txt(T.Get(_kind switch
+        {
+            "Plugin" => "library.plugins.gone",
+            "Skill" => "library.skills.gone",
+            "Command" => "library.commands.gone",
+            _ => "library.agents.gone"
+        }), TextSize.Body, false, Muted));
     }
 }

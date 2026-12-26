@@ -27,9 +27,9 @@ internal partial class ItemBrowser
         // minimums fit the narrowest window (900 px): Path gives way first
         var cols = _kind switch
         {
-            "Plugin" => new[] { Cols.Name("Plugin"), Cols.App(), Cols.Level(), Cols.Version(), Cols.Path(), buttons },
-            "Skill" => [Cols.Name("Skill"), Cols.App(), Cols.Level(), Cols.Type("Invoked by", HeaderHelp.InvokedBy), Cols.Source(), .. ShowVersions ? [Cols.Version()] : Array.Empty<Col>(), Cols.Path(), buttons],
-            _ => [Cols.Name(_kind), Cols.App(), Cols.Level(), Cols.Path(), Cols.Actions()]   // Command, Agent
+            "Plugin" => new[] { Cols.Name(T.Get("library.column.plugin")), Cols.App(), Cols.Level(), Cols.Version(), Cols.Path(), buttons },
+            "Skill" => [Cols.Name(T.Get("library.column.skill")), Cols.App(), Cols.Level(), Cols.Type(T.Get("filter.invokedBy"), HeaderHelp.InvokedBy), Cols.Source(), .. ShowVersions ? [Cols.Version()] : Array.Empty<Col>(), Cols.Path(), buttons],
+            _ => [Cols.Name(T.Get(_kind == "Command" ? "library.column.command" : "library.column.agent")), Cols.App(), Cols.Level(), Cols.Path(), Cols.Actions()]   // Command, Agent
         };
         if (HideApp)
         {
@@ -37,7 +37,13 @@ internal partial class ItemBrowser
         }
 
         _table.Content = Table.Virtual(cols, _filter.RowMakers(shown, Row, cols.Length, Fill),
-            _items.Count == 0 ? $"No {LibraryView.Title(_kind).ToLowerInvariant()} found." : "Nothing matches. Clear the search or filters.");
+            _items.Count == 0 ? T.Get(_kind switch
+            {
+                "Plugin" => "library.plugins.none",
+                "Skill" => "library.skills.none",
+                "Command" => "library.commands.none",
+                _ => "library.agents.none"
+            }) : T.Get("common.noMatch"));
     }
 
     /// <summary>Skills and plugins take your tags (commands and agents do not).</summary>
@@ -85,18 +91,18 @@ internal partial class ItemBrowser
     /// <summary>Open folder and copy path at the left of the cell; remove (when allowed) at the right edge, so it always sits in the same place.</summary>
     private Grid Actions(Item i)
     {
-        var sp = (StackPanel)W.Row(IconBtn("folder_open", "Open folder", () => PathUtil.OpenFolder(i.Path)), IconBtn("copy", "Copy path", () => Toast.Copy(_x.Owner, i.Path)));
+        var sp = (StackPanel)W.Row(IconBtn("folder_open", T.Get("common.openFolder"), () => PathUtil.OpenFolder(i.Path)), IconBtn("copy", T.Get("library.copyPath"), () => Toast.Copy(_x.Owner, i.Path)));
         sp.Spacing = 0;
         var g = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch };
         g.Children.Add(sp);
         Button? remove = null;
         if (i.Kind == "Skill" && SkillManager.CannotRemove(i) == null)
         {
-            remove = IconBtn("delete", "Remove skill", () => AppActions.RemoveSkill(_x, i));
+            remove = IconBtn("delete", T.Get("library.removeSkill"), () => AppActions.RemoveSkill(_x, i));
         }
         else if (i.Kind == "Plugin" && _x.S.Def(i.App) is { PluginCommands: not null } d)
         {
-            remove = IconBtn("delete", "Remove plugin", () => AppActions.RemovePlugin(_x, d, i));
+            remove = IconBtn("delete", T.Get("library.removePlugin"), () => AppActions.RemovePlugin(_x, d, i));
         }
 
         if (remove != null)

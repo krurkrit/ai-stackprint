@@ -48,11 +48,11 @@ internal partial class ItemDetail
 
         if (files.Count == 0)
         {
-            return Txt("No files in this folder.", TextSize.Description, false, Muted);
+            return Txt(T.Get("item.noFiles"), TextSize.Description, false, Muted);
         }
 
         var scroll = new ScrollViewer { MaxHeight = Heights.ViewerL, VerticalAlignment = VerticalAlignment.Top };
-        void Fill() => scroll.Content = Table.Build([new Col("Files", "*")], TreeRows(files, "", 0, Fill));
+        void Fill() => scroll.Content = Table.Build([new Col(T.Get("item.files"), "*")], TreeRows(files, "", 0, Fill));
         Fill();
         _tree = scroll;
         return scroll;

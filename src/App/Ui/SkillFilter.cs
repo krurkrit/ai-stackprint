@@ -46,18 +46,18 @@ internal sealed class SkillFilter
         ProjectField.Add(Bar, _offProjects, i => i.Project);
         if (tags != null)
         {
-            Bar.Add("common.tag", _offTags, tags, order: Tags.FilterOrder);
+            Bar.Add("common.tag", _offTags, tags, TagUi.Name, Tags.FilterOrder);
         }
 
         if (updateStatus != null)
         {
-            Bar.Add("filter.updates", _offUpdates, i => [updateStatus(i)], order: vs => UpdateStatus.All.Append(ItemBrowser.NotChecked).Where(vs.Contains));
+            Bar.Add("filter.updates", _offUpdates, i => [updateStatus(i)], ItemNames.Update, vs => UpdateStatus.All.Append(ItemBrowser.NotChecked).Where(vs.Contains));
         }
 
         if (_skill)
         {
-            Bar.Add("filter.invokedBy", _offInvoked, i => [SkillMatch.Label(i)], order: vs => _invokedValues.Where(vs.Contains));
-            Bar.Add("filter.from", _offFrom, i => [SkillMatch.From(i)]);
+            Bar.Add("filter.invokedBy", _offInvoked, i => [SkillMatch.Label(i)], ItemNames.Invoked, vs => _invokedValues.Where(vs.Contains));
+            Bar.Add("filter.from", _offFrom, i => [SkillMatch.From(i)], ItemNames.From);
             Bar.GroupBy([("filter.invokedBy", ByInvoked), ("filter.from", ByFrom)], _group);
         }
     }
@@ -108,7 +108,9 @@ internal sealed class SkillFilter
         }
 
         string Key(Item i) => byInvoked && byFrom ? $"{SkillMatch.Label(i)} · {SkillMatch.From(i)}" : byInvoked ? SkillMatch.Label(i) : SkillMatch.From(i);
-        foreach (var g in items.GroupBy(Key).OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase))
+        string Heading(Item i) => byInvoked && byFrom ? $"{ItemNames.Invoked(SkillMatch.Label(i))} · {ItemNames.From(SkillMatch.From(i))}"
+            : byInvoked ? ItemNames.Invoked(SkillMatch.Label(i)) : ItemNames.From(SkillMatch.From(i));
+        foreach (var (g, heading) in items.GroupBy(Key).Select(g => (g, Heading: Heading(g.First()))).OrderBy(g => g.Heading, StringComparer.OrdinalIgnoreCase))
         {
             var open = !_collapsed.Contains(g.Key);
             var key = g.Key;
@@ -116,7 +118,7 @@ internal sealed class SkillFilter
             res.Add(() =>
             {
                 var cells = new Control[cols];
-                cells[0] = Row(Motion.Chevron(Icon("chevron_down", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, Muted), "skills:" + key, open), Title(key, TextSize.Body), Txt(count.ToString("N0"), TextSize.Description, false, Muted));
+                cells[0] = Row(Motion.Chevron(Icon("chevron_down", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, Muted), "skills:" + key, open), Title(heading, TextSize.Body), Txt(count.ToString("N0"), TextSize.Description, false, Muted));
                 Grid.SetColumnSpan(cells[0], cols);   // the group title runs across the table
                 for (var c = 1; c < cols; c++)
                 {

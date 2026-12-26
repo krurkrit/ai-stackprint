@@ -93,7 +93,7 @@ internal sealed class ProjectsView(Ctx x)
         var right = new WrapPanel { ItemSpacing = Space.M, LineSpacing = Space.M, HorizontalAlignment = HorizontalAlignment.Right };
         if (tags.Count > 1)
         {
-            menu = new FilterMenu(T.Get("common.tag"), () => [.. Tags.FilterOrder(tags.Keys).Select(t => (t, t, tags[t]))], _offTags, Fill);
+            menu = new FilterMenu(T.Get("common.tag"), () => [.. Tags.FilterOrder(tags.Keys).Select(t => (t, TagUi.Name(t), tags[t]))], _offTags, Fill);
             right.Children.Add(menu);
         }
 

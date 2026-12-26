@@ -63,17 +63,21 @@ internal partial class AppDetailView(Ctx x)
         return page;
     }
 
-    public static string LevelLabel(Item i) => i.Level is "Project" or "Local" && i.Project != null ? $"{i.Level} · {Ctx.ProjectName(i.Project)}" : i.Account != null ? $"{i.Level} · {i.Account}" : i.Level;
+    public static string LevelLabel(Item i) => Levels.Name(i.Level) + (LevelOf(i) is { } of ? " · " + of : "");
+
+    /// <summary>The project or the account a level belongs to, or null.</summary>
+    private static string? LevelOf(Item i) => i.Level is "Project" or "Local" && i.Project != null ? Ctx.ProjectName(i.Project) : i.Account;
+
     /// <summary>The level, and under it the project or the account it belongs to (a narrow column would cut "Project · name" to "Project · …").</summary>
     public static Control LevelCell(Item i)
     {
         var level = Level(i.Level, appWord: i.LevelLabel);
-        if (LevelLabel(i) == i.Level)
+        if (LevelOf(i) is not { } of)
         {
             return level;
         }
 
-        var project = Txt(LevelLabel(i)[(i.Level.Length + " · ".Length)..], TextSize.Description, false, Muted).With(t =>
+        var project = Txt(of, TextSize.Description, false, Muted).With(t =>
         {
             t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
             t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
@@ -83,7 +87,7 @@ internal partial class AppDetailView(Ctx x)
     }
 
     /// <summary>Where a skill came from: its plugin, the app itself (bundled) or a skills folder.</summary>
-    public static string From(Item i) => SkillMatch.From(i);
+    public static string From(Item i) => ItemNames.From(SkillMatch.From(i));
 
     /// <summary>Who can start a skill, from its SKILL.md front matter.</summary>
     public static Control InvokeCell(Item i)
@@ -91,11 +95,11 @@ internal partial class AppDetailView(Ctx x)
         var label = SkillMatch.Label(i);
         var tip = label switch
         {
-            "User only" => "disable-model-invocation: true — runs only when you invoke it (e.g. /name)",
-            "Agent only" => "user-invocable: false — the agent loads it when relevant; hidden from your command list",
-            _ => "The agent loads it when relevant, and you can invoke it yourself"
+            "User only" => T.Get("library.invoked.user.tip"),
+            "Agent only" => T.Get("library.invoked.agent.tip"),
+            _ => T.Get("library.invoked.both.tip")
         };
-        return Txt(label, TextSize.Description).With(t => ToolTip.SetTip(t, tip));
+        return Txt(ItemNames.Invoked(label), TextSize.Description).With(t => ToolTip.SetTip(t, tip));
     }
 
     private StackPanel Header(AppDefinition d, AppInfo? info, string parent, List<AppDefinition> accounts)

@@ -17,6 +17,9 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal static class TagUi
 {
+    /// <summary>A value of a Tag filter as shown: your tag as it is, <see cref="Tags.NoTag"/> by its text.</summary>
+    public static string Name(string tag) => tag == Tags.NoTag ? T.Get("tags.none") : tag;
+
     /// <summary>The labels, or null when there are none.</summary>
     public static Control? Labels(IReadOnlyList<string> tags)
     {

@@ -16,7 +16,7 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal partial class ItemBrowser
 {
-    internal const string NotChecked = "Not checked";
+    internal const string NotChecked = "Not checked";   // a value of the Updates filter; shown with ItemNames.Update
     private readonly Dictionary<string, GitRepo?> _repos = [];   // per skill folder, read once per scan
 
     /// <summary>The plugin a skill ships in, as a row of the scan.</summary>
@@ -95,12 +95,12 @@ internal partial class ItemBrowser
     {
         if (i.Plugin != null)
         {
-            return Txt($"plugin {i.Plugin}" + (PluginOf(i)?.Version is { Length: > 0 } v ? " " + v : ""), TextSize.Description).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
+            return Txt(T.Get("library.source.plugin", ("plugin", i.Plugin)) + (PluginOf(i)?.Version is { Length: > 0 } v ? " " + v : ""), TextSize.Description).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
         }
 
         return (RepoOf(i) is { } repo ? GitSkillUpdates.SourceOf(repo) : ToolOf(i)?.Shown) is { } source
             ? SourceLines(source, UpdateOf(i))
-            : Txt("none recorded", TextSize.Description, false, Muted);
+            : Txt(T.Get("library.source.none"), TextSize.Description, false, Muted);
     }
 
     /// <summary>The source, and below it why there is no update to press: your own changes, or a source that is not asked.</summary>
@@ -109,11 +109,11 @@ internal partial class ItemBrowser
         var lines = new StackPanel { Children = { Txt(source, TextSize.Description).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap) } };
         if (u is { Available: true, Changes: > 0 })
         {
-            lines.Children.Add(Txt("Changed on this computer since it was installed", TextSize.Description, false, WarningKey).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
+            lines.Children.Add(Txt(T.Get("library.source.changed"), TextSize.Description, false, WarningKey).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
         }
         else if (u is { Status: UpdateStatus.Unknown })
         {
-            lines.Children.Add(Txt("Cannot check: " + u.Why, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
+            lines.Children.Add(Txt(T.Get("update.cannotCheck.why", ("why", u.Why ?? "")), TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
         }
 
         return lines;
@@ -135,7 +135,7 @@ internal partial class ItemBrowser
         {
             if (u is { Status: UpdateStatus.Unknown })
             {
-                ToolTip.SetTip(t, "Cannot check: " + u.Why);
+                ToolTip.SetTip(t, T.Get("update.cannotCheck.why", ("why", u.Why ?? "")));
             }
         });
     }
@@ -162,10 +162,10 @@ internal partial class ItemBrowser
             return null;
         }
 
-        var button = Btn("Update", () => UpdateView.UpdatePlugin(_x, d, plugin, u), false, "arrow_sync");
+        var button = Btn(T.Get("update.button"), () => UpdateView.UpdatePlugin(_x, d, plugin, u), false, "arrow_sync");
         if (plugin != i)
         {
-            ToolTip.SetTip(button, $"Update the plugin {plugin.Name}, which brings this skill");
+            ToolTip.SetTip(button, T.Get("update.viaPlugin", ("plugin", plugin.Name)));
         }
 
         return button;

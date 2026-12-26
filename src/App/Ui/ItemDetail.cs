@@ -76,7 +76,7 @@ internal partial class ItemDetail(Ctx x)
         // Tabs, as on the Models page; they hold no content (what is below is rebuilt for the chosen one), so only the tab strip shows
         var tabs = new TabControl
         {
-            ItemsSource = new[] { new TabItem { Header = "Details" }, new TabItem { Header = "Content" } },
+            ItemsSource = new[] { new TabItem { Header = T.Get("item.tab.details") }, new TabItem { Header = T.Get("item.tab.content") } },
             SelectedIndex = _onContent ? 1 : 0
         };
         tabs.SelectionChanged += (_, e) =>
@@ -128,8 +128,8 @@ internal partial class ItemDetail(Ctx x)
             VerticalAlignment = VerticalAlignment.Top,
             Children =
             {
-                Btn("Open folder", () => PathUtil.OpenFolder(It.Path), false, "folder_open"),
-                Btn("Copy path", () => Toast.Copy(x.Owner, It.Path), false, "copy")
+                Btn(T.Get("common.openFolder"), () => PathUtil.OpenFolder(It.Path), false, "folder_open"),
+                Btn(T.Get("library.copyPath"), () => Toast.Copy(x.Owner, It.Path), false, "copy")
             }
         };
         if (SkillUpdate() is { } update)
@@ -139,7 +139,7 @@ internal partial class ItemDetail(Ctx x)
 
         if (RemoveAction() is { } remove)
         {
-            actions.Children.Add(DangerBtn("Remove", remove, "delete").With(b => ToolTip.SetTip(b, It.Kind == "Plugin" ? "Remove plugin" : "Remove skill")));
+            actions.Children.Add(DangerBtn(T.Get("item.remove"), remove, "delete").With(b => ToolTip.SetTip(b, It.Kind == "Plugin" ? T.Get("library.removePlugin") : T.Get("library.removeSkill"))));
         }
 
         var title = new StackPanel
@@ -190,7 +190,7 @@ internal partial class ItemDetail(Ctx x)
         if (It.Kind != "Plugin")
         {
             try { doc = SkillDoc.Read(It.Path); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { sp.Children.Add(Txt("Cannot read: " + e.Message, TextSize.Description, false, Muted)); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { sp.Children.Add(Txt(T.Get("item.cannotRead", ("error", e.Message)), TextSize.Description, false, Muted)); }
         }
 
         var kv = new Grid
@@ -221,25 +221,25 @@ internal partial class ItemDetail(Ctx x)
             kv.Children.Add(v);
         }
         void AddText(string k, string? v) { if (!string.IsNullOrWhiteSpace(v)) { Add(k, Sel(v, TextSize.Description)); } }
-        AddText("Description", It.Description);
+        AddText(T.Get("item.description"), It.Description);
         if (It.LevelLabel != null)
         {
-            AddText("App's term", It.LevelLabel);
+            AddText(T.Get("item.appWord"), It.LevelLabel);
         }
 
         if (It.Kind == "Skill")
         {
-            Add("Invoked by", AppDetailView.InvokeCell(It));
-            AddText("From", AppDetailView.From(It));
+            Add(T.Get("filter.invokedBy"), AppDetailView.InvokeCell(It));
+            AddText(T.Get("filter.from"), AppDetailView.From(It));
             foreach (var (k, v) in SkillSource())
             {
                 Add(k, v);
             }
         }
-        AddText("Plugin", It.Kind == "Skill" ? null : It.Plugin);   // a skill's From row names it
-        AddText("Scope", It.Kind == "Plugin" ? It.Scope : null);
-        AddText("Author", It.Author);
-        AddText("Keywords", It.Keywords.Count == 0 ? null : string.Join(", ", It.Keywords));
+        AddText(T.Get("item.plugin"), It.Kind == "Skill" ? null : It.Plugin);   // a skill's From row names it
+        AddText(T.Get("item.scope"), It.Kind == "Plugin" ? It.Scope : null);
+        AddText(T.Get("item.author"), It.Author);
+        AddText(T.Get("item.keywords"), It.Keywords.Count == 0 ? null : string.Join(", ", It.Keywords));
         if (doc != null)
         {
             foreach (var (k, v) in doc.Front.Where(f => f.Value != "" && f.Key is not ("name" or "description" or "author" or "metadata.author")
@@ -249,35 +249,35 @@ internal partial class ItemDetail(Ctx x)
             }
         }
 
-        Add("Path", ItemBrowser.PathCell(It.Path));
+        Add(T.Get("column.path"), ItemBrowser.PathCell(It.Path));
         if (doc != null && It.Kind == "Skill")
         {
             var chars = doc.Body.Length;
-            AddText("Size", $"{chars:N0} characters · ≈{chars / 4:N0} tokens · {doc.Lines:N0} lines");
-            AddText("In context", "Name and description always; the body when it is used");
+            AddText(T.Get("item.size"), T.Get("item.size.text", ("chars", chars.ToString("N0")), ("tokens", (chars / 4).ToString("N0")), ("lines", doc.Lines.ToString("N0"))));
+            AddText(T.Get("item.inContext"), T.Get("item.inContext.text"));
         }
         sp.Children.Add(kv);
 
         if (It.Kind is "Skill" or "Plugin")
         {
-            Add("Tags", TagUi.Editor(x, Tags.Key(It), Render));
+            Add(T.Get("tags.menu"), TagUi.Editor(x, Tags.Key(It), Render));
         }
 
         if (It.Kind == "Plugin" && Contents() is { } contents)
         {
-            Add("Contains", contents);
+            Add(T.Get("item.contains"), contents);
         }
 
-        var dup = x.S.Items.Where(i => i.Kind == It.Kind && i.Name == It.Name && !ItemBrowser.Same(i, It)).Select(i => $"{i.Level} ({i.Source})").Distinct().ToList();
+        var dup = x.S.Items.Where(i => i.Kind == It.Kind && i.Name == It.Name && !ItemBrowser.Same(i, It)).Select(i => $"{Levels.Name(i.Level)} ({i.Source})").Distinct().ToList();
         var findings = doc != null && It.Kind == "Skill" ? SkillCheck.Check(It.Path, doc) : [];
         if (dup.Count > 0)
         {
-            findings.Insert(0, new Finding("Same name also at: " + string.Join(", ", dup), false));
+            findings.Insert(0, new Finding(T.Get("item.sameName", ("places", string.Join(", ", dup))), false));
         }
 
         if (findings.Count > 0)
         {
-            Add("Checks", Findings(findings));
+            Add(T.Get("item.checks"), Findings(findings));
         }
 
         return sp;
