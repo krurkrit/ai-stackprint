@@ -45,11 +45,11 @@ internal partial class PermissionsView(Ctx x)
             _query = "";
             _box?.Text = "";
         });
-        _bar.Add("App", _offApps, p => p.Apps, x.AppName, vs => vs.OrderBy(x.AppName, StringComparer.OrdinalIgnoreCase));
-        _bar.Add("Level", _offLevels, p => [p.Level], order: vs => Levels.Order.Where(vs.Contains));
+        _bar.Add("filter.app", _offApps, p => p.Apps, x.AppName, vs => vs.OrderBy(x.AppName, StringComparer.OrdinalIgnoreCase));
+        _bar.Add("filter.level", _offLevels, p => [p.Level], Levels.Name, vs => Levels.Order.Where(vs.Contains));
         ProjectField.Add(_bar, _offProjects, p => p.Project);
-        _bar.Add("Kind", _offKinds, p => [p.Kind], order: vs => Permissions.Kinds.Where(vs.Contains));
-        _bar.Add("Risk", _offRisks, p => [p.Risk], order: vs => Permissions.Risks.Where(vs.Contains));
+        _bar.Add("filter.kind", _offKinds, p => [p.Kind], order: vs => Permissions.Kinds.Where(vs.Contains));
+        _bar.Add("filter.risk", _offRisks, p => [p.Risk], order: vs => Permissions.Risks.Where(vs.Contains));
         return _bar;
     }
 
@@ -133,7 +133,7 @@ internal partial class PermissionsView(Ctx x)
                 [
                     KindCell(p),
                     RuleCell(p),
-                    Level(p.Level, p.Project != null ? $"{p.Level} · {Ctx.ProjectName(p.Project)}" : p.Level, p.LevelLabel),
+                    Level(p.Level, p.Project != null ? $"{Levels.Name(p.Level)} · {Ctx.ProjectName(p.Project)}" : null, p.LevelLabel),
                     SourceCell.For(x, null, g.Key, p.File),
                     IconBtn("open", "Open file", () => PathUtil.OpenFile(p.File))
                 ])).ToList();

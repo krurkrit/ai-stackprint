@@ -8,8 +8,8 @@ using static AiStackprint.Ui.W;
 
 namespace AiStackprint.Ui;
 
-/// <summary>The Group by choice of a <see cref="FilterBar{T}"/>.</summary>
-internal sealed partial class FilterBar<T>
+/// <summary>The Group by choice of a <see cref="FilterBar{TItem}"/>.</summary>
+internal sealed partial class FilterBar<TItem>
 {
     /// <summary>
     /// Toggles in one group when two or more groupings are offered (Apps: Category and Status); a check box for a single one (Skills: Invoked by),
@@ -30,9 +30,9 @@ internal sealed partial class FilterBar<T>
         if (_groupOffered.Count == 1)
         {
             var (label, value) = _groupOffered[0];
-            return Check(label, on.Contains(value), _ => Flip(value)).With(c => c.VerticalAlignment = VerticalAlignment.Center);
+            return Check(T.Get(label), on.Contains(value), _ => Flip(value)).With(c => c.VerticalAlignment = VerticalAlignment.Center);
         }
 
-        return Toggles(_groupOffered, on, Flip);
+        return Toggles([.. _groupOffered.Select(o => (T.Get(o.Label), o.Value))], on, Flip);
     }
 }

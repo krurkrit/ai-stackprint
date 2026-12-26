@@ -24,8 +24,8 @@ internal static partial class W
         box.TextAlignment = TextAlignment.Center;
         box.HorizontalContentAlignment = HorizontalAlignment.Center;
         box.Padding = new Thickness(0, Theme.InputPad, 0, Theme.InputPad);   // the buttons give the space at the sides
-        var minus = StepButton("subtract", "Decrease", box, -1);
-        var plus = StepButton("add", "Increase", box, 1);
+        var minus = StepButton("subtract", T.Get("stepper.decrease"), box, -1);
+        var plus = StepButton("add", T.Get("stepper.increase"), box, 1);
         box.InnerLeftContent = minus;
         box.InnerRightContent = plus;
         box.MinWidth = 0;

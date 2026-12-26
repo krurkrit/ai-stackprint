@@ -88,9 +88,9 @@ internal static partial class DashboardView
             var d = x.S.Def(g.Key);
             var segs = Levels.Order.Select(l => (g.Count(i => i.Level == l), keys[l])).ToArray();
             sp.Children.Add(Bar(AppName(d?.Logo, d?.Category ?? "custom", d?.Name ?? g.Key, Sizes.LogoS), segs, g.Count(), max, () => x.Browse(kind, g.Key, null),
-                string.Join("\n", Levels.Order.Select(l => (l, n: g.Count(i => i.Level == l))).Where(t => t.n > 0).Select(t => $"{t.l}: {t.n}"))));
+                string.Join("\n", Levels.Order.Select(l => (l, n: g.Count(i => i.Level == l))).Where(t => t.n > 0).Select(t => $"{Levels.Name(t.l)}: {t.n}"))));
         }
-        sp.Children.Add(new WrapPanel().With(w => { foreach (var l in Levels.Order.Where(l => groups.Any(g => g.Any(i => i.Level == l)))) { w.Children.Add(DotText(l, keys[l]).With(t => t.Margin = new Thickness(0, Space.XS, Space.XL, 0))); } }));
+        sp.Children.Add(new WrapPanel().With(w => { foreach (var l in Levels.Order.Where(l => groups.Any(g => g.Any(i => i.Level == l)))) { w.Children.Add(DotText(Levels.Name(l), keys[l]).With(t => t.Margin = new Thickness(0, Space.XS, Space.XL, 0))); } }));
         return sp;
     }
 

@@ -1,4 +1,4 @@
-# Plan: languages (phase 1 tried on Windows, phase 2 done)
+# Plan: languages (phase 1 tried on Windows, phase 2 done, phase 3 started)
 
 Mockup: `docs/mockups/language-packs.png`. What is agreed is in `decisions.md` › Languages. Delete this file when the last phase is merged.
 
@@ -88,6 +88,8 @@ Anyone can add any left-to-right locale. Thai is the first, to test the whole pa
    - **Not tried:** the tray menu and widget, macOS and Linux (their language call and Thai font), Chinese and Japanese.
 2. **Mechanism (done):** `default/strings.json`, the lookup (`Texts`, `T`), plurals (`PluralRules`), the font per language (`LanguageFonts`, Thai so far; on macOS and Linux not tried), the file checks (`LanguageFile`, `LanguageChecks`), and a test that fails on hard-coded text in pages already moved (`HardCodedTextTests`). The Projects page is moved as the first one. No visible change; nothing loads a language file yet.
 3. **Move the texts** (steps in `recipes.md`), a page at a time, shared widgets first; Core texts become ids. The largest phase.
+   - **Done:** the shared controls (filter bars and their labels, levels, columns, categories, header and search help, tags, dialogs, toasts, dates), the Projects page. `OtherLanguageTests` shows them in a made-up language.
+   - **Next:** the pages, one group at a time. Filter values still in English (OK, Warning, Installed…) move with their page. `KeysTable` and `HoldsCell` move with the Core services that make their texts (`KeyScan`, `ConfigSummary`).
 4. **Settings › Language** with your own copies (Save a copy…, the editor, Export…, Add from file…), tried with a Thai copy.
 5. **GitHub side:** `languages/`, the guide, the check and the Action, then the first real pull request.
 6. **Download:** Download, Update, the daily check with its marks, the Network row.

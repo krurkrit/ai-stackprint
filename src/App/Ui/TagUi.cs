@@ -41,7 +41,7 @@ internal static class TagUi
     /// <summary>A row's right-click menu: Tags › each of your tags to tick, then New tag….</summary>
     public static ContextMenu Menu(Ctx x, string key, Action changed)
     {
-        var sub = new MenuItem { Header = "Tags", Icon = Icon("tag", IconSize.S) };
+        var sub = new MenuItem { Header = T.Get("tags.menu"), Icon = Icon("tag", IconSize.S) };
         foreach (var item in Items(x, key, changed))
         {
             sub.Items.Add(item);
@@ -79,10 +79,10 @@ internal static class TagUi
             sub.Add(new Separator());
         }
 
-        var add = new MenuItem { Header = "New tag…", Icon = Icon("add", IconSize.S) };
+        var add = new MenuItem { Header = T.Get("tags.new"), Icon = Icon("add", IconSize.S) };
         add.Click += async (_, _) =>
         {
-            if (await Dialogs.Text(x.Owner, "New tag", "A label of your own, saved in AI Stackprint only: no file changes.", "", "Add") is { } t)
+            if (await Dialogs.Text(x.Owner, T.Get("tags.new.title"), T.Get("tags.new.intro"), "", T.Get("common.add")) is { } t)
             {
                 Change(x, () => Tags.Set(x.S.Tags, key, t, true), changed);
             }
@@ -104,7 +104,7 @@ internal static class TagUi
             var chips = new WrapPanel { ItemSpacing = Space.XS, LineSpacing = Space.XS };
             foreach (var tag in mine)
             {
-                var remove = IconBtn("dismiss", "Remove tag " + tag, () => Change(x, () => Tags.Set(x.S.Tags, key, tag, false), changed));
+                var remove = IconBtn("dismiss", T.Get("tags.remove", ("tag", tag)), () => Change(x, () => Tags.Set(x.S.Tags, key, tag, false), changed));
                 remove.Padding = new Thickness(Space.XS);   // a small ×: the chip stays the height of a label
                 var row = (StackPanel)W.Row(Txt(tag, TextSize.Description).With(t => t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center), remove);
                 row.Spacing = Space.XXS;
@@ -116,7 +116,7 @@ internal static class TagUi
 
         var box = new AutoCompleteBox
         {
-            PlaceholderText = "Add tag",
+            PlaceholderText = T.Get("tags.add"),
             ItemsSource = Tags.All(x.S.Tags).Select(t => t.Tag).Where(t => !mine.Contains(t, StringComparer.OrdinalIgnoreCase)).ToList(),
             FilterMode = AutoCompleteFilterMode.ContainsOrdinal,
             MinimumPrefixLength = 1,
@@ -147,7 +147,7 @@ internal static class TagUi
             }
         };
         panel.Children.Add(box);
-        panel.Children.Add(Txt("Your own labels, saved in AI Stackprint only: the files do not change.", TextSize.Description, false, Muted)
+        panel.Children.Add(Txt(T.Get("tags.note"), TextSize.Description, false, Muted)
             .With(t => t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center));
         return panel;
     }

@@ -32,7 +32,7 @@ internal partial class AppDetailView
             _configQuery = "";
             _configSearch?.Text = "";
         });
-        _configBar.Add("Level", _offConfigLevels, i => [i.Level], order: vs => Levels.Order.Where(vs.Contains));
+        _configBar.Add("filter.level", _offConfigLevels, i => [i.Level], Levels.Name, vs => Levels.Order.Where(vs.Contains));
         ProjectField.Add(_configBar, _offConfigProjects, i => i.Project);
         return _configBar;
     }

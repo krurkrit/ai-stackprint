@@ -64,8 +64,8 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
             _query = "";
             _box?.Text = "";
         });
-        _bar.Add("Provider", _offProviders, r => [r.Provider], Providers.Name, order: vs => vs.OrderByDescending(v => _rows.Count(r => r.Provider == v)).ThenBy(v => v, StringComparer.Ordinal));
-        _bar.Add("Changes", _offChanges, r => [r.Added ? "Added by you" : r.Changed.Count > 0 ? "Changed by you" : "Model data"],
+        _bar.Add("filter.provider", _offProviders, r => [r.Provider], Providers.Name, order: vs => vs.OrderByDescending(v => _rows.Count(r => r.Provider == v)).ThenBy(v => v, StringComparer.Ordinal));
+        _bar.Add("filter.changes", _offChanges, r => [r.Added ? "Added by you" : r.Changed.Count > 0 ? "Changed by you" : "Model data"],
             order: vs => vs.OrderBy(v => v switch { "Model data" => 0, "Changed by you" => 1, _ => 2 }));
         return _bar;
     }

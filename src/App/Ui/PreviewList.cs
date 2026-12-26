@@ -56,7 +56,7 @@ internal static class PreviewList
 
     private static Border Row(Entry e, bool selected, Action click)
     {
-        var date = Txt(e.Date.ToString(e.Date.Year == DateTime.Today.Year ? "MMM d" : "MMM d, yyyy"), TextSize.Description, false, Muted);
+        var date = Txt(T.Date(e.Date, e.Date.Year == DateTime.Today.Year ? "date.day" : "date.dayYear"), TextSize.Description, false, Muted);
         DockPanel.SetDock(date, Dock.Right);
         var title = new WrapPanel { ItemSpacing = Space.M, Children = { Txt(e.Title, TextSize.Body, true) } };
         if (e.Tag.Length > 0)
@@ -88,7 +88,7 @@ internal static class PreviewList
 
     private static Border Preview(Entry e, Action<string> open)
     {
-        var button = Btn("Open file", () => PathUtil.OpenFile(e.Path), false, "open");
+        var button = Btn(T.Get("common.openFile"), () => PathUtil.OpenFile(e.Path), false, "open");
         DockPanel.SetDock(button, Dock.Right);
         var head = new DockPanel { HorizontalSpacing = Space.M, Children = { button, Title(e.Title, TextSize.Body).With(t => { t.VerticalAlignment = VerticalAlignment.Center; t.TextWrapping = Avalonia.Media.TextWrapping.Wrap; }) } };
         var file = FileView.Open(e.Path, false, link => Follow(e.Path, link, open));

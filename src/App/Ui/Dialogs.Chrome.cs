@@ -106,7 +106,7 @@ internal static partial class Dialogs
     /// <summary>A dialog's title row: the title, and the close button at the right.</summary>
     internal static DockPanel Header(string title, Action close)
     {
-        var x = IconBtn("dismiss", "Close", close, danger: true);
+        var x = IconBtn("dismiss", T.Get("common.close"), close, danger: true);
         var header = new DockPanel { Background = Brushes.Transparent };
         DockPanel.SetDock(x, Dock.Right);
         header.Children.Add(x);

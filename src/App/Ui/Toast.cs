@@ -65,10 +65,10 @@ internal static class Toast
         }
     }
 
-    /// <summary>Copies text to the clipboard and confirms it.</summary>
-    public static void Copy(TopLevel owner, string text, string what = "Path") => Fire.Forget(CopyAsync(owner, text, what));
+    /// <summary>Copies text to the clipboard and confirms it with <paramref name="said"/> (a whole sentence; "Path copied" when null).</summary>
+    public static void Copy(TopLevel owner, string text, string? said = null) => Fire.Forget(CopyAsync(owner, text, said));
 
-    private static async Task CopyAsync(TopLevel owner, string text, string what = "Path")
+    private static async Task CopyAsync(TopLevel owner, string text, string? said)
     {
         if (owner.Clipboard is not { } c)
         {
@@ -78,9 +78,9 @@ internal static class Toast
         try { await c.SetTextAsync(text); }
         catch (System.Runtime.InteropServices.ExternalException)
         {
-            Show("Could not copy: the clipboard is busy. Try again.", "warning");
+            Show(T.Get("toast.copyFailed"), "warning");
             return;
         }
-        Show($"{what} copied", "copy");
+        Show(said ?? T.Get("toast.pathCopied"), "copy");
     }
 }

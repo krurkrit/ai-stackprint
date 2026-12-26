@@ -28,7 +28,7 @@ internal partial class AppsView
         _q = "";
         _search.Text = "";
         Bar().Clear();
-        Bar().Only("Updates", UpdateStatus.Available);
+        Bar().Only("filter.updates", UpdateStatus.Available);
     }
 
     /// <summary>The installed version; an update icon after it when a newer one exists (its tip: "old → new"; a click updates, after a confirm that shows the command; a spinner with "Updating to x" while it runs). A version that cannot be read shows a dash with the reason as its tip. Empty for an app no check has seen.</summary>

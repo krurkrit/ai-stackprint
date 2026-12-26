@@ -142,12 +142,12 @@ internal partial class ProjectView
         Add("Open in the log viewer", "arrow_right", () => x.OpenSession(s.App, s.Path));
         if (resume != null)
         {
-            Add("Copy resume command", "copy", () => Toast.Copy(x.Owner, resume, "Resume command (paste it in a terminal)"));
+            Add("Copy resume command", "copy", () => Toast.Copy(x.Owner, resume, T.Get("toast.resumeCopied")));
         }
 
         if (SessionResume.Id(s.Path) is { } id)
         {
-            Add("Copy session id", "prompt", () => Toast.Copy(x.Owner, id, "Session id"));
+            Add("Copy session id", "prompt", () => Toast.Copy(x.Owner, id, T.Get("toast.sessionIdCopied")));
         }
 
         Add("Show the log file", "folder_open", () => PathUtil.OpenFolder(s.Path));

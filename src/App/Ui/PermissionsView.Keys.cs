@@ -44,9 +44,9 @@ internal partial class PermissionsView
             _keyQuery = "";
             _keyBox?.Text = "";
         });
-        _keyBar.Add("App", _offKeyApps, r => [r.App], x.AppName, vs => vs.OrderBy(x.AppName, StringComparer.OrdinalIgnoreCase));
-        _keyBar.Add("How", _offHows, r => [r.How], KeyScan.HowLabel, vs => KeyScan.Hows.Select(h => h.Id).Where(vs.Contains));
-        _keyBar.Add("Now", _offNow, r => [r.Now], order: vs => KeyScan.States.Where(vs.Contains));
+        _keyBar.Add("filter.app", _offKeyApps, r => [r.App], x.AppName, vs => vs.OrderBy(x.AppName, StringComparer.OrdinalIgnoreCase));
+        _keyBar.Add("filter.how", _offHows, r => [r.How], KeyScan.HowLabel, vs => KeyScan.Hows.Select(h => h.Id).Where(vs.Contains));
+        _keyBar.Add("filter.now", _offNow, r => [r.Now], order: vs => KeyScan.States.Where(vs.Contains));
         return _keyBar;
     }
 

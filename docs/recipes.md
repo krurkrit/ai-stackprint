@@ -42,7 +42,11 @@ Step lists for the common changes, so an agent does them without exploring. Each
 
 1. `default/strings.json`: an id (`page.what`, `common.` when several pages use it) and the English text; a `note` when a translator could misread it, `safety: true` in a dialog that asks before something is sent, changed or deleted. A text with a number that changes its words has plural forms (`one`, `other`).
 2. `T.Get("page.what", ("count", n))` where the control is built, never in a static field. A whole sentence is one text: do not join pieces, word order differs between languages.
-3. Moving a page: when all its texts are out, add its file to `HardCodedTextTests._moved`. Files not in that list still have their texts in the code.
+3. Moving a page: when all its texts are out, add its file to `HardCodedTextTests._moved`. Files not in that list still have their texts in the code. A value that only looks like text (a level in the scan) goes in `_data` for that file.
+   - What is compared, saved or filtered by stays a value; only what is shown is a text. A filter's label is an id (`_bar.Add("filter.level", …)`), a level is shown with `Levels.Name`, a category with `AppCategories.Plural`.
+   - A text in a static field, a constant or a default parameter stays in the language of the start: use a method or property, or `string? x = null` and `x ?? T.Get(…)`.
+   - Dates: `T.Date(at, "date.day")`, a pattern by id. `Toast.Copy` takes the whole sentence it says.
+   - Write ids in full (never joined from parts), so the tests can find them. Logs, exports and crash reports stay English.
 4. Rewording keeps the id; a new meaning or other placeholders get a new id.
 
 ## Add a service in Core

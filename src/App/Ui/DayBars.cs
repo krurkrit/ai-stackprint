@@ -23,10 +23,10 @@ internal static class DayBars
     private const double LabelWidth = 2 * ColumnWidth;   // a day label: wider than a narrow column, centered on it and overhanging into the unlabeled ones beside it
 
     /// <summary>Over a day only the archive has.</summary>
-    internal const string KeptTip = "Kept by AI Stackprint: counts only, no prompts";
+    internal static string KeptTip => T.Get("dayBars.kept.tip");
 
     /// <summary>Under a chart that shows such days.</summary>
-    internal const string KeptNote = "A dot under a day means AI Stackprint kept it: the tool no longer has its logs of that day, so only the counts remain (no prompts or file names).";
+    internal static string KeptNote => T.Get("dayBars.kept.note");
     private const double LabelRow = 16;   // the day label's row, the same in every column so the kept-day dots line up
 
     /// <param name="bars">One entry per day, in order: the parts (same order and count as <paramref name="keys"/>) and the tooltip text.</param>
@@ -74,7 +74,7 @@ internal static class DayBars
             {
                 // Like the pace chart: the day of the month, the month's short name on its 1st, and a tick across the 0 line
                 var day = bars[i].Day;
-                var label = Txt(day.Day == 1 ? day.ToString("MMM", CultureInfo.CurrentCulture) : day.Day.ToString(CultureInfo.CurrentCulture), TextSize.ChartLabel, false, Muted).With(t =>
+                var label = Txt(day.Day == 1 ? T.Date(day.ToDateTime(TimeOnly.MinValue), "date.month") : day.Day.ToString(CultureInfo.CurrentCulture), TextSize.ChartLabel, false, Muted).With(t =>
                 {
                     t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
                     t.Width = LabelWidth;

@@ -43,9 +43,9 @@ internal partial class HealthView(Ctx x)
             _query = "";
             _box?.Text = "";
         });
-        _bar.Add("Severity", _offSeverity, i => [i.Finding.Warning ? Warning : Guideline], order: vs => vs.OrderByDescending(v => v == Warning));
-        _bar.Add("Area", _offAreas, i => [i.Area]);
-        _bar.Add("App", _offApps, i => [i.App], v => v == NoApp ? "No app" : x.AppName(v), vs => vs.OrderBy(v => v == NoApp).ThenBy(x.AppName, StringComparer.OrdinalIgnoreCase));
+        _bar.Add("filter.severity", _offSeverity, i => [i.Finding.Warning ? Warning : Guideline], order: vs => vs.OrderByDescending(v => v == Warning));
+        _bar.Add("filter.area", _offAreas, i => [i.Area]);
+        _bar.Add("filter.app", _offApps, i => [i.App], v => v == NoApp ? "No app" : x.AppName(v), vs => vs.OrderBy(v => v == NoApp).ThenBy(x.AppName, StringComparer.OrdinalIgnoreCase));
         return _bar;
     }
 

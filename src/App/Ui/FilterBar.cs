@@ -17,21 +17,21 @@ namespace AiStackprint.Ui;
 /// A page registers its fields once (<see cref="Add"/>), builds the bar once per visit (a menu stays open while its check boxes change the list),
 /// and on each change passes the items left after the search to <see cref="Apply"/>, which offers the values with counts and returns the items shown.
 /// </summary>
-internal sealed partial class FilterBar<T>
+internal sealed partial class FilterBar<TItem>
 {
     private const double LongShare = 0.5;
 
-    private sealed class Field(string label, HashSet<string> off, Func<T, IEnumerable<string>> values, Func<string, string> name, Func<IEnumerable<string>, IEnumerable<string>> order)
+    private sealed class Field(string label, HashSet<string> off, Func<TItem, IEnumerable<string>> values, Func<string, string> name, Func<IEnumerable<string>, IEnumerable<string>> order)
     {
         public string Label { get; } = label;
         public HashSet<string> Off { get; } = off;
-        public Func<T, IEnumerable<string>> Values { get; } = values;
+        public Func<TItem, IEnumerable<string>> Values { get; } = values;
         public Func<string, string> Name { get; } = name;
         public Func<IEnumerable<string>, IEnumerable<string>> Order { get; } = order;
         public List<(string Label, string Value, int Count)> Opts { get; set; } = [];
         public FilterMenu? Menu { get; set; }
         public string? Only { get; set; }   // show only this value at the next Apply (a link from another page)
-        public bool Lets(T item) => Values(item).Any(v => !Off.Contains(v));
+        public bool Lets(TItem item) => Values(item).Any(v => !Off.Contains(v));
     }
 
     private readonly List<Field> _fields = [];
@@ -56,8 +56,8 @@ internal sealed partial class FilterBar<T>
         _clearSearch = clearSearch;
     }
 
-    /// <summary>A field: its menu label, the unchecked values (kept by the page), each item's values (an item with several shows while any is on), how a value is named and ordered.</summary>
-    public void Add(string label, HashSet<string> off, Func<T, IEnumerable<string>> values, Func<string, string>? name = null, Func<IEnumerable<string>, IEnumerable<string>>? order = null) =>
+    /// <summary>A field: its label (a text id, looked up when shown, since a page keeps its fields while the language can change), the unchecked values (kept by the page), each item's values (an item with several shows while any is on), how a value is named and ordered.</summary>
+    public void Add(string label, HashSet<string> off, Func<TItem, IEnumerable<string>> values, Func<string, string>? name = null, Func<IEnumerable<string>, IEnumerable<string>>? order = null) =>
         _fields.Add(new Field(label, off, values, name ?? (v => v), order ?? (vs => vs.Order(StringComparer.OrdinalIgnoreCase))));
 
     /// <summary>Group by toggles: each on or off on its own; <paramref name="start"/> is the grouping a visit starts with (Reset puts it back).</summary>
@@ -94,7 +94,7 @@ internal sealed partial class FilterBar<T>
     /// would undo them); a search does not drop them, so they apply again when it is cleared. <paramref name="groupOffered"/>: the Group by toggles shown now
     /// (null: all of them); a grouping not shown stays on for later.
     /// </summary>
-    public List<T> Apply(IReadOnlyCollection<T> searched, IReadOnlyCollection<T> all, IEnumerable<string>? groupOffered = null)
+    public List<TItem> Apply(IReadOnlyCollection<TItem> searched, IReadOnlyCollection<TItem> all, IEnumerable<string>? groupOffered = null)
     {
         foreach (var f in _fields)
         {
@@ -159,7 +159,7 @@ internal sealed partial class FilterBar<T>
         if (_groupHost != null && _group is { } g)
         {
             _groupHost.IsVisible = _groupOffered.Count > 0;
-            _groupHost.Content = _groupOffered.Count == 0 ? null : W.Row(Txt("Group by", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center),
+            _groupHost.Content = _groupOffered.Count == 0 ? null : W.Row(Txt(T.Get("filter.groupBy"), TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center),
                 GroupChoice(g.On));
         }
 
@@ -175,14 +175,14 @@ internal sealed partial class FilterBar<T>
             return;
         }
 
-        var parts = _fields.Where(f => f.Opts.Count > 1).Select(f => (f.Label, string.Join(", ", f.Opts.Where(o => !f.Off.Contains(o.Value)).Select(o => o.Label)))).ToList();
+        var parts = _fields.Where(f => f.Opts.Count > 1).Select(f => (T.Get(f.Label), string.Join(", ", f.Opts.Where(o => !f.Off.Contains(o.Value)).Select(o => o.Label)))).ToList();
         if (_group is { } g && _groupOffered.Count > 0)
         {
-            var by = _groupOffered.Where(o => g.On.Contains(o.Value)).Select(o => o.Label).ToList();
-            parts.Add(("Group by", by.Count == 0 ? "None" : string.Join(", ", by)));
+            var by = _groupOffered.Where(o => g.On.Contains(o.Value)).Select(o => T.Get(o.Label)).ToList();
+            parts.Add((T.Get("filter.groupBy"), by.Count == 0 ? T.Get("filter.groupBy.none") : string.Join(", ", by)));
         }
 
-        parts.Add(("Shown", _shown == _total ? $"{_total:N0}" : $"{_shown:N0} of {_total:N0}"));
+        parts.Add((T.Get("filter.shown"), _shown == _total ? $"{_total:N0}" : T.Get("filter.shownOf", ("shown", _shown), ("total", _total))));
         // A list wider than half the page runs in a strip of that width (with Animations off it wraps as text).
         var runs = parts.Select(p => Motion.On && _width > 0 && Natural(p.Item2) > _width * LongShare).ToList();
         var split = runs.Contains(true);
@@ -266,7 +266,7 @@ internal sealed partial class FilterBar<T>
         var right = new WrapPanel { ItemSpacing = Space.M, LineSpacing = Space.M, HorizontalAlignment = HorizontalAlignment.Right };
         foreach (var f in _fields)
         {
-            f.Menu = new FilterMenu(f.Label, () => f.Opts, f.Off, _changed);
+            f.Menu = new FilterMenu(T.Get(f.Label), () => f.Opts, f.Off, _changed);
             right.Children.Add(f.Menu);
         }
 
@@ -281,7 +281,7 @@ internal sealed partial class FilterBar<T>
             right.Children.Add(tools);   // before Reset: Reset always ends the bar, so it is never between two other controls
         }
 
-        _reset = IconBtn("arrow_reset", "Reset the search, filters and grouping", () =>
+        _reset = IconBtn("arrow_reset", T.Get("filter.reset"), () =>
         {
             Clear();
             _clearSearch();

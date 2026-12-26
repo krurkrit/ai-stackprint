@@ -39,26 +39,26 @@ internal sealed class SkillFilter
         });
         if (appName != null)
         {
-            Bar.Add("App", _offApps, i => [i.App], appName, vs => vs.OrderBy(appName, StringComparer.OrdinalIgnoreCase));
+            Bar.Add("filter.app", _offApps, i => [i.App], appName, vs => vs.OrderBy(appName, StringComparer.OrdinalIgnoreCase));
         }
 
-        Bar.Add("Level", _offLevels, i => [i.Level], order: vs => Levels.Order.Where(vs.Contains));   // highest priority first
+        Bar.Add("filter.level", _offLevels, i => [i.Level], Levels.Name, vs => Levels.Order.Where(vs.Contains));   // highest priority first
         ProjectField.Add(Bar, _offProjects, i => i.Project);
         if (tags != null)
         {
-            Bar.Add("Tag", _offTags, tags, order: Tags.FilterOrder);
+            Bar.Add("common.tag", _offTags, tags, order: Tags.FilterOrder);
         }
 
         if (updateStatus != null)
         {
-            Bar.Add("Updates", _offUpdates, i => [updateStatus(i)], order: vs => UpdateStatus.All.Append(ItemBrowser.NotChecked).Where(vs.Contains));
+            Bar.Add("filter.updates", _offUpdates, i => [updateStatus(i)], order: vs => UpdateStatus.All.Append(ItemBrowser.NotChecked).Where(vs.Contains));
         }
 
         if (_skill)
         {
-            Bar.Add("Invoked by", _offInvoked, i => [SkillMatch.Label(i)], order: vs => _invokedValues.Where(vs.Contains));
-            Bar.Add("From", _offFrom, i => [SkillMatch.From(i)]);
-            Bar.GroupBy([("Invoked by", ByInvoked), ("From", ByFrom)], _group);
+            Bar.Add("filter.invokedBy", _offInvoked, i => [SkillMatch.Label(i)], order: vs => _invokedValues.Where(vs.Contains));
+            Bar.Add("filter.from", _offFrom, i => [SkillMatch.From(i)]);
+            Bar.GroupBy([("filter.invokedBy", ByInvoked), ("filter.from", ByFrom)], _group);
         }
     }
 

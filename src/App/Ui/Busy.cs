@@ -24,9 +24,9 @@ internal static class Busy
     public static Control Spinner(double size = IconSize.S, string key = Accent) => new DotsLoader(Size(size), key);
 
     /// <summary>Spinner with a muted label, shown at once (<paramref name="delayed"/>: only after 300 ms, for work that is usually quick).</summary>
-    public static Control Loading(string text = "Loading…", double size = IconSize.M, bool delayed = false)
+    public static Control Loading(string? text = null, double size = IconSize.M, bool delayed = false)
     {
-        var row = Status(text, out _, size);
+        var row = Status(text ?? T.Get("common.loading"), out _, size);
         if (!delayed)
         {
             return row;   // shown at once: a component with no data yet always says it is loading
@@ -54,9 +54,9 @@ internal static class Busy
     /// Runs <paramref name="work"/> off the UI thread with the spinner in <paramref name="host"/>, then shows the result.
     /// Expected errors (files, network) replace the spinner with the message and a Retry button, never a spinner left turning.
     /// </summary>
-    public static void Into<T>(ContentControl host, string label, Func<CancellationToken, T> work, Func<T, Control> show, CancellationToken ct = default) => Fire.Forget(IntoAsync<T>(host, label, work, show, ct));
+    public static void Into<TResult>(ContentControl host, string label, Func<CancellationToken, TResult> work, Func<TResult, Control> show, CancellationToken ct = default) => Fire.Forget(IntoAsync<TResult>(host, label, work, show, ct));
 
-    private static async Task IntoAsync<T>(ContentControl host, string label, Func<CancellationToken, T> work, Func<T, Control> show, CancellationToken ct = default)
+    private static async Task IntoAsync<TResult>(ContentControl host, string label, Func<CancellationToken, TResult> work, Func<TResult, Control> show, CancellationToken ct = default)
     {
         host.Content = Loading(label);
         try
@@ -71,7 +71,7 @@ internal static class Busy
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or HttpRequestException or System.Text.Json.JsonException)
         {
             host.Content = Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark), Txt(e.Message, TextSize.Description, false, Muted),
-                Btn("Retry", () => Into(host, label, work, show, ct), false, "arrow_sync"));
+                Btn(T.Get("common.retry"), () => Into(host, label, work, show, ct), false, "arrow_sync"));
         }
     }
 }

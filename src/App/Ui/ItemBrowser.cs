@@ -93,12 +93,12 @@ internal partial class ItemBrowser
         Reset();
         if (app != null)
         {
-            _filter.Bar.Only("App", app);
+            _filter.Bar.Only("filter.app", app);
         }
 
         if (level != null)
         {
-            _filter.Bar.Only("Level", level);
+            _filter.Bar.Only("filter.level", level);
         }
 
         _q = query ?? "";

@@ -23,7 +23,7 @@ internal static partial class Dialogs
     {
         Window? w = null;
         var yes = danger ? DangerBtn(ok, () => w!.Close(true)) : Btn(ok, () => w!.Close(true), true).With(b => b.IsDefault = true);   // Enter never confirms a destructive action
-        w = Shell(title, Txt(message), Btn("Cancel", () => w!.Close(false)).With(b => b.IsCancel = true), yes);
+        w = Shell(title, Txt(message), Btn(T.Get("common.cancel"), () => w!.Close(false)).With(b => b.IsCancel = true), yes);
         return await w.ShowDialog<bool>(owner);
     }
 
@@ -40,7 +40,7 @@ internal static partial class Dialogs
                 Content = Mono(text)
             } }
         };
-        w = Shell(title, body, Btn("Cancel", () => w!.Close(false)).With(b => b.IsCancel = true), Btn(ok, () => w!.Close(true), true));
+        w = Shell(title, body, Btn(T.Get("common.cancel"), () => w!.Close(false)).With(b => b.IsCancel = true), Btn(ok, () => w!.Close(true), true));
         return await w.ShowDialog<bool>(owner);
     }
 
@@ -51,7 +51,7 @@ internal static partial class Dialogs
         Control body = mono ? new ScrollViewer
         {
             MaxHeight = Heights.ViewerS,
-            Content = Mono(text == "" ? "(no output)" : text)
+            Content = Mono(text == "" ? T.Get("dialog.noOutput") : text)
         } : Txt(text);
         if (warn)
         {
@@ -61,7 +61,7 @@ internal static partial class Dialogs
             body = new DockPanel { Children = { icon, body } };
         }
 
-        w = Shell(title, body, Btn("Close", () => w!.Close(), true).With(b =>
+        w = Shell(title, body, Btn(T.Get("common.close"), () => w!.Close(), true).With(b =>
         {
             b.IsDefault = true;
             b.IsCancel = true;
@@ -77,7 +77,7 @@ internal static partial class Dialogs
         var go = Btn(ok, () => { if (!string.IsNullOrWhiteSpace(text.Text)) { w!.Close(true); } }, true);
         go.IsDefault = true;
         w = Shell(title, new StackPanel { Spacing = Space.M, Children = { Txt(intro, TextSize.Description, false, Muted), text } },
-            Btn("Cancel", () => w!.Close(false)).With(b => b.IsCancel = true), go);
+            Btn(T.Get("common.cancel"), () => w!.Close(false)).With(b => b.IsCancel = true), go);
         w.Opened += (_, _) =>
         {
             text.Focus();
@@ -111,7 +111,7 @@ internal static partial class Dialogs
         body.Children.Add(pick);
         var go = Btn(ok, () => { if (textLabel == null || !string.IsNullOrWhiteSpace(text.Text)) { w!.Close(true); } }, true);
         go.IsDefault = true;
-        w = Shell(title, body, Btn("Cancel", () => w!.Close(false)).With(b => b.IsCancel = true), go);
+        w = Shell(title, body, Btn(T.Get("common.cancel"), () => w!.Close(false)).With(b => b.IsCancel = true), go);
         return await w.ShowDialog<bool>(owner) ? ((text.Text ?? "").Trim(), pick.SelectedIndex) : null;
     }
 }

@@ -41,7 +41,7 @@ internal partial class HistoryView(Ctx x)
     }
 
     /// <summary>The next visit shows only <paramref name="change"/> in the Change menu ("Agents sync", from that page's History button).</summary>
-    public void Only(string change) => Bar().Only("Change", change);
+    public void Only(string change) => Bar().Only("filter.change", change);
 
     private FilterBar<Row> Bar()
     {
@@ -55,9 +55,9 @@ internal partial class HistoryView(Ctx x)
             _query = "";
             _box?.Text = "";
         });
-        _bar.Add("Change", _offKinds, r => [Kind(r.Change.Kind).Label]);
-        _bar.Add("App", _offApps, r => [r.Change.Apps], v => v == NoApp ? "No app" : v, vs => vs.OrderBy(v => v == NoApp).ThenBy(v => v, StringComparer.OrdinalIgnoreCase));
-        _bar.Add("Now", _offNow, r => [Now(r)], order: vs => vs.OrderBy(v => Array.IndexOf([Can, Changed, Done, NoBackup], v)));
+        _bar.Add("filter.change", _offKinds, r => [Kind(r.Change.Kind).Label]);
+        _bar.Add("filter.app", _offApps, r => [r.Change.Apps], v => v == NoApp ? "No app" : v, vs => vs.OrderBy(v => v == NoApp).ThenBy(v => v, StringComparer.OrdinalIgnoreCase));
+        _bar.Add("filter.now", _offNow, r => [Now(r)], order: vs => vs.OrderBy(v => Array.IndexOf([Can, Changed, Done, NoBackup], v)));
         return _bar;
     }
 

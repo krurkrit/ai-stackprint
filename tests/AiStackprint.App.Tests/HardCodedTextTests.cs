@@ -15,7 +15,22 @@ namespace AiStackprint.App.Tests;
 /// </summary>
 public partial class HardCodedTextTests
 {
-    private static readonly string[] _moved = ["ProjectsView.cs"];
+    private static readonly string[] _moved =
+    [
+        "AppCategories.cs", "Busy.cs", "Cols.cs", "DayBars.cs", "Dialogs.cs", "Dialogs.Chrome.cs",
+        "FilterBar.cs", "FilterBar.Group.cs", "FilterMenu.cs", "HeaderHelp.cs", "Levels.cs", "PreviewList.cs",
+        "ProjectField.cs", "ProjectsView.cs", "SearchHelp.cs", "SourceCell.cs", "T.cs", "Table.cs",
+        "Table.Build.cs", "TagUi.cs", "TimeText.cs", "Toast.cs", "Widgets.Cards.cs", "Widgets.Choices.cs",
+        "Widgets.Filters.cs", "Widgets.cs", "Widgets.Hover.cs", "Widgets.Inputs.cs", "Widgets.Keys.cs", "Widgets.Stepper.cs"
+    ];
+
+    /// <summary>Values that look like text but are data (a level's name in the scan, a style class); per file, since the same word can be a text in another.</summary>
+    private static readonly HashSet<(string File, string Value)> _data =
+    [
+        ("Levels.cs", "System"), ("Levels.cs", "Local"), ("Levels.cs", "Project"), ("Levels.cs", "User"),   // the values in the scan
+        ("SearchHelp.cs", "git review"), ("SearchHelp.cs", "\\\"code review\\\""), ("SearchHelp.cs", "has:mcp keyword:git"),   // what is typed in the search
+        ("SourceCell.cs", "Plugin"), ("Widgets.Filters.cs", "Pressed")
+    ];
 
     [Fact]
     public void Moved_views_have_no_text_of_their_own()
@@ -24,7 +39,7 @@ public partial class HardCodedTextTests
         foreach (var name in _moved)
         {
             var lines = File.ReadAllLines(Path.Combine(Root(), "src", "App", "Ui", name));
-            bad.AddRange(lines.SelectMany((l, i) => Literals(l).Where(IsText).Select(s => $"{name}:{i + 1}: \"{s}\"")));
+            bad.AddRange(lines.SelectMany((l, i) => Literals(l).Where(IsText).Where(s => !_data.Contains((name, s))).Select(s => $"{name}:{i + 1}: \"{s}\"")));
         }
 
         Assert.True(bad.Count == 0, "Text in the code; give it an id in default/strings.json and use T.Get:\n" + string.Join("\n", bad));
@@ -36,6 +51,9 @@ public partial class HardCodedTextTests
         var code = Directory.GetFiles(Path.Combine(Root(), "src", "App", "Ui"), "*.cs").SelectMany(File.ReadAllLines).ToList();
         var unknown = code.SelectMany(l => Ids().Matches(Uncommented(l)).Select(m => m.Groups[1].Value)).Where(id => !EnglishTexts.All.ContainsKey(id)).Distinct();
         Assert.Empty(unknown);
+        // An id handed on (a filter's label, a choice between two ids) is a literal too: one of a known section must exist
+        var sections = EnglishTexts.All.Keys.Select(id => id.Split('.')[0]).ToHashSet(StringComparer.Ordinal);
+        Assert.Empty(code.SelectMany(Literals).Where(l => IdForm().IsMatch(l) && sections.Contains(l.Split('.')[0]) && !EnglishTexts.All.ContainsKey(l)).Distinct());
         var literals = code.SelectMany(Literals).ToHashSet(StringComparer.Ordinal);
         Assert.All(EnglishTexts.All.Keys, id => Assert.Contains(id, literals));
     }
@@ -44,6 +62,10 @@ public partial class HardCodedTextTests
     [InlineData("Txt(\"No git\")", true)]
     [InlineData("Txt(\"no git here\")", true)]
     [InlineData("Txt(\"Checking…\")", true)]
+    [InlineData("$\"{(int)ago.TotalHours} h ago\"", true)]
+    [InlineData("\"Yesterday \" + time", true)]
+    [InlineData("\"Open \" + name", true)]
+    [InlineData("$\"{f.Where} · line {f.Line}\"", true)]
     [InlineData("Txt($\"{n} warnings\")", true)]
     [InlineData("T.Get(\"projects.title\")", false)]
     [InlineData("x.Go(\"Project:\" + path)", false)]
@@ -69,7 +91,7 @@ public partial class HardCodedTextTests
         return d?.FullName ?? throw new DirectoryNotFoundException("AiStackprint.slnx not found above the test folder");
     }
 
-    [GeneratedRegex(@"\p{L}{2,}[,.;]?\s+\p{L}{2,}|^\p{Lu}\p{Ll}+[….?!]?$|\}\s*\p{L}{2,}")]
+    [GeneratedRegex(@"\p{L}{2,}[,.;:]?\s+\p{L}{2,}|^\p{Lu}\p{Ll}+[….?!]?$|^\p{Lu}\p{Ll}+:?\s+$|\}\s*\p{L}{2,}|\}[\s·,(]+\p{L}+\s|\p{L}{2,}:?\s+\{")]
     private static partial Regex Text();
 
     [GeneratedRegex("\"((?:[^\"\\\\]|\\\\.)*)\"")]
@@ -77,6 +99,9 @@ public partial class HardCodedTextTests
 
     [GeneratedRegex(@"^\s*//.*|\s//\s.*")]
     private static partial Regex Comment();
+
+    [GeneratedRegex(@"^[a-z]\w*(\.\w+)+$")]
+    private static partial Regex IdForm();
 
     [GeneratedRegex("\\bT\\.Get\\(\"([^\"]+)\"")]
     private static partial Regex Ids();

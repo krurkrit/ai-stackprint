@@ -12,12 +12,12 @@ internal static class ProjectField
     /// <summary>The value of a row in no project.</summary>
     public const string None = "\u0000none";
 
-    public const string Label = "Project";
+    public const string Label = "filter.project";
 
     public static string Value(string? project) => string.IsNullOrEmpty(project) ? None : project;
 
     /// <summary>A project's folder name; "No project" for the rest.</summary>
-    public static string Name(string value) => value == None ? "No project" : Ctx.ProjectName(value);
+    public static string Name(string value) => value == None ? T.Get("filter.noProject") : Ctx.ProjectName(value);
 
     /// <summary>Projects A to Z as everywhere else (<see cref="Ctx.ByName"/>), then "No project".</summary>
     public static IEnumerable<string> Order(IEnumerable<string> values)

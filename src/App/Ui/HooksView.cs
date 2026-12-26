@@ -41,11 +41,11 @@ internal class HooksView(Ctx x)
             _query = "";
             _box?.Text = "";
         });
-        _bar.Add("App", _offApps, h => h.Apps, x.AppName, vs => vs.OrderBy(x.AppName, StringComparer.OrdinalIgnoreCase));
-        _bar.Add("Level", _offLevels, h => [h.Level], order: vs => Levels.Order.Where(vs.Contains));
+        _bar.Add("filter.app", _offApps, h => h.Apps, x.AppName, vs => vs.OrderBy(x.AppName, StringComparer.OrdinalIgnoreCase));
+        _bar.Add("filter.level", _offLevels, h => [h.Level], Levels.Name, vs => Levels.Order.Where(vs.Contains));
         ProjectField.Add(_bar, _offProjects, h => h.Project);
-        _bar.Add("Event", _offEvents, h => [h.EventLabel]);
-        _bar.Add("Status", _offStatus, h => [h.Warn ? "Warning" : "OK"], order: vs => vs.OrderByDescending(v => v == "OK"));
+        _bar.Add("filter.event", _offEvents, h => [h.EventLabel]);
+        _bar.Add("filter.status", _offStatus, h => [h.Warn ? "Warning" : "OK"], order: vs => vs.OrderByDescending(v => v == "OK"));
         return _bar;
     }
 
@@ -79,7 +79,7 @@ internal class HooksView(Ctx x)
         [
             Txt(h.EventLabel, TextSize.Body, true),
             h.Apps.Count == 1 ? ItemDetail.AppLink(x, h.Apps[0], h.Apps[0]) : Txt(AppName(h), TextSize.TableCell),
-            Level(h.Level, h.Project != null ? $"{h.Level} · {Ctx.ProjectName(h.Project)}" : h.Level, h.LevelLabel),
+            Level(h.Level, h.Project != null ? $"{Levels.Name(h.Level)} · {Ctx.ProjectName(h.Project)}" : null, h.LevelLabel),
             h.Matcher is { Length: > 0 } m && m != "*" ? Mono(m) : Txt("Every", TextSize.TableCell, false, Muted),
             (h.Type == "command" ? Mono(h.What) : Txt(h.What, TextSize.TableCell)).With(t =>
             {

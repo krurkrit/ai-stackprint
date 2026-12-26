@@ -19,11 +19,11 @@ internal static class SourceCell
             return path;
         }
 
-        var link = Txt("from plugin " + plugin.Split('@')[0], TextSize.Badge, true, Accent);
+        var link = Txt(T.Get("source.fromPlugin", ("plugin", plugin.Split('@')[0])), TextSize.Badge, true, Accent);
         if (x.S.Items.FirstOrDefault(i => i.Kind == "Plugin" && i.Name == plugin && i.App == app) is { } item)
         {
             link.Cursor = Hand;
-            ToolTip.SetTip(link, "Open the plugin");
+            ToolTip.SetTip(link, T.Get("source.openPlugin"));
             link.Keys(() => x.Open(item));
             link.PointerReleased += (_, e) =>
             {

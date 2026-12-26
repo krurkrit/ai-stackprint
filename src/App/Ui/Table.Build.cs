@@ -16,7 +16,7 @@ internal static partial class Table
     /// 0: every row is built now. Above 0 (a long list, e.g. 250 models): the first <paramref name="batch"/> rows are built now and the rest, batch by batch, after the page is on screen
     /// (the rows are made as they are asked for, so the cost is spread out); it stops if the table leaves the screen.
     /// </param>
-    public static Control Build(Col[] cols, IEnumerable<TableRow> rows, string empty = "Nothing found.", int batch = 0)
+    public static Control Build(Col[] cols, IEnumerable<TableRow> rows, string? empty = null, int batch = 0)
     {
         var sp = new StackPanel();
         sp.Children.Add(Header(cols));
@@ -74,7 +74,7 @@ internal static partial class Table
 
         if (n == 0)
         {
-            sp.Children.Add(Txt(empty, TextSize.Body, false, Muted).With(t => t.Margin = new Thickness(Space.L, Space.M)));
+            sp.Children.Add(Txt(empty ?? T.Get("table.empty"), TextSize.Body, false, Muted).With(t => t.Margin = new Thickness(Space.L, Space.M)));
         }
 
         return sp;

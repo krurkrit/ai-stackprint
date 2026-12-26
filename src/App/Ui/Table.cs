@@ -88,14 +88,14 @@ internal static partial class Table
             Control cell = text;
             if (cols[c].HelpOpen is { } open)
             {
-                var info = IconBtn("info", "What do the values mean?", open);
+                var info = IconBtn("info", T.Get("table.help"), open);
                 info.Padding = new Thickness(Space.XS);
                 cell = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Space.XXS, Children = { text, info } };
             }
             else if (cols[c].Help is { } help)
             {
                 // the header text, then a small ⓘ that opens the explanation of the column's values
-                var info = IconBtn("info", "What do the values mean?", () => { });
+                var info = IconBtn("info", T.Get("table.help"), () => { });
                 info.Padding = new Thickness(Space.XS);
                 info.Flyout = InfoFlyout.Make(help(), PlacementMode.BottomEdgeAlignedLeft);
                 cell = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Space.XXS, Children = { text, info } };
@@ -195,7 +195,7 @@ internal static partial class Table
     /// A long table whose rows are built only for the part on screen (<see cref="VirtualRows"/>): <paramref name="rows"/> make a row when it comes near, so hundreds of rows cost
     /// a screenful of controls. Needs the page's scroll viewer above it; the header stays with the table, not with the screen.
     /// </summary>
-    public static Control Virtual(Col[] cols, IReadOnlyList<Func<TableRow>> rows, string empty = "Nothing found.")
+    public static Control Virtual(Col[] cols, IReadOnlyList<Func<TableRow>> rows, string? empty = null)
     {
         if (rows.Count <= VirtualFrom)
         {
@@ -205,7 +205,7 @@ internal static partial class Table
         var sp = new StackPanel();
         sp.Children.Add(Header(cols));
         sp.Children.Add(rows.Count == 0
-            ? Txt(empty, TextSize.Body, false, Muted).With(t => t.Margin = new Thickness(Space.L, Space.M))
+            ? Txt(empty ?? T.Get("table.empty"), TextSize.Body, false, Muted).With(t => t.Margin = new Thickness(Space.L, Space.M))
             : new VirtualRows(rows.Count, i => RowOf(cols, rows[i]())));
         return sp;
     }

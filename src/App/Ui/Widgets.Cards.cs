@@ -156,13 +156,13 @@ internal static partial class W
     public static Control Level(string level, string? text = null, string? appWord = null)
     {
         // One TextBlock: it gets the column width and trims instead of overlapping the next column
-        var t = Txt(text ?? level, TextSize.TableCell).With(x =>
+        var t = Txt(text ?? Levels.Name(level), TextSize.TableCell).With(x =>
         {
             x.TextWrapping = TextWrapping.NoWrap;
             x.TextTrimming = TextTrimming.CharacterEllipsis;
             x.VerticalAlignment = VerticalAlignment.Center;
         });
-        var word = appWord != null && !appWord.Equals(level, StringComparison.OrdinalIgnoreCase) ? $"\nCalled \"{appWord}\" by this app" : "";
+        var word = appWord != null && !appWord.Equals(level, StringComparison.OrdinalIgnoreCase) ? "\n" + T.Get("level.appWord", ("word", appWord)) : "";
         ToolTip.SetTip(t, Levels.Describe(level) + word);
         return t;
     }

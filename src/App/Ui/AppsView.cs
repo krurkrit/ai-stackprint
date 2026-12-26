@@ -135,7 +135,7 @@ internal partial class AppsView(Ctx x)
             var open = !_collapsed.Contains(g.Key);
             var key = g.Key;
             var first = g.First();
-            var name = ByCat ? Plural(first.Category) + (ByStat ? " · " + StatusName(first) : "") : StatusName(first);
+            var name = ByCat ? AppCategories.Plural(first.Category) + (ByStat ? " · " + StatusName(first) : "") : StatusName(first);
             var cells = new Control[cols];
             cells[0] = W.Row(Motion.Chevron(Icon("chevron_down", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, Muted), "apps:" + key, open),
                 ByCat ? Icon(Icons.ForCategory(first.Category), IconSize.S) : new Panel(), Title(name, TextSize.Body),
@@ -173,7 +173,4 @@ internal partial class AppsView(Ctx x)
     public static string Cap(string s) => s.Length == 0 ? s : _upper.Contains(s) ? s.ToUpperInvariant() : char.ToUpperInvariant(s[0]) + s[1..];
 
     private static readonly HashSet<string> _upper = new(["cli", "ide", "api", "sdk", "mcp", "lsp"], StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>Category as a filter label: "Agents", "Editors"; names without a plural stay as they are.</summary>
-    internal static string Plural(string c) => c switch { "shared" or "custom" => Cap(c), "chat" => "Chat apps", _ => Cap(c) + "s" };
 }

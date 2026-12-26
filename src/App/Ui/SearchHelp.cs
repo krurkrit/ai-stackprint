@@ -10,33 +10,33 @@ namespace AiStackprint.Ui;
 /// <summary>The ⓘ button after the search box of the skill, plugin and command pages: click opens how the search works (<see cref="Services.SearchQuery"/>, <see cref="Services.ItemSearch"/>).</summary>
 internal static class SearchHelp
 {
-    private static readonly (string Field, string What)[] _fields =
+    private static (string Field, string What)[] Fields =>
     [
-        ("name:", "the name"), ("desc:", "the description"), ("author:", "the author"), ("keyword: or tag:", "the keywords"), ("path:", "the file path"),
-        ("has:", "what a plugin adds: skills, commands, agents, hooks, mcp, lsp")
+        ("name:", T.Get("help.search.name")), ("desc:", T.Get("help.search.desc")), ("author:", T.Get("help.search.author")), (T.Get("help.search.keyword.fields"), T.Get("help.search.keyword")), ("path:", T.Get("help.search.path")),
+        ("has:", T.Get("help.search.has"))
     ];
 
-    private static readonly (string Example, string Means)[] _examples =
+    private static (string Example, string Means)[] Examples =>
     [
-        ("git review", "both words, in any of name, keywords, author, description or path"),
-        ("\"code review\"", "the words together, as a phrase"),
-        ("author:lauren", "an author that contains lauren"),
-        ("author:\"Lauren\"", "exactly Lauren, not Lauren Smith"),
-        ("has:mcp keyword:git", "plugins that add MCP servers and have the keyword git")
+        ("git review", T.Get("help.search.words")),
+        ("\"code review\"", T.Get("help.search.phrase")),
+        ("author:lauren", T.Get("help.search.contains")),
+        ("author:\"Lauren\"", T.Get("help.search.exact")),
+        ("has:mcp keyword:git", T.Get("help.search.two"))
     ];
 
     public static Button Button()
     {
-        var list = new InfoPanel("Search")
+        var list = new InfoPanel(T.Get("help.search.title"))
         {
             Spacing = Space.L,
             Width = Widths.DialogS
         };
-        list.Children.Add(Txt("Every word you type must match. Plain words look in the name, keywords, author, description and path; the best matches come first (name, then keywords, author, description, path). Put a word before a colon to search one field only.", TextSize.Description));
-        list.Children.Add(Rows("One field", _fields.Select(f => (f.Field, f.What))));
-        list.Children.Add(Rows("Examples", _examples.Select(e => (e.Example, e.Means))));
-        list.Children.Add(Txt("Quotes after a field match its whole value. The app and the level are chosen in their menus, not in the search.", TextSize.Description, false, Text));
-        var b = IconBtn("info", "How the search works", () => { });
+        list.Children.Add(Txt(T.Get("help.search.intro"), TextSize.Description));
+        list.Children.Add(Rows(T.Get("help.search.oneField"), Fields.Select(f => (f.Field, f.What))));
+        list.Children.Add(Rows(T.Get("help.search.examples"), Examples.Select(e => (e.Example, e.Means))));
+        list.Children.Add(Txt(T.Get("help.search.quotes"), TextSize.Description, false, Text));
+        var b = IconBtn("info", T.Get("help.search.tip"), () => { });
         b.Flyout = InfoFlyout.Make(list, PlacementMode.BottomEdgeAlignedRight);
         return b;
     }

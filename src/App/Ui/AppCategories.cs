@@ -8,15 +8,29 @@ internal static class AppCategories
 {
     public static readonly string[] Order = ["agent", "chat", "custom", "editor", "orchestrator", "runtime", "shared"];   // A to Z, like the Category menu on the Apps page
 
-    /// <summary>One short line per category.</summary>
-    public static readonly Dictionary<string, string> About = new()
+    /// <summary>One short line about a category.</summary>
+    public static string About(string category) => category switch
     {
-        ["agent"] = "Works on your files and runs tools, like Claude Code or Codex.",
-        ["editor"] = "A code editor or IDE with AI built in.",
-        ["chat"] = "A chat app for talking to a model.",
-        ["orchestrator"] = "Runs several agents at once.",
-        ["runtime"] = "Runs or fetches models, like Ollama or LM Studio.",
-        ["shared"] = "Folders several apps read, like shared skills.",
-        ["custom"] = "An app you added yourself."
+        "agent" => T.Get("category.agent.about"),
+        "editor" => T.Get("category.editor.about"),
+        "chat" => T.Get("category.chat.about"),
+        "orchestrator" => T.Get("category.orchestrator.about"),
+        "runtime" => T.Get("category.runtime.about"),
+        "shared" => T.Get("category.shared.about"),
+        "custom" => T.Get("category.custom.about"),
+        _ => ""
+    };
+
+    /// <summary>A category as a filter value: "Agents", "Editors".</summary>
+    public static string Plural(string category) => category switch
+    {
+        "agent" => T.Get("category.agent.many"),
+        "editor" => T.Get("category.editor.many"),
+        "chat" => T.Get("category.chat.many"),
+        "orchestrator" => T.Get("category.orchestrator.many"),
+        "runtime" => T.Get("category.runtime.many"),
+        "shared" => T.Get("category.shared.many"),
+        "custom" => T.Get("category.custom.many"),
+        _ => AppsView.Cap(category) + "s"   // a category written by hand in apps.json
     };
 }

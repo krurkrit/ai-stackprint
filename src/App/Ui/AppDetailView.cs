@@ -67,7 +67,7 @@ internal partial class AppDetailView(Ctx x)
     /// <summary>The level, and under it the project or the account it belongs to (a narrow column would cut "Project · name" to "Project · …").</summary>
     public static Control LevelCell(Item i)
     {
-        var level = Level(i.Level, i.Level, i.LevelLabel);
+        var level = Level(i.Level, appWord: i.LevelLabel);
         if (LevelLabel(i) == i.Level)
         {
             return level;

@@ -138,7 +138,7 @@ internal partial class ReadableLog
         {
             if (TopLevel.GetTopLevel(anchor) is { } top)
             {
-                Toast.Copy(top, SessionExport.Markdown(e), "Step as Markdown");
+                Toast.Copy(top, SessionExport.Markdown(e), T.Get("toast.stepCopied"));
             }
         });
         copy.HorizontalAlignment = HorizontalAlignment.Right;

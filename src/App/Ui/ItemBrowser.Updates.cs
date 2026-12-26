@@ -84,7 +84,7 @@ internal partial class ItemBrowser
     public void OnlyUpdates()
     {
         Reset();
-        _filter.Bar.Only("Updates", UpdateStatus.Available);
+        _filter.Bar.Only("filter.updates", UpdateStatus.Available);
     }
 
     /// <summary>The filter value: its status, or Not checked.</summary>

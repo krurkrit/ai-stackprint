@@ -1,0 +1,93 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+using AiStackprint.Models;
+using AiStackprint.Services;
+using AiStackprint.Ui;
+
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+
+using Xunit;
+
+namespace AiStackprint.App.Tests;
+
+/// <summary>
+/// The shared controls in a made-up language, every text in ⟦ ⟧: a text without them was read too early or is still in the code. Filters keep working, because
+/// a field and a level are told apart by id and value, never by what is on screen.
+/// </summary>
+public sealed class OtherLanguageTests : IDisposable
+{
+    public void Dispose() => T.Use(null);
+
+    private static string Marked(string s) => $"⟦{s}⟧";
+
+    private static LanguageFile Language()
+    {
+        var strings = EnglishTexts.All.Where(t => !t.Key.StartsWith("date.", StringComparison.Ordinal))
+            .ToDictionary(t => t.Key, t => new LanguageText(t.Value.Text.Forms.ToDictionary(f => f.Key, f => Marked(f.Value))));
+        strings["date.months.short"] = new(string.Join(",", Enumerable.Range(1, 12).Select(m => "m" + m)));
+        strings["date.days"] = new("too, few");
+        return new("de", "Test", "Test", [], strings);
+    }
+
+    [AvaloniaFact]
+    public void Filters_levels_and_columns_follow_the_language_and_keep_their_choice()
+    {
+        var s = new AppState
+        {
+            Mcp =
+            [
+                new McpServer("mine", "npx a", "/u/.claude.json", null, false) { Apps = ["claude-code"], Level = "User" },
+                new McpServer("shared", "npx b", "/r/.mcp.json", null, false) { Apps = ["claude-code"], Level = "Project", Project = "/r" }
+            ]
+        };
+        var w = new Window { Width = 1200, Height = 800 };
+        McpView? view = null;
+        view = new McpView(new Ctx(s, w, _ => { }, () => { }) { Refresh = () => w.Content = view!.Build() });
+        w.Content = view.Build();
+        w.Show();
+        Dispatcher.UIThread.RunJobs();
+        Ui.FilterOnly(w, "Level", "User");
+        Assert.DoesNotContain("shared", Ui.Texts(w));
+
+        T.Use(Language());   // the page and its filters were made in English
+        w.Content = view.Build();
+        Dispatcher.UIThread.RunJobs();
+        var texts = Ui.Texts(w);
+        Assert.Contains("mine", texts);
+        Assert.DoesNotContain("shared", texts);
+        Assert.Contains(Marked("User"), texts);
+        Assert.Contains(Marked("Name"), texts);
+        Assert.Contains(texts, t => t.Contains($"{Marked("Level")}: {Marked("User")}", StringComparison.Ordinal) && t.Contains(Marked("1 of 2"), StringComparison.Ordinal));
+        Ui.FilterOnly(w, Marked("Level"), Marked("Project"));
+        Assert.Contains("shared", Ui.Texts(w));
+        w.Close();
+    }
+
+    [AvaloniaFact]
+    public void Help_is_in_the_language()
+    {
+        T.Use(Language());
+        foreach (var help in new[] { Levels.Help(), HeaderHelp.Servers(), HeaderHelp.Categories(), HeaderHelp.InvokedBy() })
+        {
+            var w = Ui.Show(help);
+            Assert.All(Ui.Texts(w), t => Assert.True(t.StartsWith('⟦') || t is "MCP" or "LSP", t));
+            w.Close();
+        }
+    }
+
+    [Fact]
+    public void Dates_use_the_names_of_the_language_and_a_list_of_the_wrong_length_is_left_out()
+    {
+        var at = new DateTime(2026, 3, 4, 5, 6, 0, DateTimeKind.Local);
+        Assert.Equal("Mar 4 05:06", TimeText.Of(at, at.AddDays(9)));
+        T.Use(Language());
+        Assert.Equal("m3 4 05:06", TimeText.Of(at, at.AddDays(9)));
+        Assert.Equal("m3 4, 2026", TimeText.Of(at, at.AddYears(1)));
+        Assert.Equal(Marked("3 h ago"), TimeText.Of(at, at.AddHours(3)));
+        T.Use(new("de", "Test", "Test", [], new Dictionary<string, LanguageText> { ["date.dayTime"] = new("%") }));
+        Assert.Equal("Mar 4 05:06", TimeText.Of(at, at.AddDays(9)));   // a pattern that cannot be read: the English one
+    }
+}

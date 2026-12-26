@@ -41,12 +41,12 @@ internal class McpView(Ctx x)
             _query = "";
             _box?.Text = "";
         });
-        _bar.Add("App", _offApps, s => s.Apps, x.AppName, vs => vs.OrderBy(x.AppName, StringComparer.OrdinalIgnoreCase));
-        _bar.Add("Level", _offLevels, s => [s.Level], order: vs => Levels.Order.Where(vs.Contains));
+        _bar.Add("filter.app", _offApps, s => s.Apps, x.AppName, vs => vs.OrderBy(x.AppName, StringComparer.OrdinalIgnoreCase));
+        _bar.Add("filter.level", _offLevels, s => [s.Level], Levels.Name, vs => Levels.Order.Where(vs.Contains));
         ProjectField.Add(_bar, _offProjects, s => s.Project);
-        _bar.Add("Tag", _offTags, s => Tags.FilterValues(x.S.Tags, Tags.Key(s)), order: Tags.FilterOrder);
-        _bar.Add("Type", _offTypes, s => [s.Kind]);
-        _bar.Add("Status", _offStatus, s => [s.Warn ? "Warning" : "OK"], order: vs => vs.OrderByDescending(v => v == "OK"));
+        _bar.Add("common.tag", _offTags, s => Tags.FilterValues(x.S.Tags, Tags.Key(s)), order: Tags.FilterOrder);
+        _bar.Add("filter.type", _offTypes, s => [s.Kind]);
+        _bar.Add("filter.status", _offStatus, s => [s.Warn ? "Warning" : "OK"], order: vs => vs.OrderByDescending(v => v == "OK"));
         return _bar;
     }
 
@@ -79,7 +79,7 @@ internal class McpView(Ctx x)
         [
             TagUi.WithTags(Txt(s.Name, TextSize.Body, true), Tags.Of(x.S.Tags, Tags.Key(s))),
             s.Apps.Count == 1 ? ItemDetail.AppLink(x, s.Apps[0], s.Apps[0]) : Txt(AppName(s), TextSize.TableCell),
-            Level(s.Level, s.Project != null ? $"{s.Level} · {Ctx.ProjectName(s.Project)}" : s.Level, s.LevelLabel),
+            Level(s.Level, s.Project != null ? $"{Levels.Name(s.Level)} · {Ctx.ProjectName(s.Project)}" : null, s.LevelLabel),
             Txt(s.Kind, TextSize.TableCell),
             Mono(s.What).With(t =>
             {

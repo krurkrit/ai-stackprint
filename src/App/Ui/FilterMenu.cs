@@ -42,7 +42,7 @@ internal sealed class FilterMenu : Button
             list.MinWidth = Math.Max(0, Bounds.Width - (2 * (Space.XS + Stroke.Thin)));   // (not laid out yet: no minimum)
             list.Children.Clear();
             var boxes = new List<CheckBox>();
-            var every = selectAll && now.Count > 1 ? new CheckBox { Content = W.Txt("Select all", TextSize.Body), IsChecked = now.All(o => !_off.Contains(o.Value)) } : null;
+            var every = selectAll && now.Count > 1 ? new CheckBox { Content = W.Txt(T.Get("filter.selectAll"), TextSize.Body), IsChecked = now.All(o => !_off.Contains(o.Value)) } : null;
             var setting = false;   // the boxes follow each other: only the one clicked reports a change
             if (every != null)
             {
