@@ -47,4 +47,4 @@ Restore a replaced seam in `Dispose` (UI tests run one at a time).
 
 ## Screenshots
 
-`pwsh build/test-and-capture.ps1 -Open` runs all tests and writes PNGs of every page and the main features, light and dark, with an `index.html` gallery (`ScreenshotTests`; they write only when `STACKPRINT_SHOTS` is set).
+`pwsh build/test-and-capture.ps1 -Open` runs all tests and writes PNGs of every page and the main features, light and dark, with an `index.html` gallery (`ScreenshotTests`; they write only when `STACKPRINT_SHOTS` is set). To see the pages in another language, also set `STACKPRINT_SHOTS_LANGUAGE` to the full path of a language file.

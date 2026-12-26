@@ -47,6 +47,15 @@ public sealed class LanguageFontsTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Each_script_has_its_own_font_and_Chinese_has_one_per_writing()
+    {
+        string[] own = ["zh-Hans", "zh-Hant", "ja", "ko", "hi", "th"];
+        Assert.Equal(own.Length, own.Select(LanguageFonts.For).Where(f => f.Length > 0).Distinct().Count());
+        Assert.Equal(LanguageFonts.For("zh-Hant"), LanguageFonts.For("zh-TW"));
+        Assert.All(["en", "de", "ru", "uk", "vi"], l => Assert.Equal("", LanguageFonts.For(l)));
+    }
+
+    [AvaloniaFact]
     public void Thai_lines_end_between_words()
     {
         Assert.SkipUnless(FontManager.Current.SystemFonts.Any(f => f.Name == LanguageFonts.For("th")), "The Thai font is not on this computer.");

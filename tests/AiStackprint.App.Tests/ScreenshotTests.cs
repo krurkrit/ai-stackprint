@@ -27,10 +27,20 @@ public sealed partial class ScreenshotTests : IDisposable
 {
     private static readonly string? _out = Environment.GetEnvironmentVariable("STACKPRINT_SHOTS");
     private static readonly string[] _themes = ["Light", "Dark"];
+    private static readonly string? _language = Environment.GetEnvironmentVariable("STACKPRINT_SHOTS_LANGUAGE");   // a language file to show the pages in
     private readonly string _tmp = Directory.CreateTempSubdirectory("aishots-").FullName;
+
+    public ScreenshotTests()
+    {
+        if (_language != null)
+        {
+            T.Use(LanguageFile.Read(File.ReadAllText(_language)).File);
+        }
+    }
 
     public void Dispose()
     {
+        T.Use(null);
         Theme.Appearance(Application.Current!, SettingsStore.Defaults());
         Directory.Delete(_tmp, true);
     }
