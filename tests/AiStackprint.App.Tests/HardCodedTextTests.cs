@@ -18,7 +18,7 @@ public partial class HardCodedTextTests
     private static readonly string[] _moved =
     [
         "AppCategories.cs", "Busy.cs", "Cols.cs", "DayBars.cs", "Dialogs.cs", "Dialogs.Chrome.cs",
-        "FilterBar.cs", "FilterBar.Group.cs", "FilterMenu.cs", "HeaderHelp.cs", "HooksView.cs", "HistoryView.cs", "HistoryView.Rows.cs", "HistoryDetails.cs", "ChangeRestore.cs", "McpView.cs", "Levels.cs", "PermissionsView.cs", "PermissionsView.Keys.cs", "Dialogs.HookEvents.cs", "PreviewList.cs",
+        "FilterBar.cs", "FilterBar.Group.cs", "FilterMenu.cs", "HeaderHelp.cs", "HealthView.cs", "HealthView.Fix.cs", "HooksView.cs", "HistoryView.cs", "HistoryView.Rows.cs", "HistoryDetails.cs", "ChangeRestore.cs", "McpView.cs", "Levels.cs", "PermissionsView.cs", "PermissionsView.Keys.cs", "Dialogs.HookEvents.cs", "PreviewList.cs",
         "ProjectField.cs", "ProjectsView.cs", "SearchHelp.cs", "SourceCell.cs", "T.cs", "Table.cs",
         "Table.Build.cs", "TagUi.cs", "TimeText.cs", "Toast.cs", "Widgets.Cards.cs", "Widgets.Choices.cs",
         "Widgets.Filters.cs", "Widgets.cs", "Widgets.Hover.cs", "Widgets.Inputs.cs", "Widgets.Keys.cs", "Widgets.Stepper.cs"
@@ -29,6 +29,7 @@ public partial class HardCodedTextTests
     [
         ("Levels.cs", "System"), ("Levels.cs", "Local"), ("Levels.cs", "Project"), ("Levels.cs", "User"),   // the values in the scan
         ("SearchHelp.cs", "git review"), ("SearchHelp.cs", "\\\"code review\\\""), ("SearchHelp.cs", "has:mcp keyword:git"),   // what is typed in the search
+        ("HealthView.cs", "Skills"), ("HealthView.cs", "Plugins"), ("HealthView.cs", "Projects"), ("HealthView.cs", "Safety"), ("HealthView.cs", "Config files"), ("HealthView.cs", "Models"),   // HealthIssue.Area
         ("SourceCell.cs", "Plugin"), ("PermissionsView.Keys.cs", "Rules"), ("PermissionsView.Keys.cs", "Keys"),
         ("PermissionsView.cs", "Mode"), ("PermissionsView.cs", "Allow"), ("PermissionsView.cs", "Ask"), ("PermissionsView.cs", "Deny"), ("PermissionsView.cs", "Sandbox"), ("PermissionsView.cs", "Hook"), ("PermissionsView.cs", "Health"),
         ("McpView.cs", "Warning"), ("HooksView.cs", "Warning"), ("Widgets.Filters.cs", "Pressed")

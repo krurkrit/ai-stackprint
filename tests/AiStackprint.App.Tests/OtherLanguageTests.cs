@@ -69,6 +69,39 @@ public sealed class OtherLanguageTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Health_names_its_areas_and_severities_in_the_language_and_keeps_the_filters()
+    {
+        var s = new AppState
+        {
+            Health =
+            [
+                new HealthIssue("Skills", "review", "claude-code", new Finding("No description.", true)),
+                new HealthIssue("Config files", "settings.json", "claude-code", new Finding("Kept 30 days.", false))
+            ],
+            ProjectHealth = []
+        };
+        var w = new Window { Width = 1200, Height = 800 };
+        var view = new HealthView(new Ctx(s, w, _ => { }, () => { }));
+        w.Content = view.Build();
+        w.Show();
+        Dispatcher.UIThread.RunJobs();
+        Ui.FilterOnly(w, "Severity", "Warning");
+
+        T.Use(Language());
+        w.Content = view.Build();
+        Dispatcher.UIThread.RunJobs();
+        var texts = Ui.Texts(w);
+        Assert.Contains(Marked("Health"), texts);
+        Assert.Contains(Marked("Skills") + " · 1", texts);
+        Assert.Contains("No description.", texts);
+        Assert.DoesNotContain("Kept 30 days.", texts);
+        Assert.Contains($"{Marked("Severity")}: {Marked("Warning")}", Ui.Texts(w).First(t => t.Contains(Marked("1 of 2"), StringComparison.Ordinal)), StringComparison.Ordinal);
+        Ui.FilterOnly(w, Marked("Severity"), Marked("Guideline"));
+        Assert.Contains(Marked("Config files") + " · 1", Ui.Texts(w));
+        w.Close();
+    }
+
+    [AvaloniaFact]
     public void Help_is_in_the_language()
     {
         T.Use(Language());

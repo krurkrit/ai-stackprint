@@ -26,9 +26,9 @@ internal partial class HealthView
         }
 
         Button? b = null;
-        b = Btn($"Set to {CleanupPeriod.Target} days", () => Fire.Forget(KeepAsync(i, b!)));
+        b = Btn(T.Get("health.keep.set", ("days", CleanupPeriod.Target)), () => Fire.Forget(KeepAsync(i, b!)));
         b.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right;
-        ToolTip.SetTip(b, $"Asks first, then sets {CleanupPeriod.Key} to {CleanupPeriod.Target} in Claude Code's settings.json");
+        ToolTip.SetTip(b, T.Get("health.keep.set.tip", ("key", CleanupPeriod.Key), ("days", CleanupPeriod.Target)));
         return b;
     }
 
@@ -45,27 +45,27 @@ internal partial class HealthView
             b.Content = label;   // measured: the label again while the question is open (the button stays off until it is answered)
             if (change == null)
             {
-                Toast.Show("Claude Code's settings changed: there is nothing to set now");
+                Toast.Show(T.Get("health.keep.nothing"));
                 Drop(i);
                 return;
             }
 
-            if (!await Dialogs.Confirm(x.Owner, $"Keep Claude Code's files for {CleanupPeriod.Target} days?", Ask(change, home), "Save"))
+            if (!await Dialogs.Confirm(x.Owner, T.Get("health.keep.title", ("days", CleanupPeriod.Target)), Ask(change, home), T.Get("health.keep.save")))
             {
                 return;
             }
 
             var backup = CleanupPeriod.Apply(change);
-            Toast.Show($"Claude Code keeps its session files for {CleanupPeriod.Target} days · {(backup == null ? "settings.json created" : "backup kept")}");
+            Toast.Show(backup == null ? T.Get("health.keep.created", ("days", CleanupPeriod.Target)) : T.Get("health.keep.saved", ("days", CleanupPeriod.Target)));
             Drop(i);
         }
         catch (FileChangedException)
         {
-            await Dialogs.Message(x.Owner, "Not saved", $"Claude Code's settings.json changed while the question was open, so nothing was written. Press Set to {CleanupPeriod.Target} days again to read it anew.");
+            await Dialogs.Message(x.Owner, T.Get("health.keep.failed"), T.Get("health.keep.changedMeanwhile", ("days", CleanupPeriod.Target)));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or JsonException)
         {
-            await Dialogs.Message(x.Owner, "Not saved", e.Message);
+            await Dialogs.Message(x.Owner, T.Get("health.keep.failed"), e.Message);
         }
         finally
         {
@@ -86,19 +86,15 @@ internal partial class HealthView
     {
         var file = ContextBudget.Inside(c.Path, home) ? "~" + Path.DirectorySeparatorChar + Path.GetRelativePath(home, c.Path) : c.Path;
         var (key, target) = (CleanupPeriod.Key, CleanupPeriod.Target);
-        var what = c.Text == null ? $"Creates {file} with \"{key}\": {target}."
-            : c.From is { } from ? $"Changes {key} from {from} to {target} in {file}."
-            : $"Adds \"{key}\": {target} to {file}.";
-        var keep = $"Claude Code then keeps its session files and what goes with them (file history, plans, shell snapshots) for {target} days instead of {c.Days}.";
-        if (c.SessionBytes > 0)
-        {
-            var times = (double)target / c.Days;
-            var more = times >= 2 ? $"about {Math.Round(times).ToString(CultureInfo.CurrentCulture)} times as much"
-                : times >= 1.25 ? $"about {times.ToString("0.#", CultureInfo.CurrentCulture)} times as much" : "a little more";
-            keep += $" Its session logs take {LogViewer.Size(c.SessionBytes)} now; {target} days may take {more}.";
-        }
-
-        var safe = c.Text == null ? "Nothing else is written." : "The file is copied to the backups folder first, and nothing is written if it changes before you save.";
+        var what = c.Text == null ? T.Get("health.keep.creates", ("file", file), ("key", key), ("days", target))
+            : c.From is { } from ? T.Get("health.keep.changes", ("file", file), ("key", key), ("from", from), ("days", target))
+            : T.Get("health.keep.adds", ("file", file), ("key", key), ("days", target));
+        var times = (double)target / c.Days;
+        var keep = c.SessionBytes <= 0 ? T.Get("health.keep.effect", ("days", target), ("now", c.Days))
+            : times >= 1.25 ? T.Get("health.keep.effect.times", ("days", target), ("now", c.Days), ("size", LogViewer.Size(c.SessionBytes)),
+                ("times", times >= 2 ? Math.Round(times).ToString(CultureInfo.CurrentCulture) : times.ToString("0.#", CultureInfo.CurrentCulture)))
+            : T.Get("health.keep.effect.little", ("days", target), ("now", c.Days), ("size", LogViewer.Size(c.SessionBytes)));
+        var safe = c.Text == null ? T.Get("health.keep.nothingElse") : T.Get("health.keep.backup");
         return $"{what}\n\n{keep}\n\n{safe}";
     }
 }

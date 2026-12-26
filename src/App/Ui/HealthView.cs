@@ -16,7 +16,7 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal partial class HealthView(Ctx x)
 {
-    private const string Warning = "Warning", Guideline = "Guideline", NoApp = "";
+    private const string Warning = "warn", Guideline = "guide", NoApp = "";   // the filter's values; shown with SeverityName
     private string _query = "";
     private readonly HashSet<string> _offSeverity = [], _offAreas = [], _offApps = [];
     private FilterBar<HealthIssue>? _bar;
@@ -43,9 +43,9 @@ internal partial class HealthView(Ctx x)
             _query = "";
             _box?.Text = "";
         });
-        _bar.Add("filter.severity", _offSeverity, i => [i.Finding.Warning ? Warning : Guideline], order: vs => vs.OrderByDescending(v => v == Warning));
-        _bar.Add("filter.area", _offAreas, i => [i.Area]);
-        _bar.Add("filter.app", _offApps, i => [i.App], v => v == NoApp ? "No app" : x.AppName(v), vs => vs.OrderBy(v => v == NoApp).ThenBy(x.AppName, StringComparer.OrdinalIgnoreCase));
+        _bar.Add("filter.severity", _offSeverity, i => [i.Finding.Warning ? Warning : Guideline], SeverityName, vs => vs.OrderByDescending(v => v == Warning));
+        _bar.Add("filter.area", _offAreas, i => [i.Area], AreaName);
+        _bar.Add("filter.app", _offApps, i => [i.App], v => v == NoApp ? T.Get("filter.noApp") : x.AppName(v), vs => vs.OrderBy(v => v == NoApp).ThenBy(x.AppName, StringComparer.OrdinalIgnoreCase));
         return _bar;
     }
 
@@ -53,22 +53,22 @@ internal partial class HealthView(Ctx x)
     {
         var head = Head();
         // What each area checks is behind the ⓘ next to the title (text above the findings drew the eye first)
-        head.Children.Add(PageIntro.Titled("Health", "What Health checks",
-            ("What", "Read-only checks. A clean result does not guarantee safety."),
-            ("Safety", "Findings to review in installed plugins and skills: hidden text, download-and-run commands, missing hook scripts."),
-            ("Config files", "Your user-level settings and MCP files, and how long Claude Code keeps its session files (cleanupPeriodDays)."),
-            ("Models", "Config files that pin a model which retires within a year (a warning within 90 days), from the model data."),
-            ("Skills", "Checked against the Agent Skills format (agentskills.io), Claude Code's skill-list budget and duplicate names."),
-            ("Plugins", "Plugins that are missing or run programs."),
-            ("Projects", "Instruction files over an app's limit, rules that never load, text loaded twice, broken links, secrets and permission settings in config files. Details on each project page.")));
+        head.Children.Add(PageIntro.Titled(T.Get("health.title"), T.Get("health.about.title"),
+            (T.Get("health.about.what"), T.Get("health.about.what.text")),
+            (T.Get("health.area.safety"), T.Get("health.about.safety.text")),
+            (T.Get("health.area.configs"), T.Get("health.about.configs.text")),
+            (T.Get("health.area.models"), T.Get("health.about.models.text")),
+            (T.Get("health.area.skills"), T.Get("health.about.skills.text")),
+            (T.Get("health.area.plugins"), T.Get("health.about.plugins.text")),
+            (T.Get("health.area.projects"), T.Get("health.about.projects.text"))));
 
         var page = new List<Control> { head };
         if (!x.S.HealthReady)
         {
-            page.Add(Busy.Status("Checking projects…", out _));   // the projects' checks follow the scan; the page redraws when they are done
+            page.Add(Busy.Status(T.Get("health.checkingProjects"), out _));   // the projects' checks follow the scan; the page redraws when they are done
         }
 
-        _box ??= SearchBox("Search name, app or finding").With(b => b.Text = _query).OnPause(t =>
+        _box ??= SearchBox(T.Get("health.search")).With(b => b.Text = _query).OnPause(t =>
         {
             _query = t.Trim();
             Fill();
@@ -89,7 +89,7 @@ internal partial class HealthView(Ctx x)
         if (shown.Count == 0)
         {
             cards.Children.Add(Card(Row(Icon("info", IconSize.M).Themed(TextElement.ForegroundProperty, all.Count == 0 ? SuccessMark : Muted),
-                Txt(all.Count == 0 ? "Nothing to report." : "Nothing matches. Clear the search or filters.", TextSize.Body))));
+                Txt(all.Count == 0 ? T.Get("health.empty") : T.Get("common.noMatch"), TextSize.Body))));
         }
 
         foreach (var g in shown.GroupBy(i => i.Area))
@@ -97,8 +97,8 @@ internal partial class HealthView(Ctx x)
             // Rows are made only near the screen (Table.Virtual): every finding shows at first, guidelines too, and an area can have hundreds
             var fixes = g.Any(i => i.Fix != null);   // a column for the fix buttons only on a card that has one (a fixed width, so the rows line up)
             var rows = g.OrderByDescending(i => i.Finding.Warning).ThenBy(i => i.Subject, StringComparer.OrdinalIgnoreCase).Select(i => (Func<TableRow>)(() => IssueRow(i, fixes))).ToList();
-            Col[] cols = [new Col("", "24"), Cols.Name("Name", "1.4*"), Cols.App(), new Col("Finding", "4*"), .. fixes ? [Cols.Button()] : Array.Empty<Col>()];
-            cards.Children.Add(Section(g.Key switch { "Skills" => "sparkle", "Projects" => "folder", "Safety" => "eye_off", "Config files" => "settings", "Models" => "brain_circuit", _ => "puzzle_piece" }, $"{g.Key} · {g.Count():N0}",
+            Col[] cols = [new Col("", "24"), Cols.Name(width: "1.4*"), Cols.App(), new Col(T.Get("health.column.finding"), "4*"), .. fixes ? [Cols.Button()] : Array.Empty<Col>()];
+            cards.Children.Add(Section(g.Key switch { "Skills" => "sparkle", "Projects" => "folder", "Safety" => "eye_off", "Config files" => "settings", "Models" => "brain_circuit", _ => "puzzle_piece" }, AreaName(g.Key) + $" · {g.Count():N0}",
                 Table.Virtual(cols, rows)));
         }
 
@@ -115,5 +115,19 @@ internal partial class HealthView(Ctx x)
         return new TableRow(fixes ? [.. cells, FixButton(i)] : cells, i.Item is { } it ? () => x.Open(it) : i.Project is { } p ? () => x.Go("Project:" + p) : null);
     }
 
-    private string Text(HealthIssue i) => $"{i.Subject} {x.AppName(i.App)} {i.Area} {i.Finding.Text}";
+    private string Text(HealthIssue i) => $"{i.Subject} {x.AppName(i.App)} {AreaName(i.Area)} {i.Finding.Text}";
+
+    private static string SeverityName(string severity) => severity == Warning ? T.Get("status.warning") : T.Get("health.guideline");
+
+    /// <summary>The name on screen of a <see cref="HealthIssue.Area"/>.</summary>
+    private static string AreaName(string area) => area switch
+    {
+        "Skills" => T.Get("health.area.skills"),
+        "Plugins" => T.Get("health.area.plugins"),
+        "Projects" => T.Get("health.area.projects"),
+        "Safety" => T.Get("health.area.safety"),
+        "Config files" => T.Get("health.area.configs"),
+        "Models" => T.Get("health.area.models"),
+        _ => area
+    };
 }
