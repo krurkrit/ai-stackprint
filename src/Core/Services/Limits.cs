@@ -21,7 +21,7 @@ public sealed partial class LimitsService(Func<Settings> settings, LimitHistory?
     internal static HttpClient Http { get; set; } = new() { Timeout = TimeSpan.FromSeconds(10) };
     public static readonly TimeSpan MinInterval = TimeSpan.FromMinutes(1);
 
-    private sealed class Entry { public LimitStatus Status = new(LimitState.Off, null, null, null, false); public DateTime Fetched, RetryAfter, CredStamp; public bool Running, LogHistory; }
+    private sealed class Entry { public LimitStatus Status = new(LimitState.Off, null, null, null, false); public DateTime Fetched, RetryAfter, CredStamp; public DateTime? Asked; public bool Running, LogHistory; }
     private readonly Dictionary<string, Entry> _cache = [];
     private readonly Lock _lock = new();
 
@@ -54,7 +54,7 @@ public sealed partial class LimitsService(Func<Settings> settings, LimitHistory?
     {
         lock (_lock)
         {
-            _cache[appId] = new Entry { Status = status, Fetched = DateTime.UtcNow };
+            _cache[appId] = new Entry { Status = status, Fetched = DateTime.UtcNow, Asked = status.Data is { FromLogs: false } data ? data.FetchedAt.ToUniversalTime() : null };
         }
 
         Updated?.Invoke(appId);
@@ -66,6 +66,23 @@ public sealed partial class LimitsService(Func<Settings> settings, LimitHistory?
         lock (_lock)
         {
             return _cache.TryGetValue(appId, out var e) && e.Fetched != default ? e.Fetched : null;
+        }
+    }
+
+    /// <summary>When its provider was last sent a request in this run (UTC), answered or not; null when it was not: a reading can also come from the app's own log.</summary>
+    public DateTime? Asked(string appId)
+    {
+        lock (_lock)
+        {
+            return _cache.GetValueOrDefault(appId)?.Asked;
+        }
+    }
+
+    private void Asking(Entry e)
+    {
+        lock (_lock)
+        {
+            e.Asked = DateTime.UtcNow;
         }
     }
 
@@ -140,11 +157,17 @@ public sealed partial class LimitsService(Func<Settings> settings, LimitHistory?
             else if (logs != null && DateTime.UtcNow - logs.FetchedAt.ToUniversalTime() < TimeSpan.FromMinutes(10))
             {
                 next = new(LimitState.Ok, logs, old, null, false);   // the app's own log is fresh: no usage call
+                if (p.AlsoAsks != null)
+                {
+                    Asking(e);   // the list of resets is still asked for
+                }
+
                 (resets, asked) = (await ReadResets(p, c, resets).ConfigureAwait(false), true);
             }
             else
             {
                 e.CredStamp = Stamp(c.File);
+                Asking(e);
                 var snap = await p.Fetch(Http, c, CancellationToken.None).ConfigureAwait(false);
                 next = new(LimitState.Ok, snap with { Plan = snap.Plan ?? c.Plan }, old, null, false);
                 (resets, asked) = (await ReadResets(p, c, resets).ConfigureAwait(false), true);

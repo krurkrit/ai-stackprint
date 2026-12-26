@@ -15,6 +15,7 @@ public partial class CursorLimits : ILimitProvider
 {
     public string Id => "cursor";
     public string Host => "cursor.com";
+    public string Sends => "Its saved sign-in and user id";
 
     /// <summary>Another database file, for tests (null = the one Cursor keeps).</summary>
     internal static string? DbOverride { get; set; }

@@ -13,6 +13,7 @@ public partial class CodexLimits : ILimitProvider
 {
     public string Id => "codex";
     public string Host => "chatgpt.com";
+    public string Sends => "Its saved sign-in and account id";
     public IReadOnlyList<string>? SignIn => ["codex", "login"];
 
     public string? FolderVariable => "CODEX_HOME";

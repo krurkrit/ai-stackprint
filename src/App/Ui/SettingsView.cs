@@ -22,6 +22,7 @@ internal class SettingsView(Ctx x)
         ("Benchmarks", "trophy"),
         ("Export and import", "arrow_swap"),
         ("History", "history"),   // built by HistoryView (MainWindow routes Settings:History to it)
+        ("Network", "cloud"),
         ("Projects", "folder"),
         ("Tags", "tag"),
         ("Tray", "tray"),
@@ -37,6 +38,7 @@ internal class SettingsView(Ctx x)
         "App visibility" => One(page, Visibility()),
         "Benchmarks" => One(page, BenchmarksSection.Build(x)),
         "Export and import" => One(page, TransferSection.Build(x)),
+        "Network" => One(page, NetworkSection.Build(x)),
         "Projects" => One(page, ProjectAppsSection.Build(x)),
         "Tags" => One(page, TagsSection.Build(x)),
         "Tray" => One(page, LimitsView.TraySettingsPage(x)),
@@ -49,7 +51,7 @@ internal class SettingsView(Ctx x)
 
     /// <summary>Every section on one page (tests and screenshots).</summary>
     public Control Build() =>
-        Page(Head().With(h => h.Children.Add(H1("Settings"))), AppearanceSection.Build(x), LimitsView.Settings(x), LimitsView.TraySettingsPage(x), AlertsSection.Build(x), UsageArchiveSection.Build(x), UpdateView.Settings(x), BenchmarksSection.Build(x), TransferSection.Build(x),
+        Page(Head().With(h => h.Children.Add(H1("Settings"))), AppearanceSection.Build(x), LimitsView.Settings(x), LimitsView.TraySettingsPage(x), AlertsSection.Build(x), UsageArchiveSection.Build(x), UpdateView.Settings(x), NetworkSection.Build(x), BenchmarksSection.Build(x), TransferSection.Build(x),
             ProjectAppsSection.Build(x), TagsSection.Build(x), Visibility(), CreditsSection.Build(x));
 
     private static Control One(string title, Control section) => Page(Head().With(h => h.Children.Add(H1(title))), section);

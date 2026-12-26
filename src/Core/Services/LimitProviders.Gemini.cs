@@ -15,6 +15,7 @@ public class GeminiLimits : ILimitProvider
 {
     public string Id => "gemini";
     public string Host => "cloudcode-pa.googleapis.com";
+    public string Sends => "Its saved sign-in and project id";
     private const string Api = "https://cloudcode-pa.googleapis.com/v1internal:";
 
     public Credential? Credential(string home)

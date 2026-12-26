@@ -59,7 +59,7 @@ Sessions by weekday, a summary of prompts, tool calls and tokens, and every file
 
 ## Privacy
 - **Read-only by default.** Scanning only reads files; nothing on disk changes unless you confirm it in a dialog.
-- **Nothing about you is sent anywhere.** Every network feature is off until you turn it on, and each one calls only its own host: live limits (each provider's own API, with the sign-in the tool already saved, read-only), the update check (GitHub), update checks for your tools and plugins (only the package hosts you allow, asking about package names only), model data (this repository) and benchmark scores (Artificial Analysis, with your own key). Tokens and keys are never shown, logged or exported.
+- **Nothing about you is sent anywhere.** Every network feature is off until you turn it on, Settings › Network lists them all with what each one sends, and each one calls only its own host: live limits (each provider's own API, with the sign-in the tool already saved, read-only), the update check (GitHub), update checks for your tools and plugins (only the package hosts you allow, asking about package names only), model data (this repository) and benchmark scores (Artificial Analysis, with your own key). Tokens and keys are never shown, logged or exported.
 - **Your data stays in `~/.ai-stackprint`**, and you can export or import it from Settings.
 
 ## Install

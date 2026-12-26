@@ -11,6 +11,8 @@ public interface ILimitProvider
     string Id { get; }
     /// <summary>The only host this provider calls.</summary>
     string Host { get; }
+    /// <summary>What a request holds, as Settings › Network says it.</summary>
+    string Sends => "Its saved sign-in";
     Credential? Credential(string home);
     /// <summary>The environment variable that moves the app's sign-in to another folder; null when the app can show only one account.</summary>
     string? FolderVariable => null;

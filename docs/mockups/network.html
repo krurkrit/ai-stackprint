@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Settings, Network</title><script src="kit.js"></script><script src="kit-tables.js"></script></head><body><script>
+// Mock only, sample data. Not decided. Hosts and what is sent are taken from the code (2026-12-26).
+const two = (t, a, b) => `<div>${a}<div>${muted(t, b)}</div></div>`;
+const hosts = a => a.map(mono).join("<br>");
+const heads = [["Used for"], ["Host"], ["What is sent"], ["Last asked"], ["On", 1]];
+const group = (t, s, rows) => `<div style="font-weight:600;font-size:14px;margin:16px 0 6px">${s}</div>${table(t, heads, rows).replace("<table>", '<table style="table-layout:fixed"><colgroup><col style="width:24%"><col style="width:21%"><col style="width:35%"><col style="width:12%"><col style="width:8%"></colgroup>')}`;
+page(t => `${head(t, "Network: every host the app can ask, in one place")}
+  ${step(1, "Settings › Network", "a new page; the switches are the same ones as on the pages they come from", t)}
+  ${card(t, "globe", "Network", btn(t, "Turn all off"), `
+    <div style="display:flex;align-items:center;gap:10px">${ic("okc", 16, t.okI)}<span><b>4 of 11 are on.</b> Nothing is sent to AI Stackprint's makers: there is no account and no usage reporting.</span></div>
+    ${group(t, "Live limits", [
+      [two(t, "Claude Code", "2 accounts"), mono("api.anthropic.com"), "Its saved sign-in, to read your limits", "1 min ago", sw(t, 1)],
+      [two(t, "Codex CLI", "limits and the reset list"), mono("chatgpt.com"), "Its saved sign-in and account id", "1 min ago", sw(t, 1)],
+      ["GitHub Copilot", mono("api.github.com"), "Its saved sign-in", muted(t, "never"), sw(t, 0)],
+      ["Gemini CLI", mono("cloudcode-pa.googleapis.com"), "Its saved sign-in and project id", muted(t, "never"), sw(t, 0)],
+      ["Cursor", mono("cursor.com"), "Its saved sign-in and user id", muted(t, "never"), sw(t, 0)],
+      [two(t, "Provider outages", "while a limits card shows"), hosts(["status.claude.com", "status.openai.com", "www.githubstatus.com"]), "Nothing: public status pages", muted(t, "never"), sw(t, 0)]])}
+    ${group(t, "Updates and data", [
+      [two(t, "AI Stackprint and model data", "once a day"), hosts(["api.github.com", "github.com"]), two(t, "Nothing about you", "github.com only for the download, if Update automatically is on"), "today 09:12", sw(t, 1)],
+      [two(t, "Apps from npm", "once a day"), mono("registry.npmjs.org"), `Package names. ${link(t, "Show the 6 names")}`, "today 09:12", sw(t, 1)],
+      [two(t, "Skills from GitHub", "once a day"), mono("api.github.com"), `Repository and branch names. ${link(t, "Show the 3 names")}`, inl(`<span style="color:${t.warnT};font-size:12px">asks again</span>`), sw(t, 0)],
+      [two(t, "Benchmark scores", "once a day"), mono("artificialanalysis.ai"), "Your own API key", muted(t, "never"), sw(t, 0)],
+      [two(t, "Web images in previews", "when you open a file"), "Addresses in the file", "Nothing but the request; no cookies", muted(t, "not kept"), sw(t, 0)]])}
+    <div style="font-weight:600;font-size:14px;margin:18px 0 6px">Only when you press a button</div>
+    ${table(t, [["Button"], ["What happens"]], [
+      ["Update now, Go back", `AI Stackprint downloads the version you chose from ${mono("github.com")}`],
+      ["Update on an app, plugin or skill, Sign in", "Runs that tool's own command, which uses the network its own way. The command is shown first, except for Sign in"],
+      ["Links, Report a crash", "Open in your browser. A crash report is only filled in: you send it"]])}`)}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+  <div style="display:grid;gap:12px">${step(2, "Turning one on", "asks first where a sign-in, key or names are sent, as today", t)}
+    ${dialog(t, "Turn on Cursor limits?", `<div style="font-size:13px">AI Stackprint will ask ${mono("cursor.com")} for your usage, with the sign-in Cursor saved on this computer. The sign-in stays in memory: it is never shown, logged or saved.</div>`, btn(t, "Cancel") + btn(t, "Turn on", true), 440)}</div>
+  <div style="display:grid;gap:12px">${step(3, "Turn all off", "", t)}
+    ${dialog(t, "Turn all 4 off?", `<div style="font-size:13px">Limits, limit alerts and update checks stop at once. What was already downloaded stays. Sign-ins, keys and names are asked about again before they are sent.</div>`, btn(t, "Cancel") + btn(t, "Turn all off", true), 440)}</div></div>
+  ${cap(t, "The existing switches stay where they are (Usage limits, Updates, Benchmarks, Appearance); this page shows and changes the same settings. To decide: whether \"Last asked\" is worth it, since it is known today only for some rows and the rest would need a remembered time (kept on this computer).")}`, 1100);
+</script></body></html>

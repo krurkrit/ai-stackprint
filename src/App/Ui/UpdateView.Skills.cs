@@ -95,6 +95,35 @@ internal static partial class UpdateView
         return b;
     }
 
+    private static Task<bool> ConfirmHost(Ctx x, string host) => Dialogs.Confirm(x.Owner, $"Check {host}?", Asked(x, host), "Allow");
+
+    /// <summary>Shows what a host is asked about (the ⓘ on Settings › Network).</summary>
+    internal static void ShowAsked(Ctx x, string host) => Fire.Forget(Dialogs.Message(x.Owner, host, Asked(x, host)));
+
+    /// <summary>
+    /// Settings › Network: allows a host after its consent dialog and turns the daily check on. While that check was off, hosts allowed before were not asked;
+    /// they are dropped, so turning one on never turns on another.
+    /// </summary>
+    internal static async Task<bool> TurnOnHost(Ctx x, string host)
+    {
+        if (!await ConfirmHost(x, host))
+        {
+            return false;
+        }
+
+        var st = x.S.Settings;
+        if (!st.CheckItemUpdates)
+        {
+            st.UpdateHosts.Clear();
+            st.CheckItemUpdates = true;
+        }
+
+        UpdateSources.Allow(st, host, true);
+        SettingsStore.Save(st);
+        Startup(x);
+        return true;
+    }
+
     /// <summary>What the consent dialog for <paramref name="host"/> says is asked, and how often.</summary>
     private static string Asked(Ctx x, string host)
     {

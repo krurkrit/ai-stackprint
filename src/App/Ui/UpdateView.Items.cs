@@ -132,8 +132,7 @@ internal static partial class UpdateView
         var allowed = UpdateSources.Allowed(st, host);
         if (on.IsChecked == true && !allowed)
         {
-            var ok = await Dialogs.Confirm(x.Owner, $"Check {host}?", Asked(x, host), "Allow");
-            if (!ok)
+            if (!await ConfirmHost(x, host))
             {
                 on.IsChecked = false;
                 return;

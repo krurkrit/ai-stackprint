@@ -118,6 +118,37 @@ public sealed class LimitProviderIoTests : IDisposable
     }
 
     [Fact]
+    public async Task Codex_with_a_fresh_log_still_counts_the_question_for_its_resets_as_asked()
+    {
+        Write("cx/auth.json", $$"""{ "tokens": { "access_token": "{{Jwt("""{ "exp": 4102444800 }""")}}", "account_id": "acc-1" } }""");
+        var now = DateTimeOffset.UtcNow;
+        Write("cx/sessions/s.jsonl", $$$"""{"timestamp":"{{{now:yyyy-MM-ddTHH:mm:ssZ}}}","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":1,"cached_input_tokens":0,"output_tokens":1}},"rate_limits":{"primary":{"used_percent":12.5,"window_minutes":300,"resets_at":{{{now.AddHours(2).ToUnixTimeSeconds()}}} } } } }""" + "\n");
+        var d = new AiStackprint.Models.AppDefinition { Id = "codex-cli", Name = "Codex CLI", Limits = "codex", AccountFolder = Path.Combine(_home, "cx"), Logs = [new() { Path = Path.Combine(_home, "cx", "sessions"), Pattern = "*.jsonl", Depth = 1, Format = "codex-session" }] };
+        var settings = SettingsStore.Defaults();
+        settings.LimitsEnabled = ["codex-cli"];
+        var http = new StubHandler(_ => StubHandler.Json("""{ "credits": [] }"""));
+        var real = LimitsService.Http;
+        LimitsService.Http = new HttpClient(http);
+        try
+        {
+            var svc = new LimitsService(() => settings, new LimitHistory(Path.Combine(_home, "history")));
+            var done = new TaskCompletionSource();
+            svc.Updated += _ => { if (!svc.Status("codex-cli").Busy) { done.TrySetResult(); } };
+            Assert.Null(svc.Asked("codex-cli"));
+            svc.Request(d, [], force: true);
+            await done.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+
+            Assert.True(svc.Status("codex-cli").Data!.FromLogs);
+            Assert.EndsWith("rate-limit-reset-credits", Assert.Single(http.Requests).RequestUri!.AbsolutePath);
+            Assert.NotNull(svc.Asked("codex-cli"));
+        }
+        finally
+        {
+            LimitsService.Http = real;
+        }
+    }
+
+    [Fact]
     public void Codex_without_logs_has_no_figures_from_them()
     {
         var def = new AiStackprint.Models.AppDefinition
