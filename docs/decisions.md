@@ -292,6 +292,7 @@ Decisions agreed with the owner. Read before UI work. Rules in `AGENTS.md` win o
 - Save a copy… asks for a language: English in your own words (every text there), or another one, which starts empty.
 - Word breaks (U+200B in Thai, Lao, Khmer, Burmese) are the translator's: the check warns where a long run has none. An Action does not add them, since it would rewrite the translators' files.
 - An update is only shown; the user presses Update. The daily check has its own switch, off by default.
+- The first 14 languages (zh-Hans, zh-Hant, ja, ko, es, de, fr, it, nl, ru, uk, vi, th, hi; 2026-12-27) hold every text and were written by AI. No speaker has read them yet: corrections come as pull requests, the Safety texts first.
 - Texts have ids (`projects.description`); the English text is not the key.
 
 ## Models
