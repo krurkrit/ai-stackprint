@@ -73,6 +73,8 @@ public sealed class OwnLanguage
     public Phrase? Problem(string id) => Text(id) is { } t ? LanguageChecks.Problem(Locale, t, EnglishTexts.All[id].Text) : null;
 
     public int ChangedCount => EnglishTexts.All.Keys.Count(Changed);
+    /// <summary>Texts that show; the others show in English.</summary>
+    public int UsableCount => EnglishTexts.All.Keys.Count(id => !Missing(id) && Problem(id) == null);
     public int MissingCount => EnglishTexts.All.Keys.Count(Missing);
 
     private static bool Same(LanguageText? a, LanguageText? b) =>

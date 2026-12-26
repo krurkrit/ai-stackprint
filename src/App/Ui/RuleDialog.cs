@@ -188,7 +188,7 @@ internal sealed partial class RuleDialog
             ? []
             : AlertRules.Applicable(_x.S.Settings.AlertRules, _r.App)
                 .Where(r => r.Id != _r.Id && r.Id != _r.Overrides && r.Event is not (AlertRuleCheck.SpendEvent or AlertRuleCheck.InstructionsEvent))
-                .Select(r => r.Name.Length > 0 ? r.Name : T.Get(AlertRuleText.Sentence(r))).ToList();
+                .Select(r => T.Get(AlertRules.Named(r) ?? AlertRuleText.Sentence(r))).ToList();
         _already.Text = on.Count == 0 ? "" : T.Get("rule.already", ("app", _x.AppName(_r.App)), ("rules", string.Join(", ", on)));
         _already.IsVisible = on.Count > 0;
     }

@@ -214,7 +214,7 @@ internal partial class ProjectView(Ctx x, Action<string> removeProject, Action<s
                 return new TableRow(
                 [
                     ItemBrowser.PathCell(i.Path), Txt(string.Join(", ", g.Select(c => c.Source).Distinct()), TextSize.TableCell), AppDetailView.LevelCell(i),
-                    Txt(i.Description, TextSize.TableCell), HoldsCell.For(x, i),
+                    Txt(ItemNames.Config(i.Description), TextSize.TableCell), HoldsCell.For(x, i),
                     IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(i.Path))
                 ]);
             });

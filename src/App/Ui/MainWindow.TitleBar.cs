@@ -36,7 +36,7 @@ internal partial class MainWindow
         _backBtn = HistoryBtn(TitleBtn("arrow_left", T.Get("window.back"), Back));
         _forwardBtn = HistoryBtn(TitleBtn("arrow_right", T.Get("window.forward"), Forward));
         Button menu = null!;
-        menu = TitleBtn("navigation", T.Get("window.collapseMenu"), () =>
+        menu = TitleBtn("navigation", _navOpen ? T.Get("window.collapseMenu") : T.Get("window.expandMenu"), () =>
         {
             _navOpen = !_navOpen;
             _side.Width = _navOpen ? OpenWidth : ClosedWidth;
@@ -84,11 +84,11 @@ internal partial class MainWindow
         _rescanBtn = TitleBtn("scan_text", T.Get("window.rescan"), Scan);
         right.Children.Add(_rescanBtn);
         _themeHost.Content = ThemeSwitch();
-        right.Children.Add(_themeHost);
+        right.Children.Add(_themeHost.Free());   // the bar is built again when the language changes
         if (!mac)
         {
             _maxBtn = TitleBtn("maximize", T.Get("window.maximize"), ToggleMaximize);
-            PropertyChanged += (_, e) => { if (e.Property == WindowStateProperty) { UpdateMaxButton(); } };
+            UpdateMaxButton();
             right.Children.Add(new Border
             {
                 Width = Stroke.Thin,
@@ -240,6 +240,11 @@ internal partial class MainWindow
 
     private void UpdateMaxButton()
     {
+        if (_maxBtn == null)
+        {
+            return;   // macOS has the system's own buttons
+        }
+
         var max = WindowState == WindowState.Maximized;
         _maxBtn.Content = Icon(max ? "restore" : "maximize", IconSize.S);
         ToolTip.SetTip(_maxBtn, max ? T.Get("window.restore") : T.Get("window.maximize"));

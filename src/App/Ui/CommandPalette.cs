@@ -115,6 +115,7 @@ internal class CommandPalette(Ctx x, Panel layer, Action<string> go)
             new("stethoscope", T.Get("health.title"), page, () => go("Health"), First: true),
             new("folder", T.Get("projects.title"), page, () => go("Projects"), First: true),
             new("history", T.Get("history.title"), T.Get("settings.title"), () => go("Settings:History")),
+            new("globe", T.Get("settings.page.language"), T.Get("settings.title"), () => go(LanguageSection.Page)),
             new("settings", T.Get("settings.title"), page, () => go("Settings"), First: true),
             new("scan_text", T.Get("palette.rescan"), action, x.Rescan, First: true),
             new("folder_add", T.Get("projects.add"), action, x.AddProject, First: true),

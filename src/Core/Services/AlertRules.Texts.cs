@@ -28,8 +28,23 @@ public sealed partial class AlertRules
         return new(kind, key, appId, title, text, pause, string.IsNullOrWhiteSpace(rule.Note) ? null : rule.Note.Trim(), !rule.Sound);
     }
 
+    /// <summary>A rule's name, or null when it has none: a rule that came with the app is named in the language on screen until the user names it.</summary>
+    public static Phrase? Named(AlertRule rule)
+    {
+        var own = rule.Id switch
+        {
+            "short" => Phrase.Of("alert.default.short"),
+            "early" => Phrase.Of("alert.default.early"),
+            "left" => Phrase.Of("alert.default.left"),
+            "reset" => Phrase.Of("limits.resets"),
+            "instructions" => Phrase.Of("alert.instructions"),
+            _ => null
+        };
+        return own?.English == rule.Name ? own : rule.Name.Length > 0 ? Phrase.Raw(rule.Name) : null;
+    }
+
     /// <summary>"{app or project}: {the rule's name}", or <paramref name="unnamed"/> for a rule without one.</summary>
-    internal static Phrase Title(Phrase about, AlertRule rule, Phrase unnamed) => Phrase.Of("alert.title", ("about", about), ("rule", rule.Name.Length > 0 ? Phrase.Raw(rule.Name) : unnamed));
+    internal static Phrase Title(Phrase about, AlertRule rule, Phrase unnamed) => Phrase.Of("alert.title", ("about", about), ("rule", Named(rule) ?? unnamed));
 
     /// <summary>The short window's name inside a sentence.</summary>
     internal static Phrase ShortName(LimitPace? pace) => pace?.Short is { } s ? LimitWords.InText(s.Name) : Phrase.Of("alert.short");

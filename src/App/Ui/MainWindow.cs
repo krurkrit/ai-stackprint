@@ -23,22 +23,8 @@ internal partial class MainWindow : Window
     private readonly Border _side;
     private readonly ContentControl _body = new();
     private readonly Ctx _x;
-    private readonly LibraryView _skills, _plugins, _commands, _agents;
-    private readonly AppsView _apps;
-    private readonly HealthView _health;
-    private readonly HistoryView _history;
-    private readonly McpView _mcp;
-    private readonly SetupSyncView _setup;
-    private readonly SetupDiffView _setupDiff;
-    private readonly HooksView _hooks;
-    private readonly PermissionsView _permissions;
-    private readonly UsageView _usage;
-    private readonly ProjectsView _projects;
-    private readonly ModelsView _models;
-    private readonly AppDetailView _detail;
-    private readonly ProjectView _project;
     private readonly SettingsView _settings;
-    private readonly LogsView _logs;
+    private readonly Grid _root;
     private string _view = "Dashboard";
     private bool _navOpen = true, _wasLogs, _scanning, _scanned;
     private readonly Border _frame = null!;
@@ -69,6 +55,7 @@ internal partial class MainWindow : Window
             _s.State = StateStore.Load();
             _s.Tags = TagStore.Load();
             LoadProjects();
+            T.Choose(_s.Settings);   // before the font: it follows the language
         }
 
         KeepPlace();
@@ -81,6 +68,7 @@ internal partial class MainWindow : Window
             FindProjects = FindProjects,
             ChooseProjectApps = ChooseProjectApps,
             Restyle = Restyle,
+            Relanguage = Relanguage,
             Reload = Reload,
             Refresh = Refresh,
             Open = OpenItem,
@@ -90,7 +78,7 @@ internal partial class MainWindow : Window
             BrowseHistory = BrowseHistory,
             ShowKeys = () =>
             {
-                _permissions!.ShowKeys();   // made below, before any click
+                _permissions.ShowKeys();
                 Go("Permissions");
             },
             ShowProviders = () =>
@@ -104,26 +92,8 @@ internal partial class MainWindow : Window
             Archive = host?.Archive ?? UsageArchive.Default(() => _s.Settings),
             Host = host
         };
-        _skills = new LibraryView(_x, "Skill");
-        _plugins = new LibraryView(_x, "Plugin");
-        _commands = new LibraryView(_x, "Command");
-        _agents = new LibraryView(_x, "Agent");
-        _apps = new AppsView(_x);
-        _detail = new AppDetailView(_x);
-        _project = new ProjectView(_x, RemoveProject, RelocateProject);
         _settings = new SettingsView(_x);
-        _logs = new LogsView(_x);
-        _health = new HealthView(_x);
-        _history = new HistoryView(_x);
-        _mcp = new McpView(_x);
-        _setup = new SetupSyncView(_x);
-        _setupDiff = new SetupDiffView(_x);
-        _hooks = new HooksView(_x);
-        _permissions = new PermissionsView(_x);
-        _usage = new UsageView(_x);
-        _projects = new ProjectsView(_x);
-        _models = new ModelsView(_x);
-        _palette = new CommandPalette(_x, _overlay, Go);
+        MakeViews();
         _side = new Border
         {
             Width = OpenWidth,
@@ -139,7 +109,7 @@ internal partial class MainWindow : Window
         }.Themed(Border.BackgroundProperty, SideKey).Themed(Border.BorderBrushProperty, BorderKey);
         var main = new DockPanel();
         main.Children.Add(_body);
-        var root = new Grid
+        _root = new Grid
         {
             ColumnDefinitions = new ColumnDefinitions("Auto,*"),
             RowDefinitions = new RowDefinitions("Auto,*")
@@ -150,9 +120,9 @@ internal partial class MainWindow : Window
         Grid.SetRow(main, 1);
         GoAction = Go;
         Grid.SetColumn(main, 1);
-        root.Children.Add(bar);
-        root.Children.Add(_side);
-        root.Children.Add(main);
+        _root.Children.Add(bar);
+        _root.Children.Add(_side);
+        _root.Children.Add(main);
         Toast.Host = new StackPanel
         {
             Spacing = Space.M,
@@ -164,12 +134,12 @@ internal partial class MainWindow : Window
         Grid.SetColumnSpan(_overlay, 2);
         Grid.SetRowSpan(Toast.Host, 2);
         Grid.SetRowSpan(_overlay, 2);
-        root.Children.Add(Toast.Host);
-        root.Children.Add(_overlay);
+        _root.Children.Add(Toast.Host);
+        _root.Children.Add(_overlay);
         _frame = new Border
         {
             BorderThickness = new Thickness(Stroke.Thin),
-            Child = root
+            Child = _root
         }.Themed(Border.BorderBrushProperty, BorderKey);   // a square 1 px line around the whole window
         Content = _frame;
         PropertyChanged += (_, e) =>
@@ -181,6 +151,7 @@ internal partial class MainWindow : Window
 
             if (e.Property == WindowStateProperty)
             {
+                UpdateMaxButton();
                 ShownAgain();   // restored from the taskbar: files that changed meanwhile are scanned now
             }
         };

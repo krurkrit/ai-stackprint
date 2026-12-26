@@ -24,6 +24,8 @@ internal class Ctx(AppState s, Window owner, Action<string> go, Action rescan)
     public Action<string> ChooseProjectApps { get; init; } = _ => { };
     /// <summary>Re-applies Appearance settings and rebuilds the UI.</summary>
     public Action Restyle { get; init; } = () => { };
+    /// <summary>Shows the language the settings name, everywhere and at once. True while the texts of that language are being typed: the page stays as it is.</summary>
+    public Action<bool> Relanguage { get; init; } = _ => { };
     /// <summary>Reads settings, projects and apps from their files again and rescans (after an import).</summary>
     public Action Reload { get; init; } = () => { };
     /// <summary>Rebuilds the current page from the last scan (no rescan).</summary>

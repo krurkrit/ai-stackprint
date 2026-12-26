@@ -13,6 +13,15 @@ namespace AiStackprint.Ui;
 /// <summary>Preferences: appearance, and which apps are shown. Hidden apps are not scanned and do not appear anywhere else.</summary>
 internal class SettingsView(Ctx x)
 {
+    private const string EditorPrefix = "Language:";
+    private readonly LanguageEditor _editor = new(x);
+
+    /// <summary>Another page opens: the texts typed in the language editor are saved and its controls dropped.</summary>
+    public void Leave() => _editor.Leave();
+
+    /// <summary>The window closes: the texts typed a moment ago are saved.</summary>
+    public void Save() => _editor.Save();
+
     /// <summary>The subpages in the side menu while Settings is open, A to Z: name, icon. About comes last, at the bottom of the menu.</summary>
     public static readonly (string Name, string Icon)[] Pages =
     [
@@ -22,6 +31,7 @@ internal class SettingsView(Ctx x)
         ("Benchmarks", "trophy"),
         ("Export and import", "arrow_swap"),
         ("History", "history"),   // built by HistoryView (MainWindow routes Settings:History to it)
+        ("Language", "globe"),
         ("Network", "cloud"),
         ("Projects", "folder"),
         ("Tags", "tag"),
@@ -40,6 +50,7 @@ internal class SettingsView(Ctx x)
         "Benchmarks" => T.Get("settings.page.benchmarks"),
         "Export and import" => T.Get("settings.page.transfer"),
         "History" => T.Get("settings.page.history"),
+        "Language" => T.Get("settings.page.language"),
         "Network" => T.Get("settings.page.network"),
         "Projects" => T.Get("settings.page.projects"),
         "Tags" => T.Get("settings.page.tags"),
@@ -58,6 +69,8 @@ internal class SettingsView(Ctx x)
         "App visibility" => One(page, Visibility()),
         "Benchmarks" => One(page, BenchmarksSection.Build(x)),
         "Export and import" => One(page, TransferSection.Build(x)),
+        "Language" => One(page, LanguageSection.Build(x)),
+        _ when page.StartsWith(EditorPrefix, StringComparison.Ordinal) => _editor.Build(page[EditorPrefix.Length..]) ?? One("Language", LanguageSection.Build(x)),   // removed or broken meanwhile: the list says so
         "Network" => One(page, NetworkSection.Build(x)),
         "Projects" => One(page, ProjectAppsSection.Build(x)),
         "Tags" => One(page, TagsSection.Build(x)),
@@ -71,7 +84,7 @@ internal class SettingsView(Ctx x)
 
     /// <summary>Every section on one page (tests and screenshots).</summary>
     public Control Build() =>
-        Page(Head().With(h => h.Children.Add(H1(T.Get("settings.title")))), AppearanceSection.Build(x), LimitsView.Settings(x), LimitsView.TraySettingsPage(x), AlertsSection.Build(x), UsageArchiveSection.Build(x), UpdateView.Settings(x), NetworkSection.Build(x), BenchmarksSection.Build(x), TransferSection.Build(x),
+        Page(Head().With(h => h.Children.Add(H1(T.Get("settings.title")))), AppearanceSection.Build(x), LimitsView.Settings(x), LimitsView.TraySettingsPage(x), AlertsSection.Build(x), UsageArchiveSection.Build(x), UpdateView.Settings(x), LanguageSection.Build(x), NetworkSection.Build(x), BenchmarksSection.Build(x), TransferSection.Build(x),
             ProjectAppsSection.Build(x), TagsSection.Build(x), Visibility(), CreditsSection.Build(x));
 
     private static Control One(string title, Control section) => Page(Head().With(h => h.Children.Add(H1(PageName(title)))), section);

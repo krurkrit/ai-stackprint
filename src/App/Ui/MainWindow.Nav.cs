@@ -13,7 +13,6 @@ internal partial class MainWindow
 {
     private readonly Stack<string> _back = new(), _forward = new();
     private readonly Panel _overlay = new();
-    private readonly CommandPalette _palette;
 
     private void Back()
     {

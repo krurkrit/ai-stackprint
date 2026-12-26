@@ -46,6 +46,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `LimitWords` (a limit's windows, spans and reset days as phrases: "Weekly", "weekly" in a sentence, "2 d 4 h", "Sat 21:00")
   - `Phrase` (a text made in Core: its id and values, words only when shown; `PhraseJson`: in cache files; `KeptPhraseJson`: in state.json, where one that cannot be read is dropped alone) + `SaidException` (something that cannot be done, with the reason as a phrase)
   - `Texts` (`.Dates`: dates with the language's month and day names; the text of an id: the language's where it has a usable one, else English; plural forms and `{placeholders}`) + `LanguageText` (one text and its forms), `EnglishTexts` (+ `EnglishText`; `default/strings.json`), `LanguageFile` (reads a language file, refuses a broken one), `LanguageChecks` (+ `LanguageProblem`; the texts that do not fit the English), `PluralRules` (which form a number takes, per language)
+  - `OwnLanguages` (the user's own languages in `languages/yours`: list, copy, add, save, export, remove; which one the `language` setting names) + `OwnLanguageFile` (one file, or why it cannot be read), `OwnLanguage` (its texts, what changed since the copy, what is missing), `LanguageReview` (what a file has, before it is added)
   - `Glob` (rule-file patterns) + `ProjectFiles` (a project's file list)
   - `Hooks.Antigravity` (Antigravity CLI's hooks.json)
   - `Hooks` (every hook in settings and hook files and plugins: one JSON parser for Claude Code, Gemini, Cursor and Copilot; `.Kiro`: Kiro hook files, best effort)
@@ -283,6 +284,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `Toast`
   - `Tokens` (sizes, spacing, radii, type, motion durations: see `docs/design-system.md`)
   - `TransferSection` (Settings › Export and import)
+  - `LanguageSection` (Settings › Language: the list, `.Files`: copy, add, export, remove), `LanguageEditor` (`Settings:Language:<id>`: every text beside its English, saved as you type; `.Rows`), `Dialogs.Language` (what a file has, before it is added), `MainWindow.Language` (the views, made again in another language), `AppHost.Language` (tray and widget)
   - `TrayHost` (tray icon, tooltip, menu)
   - `TrayMenuStyle` (a tighter tray menu: Avalonia draws it on Windows, rows of `Sizes.TrayRow`, small text)
   - `TrayIconArt` (the ring bitmap, menu icons, the taskbar's theme)
@@ -404,6 +406,12 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
 - A Settings page (`SettingsView.Pages` lists it; `MainWindow` routes `Settings:History` to `HistoryView`, not to `SettingsView.Build`).
 - What the app itself changed (`ChangeBackups.List`, see Backups under Agents sync), read with `ChangeBackups.Why`, `Older` and `Size` under `Busy` on each visit (it fingerprints what each change wrote). A card per day ("Today · 4"), newest first: When, Change (`HistoryView.Kind`: icon and label per `ChangeKind`), App, What (item and how), Now (why Restore is off, a warning when the file changed or the backup is gone), Restore… and the backup folder (none for a change with no backup). Search and Change, App and Now menus (`FilterBar`); "Older backups" (no record: date, kind, what it holds, Open folder) only with no filter on; the size of the backups folder with Open. A row opens `HistoryDetails`. Agents sync's Backups button opens the page showing only Agents sync (`Ctx.BrowseHistory`, `FilterBar.Only`).
 - `ChangeRestore.AskAsync`: the confirm lists each file going back (a skill folder file by file, `SetupFiles.Compare`), says an import's usage days stay, then `ChangeBackups.Restore`; a restore of the app's own data files (an import) reloads settings, apps and projects (`Ctx.Reload`) before anything saves over them, others rescan.
+
+## Languages (`OwnLanguages`, `LanguageSection`, `LanguageEditor`)
+- The `language` setting is `system`, `en` or `yours/<file name>`. `T.Choose` looks it up among the files that are there (never as a path); anything else shows English. System is English until languages can be downloaded.
+- `languages/yours/<name>.json` is a language file like any other; `<name>.source` beside it has the texts as they were when it was made, for "changed" and ↺. A save goes through a temporary file, is read back before it counts, and is refused when another program changed the file. `LanguageFile.Clean` takes out what would make the whole file unreadable (hidden and control characters).
+- A change shows at once: `x.Relanguage(false)` makes the views and the title bar again, then the tray menu and the widget (`AppHost.Relanguage`). Views keep controls, so a view never outlives a language. While the texts of the language on screen are typed (`Relanguage(true)`), the editor's page stays and everything around it changes.
+- `LanguagePageTests.Every_page_is_in_the_new_language_after_a_change` opens every page in English, then in a made-up language, and fails on an English text that is left: add a new page to its list.
 
 ## Health (`Health`, `SkillCheck`)
 - Each SKILL.md against agentskills.io: front matter present and closed, name 1–64 lowercase/hyphens and same as its folder, description 1–1,024, compatibility ≤ 500, body under 500 lines, links broken or leaving the folder, references that link on further.

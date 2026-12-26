@@ -21,9 +21,9 @@ public sealed class OtherLanguageTests : IDisposable
 {
     public void Dispose() => T.Use(null);
 
-    private static string Marked(string s) => $"⟦{s}⟧";
+    internal static string Marked(string s) => $"⟦{s}⟧";
 
-    private static LanguageFile Language()
+    internal static LanguageFile Language()
     {
         var strings = EnglishTexts.All.Where(t => !t.Key.StartsWith("date.", StringComparison.Ordinal))
             .ToDictionary(t => t.Key, t => new LanguageText(t.Value.Text.Forms.ToDictionary(f => f.Key, f => Marked(f.Value))));

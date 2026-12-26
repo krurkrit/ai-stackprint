@@ -1,0 +1,89 @@
+// Copyright (c) AI Stackprint contributors.
+// Licensed under the MIT License. See LICENSE in the project root for license information.
+
+using System.Globalization;
+
+using AiStackprint.Services;
+
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Threading;
+
+using static AiStackprint.Ui.W;
+
+namespace AiStackprint.Ui;
+
+/// <summary>Settings › Language: one list, one is picked and shows at once. Save a copy… makes a language of your own (<see cref="OwnLanguages"/>), opened by Edit (<see cref="LanguageEditor"/>).</summary>
+internal static partial class LanguageSection
+{
+    public const string Page = "Settings:Language";
+
+    public static Control Build(Ctx x)
+    {
+        var files = OwnLanguages.Mine.List();
+        var set = x.S.Settings.Language;
+        var current = set == OwnLanguages.English || files.Any(f => f.Language != null && Value(f.Id) == set) ? set : OwnLanguages.System;   // a file that is gone or broken: English shows, as for System
+        var rows = new List<TableRow>
+        {
+            new([Pick(x, OwnLanguages.System, current, T.Get("language.system"), T.Get("language.system.now")), new Border(), new Border(), new Border()]),
+            new([Pick(x, OwnLanguages.English, current, "English", T.Get("language.builtIn")), Percent(1), Txt(T.Get("language.withApp"), TextSize.TableCell, false, Muted),
+                Btn(T.Get("language.copy"), () => Fire.Forget(CopyAsync(x)), false, "copy")]),
+        };
+        rows.AddRange(files.Select(f => f.Language is { } own ? Own(x, f, own, current) : Broken(x, f)));
+        var table = Table.Build([new Col(T.Get("settings.page.language"), "2*", Min: 200), Cols.Fixed(T.Get("language.translated"), Widths.ColVersion), Cols.Fixed(T.Get("language.updated"), Widths.ColType), new Col("", "1.6*", true)], rows);
+        return Section("globe", T.Get("settings.page.language"), new StackPanel
+        {
+            Spacing = Space.L,
+            Children = { table, Txt(T.Get("language.about"), TextSize.Description, false, Muted) }
+        }, Btn(T.Get("language.add"), () => Fire.Forget(AddAsync(x)), false, "folder_open"));
+    }
+
+    internal static string Value(string id) => OwnLanguages.Prefix + id;
+
+    private static TextBlock Percent(double share) => Txt(Math.Floor(share * 100).ToString("0", CultureInfo.InvariantCulture) + " %", TextSize.TableCell);   // 100 only when nothing is missing
+
+    private static TableRow Own(Ctx x, OwnLanguageFile f, OwnLanguage own, string current)
+    {
+        var changed = own.ChangedCount;
+        var about = own.Source.Name == own.Name ? T.Get("language.added", ("count", changed)) : T.Get("language.copied", ("name", own.Source.Name), ("count", changed));
+        return new([Pick(x, Value(own.Id), current, own.Name, about, yours: true), Percent((double)own.UsableCount / EnglishTexts.All.Count), Txt(TimeText.Of(f.Changed), TextSize.TableCell),
+            Row(Btn(T.Get("language.edit"), () => x.Go($"{Page}:{own.Id}"), false, "edit"), Btn(T.Get("language.export"), () => Fire.Forget(ExportAsync(x, own)), false, "export"))]);
+    }
+
+    /// <summary>A file that cannot be read stays in the list with its reason: it can be opened and mended, or removed.</summary>
+    private static TableRow Broken(Ctx x, OwnLanguageFile f) =>
+        new([Name(f.Id, T.Said(f.Error), yours: true, WarningKey), new Border(), Txt(TimeText.Of(f.Changed), TextSize.TableCell),
+            Row(Btn(T.Get("common.openFile"), () => Services.PathUtil.OpenFile(f.Path), false, "document_edit"), DangerBtn(T.Get("language.remove"), () => Fire.Forget(RemoveAsync(x, f.Id, f.Id, () => { })), "delete"))]);
+
+    private static StackPanel Name(string name, string about, bool yours, string aboutKey = Muted)
+    {
+        var title = new WrapPanel { ItemSpacing = Space.M, Children = { Txt(name, TextSize.Body, true).With(t => t.VerticalAlignment = VerticalAlignment.Center) } };
+        if (yours)
+        {
+            title.Children.Add(Chip(T.Get("language.yours")));
+        }
+
+        return new StackPanel { Spacing = Space.XXS, Children = { title, Txt(about, TextSize.Description, false, aboutKey) } };
+    }
+
+    private static RadioButton Pick(Ctx x, string value, string current, string name, string about, bool yours = false)
+    {
+        var pick = new RadioButton { Content = Name(name, about, yours), GroupName = "language", IsChecked = value == current, HorizontalAlignment = HorizontalAlignment.Stretch };
+        Avalonia.Automation.AutomationProperties.SetName(pick, name);
+        pick.IsCheckedChanged += (_, _) =>
+        {
+            if (pick.IsChecked == true && x.S.Settings.Language != value)
+            {
+                Dispatcher.UIThread.Post(() => Use(x, value));   // after the group has unchecked the others: the page is built again, and its new choice would be unchecked with them
+            }
+        };
+        return pick;
+    }
+
+    private static void Use(Ctx x, string value)
+    {
+        x.S.Settings.Language = value;
+        SettingsStore.Save(x.S.Settings);
+        x.Relanguage(false);
+    }
+}

@@ -33,6 +33,9 @@ internal static class T
     /// <summary>A weekday's short name ("Mon").</summary>
     public static string Weekday(DayOfWeek day) => _texts.Weekday(day);
 
+    /// <summary>Shows the language the settings name; English when it is not there or cannot be read.</summary>
+    public static void Choose(Models.Settings s) => Use(OwnLanguages.Mine.Chosen(s.Language)?.File);
+
     /// <summary>Shows another language (null: English). The caller applies <see cref="Theme.Appearance"/> after it, for the font, and rebuilds the page.</summary>
     public static void Use(LanguageFile? language)
     {

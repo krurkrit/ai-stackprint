@@ -20,6 +20,12 @@ public static class PathUtil
     /// <summary>Expands ~ and %ENV% and normalises separators.</summary>
     public static string Expand(string p)
     {
+        if (_home != null)   // a test's home: never the app data folders of this computer
+        {
+            p = p.Replace("%APPDATA%", SystemFolder(Environment.SpecialFolder.ApplicationData), StringComparison.OrdinalIgnoreCase)
+                .Replace("%LOCALAPPDATA%", SystemFolder(Environment.SpecialFolder.LocalApplicationData), StringComparison.OrdinalIgnoreCase);
+        }
+
         p = Environment.ExpandEnvironmentVariables(p);
         if (p == "~" || p.StartsWith("~/") || p.StartsWith("~\\"))
         {

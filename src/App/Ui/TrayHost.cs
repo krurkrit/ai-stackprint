@@ -59,16 +59,24 @@ internal sealed class TrayHost : IDisposable
 
         _icon.ToolTipText = WidgetRows.Tooltip(apps, T.Get);
         var menuDark = Application.Current?.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
-        if (_icon.Menu == null || _menuDark != menuDark)
+        if (_icon.Menu == null || _relanguage || _menuDark != menuDark)
         {
             _menuDark = menuDark;
-            _icon.Menu = Menu(menuDark);   // built again only for a theme change (its icons)
+            _relanguage = false;
+            _icon.Menu = Menu(menuDark);   // built again only for a theme change (its icons) or another language
         }
 
         Sync();
     }
 
-    private bool _menuDark;
+    /// <summary>The menu again, in the language chosen now.</summary>
+    public void Relanguage()
+    {
+        _relanguage = true;
+        Update();
+    }
+
+    private bool _menuDark, _relanguage;
     private NativeMenuItem? _widget, _pause;
 
     /// <summary>

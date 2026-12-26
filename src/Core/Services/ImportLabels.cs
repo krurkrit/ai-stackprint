@@ -17,6 +17,7 @@ public static class ImportLabels
         "hiddenApps" => Phrase.Of("setting.hiddenApps"),
         "hideNotInstalled" => Phrase.Of("setting.hideNotInstalled"),
         "projectApps" => Phrase.Of("setting.projectApps"),
+        "language" => Phrase.Of("setting.language"),
         "theme" => Phrase.Of("setting.theme"),
         "fonts" => Phrase.Of("setting.fonts"),
         "logLineNumbers" => Phrase.Of("setting.logLineNumbers"),

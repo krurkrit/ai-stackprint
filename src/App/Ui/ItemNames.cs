@@ -55,6 +55,20 @@ internal static class ItemNames
         _ => value
     };
 
+    /// <summary>What a config file is (the description the scan gives it).</summary>
+    public static string Config(string value) => value switch
+    {
+        "Settings" => T.Get("settings.title"),
+        "MCP servers" => T.Get("kind.mcps"),
+        "Ignore" => T.Get("kind.ignore"),
+        "Hooks" => T.Get("kind.hooks"),
+        "Instructions" => T.Get("sync.kind.instructions"),
+        _ => value
+    };
+
+    /// <summary>An author; skills with none are yours, "Local" as a search value.</summary>
+    public static string Author(string value) => value == Services.ItemAuthor.Local ? T.Get("level.local") : value;
+
     /// <summary>What a context report counts in, after a number.</summary>
     public static string Unit(string value) => value switch
     {

@@ -111,7 +111,7 @@ internal static class AlertsSection
             fill();
         };
         var text = new StackPanel { Spacing = Space.XXS };
-        text.Children.Add(Txt(r.Name.Length > 0 ? r.Name : T.Get("alerts.rule"), TextSize.Body, true));
+        text.Children.Add(Txt(Name(r), TextSize.Body, true));
         text.Children.Add(Wrap(Txt(Unbroken(T.Get(Phrase.Dots(AlertRuleText.Sentence(r), r.Hours is { } h ? AlertRuleText.Hours(h) : null))), TextSize.Description)));
         if (r.Overrides is { } o && st.AlertRules.FirstOrDefault(a => a.Id == o) is { } replaced)
         {
@@ -140,7 +140,7 @@ internal static class AlertsSection
         return grid;
     }
 
-    private static string Name(AlertRule r) => r.Name.Length > 0 ? r.Name : T.Get("alerts.rule");
+    private static string Name(AlertRule r) => AlertRules.Named(r) is { } name ? T.Get(name) : T.Get("alerts.rule");
 
     private static async Task Edit(Ctx x, AlertRule? r, Action fill)
     {

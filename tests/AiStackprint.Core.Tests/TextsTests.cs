@@ -92,4 +92,15 @@ public sealed class TextsTests
         Assert.All(all.Keys, id => Assert.Matches("^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)+$", id));
         Assert.Equal("A git branch", all["projects.column.branch"].Note);
     }
+
+    [Fact]
+    public void A_rule_that_came_with_the_app_has_a_name_that_can_be_translated_until_it_is_renamed()
+    {
+        Assert.All(SettingsStore.Defaults().AlertRules, r => Assert.NotEqual(Phrase.Raw(r.Name), AlertRules.Named(r)));
+        var mine = SettingsStore.Defaults().AlertRules[0];
+        mine.Name = "Mine";
+        Assert.Equal(Phrase.Raw("Mine"), AlertRules.Named(mine));
+        mine.Name = "";
+        Assert.Null(AlertRules.Named(mine));
+    }
 }

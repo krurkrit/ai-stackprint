@@ -238,7 +238,7 @@ internal sealed partial class RuleDialog
             AlertRuleCheck.SignInEvent => _signIn,
             _ => _check?.Alert
         };
-        var a = made ?? new Alert(AlertKind.Rule, "", app ?? "", Phrase.Of("alert.title", ("about", name), ("rule", _r.Name.Length > 0 ? Phrase.Raw(_r.Name) : Phrase.Of("rule.alert"))),
+        var a = made ?? new Alert(AlertKind.Rule, "", app ?? "", Phrase.Of("alert.title", ("about", name), ("rule", AlertRules.Named(_r) ?? Phrase.Of("rule.alert"))),
             Phrase.Of("alert.because", ("reasons", AlertRuleText.Sentence(_r))), false, _r.Note, !_r.Sound);
         Notifier.Current.Show(a with { Title = Phrase.Of("rule.test", ("title", a.Title)), Key = "test|" + Guid.NewGuid().ToString("N") });
         _sent.Text = T.Get("rule.preview.sentAt", ("time", DateTime.Now.ToString("HH:mm:ss")));

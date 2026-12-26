@@ -19,6 +19,7 @@ internal partial class MainWindow
         Closing += (_, e) =>
         {
             SavePlace();
+            _settings.Save();   // texts typed a moment ago
             if (_host is { } h && e.CloseReason == WindowCloseReason.WindowClosing && !e.IsProgrammatic && h.KeepsRunning)
             {
                 e.Cancel = true;

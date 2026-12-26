@@ -53,10 +53,10 @@ internal partial class AppDetailView
         void Fill()   // re-renders only the table, so the tool bar keeps its focus and open menu
         {
             var words = _configQuery.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            var searched = cfg.Where(i => words.All(w => $"{i.Name} {i.Description} {i.Path} {LevelLabel(i)}".Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
+            var searched = cfg.Where(i => words.All(w => $"{i.Name} {ItemNames.Config(i.Description)} {i.Path} {LevelLabel(i)}".Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
             var rows = bar.Apply(searched, cfg).Select(i => new TableRow(
             [
-                ItemBrowser.PathCell(i.Path), LevelCell(i), Txt(i.Description, TextSize.TableCell), HoldsCell.For(x, i),
+                ItemBrowser.PathCell(i.Path), LevelCell(i), Txt(ItemNames.Config(i.Description), TextSize.TableCell), HoldsCell.For(x, i),
                 Row(IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(i.Path)), IconBtn("folder_open", T.Get("common.openFolder"), () => PathUtil.OpenFolder(i.Path)), IconBtn("copy", T.Get("library.copyPath"), () => Toast.Copy(x.Owner, i.Path)))
             ], () =>
             {
@@ -83,6 +83,6 @@ internal partial class AppDetailView
             body.Children.Add(new ConfigPanel(x, _preview, x.AppName(cfg.First(i => i.Path == _preview).App)));
         }
 
-        return Section("document", "Instructions & settings", body);
+        return Section("document", T.Get("project.files.title"), body);
     }
 }

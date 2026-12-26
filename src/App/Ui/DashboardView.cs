@@ -124,8 +124,8 @@ internal static partial class DashboardView
         var sp = new StackPanel { Spacing = Space.M };
         foreach (var (name, skills, plugins, other) in top)
         {
-            sp.Children.Add(Bar(Txt(name, TextSize.Badge, true).With(b => b.TextTrimming = TextTrimming.CharacterEllipsis), pluginsFirst ? [(plugins, pluginKey), (skills, skillKey)] : [(skills, skillKey), (plugins, pluginKey)], skills + plugins, max,
-                other ? null : () => x.Browse(skills >= plugins ? "Skill" : "Plugin", null, $"author:\"{name}\""), T.Get("dashboard.author.tip", ("author", name), ("skills", skills), ("plugins", plugins))));
+            sp.Children.Add(Bar(Txt(ItemNames.Author(name), TextSize.Badge, true).With(b => b.TextTrimming = TextTrimming.CharacterEllipsis), pluginsFirst ? [(plugins, pluginKey), (skills, skillKey)] : [(skills, skillKey), (plugins, pluginKey)], skills + plugins, max,
+                other ? null : () => x.Browse(skills >= plugins ? "Skill" : "Plugin", null, $"author:\"{name}\""), T.Get("dashboard.author.tip", ("author", ItemNames.Author(name)), ("skills", skills), ("plugins", plugins))));
         }
 
         sp.Children.Add(new WrapPanel

@@ -49,6 +49,7 @@ internal sealed partial class AppHost
         S.Tags = TagStore.Load();
         MainWindow.LoadProjects(S);
         S.Use(AppCatalog.Read());
+        T.Choose(S.Settings);   // before the font: it follows the language
         Theme.Appearance(Application.Current!, S.Settings);
         Limits = new LimitsService(() => S.Settings);
         Archive = UsageArchive.Default(() => S.Settings);
@@ -200,9 +201,9 @@ internal sealed partial class AppHost
         var on = S.Settings.WidgetEnabled && !_perf;
         if (on && _widget == null)
         {
-            _widget = new UsageWidget(this);
-            _widget.Closed += (_, _) => _widget = null;
-            _widget.Show();
+            var w = _widget = new UsageWidget(this);
+            w.Closed += (_, _) => _widget = _widget == w ? null : _widget;
+            w.Show();
         }
         else if (!on && _widget != null)
         {

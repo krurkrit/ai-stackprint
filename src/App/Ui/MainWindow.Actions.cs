@@ -20,6 +20,7 @@ internal partial class MainWindow
     /// <summary>After an import: settings, projects and apps are read from their files again, then a rescan.</summary>
     private void Reload()
     {
+        var language = _s.Settings.Language;
         _s.Settings = SettingsStore.Load();
         Table.VirtualFrom = _s.Settings.VirtualListRows;
         _s.Projects.Clear();
@@ -29,6 +30,11 @@ internal partial class MainWindow
         _s.Tags = TagStore.Load();   // an import or its restore may have changed them
         _s.Use(AppCatalog.Read());
         Ui.Theme.Appearance(Application.Current!, _s.Settings);
+        if (_s.Settings.Language != language)
+        {
+            Relanguage(false);
+        }
+
         Scan();
     }
 
@@ -150,6 +156,9 @@ internal partial class MainWindow
     {
         switch (ItemBrowser.Split(view).Page)
         {
+            case var v when v.StartsWith("Settings:Language"):
+                _settings.Leave();
+                break;
             case "Apps":
                 _apps.Leave();
                 break;
