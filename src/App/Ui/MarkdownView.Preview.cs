@@ -36,8 +36,8 @@ internal static partial class MarkdownView
         var doc = Blocks(nodes, new(Follow, from, ids), Space.L);
         if (!from.Web && from.Allow is { } allow && nodes.Any(HasWebImage))
         {
-            doc.Children.Insert(0, Row(Txt("Web images are not loaded.", TextSize.Description, false, Muted),
-                Btn("Load web images", allow, false, "open")));
+            doc.Children.Insert(0, Row(Txt(T.Get("file.webImages"), TextSize.Description, false, Muted),
+                Btn(T.Get("appearance.webImages"), allow, false, "open")));
         }
 
         return doc;

@@ -61,7 +61,7 @@ internal sealed class TrayNotice : Window
             Orientation = Orientation.Horizontal,
             Spacing = Space.S,
             Margin = new Thickness(0, Space.XS, 0, 0),
-            Children = { Btn("Got it", Close, primary: true), Btn("Quit now", quit) }
+            Children = { Btn(T.Get("tray.notice.gotIt"), Close, primary: true), Btn(T.Get("tray.notice.quit"), quit) }
         };
         return new StackPanel
         {
@@ -69,8 +69,8 @@ internal sealed class TrayNotice : Window
             Children =
             {
                 head.With(h => h.Margin = new Thickness(0, 0, 0, Space.XS)),
-                Txt("Still running in the tray", TextSize.Badge, true),
-                Txt("Usage is still checked. Click the tray icon to open the window; Quit is in its menu.", TextSize.Description, false, Muted),
+                Txt(T.Get("tray.notice.title"), TextSize.Badge, true),
+                Txt(T.Get("tray.notice.text"), TextSize.Description, false, Muted),
                 buttons
             }
         };

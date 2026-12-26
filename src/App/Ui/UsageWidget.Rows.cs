@@ -25,12 +25,12 @@ internal sealed partial class UsageWidget
     private DockPanel Header()
     {
         var head = new DockPanel { Margin = new Thickness(0, 0, 0, Space.S) };
-        _gear = SmallBtn("settings", "Widget settings", OpenSettings);
+        _gear = SmallBtn("settings", T.Get("widget.settings"), OpenSettings);
         var buttons = new StackPanel
         {
             Orientation = Orientation.Horizontal,
             Spacing = Space.M,
-            Children = { _gear, SmallBtn("dismiss", "Hide the widget (Show widget in the tray menu brings it back)", () => _h.ShowWidget(false)) }
+            Children = { _gear, SmallBtn("dismiss", T.Get("widget.hide"), () => _h.ShowWidget(false)) }
         };
         DockPanel.SetDock(buttons, Dock.Right);
         head.Children.Add(buttons);
@@ -42,13 +42,13 @@ internal sealed partial class UsageWidget
     /// <summary>One block per app, or how to turn limits on when there is none.</summary>
     public Control Rows(IReadOnlyList<WidgetApp> apps)
     {
-        _time?.Text = apps.Count > 0 ? $"Updated {WidgetRows.Time(apps.Max(a => a.At))}" : "";
+        _time?.Text = apps.Count > 0 ? T.Get("widget.updated", ("time", WidgetRows.Time(apps.Max(a => a.At)))) : "";
 
         var sp = new StackPanel();
         if (apps.Count == 0)
         {
-            sp.Children.Add(Txt("Turn on live limits in Settings › Usage limits", TextSize.Description, false, Muted));
-            sp.Children.Add(LinkBtn("Open Settings", () => _h.Open("Settings:Usage limits")));
+            sp.Children.Add(Txt(T.Get("widget.none"), TextSize.Description, false, Muted));
+            sp.Children.Add(LinkBtn(T.Get("models.benchmarks.settings"), () => _h.Open("Settings:Usage limits")));
             return sp;
         }
 
@@ -63,7 +63,7 @@ internal sealed partial class UsageWidget
     private Control Block(WidgetApp a, bool first)
     {
         var title = new DockPanel();
-        var right = Txt(a.Stale ? $"as of {WidgetRows.Time(a.At)}" : a.Plan ?? "", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+        var right = Txt(a.Stale ? T.Get("widget.asOf", ("time", WidgetRows.Time(a.At))) : a.Plan ?? "", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
         DockPanel.SetDock(right, Dock.Right);
         title.Children.Add(right);
         title.Children.Add(new Border

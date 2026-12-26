@@ -34,7 +34,7 @@ internal static class UsageArchiveSection
         void Keep()
         {
             var days = UsageArchive.Days(st.UsageArchiveDays);
-            keep.Content = Segmented([.. _options.Concat(_options.Contains(days) ? [] : [days]).Order().Select(d => ($"{d} days", d.ToString()))], days.ToString(), v =>
+            keep.Content = Segmented([.. _options.Concat(_options.Contains(days) ? [] : [days]).Order().Select(d => (T.Get("common.days", ("count", d)), d.ToString()))], days.ToString(), v =>
             {
                 st.UsageArchiveDays = int.Parse(v);
                 SettingsStore.Save(st);
@@ -46,17 +46,17 @@ internal static class UsageArchiveSection
 
         Keep();
         Saved();
-        return Section("archive", "Usage archive", new StackPanel
+        return Section("archive", T.Get("settings.page.archive"), new StackPanel
         {
             Spacing = Space.L,
             Children =
             {
-                Txt("Keeps daily counts (tokens, replies, costs, projects, hours, sessions) after apps delete their logs. No prompts, replies, file names or paths. Nothing leaves this computer.", TextSize.Description, false, Muted),
-                TraySettings.Labeled(on, "Keep usage counts"),
-                Row(Txt("Keep for", TextSize.Badge, true), keep, Txt("Older days are deleted. The limit readings follow it at the next start.", TextSize.Description, false, Muted)),
+                Txt(T.Get("archive.about"), TextSize.Description, false, Muted),
+                TraySettings.Labeled(on, T.Get("archive.keep")),
+                Row(Txt(T.Get("archive.keepFor"), TextSize.Badge, true), keep, Txt(T.Get("archive.keepFor.note"), TextSize.Description, false, Muted)),
                 saved,
-                archive == null ? new Panel() : Row(Btn("Open folder", () => OpenFolder(archive), false, "folder_open"), DangerBtn("Clear the archive…", () => Clear(x, Saved), "delete")),
-                Txt("Included in Settings › Export and import (tick “Usage archive”); an import never replaces a day you have more of.", TextSize.Description, false, Muted)
+                archive == null ? new Panel() : Row(Btn(T.Get("common.openFolder"), () => OpenFolder(archive), false, "folder_open"), DangerBtn(T.Get("archive.clear"), () => Clear(x, Saved), "delete")),
+                Txt(T.Get("archive.included"), TextSize.Description, false, Muted)
             }
         });
     }
@@ -65,19 +65,20 @@ internal static class UsageArchiveSection
     {
         if (x.Archive is not { } a)
         {
-            return Txt("The archive is not available here.", TextSize.Description, false, Muted);
+            return Txt(T.Get("archive.notHere"), TextSize.Description, false, Muted);
         }
 
         var ids = a.AppIds();
         string kept;
         if (ids.Count == 0)
         {
-            kept = "Nothing is saved yet.";
+            kept = T.Get("archive.nothing");
         }
         else
         {
             var spans = ids.Select(a.Span).OfType<(DateOnly First, DateOnly Last)>().ToList();
-            kept = $"Saved: {LogViewer.Size(a.Bytes())} · {spans.Min(s => s.First):d MMM yyyy} to {spans.Max(s => s.Last):d MMM yyyy} · {string.Join(", ", ids.Select(i => x.S.Defs.FirstOrDefault(d => d.Id == i)?.Name ?? i))}";
+            kept = T.Get("archive.saved", ("size", LogViewer.Size(a.Bytes())), ("from", T.Date(spans.Min(s => s.First).ToDateTime(TimeOnly.MinValue), "date.dayMonthYear")), ("to", T.Date(spans.Max(s => s.Last).ToDateTime(TimeOnly.MinValue), "date.dayMonthYear")),
+                ("apps", string.Join(", ", ids.Select(i => x.S.Defs.FirstOrDefault(d => d.Id == i)?.Name ?? i))));
         }
 
         return new StackPanel
@@ -86,8 +87,8 @@ internal static class UsageArchiveSection
             Children =
             {
                 Txt(kept, TextSize.Description),
-                Txt($"Limit readings (Plan & limits): {LogViewer.Size(x.Limits.History.Bytes())} in {Path.Combine("cache", "limits")}", TextSize.Description, false, Muted),
-                Txt("Folder: " + a.Folder, TextSize.Description, false, Muted)
+                Txt(T.Get("archive.readings", ("size", LogViewer.Size(x.Limits.History.Bytes())), ("folder", Path.Combine("cache", "limits"))), TextSize.Description, false, Muted),
+                Txt(T.Get("archive.folder", ("path", a.Folder)), TextSize.Description, false, Muted)
             }
         };
     }
@@ -104,20 +105,19 @@ internal static class UsageArchiveSection
     {
         if (x.Archive is not { } a || a.Files().Count == 0)
         {
-            Toast.Show("Nothing is saved yet", "info");
+            Toast.Show(T.Get("archive.nothingYet"), "info");
             return;
         }
 
-        var ok = await Dialogs.Confirm(x.Owner, "Clear the usage archive?",
-            $"Moves the {a.Files().Count} file(s) ({LogViewer.Size(a.Bytes())}) in {a.Folder} to the Recycle Bin or Trash. The Usage page then shows only what the tools' own logs still hold, " +
-            "and the days they deleted are gone from it. The limit readings are not touched.", "Clear", true);
+        var ok = await Dialogs.Confirm(x.Owner, T.Get("archive.clear.title"),
+            T.Get("archive.clear.text", ("count", a.Files().Count), ("size", LogViewer.Size(a.Bytes())), ("folder", a.Folder)), T.Get("archive.clear.button"), true);
         if (!ok)
         {
             return;
         }
 
         var failed = a.Clear();
-        Toast.Show(failed.Count == 0 ? "Usage archive cleared" : $"{failed.Count} file(s) could not be moved", failed.Count == 0 ? "delete" : "warning", 4);
+        Toast.Show(failed.Count == 0 ? T.Get("archive.cleared") : T.Get("archive.notMoved", ("count", failed.Count)), failed.Count == 0 ? "delete" : "warning", 4);
         saved();
     }
 }

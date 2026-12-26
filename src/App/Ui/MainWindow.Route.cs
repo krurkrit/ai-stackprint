@@ -140,34 +140,34 @@ internal partial class MainWindow
         }
 
         var nav = new StackPanel { Spacing = Space.XS };   // Fluent: 2 px above and below each entry
-        nav.Children.Add(Go("board", "Dashboard", "Dashboard"));
-        nav.Children.Add(Go("apps", "Apps", "Apps"));
-        nav.Children.Add(Go("puzzle_piece", "Plugins", "Plugin"));
-        nav.Children.Add(Go("sparkle", "Skills", "Skill"));
-        nav.Children.Add(Go("prompt", "Commands", "Command"));
-        nav.Children.Add(Go("bot", "Agents", "Agent"));
-        nav.Children.Add(Go("server", "Servers", "Mcp"));
-        nav.Children.Add(Go("flash", "Hooks", "Hooks"));
-        nav.Children.Add(Go("agents_sync", "Agents sync", "Setup"));
-        nav.Children.Add(Go("shield", "Permissions", "Permissions"));
-        nav.Children.Add(Go("data_pie", "Usage", "Usage"));
-        nav.Children.Add(Go("brain_circuit", "Models", "Models"));
-        nav.Children.Add(Go("document_text", "Logs", "Logs"));
-        nav.Children.Add(Go("stethoscope", "Health", "Health"));
+        nav.Children.Add(Go("board", T.Get("dashboard.title"), "Dashboard"));
+        nav.Children.Add(Go("apps", T.Get("apps.title"), "Apps"));
+        nav.Children.Add(Go("puzzle_piece", T.Get("kind.plugins"), "Plugin"));
+        nav.Children.Add(Go("sparkle", T.Get("kind.skills"), "Skill"));
+        nav.Children.Add(Go("prompt", T.Get("kind.commands"), "Command"));
+        nav.Children.Add(Go("bot", T.Get("kind.agents"), "Agent"));
+        nav.Children.Add(Go("server", T.Get("servers.title"), "Mcp"));
+        nav.Children.Add(Go("flash", T.Get("hooks.title"), "Hooks"));
+        nav.Children.Add(Go("agents_sync", T.Get("sync.title"), "Setup"));
+        nav.Children.Add(Go("shield", T.Get("permissions.title"), "Permissions"));
+        nav.Children.Add(Go("data_pie", T.Get("usage.title"), "Usage"));
+        nav.Children.Add(Go("brain_circuit", T.Get("models.title"), "Models"));
+        nav.Children.Add(Go("document_text", T.Get("logs.title"), "Logs"));
+        nav.Children.Add(Go("stethoscope", T.Get("health.title"), "Health"));
         nav.Children.Add(ProjectsTitle());
         foreach (var p in Ctx.ByName(_s.Projects))
         {
             nav.Children.Add(ProjectRow(p));
         }
 
-        nav.Children.Add(NavBtn("folder_add", "Add project folder", AddProject));
+        nav.Children.Add(NavBtn("folder_add", T.Get("projects.add"), AddProject));
 
         var foot = new StackPanel
         {
             Spacing = Space.M,
             Margin = new Thickness(0, Space.L, Space.L, 0)   // the menu has no right padding of its own
         };
-        foot.Children.Add(Go("settings", "Settings", "Settings"));
+        foot.Children.Add(Go("settings", T.Get("settings.title"), "Settings"));
         UpdateRescan();   // the title bar's button
 
         var dock = new DockPanel();

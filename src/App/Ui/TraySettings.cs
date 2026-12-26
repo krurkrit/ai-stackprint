@@ -28,14 +28,14 @@ internal static partial class TraySettings
         void Build()
         {
             var sp = new StackPanel { Spacing = Space.XS };
-            var login = Switch("Start at login", st.StartAtLogin, on =>
+            var login = Switch(T.Get("tray.startAtLogin"), st.StartAtLogin, on =>
             {
                 st.StartAtLogin = on;
                 SettingsStore.Save(st);
                 changed();
             }).With(Compact);
             Dim(login, st.TrayEnabled);
-            var tray = Switch("Keep running in the tray", st.TrayEnabled, on =>
+            var tray = Switch(T.Get("tray.keepRunning"), st.TrayEnabled, on =>
             {
                 st.TrayEnabled = on;
                 SettingsStore.Save(st);
@@ -47,7 +47,7 @@ internal static partial class TraySettings
 
             if (OperatingSystem.IsLinux())
             {
-                sp.Children.Add(Txt("Linux: the tray needs KDE, or GNOME's AppIndicator extension.", TextSize.Description, false, Muted)
+                sp.Children.Add(Txt(T.Get("tray.linux"), TextSize.Description, false, Muted)
                     .With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
             }
 
@@ -72,7 +72,7 @@ internal static partial class TraySettings
         }
 
         var sp = new StackPanel { Spacing = Space.S };
-        sp.Children.Add(Box("Always on top", st.WidgetOnTop, on =>
+        sp.Children.Add(Box(T.Get("widget.onTop"), st.WidgetOnTop, on =>
         {
             st.WidgetOnTop = on;
             Save();
@@ -103,7 +103,7 @@ internal static partial class TraySettings
         };
         var typed = TypedPercent(value, slider);
         var row = new DockPanel();   // the label, the slider and its value on one line
-        var name = Txt("Opacity", TextSize.Description).With(t =>
+        var name = Txt(T.Get("widget.opacity"), TextSize.Description).With(t =>
         {
             t.VerticalAlignment = VerticalAlignment.Center;
             t.Margin = new Thickness(0, 0, Space.M, 0);
@@ -114,9 +114,9 @@ internal static partial class TraySettings
         row.Children.Add(typed);
         row.Children.Add(slider);
         sp.Children.Add(row);
-        sp.Children.Add(Label("Theme", top: true));
+        sp.Children.Add(Label(T.Get("widget.theme"), top: true));
         sp.Children.Add(WidgetLook.Controls(st, dark, Save));
-        sp.Children.Add(Label("Show", top: true));
+        sp.Children.Add(Label(T.Get("widget.show"), top: true));
         sp.Children.Add(Apps(s, limits, Save));
         return sp;
     }
@@ -126,7 +126,7 @@ internal static partial class TraySettings
     {
         var host = new ContentControl { Content = value, Cursor = new Avalonia.Input.Cursor(Avalonia.Input.StandardCursorType.Ibeam) };
         value.Background = Avalonia.Media.Brushes.Transparent;   // a click between the digits counts
-        ToolTip.SetTip(value, "Click to type a value");
+        ToolTip.SetTip(value, T.Get("widget.typeValue"));
         // handledEventsToo: the text takes the press itself to select what it says
         value.AddHandler(Avalonia.Input.InputElement.PointerPressedEvent, (_, e) =>
         {
@@ -173,7 +173,7 @@ internal static partial class TraySettings
         var apps = st.LimitsEnabled.Select(s.Def).OfType<AppDefinition>().Where(LimitsView.Has).ToList();
         if (apps.Count == 0)
         {
-            return Txt("Turn on live limits for an app first.", TextSize.Description, false, Muted);
+            return Txt(T.Get("widget.turnOnLimits"), TextSize.Description, false, Muted);
         }
 
         foreach (var d in apps)

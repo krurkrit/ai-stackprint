@@ -180,6 +180,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `TimeText` (a time as people say it: "12 min ago", "Yesterday 16:15")
   - `T` (the texts on screen, by id: `T.Get("projects.title")`) + `LanguageFonts` (the font a language needs before Inter: Thai)
   - `Fire` (runs work nobody awaits: no `async void`; a failure still reaches the crash handler)
+  - `NetworkNames` (what Settings › Network says about each use of the network)
   - `FontNames` (what the settings call each font, its note and its group)
   - `FontSetting` (+ `.Fields`: the reusable font setting row: parent, family, size, weight)
   - `HeaderHelp` (the ⓘ pop-ups of the Category, Invoked by and Event column headers; one short line per item)

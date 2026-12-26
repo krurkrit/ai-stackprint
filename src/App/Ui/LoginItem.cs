@@ -30,7 +30,7 @@ internal static class LoginItem
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or SecurityException)
         {
-            return "The login entry could not be changed: " + e.Message;
+            return T.Get("login.failed", ("error", e.Message));
         }
     }
 

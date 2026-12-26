@@ -21,11 +21,11 @@ internal static partial class UpdateView
             Spacing = Space.M,
             Children =
             {
-                Title("Model data", TextSize.Body),
+                Title(T.Get("models.data"), TextSize.Body),
                 status,
-                Row(Btn("Check model data now", async () =>
+                Row(Btn(T.Get("modelData.check"), async () =>
                 {
-                    result.Content = Busy.Loading("Checking…", 14);
+                    result.Content = Busy.Loading(T.Get("common.checking"), 14);
                     var r = await FetchModelData(x);
                     status.Content = ModelDataStatus(x);
                     result.Content = r.Ok
@@ -39,9 +39,10 @@ internal static partial class UpdateView
     private static TextBlock ModelDataStatus(Ctx x)
     {
         var t = ModelCatalog.Load();
-        var data = $"In use: data from {t.Updated ?? "an unknown date"} ({(t.Downloaded ? "downloaded" : "built into this version")}), {t.Models.Count:N0} models.";
-        var last = x.S.State.ModelDataCheckedUtc is { } at ? $" Last check {at.ToLocalTime():yyyy-MM-dd HH:mm}: {x.S.State.ModelDataResult}" : " Not checked yet.";
-        return Txt(data + last, TextSize.Description, false, Muted);
+        var from = t.Updated ?? T.Get("modelData.unknownDate");
+        var data = t.Downloaded ? T.Get("modelData.downloaded", ("date", from), ("count", t.Models.Count)) : T.Get("modelData.builtIn", ("date", from), ("count", t.Models.Count));
+        var last = x.S.State.ModelDataCheckedUtc is { } at ? T.Get("modelData.last", ("time", T.Date(at.ToLocalTime(), "date.sortable")), ("result", x.S.State.ModelDataResult ?? "")) : T.Get("modelData.notYet");
+        return Txt(data + " " + last, TextSize.Description, false, Muted);
     }
 
     /// <summary>One check; remembers when, what it found and the ETag of a saved copy. A failure keeps the copy in use.</summary>

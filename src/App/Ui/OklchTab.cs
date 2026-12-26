@@ -36,7 +36,7 @@ internal sealed partial class OklchTab : StackPanel
         Spacing = Space.M;
         Margin = new Thickness(0, Space.L, 0, 0);
         string[] names = ["L", "C", "H"];
-        string[] tips = ["Lightness: black to white", "Chroma: gray to the most vivid", "Hue: 0 to 360°, as on the hue wheel"];
+        string[] tips = [T.Get("colors.oklch.l"), T.Get("colors.oklch.c"), T.Get("colors.oklch.h")];
         for (var k = 0; k < 3; k++)
         {
             var at = k;
@@ -64,7 +64,7 @@ internal sealed partial class OklchTab : StackPanel
             Children.Add(row);
         }
 
-        Children.Add(Txt("Striped: a screen can't show it with the other two as they are; the color then keeps the most chroma it can.", TextSize.Description, false, Muted)
+        Children.Add(Txt(T.Get("colors.oklch.striped"), TextSize.Description, false, Muted)
             .With(t => t.TextWrapping = TextWrapping.Wrap));
         Read(view.Color);
         view.ColorChanged += (_, e) =>

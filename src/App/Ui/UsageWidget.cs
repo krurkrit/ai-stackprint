@@ -25,7 +25,7 @@ internal sealed partial class UsageWidget : Window
     public UsageWidget(AppHost h)
     {
         _h = h;
-        Title = "AI Stackprint usage";
+        Title = T.Get("widget.window");
         WindowDecorations = WindowDecorations.None;
         Background = Brushes.Transparent;
         TransparencyLevelHint = [WindowTransparencyLevel.Transparent];

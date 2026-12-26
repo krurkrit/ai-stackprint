@@ -16,13 +16,13 @@ namespace AiStackprint.Ui;
 internal static class TransferSection
 {
     public static Control Build(Ctx x) =>
-        Section("arrow_swap", "Export and import", new StackPanel
+        Section("arrow_swap", T.Get("settings.page.transfer"), new StackPanel
         {
             Spacing = Space.L,
             Children =
             {
-                Txt("Export your settings, model changes, custom apps, project folders and usage archive (the counts of past days) to one file; import it here or on another computer. An import shows every change first and backs up your files.", TextSize.Description, false, Muted),
-                Row(Btn("Export…", () => Export(x), false, "export"), Btn("Import…", () => Import(x), false, "folder_open")),
+                Txt(T.Get("transfer.about"), TextSize.Description, false, Muted),
+                Row(Btn(T.Get("transfer.export"), () => Export(x), false, "export"), Btn(T.Get("transfer.import"), () => Import(x), false, "folder_open")),
             }
         });
 
@@ -39,7 +39,7 @@ internal static class TransferSection
 
         var file = await x.Owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Export",
+            Title = T.Get("transfer.export.title"),
             SuggestedFileName = DataExport.FileName,
             DefaultExtension = "json",
             FileTypeChoices = [new FilePickerFileType("JSON") { Patterns = ["*.json"] }],
@@ -52,9 +52,9 @@ internal static class TransferSection
         try
         {
             DataExport.Write(path, DataExport.Build(c.Parts, c.All, DataFiles.Mine, DateOnly.FromDateTime(DateTime.Today)));
-            Toast.Show("Exported to " + path, "export", 4);
+            Toast.Show(T.Get("viewer.export.done", ("path", path)), "export", 4);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Toast.Show("Could not write the export: " + e.Message, "warning", 8); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Toast.Show(T.Get("viewer.export.failed", ("error", e.Message)), "warning", 8); }
     }
 
     private static void Import(Ctx x) => Fire.Forget(ImportAsync(x));
@@ -63,7 +63,7 @@ internal static class TransferSection
     {
         var files = await x.Owner.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Import",
+            Title = T.Get("transfer.import.title"),
             FileTypeFilter = [new FilePickerFileType("JSON") { Patterns = ["*.json"] }]
         });
         if (files.Count == 0 || files[0].TryGetLocalPath() is not { } path)
@@ -78,18 +78,18 @@ internal static class TransferSection
         }
         catch (ImportRefusedException e)
         {
-            await Dialogs.Message(x.Owner, "Cannot import", e.Message, warn: true);
+            await Dialogs.Message(x.Owner, T.Get("transfer.cannot"), e.Message, warn: true);
             return;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            await Dialogs.Message(x.Owner, "Cannot import", e.Message, warn: true);
+            await Dialogs.Message(x.Owner, T.Get("transfer.cannot"), e.Message, warn: true);
             return;
         }
 
         if (plan.Changes.Count == 0 && plan.MissingProjects.Count == 0)
         {
-            await Dialogs.Message(x.Owner, "Nothing to import", string.Join("\n", ["This file holds nothing that differs from what you have.", .. plan.Notes]));
+            await Dialogs.Message(x.Owner, T.Get("transfer.nothing"), string.Join("\n", [T.Get("transfer.nothing.text"), .. plan.Notes]));
             return;
         }
 
@@ -103,9 +103,9 @@ internal static class TransferSection
         try
         {
             var backup = DataImport.Apply(plan, DataFiles.Mine, moved, DateTime.Now);
-            Toast.Show(backup == null ? "Nothing was changed." : "Imported. Your files before it are in " + backup, "info", 6);
+            Toast.Show(backup == null ? T.Get("transfer.nothingChanged") : T.Get("transfer.done", ("path", backup)), "info", 6);
             x.Reload();
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { Toast.Show("Import stopped: " + e.Message, "warning", 8); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { Toast.Show(T.Get("transfer.stopped", ("error", e.Message)), "warning", 8); }
     }
 }

@@ -182,6 +182,6 @@ internal sealed partial class AppHost
     private bool _inTrayTold;
 
     /// <summary>What the notification says the first time in a run that × hides the window.</summary>
-    public static readonly Alert InTrayAlert = new(AlertKind.InTray, "in-tray", "", "AI Stackprint is still running",
-        "Open it again from the tray icon: click it, or right-click for the menu. Quit is in that menu too.", Pause: false);
+    public static Alert InTrayAlert => new(AlertKind.InTray, "in-tray", "", T.Get("tray.still.title"),
+        T.Get("tray.still.text"), Pause: false);
 }

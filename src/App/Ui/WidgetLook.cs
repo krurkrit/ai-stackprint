@@ -66,19 +66,19 @@ internal static class WidgetLook
             var isDark = dark();
             var (_, _, _, background, text) = Theme.Defaults(isDark);
             var sp = new StackPanel { Spacing = Space.S };
-            sp.Children.Add(Segmented([("App", App), ("Light", Light), ("Dark", Dark)], st.WidgetTheme is Light or Dark ? st.WidgetTheme : App, v =>
+            sp.Children.Add(Segmented([(T.Get("widget.theme.app"), App), (T.Get("widget.theme.light"), Light), (T.Get("widget.theme.dark"), Dark)], st.WidgetTheme is Light or Dark ? st.WidgetTheme : App, v =>
             {
                 st.WidgetTheme = v;
                 save();
                 Build();
             }).With(c => c.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left));
-            sp.Children.Add(Field("Background", st.WidgetBackground, background, v =>
+            sp.Children.Add(Field(T.Get("widget.background"), st.WidgetBackground, background, v =>
             {
                 st.WidgetBackground = v ?? "";
                 save();
                 Build();
             }));
-            sp.Children.Add(Field("Text", st.WidgetText, text, v =>
+            sp.Children.Add(Field(T.Get("widget.text"), st.WidgetText, text, v =>
             {
                 st.WidgetText = v ?? "";
                 save();

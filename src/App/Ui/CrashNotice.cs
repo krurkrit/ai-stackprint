@@ -34,16 +34,16 @@ internal static class CrashNotice
                 Spacing = Space.M,
                 Children =
                 {
-                    Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark), Txt("AI Stackprint closed unexpectedly last time", TextSize.Badge, true)),
-                    Txt("Report opens a new GitHub issue in your browser with the error from crash.log (your home folder and user name removed). You can read and edit it before you submit; nothing is sent until you do.", TextSize.Description, false, Muted),
+                    Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark), Txt(T.Get("crash.title"), TextSize.Badge, true)),
+                    Txt(T.Get("crash.about"), TextSize.Description, false, Muted),
                     GoBack(x),
-                    Row(Btn("Report on GitHub", () =>
+                    Row(Btn(T.Get("crash.report"), () =>
                     {
                         Report(x);
                         Toast.Unpin(_card);
                     }, true, "open"),
-                        Btn("Open crash.log", () => PathUtil.OpenFile(CrashLog.File)),
-                        Btn("Close", () => Toast.Unpin(_card)))
+                        Btn(T.Get("crash.open"), () => PathUtil.OpenFile(CrashLog.File)),
+                        Btn(T.Get("common.close"), () => Toast.Unpin(_card)))
                 }
             }
         }.Themed(Border.BackgroundProperty, Surface).Themed(Border.BorderBrushProperty, BorderKey);
@@ -53,7 +53,7 @@ internal static class CrashNotice
     /// <summary>"Go back to 0.8.0" when the crash came within two minutes of the first start after an update of an installed copy; the confirm of Settings › Updates follows.</summary>
     private static Control GoBack(Ctx x) =>
         x.S.State.JustUpdatedFrom is { } from && Version.TryParse(from, out var v) && SelfUpdate.CanInstall
-            ? Btn($"Go back to {from}", () =>
+            ? Btn(T.Get("crash.goBack", ("version", from)), () =>
             {
                 Toast.Unpin(_card);
                 Fire.Forget(UpdateView.GoBackAsync(x, v));
@@ -66,13 +66,13 @@ internal static class CrashNotice
     {
         if (CrashReport.ForLastCrash() is not { } url)
         {
-            Toast.Show("crash.log has no entry to report.", "warning", 6);
+            Toast.Show(T.Get("crash.empty"), "warning", 6);
             return;
         }
 
         if (!await x.Owner.Launcher.LaunchUriAsync(new Uri(url)))
         {
-            Toast.Show("Could not open the browser. The details are in " + CrashLog.File, "warning", 8);
+            Toast.Show(T.Get("crash.noBrowser", ("path", CrashLog.File)), "warning", 8);
         }
     }
 }

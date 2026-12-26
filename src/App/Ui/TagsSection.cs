@@ -21,17 +21,17 @@ internal static class TagsSection
         [
             TagUi.Labels([t.Tag])!,
             Txt(Tags.UsedOn(x.S.Tags, t.Tag), TextSize.TableCell),
-            W.Row(IconBtn("edit", "Rename tag", () => Fire.Forget(RenameAsync(x, t.Tag))), IconBtn("delete", "Delete tag", () => Fire.Forget(DeleteAsync(x, t.Tag))))
+            W.Row(IconBtn("edit", T.Get("tags.rename"), () => Fire.Forget(RenameAsync(x, t.Tag))), IconBtn("delete", T.Get("tags.delete.tip"), () => Fire.Forget(DeleteAsync(x, t.Tag))))
         ])).ToList();
-        var table = Table.Build([new Col("Tag", "2*", Min: 120), new Col("Used on", "3*"), Cols.Actions()], rows,
-            "No tags yet. Right-click a skill, plugin, server or project, or use the Tags box in a skill's or plugin's details.");
-        var note = Txt("Your own labels, saved in AI Stackprint only: no app's files change. They travel with Export and import.", TextSize.Description, false, Muted);
-        return Section("tag", $"Tags · {all.Count}", new StackPanel { Spacing = Space.L, Children = { note, table } });
+        var table = Table.Build([new Col(T.Get("common.tag"), "2*", Min: 120), new Col(T.Get("tags.usedOn"), "3*"), Cols.Actions()], rows,
+            T.Get("tags.noneYet"));
+        var note = Txt(T.Get("tags.about"), TextSize.Description, false, Muted);
+        return Section("tag", T.Get("tags.title", ("number", all.Count)), new StackPanel { Spacing = Space.L, Children = { note, table } });
     }
 
     private static async Task RenameAsync(Ctx x, string tag)
     {
-        if (await Dialogs.Text(x.Owner, "Rename tag", $"A new name for \"{tag}\", on every item that has it.", tag, "Rename") is { } name)
+        if (await Dialogs.Text(x.Owner, T.Get("tags.rename"), T.Get("tags.rename.text", ("tag", tag)), tag, T.Get("accounts.rename")) is { } name)
         {
             TagUi.Change(x, () => Tags.Rename(x.S.Tags, tag, name), () => x.Go(Page));
         }
@@ -40,7 +40,7 @@ internal static class TagsSection
     private static async Task DeleteAsync(Ctx x, string tag)
     {
         var on = Tags.UsedOn(x.S.Tags, tag);
-        if (await Dialogs.Confirm(x.Owner, "Delete tag", $"Take \"{tag}\" off {on}? The items themselves are not changed.", "Delete", danger: true))
+        if (await Dialogs.Confirm(x.Owner, T.Get("tags.delete.title"), T.Get("tags.delete.text", ("tag", tag), ("items", on)), T.Get("tags.delete"), danger: true))
         {
             TagUi.Change(x, () => Tags.Delete(x.S.Tags, tag), () => x.Go(Page));
         }

@@ -35,18 +35,17 @@ internal static partial class UpdateView
             }
         };
         var result = new ContentControl();
-        return Section("arrow_sync", "Updates", new StackPanel
+        return Section("arrow_sync", T.Get("settings.page.updates"), new StackPanel
         {
             Spacing = Space.L,
             Children =
             {
-                Txt($"This is version {UpdateCheck.Label}. A check asks {UpdateCheck.Host} for the latest release in this app's GitHub repository and for its model data (sizes and prices of AI models); nothing about you or this computer is sent. " +
-                    "Off until you turn it on. A new version is downloaded from github.com only when you press Update (installed copies), or after the daily check with Update automatically on; it installs when you press Restart or quit the app, never on its own. Otherwise use the release page. The model data is saved for you alone.", TextSize.Description, false, Muted),
-                TraySettings.Labeled(daily, "Check GitHub for updates and model data once a day"),
+                Txt(T.Get("app.update.about", ("version", UpdateCheck.Label), ("host", UpdateCheck.Host)), TextSize.Description, false, Muted),
+                TraySettings.Labeled(daily, T.Get("app.update.daily")),
                 auto,
                 WhatsNewSwitch(x),
                 BackRow(x),
-                Row(Btn("Check now", () => CheckNow(x, result), false, "arrow_sync"), result),
+                Row(Btn(T.Get("update.checkNow"), () => CheckNow(x, result), false, "arrow_sync"), result),
                 ModelData(x),
                 ItemSettings(x)
             }
@@ -106,7 +105,7 @@ internal static partial class UpdateView
 
     private static async Task CheckNowAsync(Ctx x, ContentControl result)
     {
-        result.Content = Busy.Loading("Checking…", 14);
+        result.Content = Busy.Loading(T.Get("common.checking"), 14);
         try
         {
             var latest = await UpdateCheck.LatestAsync();
@@ -115,16 +114,16 @@ internal static partial class UpdateView
             Remember(x, newer);
             StateStore.Save(x.S.State);
             result.Content = newer != null
-                ? Row(Txt($"{newer.Version} is available.", TextSize.Description), WhatsNewButton(x, newer), SelfUpdate.CanInstall
-                    ? Row(Btn("Update", () => Update(x, newer, false), true, "arrow_sync"), Btn("Release page", () => Open(x, newer), false, "open"))
-                    : Btn("Release page", () => Open(x, newer), true, "open"))
-                : Txt(latest == null ? "No release has been published yet." : $"You have the latest version ({UpdateCheck.Label}).", TextSize.Description, false, Muted);
+                ? Row(Txt(T.Get("app.update.newer", ("version", newer.Version)), TextSize.Description), WhatsNewButton(x, newer), SelfUpdate.CanInstall
+                    ? Row(Btn(T.Get("update.button"), () => Update(x, newer, false), true, "arrow_sync"), Btn(T.Get("app.update.page"), () => Open(x, newer), false, "open"))
+                    : Btn(T.Get("app.update.page"), () => Open(x, newer), true, "open"))
+                : Txt(latest == null ? T.Get("app.update.noRelease") : T.Get("app.update.latest", ("version", UpdateCheck.Label)), TextSize.Description, false, Muted);
         }
         catch (Exception e) when (e is HttpRequestException or System.Text.Json.JsonException or OperationCanceledException)
         {
-            var why = e is OperationCanceledException ? "GitHub did not answer in time." : e.Message;
+            var why = e is OperationCanceledException ? T.Get("app.update.late") : e.Message;
             result.Content = Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark),
-                Txt("Could not check: " + why, TextSize.Description, false, Muted), Btn("Retry", () => CheckNow(x, result), false, "arrow_sync"));
+                Txt(T.Get("app.update.cannotCheck", ("error", why)), TextSize.Description, false, Muted), Btn(T.Get("common.retry"), () => CheckNow(x, result), false, "arrow_sync"));
         }
     }
 
@@ -156,7 +155,7 @@ internal static partial class UpdateView
     {
         if (!await x.Owner.Launcher.LaunchUriAsync(new Uri(r.Url)))
         {
-            Toast.Show("Could not open the browser. The page is " + r.Url, "warning", 8);
+            Toast.Show(T.Get("app.update.noBrowser", ("url", r.Url)), "warning", 8);
         }
     }
 }

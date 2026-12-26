@@ -20,7 +20,7 @@ internal static class NetworkSection
         var limits = NetworkUses.Limits(x.S, x.Limits);
         var others = NetworkUses.Others(x.S);
         var (on, all) = (limits.Concat(others).Count(u => u.On), limits.Count + others.Count);
-        var off = Btn("Turn all off", () => Fire.Forget(TurnAllOff(x, on)), false, "dismiss");
+        var off = Btn(T.Get("network.turnAllOff"), () => Fire.Forget(TurnAllOff(x, on)), false, "dismiss");
         off.IsEnabled = on > 0;
 
         var body = new StackPanel
@@ -28,29 +28,29 @@ internal static class NetworkSection
             Spacing = Space.L,
             Children =
             {
-                Txt($"{on} of {all} are on.", TextSize.Body, true),
-                Txt("Nothing is sent to AI Stackprint's makers: there is no account and no usage reporting. Every host that is asked sees your IP address, as with every request.", TextSize.Description, false, Muted),
-                Title("Live limits", TextSize.Body),
-                Uses(x, limits, "No app here shows its plan and limits.")
+                Txt(T.Get("network.count", ("on", on), ("total", all)), TextSize.Body, true),
+                Txt(T.Get("network.nothingSent"), TextSize.Description, false, Muted),
+                Title(T.Get("limits.settings.live"), TextSize.Body),
+                Uses(x, limits, T.Get("network.limits.none"))
             }
         };
         if (NetworkUses.NotHere(x.S) is { Count: > 0 } missing)
         {
-            body.Children.Add(Txt("Not found here, or hidden: " + string.Join(", ", missing) + ".", TextSize.Description, false, Muted));
+            body.Children.Add(Txt(T.Get("network.missing", ("apps", string.Join(", ", missing))), TextSize.Description, false, Muted));
         }
 
-        body.Children.Add(Title("Updates and data", TextSize.Body));
+        body.Children.Add(Title(T.Get("network.updatesAndData"), TextSize.Body));
         body.Children.Add(Uses(x, others, ""));
-        body.Children.Add(Title("Only when you press a button", TextSize.Body));
-        body.Children.Add(Table.Build([new Col("Button", "1*"), new Col("What happens", "2*")],
+        body.Children.Add(Title(T.Get("network.onPress"), TextSize.Body));
+        body.Children.Add(Table.Build([new Col(T.Get("network.button"), "1*"), new Col(T.Get("network.whatHappens"), "2*")],
         [
-            Press("Check now", $"Settings › Updates asks {UpdateCheck.Host} for the latest release and the model data, also while the daily check is off."),
-            Press("Update now, Show earlier versions, Go back", $"Reads the list of versions, or downloads the one you chose, from {NetworkUses.Downloads}, which may hand over to GitHub's own download servers."),
-            Press("Install or update an app, plugin or skill", "Runs that tool's own command, which uses the network its own way. The command is shown first."),
-            Press("Sign in", "Opens a terminal with the app's own sign-in command. AI Stackprint does not see the sign-in."),
-            Press("Links and crash reports", "Open in your browser. A crash report is only filled in: you send it.")
+            Press(T.Get("network.press.check"), T.Get("network.press.check.text", ("host", UpdateCheck.Host))),
+            Press(T.Get("network.press.update"), T.Get("network.press.update.text", ("host", NetworkUses.Downloads))),
+            Press(T.Get("network.press.install"), T.Get("network.press.install.text")),
+            Press(T.Get("limits.signIn"), T.Get("network.press.signIn.text")),
+            Press(T.Get("network.press.links"), T.Get("network.press.links.text"))
         ]));
-        return Section("cloud", "Network", body, off);
+        return Section("cloud", T.Get("settings.page.network"), body, off);
     }
 
     private static TableRow Press(string button, string what) => new([Wrapped(button), Wrapped(what)]);
@@ -58,14 +58,14 @@ internal static class NetworkSection
     private static TextBlock Wrapped(string text, string color = Text) => Txt(text, TextSize.TableCell, false, color).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
 
     private static Control Uses(Ctx x, IReadOnlyList<NetworkUse> uses, string none) =>
-        Table.Build([Cols.Name("Used for"), new Col("Host", "2*", Min: 120), new Col("What is sent", "2.4*", Min: 120), Cols.Fixed("Last check", Widths.ColStatus), Cols.Fixed("On", Widths.ColStatus)], uses.Select(u => Row(x, u)), none);
+        Table.Build([Cols.Name(T.Get("network.usedFor")), new Col(T.Get("network.host"), "2*", Min: 120), new Col(T.Get("network.sends"), "2.4*", Min: 120), Cols.Fixed(T.Get("network.lastCheck"), Widths.ColStatus), Cols.Fixed(T.Get("common.on"), Widths.ColStatus)], uses.Select(u => Row(x, u)), none);
 
     private static TableRow Row(Ctx x, NetworkUse u)
     {
-        var name = new StackPanel { Children = { Txt(u.Name, TextSize.Body, true) } };
-        if (u.When != null)
+        var name = new StackPanel { Children = { Txt(NetworkNames.Name(u), TextSize.Body, true) } };
+        if (NetworkNames.When(u) is { } when)
         {
-            name.Children.Add(Wrapped(u.When, Muted));
+            name.Children.Add(Wrapped(when, Muted));
         }
 
         var hosts = new StackPanel();
@@ -80,22 +80,22 @@ internal static class NetworkSection
 
         if (u.Hosts.Count == 0)
         {
-            hosts.Children.Add(Wrapped("The addresses in the file"));
+            hosts.Children.Add(Wrapped(T.Get("network.fileAddresses")));
         }
 
-        Control sends = Wrapped(u.Sends);
+        Control sends = Wrapped(NetworkNames.Sends(u));
         if (u.Id is NetworkUses.Npm or NetworkUses.Skills)
         {
-            var names = IconBtn("info", "Show the names", () => UpdateView.ShowAsked(x, u.Hosts[0]));
+            var names = IconBtn("info", T.Get("network.showNames"), () => UpdateView.ShowAsked(x, u.Hosts[0]));
             Grid.SetColumn(names, 1);
             sends = new Grid { ColumnDefinitions = new("*,Auto"), Children = { sends, names } };   // the text wraps, the button always shows
         }
 
         var last = u.AsksAgain
-            ? Wrapped("asks again", WarningKey).With(t => ToolTip.SetTip(t, "You allowed this host before it was asked about more. Until you allow it again, it is not asked."))
+            ? Wrapped(T.Get("network.asksAgain"), WarningKey).With(t => ToolTip.SetTip(t, T.Get("network.asksAgain.tip")))
             : Wrapped(u.LastCheck is { } at ? LimitsView.Ago(at) : "–", u.LastCheck == null ? Muted : Text);
         var sw = new ToggleSwitch { IsChecked = u.On, OnContent = "", OffContent = "" };
-        Avalonia.Automation.AutomationProperties.SetName(sw, u.Name);
+        Avalonia.Automation.AutomationProperties.SetName(sw, NetworkNames.Name(u));
         sw.IsCheckedChanged += (_, _) =>
         {
             if (sw.IsChecked != u.On)   // put back after Cancel: nothing changed
@@ -167,9 +167,8 @@ internal static class NetworkSection
 
     private static async Task TurnAllOff(Ctx x, int on)
     {
-        if (!await Dialogs.Confirm(x.Owner, on == 1 ? "Turn it off?" : $"Turn all {on} off?",
-            "No new request is made for limits, updates, benchmark scores, outages or web images, and alerts that need live limits stop. What was already downloaded stays, and so does your saved API key. " +
-            "Turning on limits or the checks of apps and skills asks you again.", "Turn all off"))
+        if (!await Dialogs.Confirm(x.Owner, on == 1 ? T.Get("network.off.one") : T.Get("network.off.many", ("count", on)),
+            T.Get("network.off.text"), T.Get("network.off.button")))
         {
             return;
         }

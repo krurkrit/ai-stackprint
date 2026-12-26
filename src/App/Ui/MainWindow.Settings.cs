@@ -20,14 +20,14 @@ internal partial class MainWindow
     private void RefreshSettingsNav()
     {
         var nav = new StackPanel { Spacing = Space.XS };
-        nav.Children.Add(NavBtn("arrow_left", "Back to app", () => Go(_beforeSettings)));
-        nav.Children.Add(Section("SETTINGS"));
+        nav.Children.Add(NavBtn("arrow_left", T.Get("menu.backToApp"), () => Go(_beforeSettings)));
+        nav.Children.Add(Section(T.Get("menu.settings")));
         foreach (var (name, icon) in SettingsView.Pages)
         {
-            nav.Children.Add(Go(icon, name, "Settings:" + name));
+            nav.Children.Add(Go(icon, SettingsView.PageName(name), "Settings:" + name));
         }
 
-        var foot = new StackPanel { Margin = new Avalonia.Thickness(0, Space.L, Space.L, 0), Children = { Go("info", "About", "About") } };
+        var foot = new StackPanel { Margin = new Avalonia.Thickness(0, Space.L, Space.L, 0), Children = { Go("info", T.Get("settings.page.about"), "About") } };
         UpdateRescan();
         var dock = new DockPanel();
         DockPanel.SetDock(foot, Dock.Bottom);

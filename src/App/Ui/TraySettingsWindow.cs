@@ -15,7 +15,7 @@ internal sealed class TraySettingsWindow : Window
 {
     public TraySettingsWindow(AppHost h)
     {
-        Title = "AI Stackprint settings";
+        Title = T.Get("tray.settingsTitle");
         WindowDecorations = WindowDecorations.None;
         Background = Brushes.Transparent;
         TransparencyLevelHint = [WindowTransparencyLevel.Transparent];
@@ -23,7 +23,7 @@ internal sealed class TraySettingsWindow : Window
         CanResize = false;
         ShowInTaskbar = false;
         Topmost = true;
-        Content = WidgetCard.Make("Tray", Close, TraySettings.Tray(h.S.Settings, h.Apply));   // drawn like the widget
+        Content = WidgetCard.Make(T.Get("tray.title"), Close, TraySettings.Tray(h.S.Settings, h.Apply));   // drawn like the widget
         // its card's bottom and right borders at the bottom right of the work area, as the alerts; placed again once its size is known
         Opened += (_, _) => TrayNotice.Place(this, Sizes.ScreenEdge - Sizes.ShadowRoom);
         SizeChanged += (_, _) => TrayNotice.Place(this, Sizes.ScreenEdge - Sizes.ShadowRoom);

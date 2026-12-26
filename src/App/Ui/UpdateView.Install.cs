@@ -31,7 +31,7 @@ internal static partial class UpdateView
         }
         catch (Exception e) when (e is IOException or InvalidOperationException)
         {
-            Toast.Show("Local update source: " + e.Message, "warning", 8);
+            Toast.Show(T.Get("app.update.localSource", ("error", e.Message)), "warning", 8);
         }
     }
 
@@ -57,14 +57,14 @@ internal static partial class UpdateView
     private static void Available(Ctx x, UpdateCheck.Release r, ContentControl body)
     {
         var canInstall = SelfUpdate.CanInstall;
-        var release = Btn("Release page", () =>
+        var release = Btn(T.Get("app.update.page"), () =>
         {
             Open(x, r);
             Toast.Unpin(_notice);
         }, !canInstall, "open");
-        var later = Btn("Later", () => Dismiss(x, r));
-        body.Content = Card(Head("arrow_sync", $"AI Stackprint {r.Version} is available", Accent),
-            canInstall ? Row(Btn("Update now", () => Fire.Forget(InstallAsync(x, r, body, false)), true, "arrow_sync"), release, later) : Row(release, later));
+        var later = Btn(T.Get("app.update.later"), () => Dismiss(x, r));
+        body.Content = Card(Head("arrow_sync", T.Get("app.update.available", ("version", r.Version)), Accent),
+            canInstall ? Row(Btn(T.Get("app.update.now"), () => Fire.Forget(InstallAsync(x, r, body, false)), true, "arrow_sync"), release, later) : Row(release, later));
     }
 
     /// <summary>
@@ -92,10 +92,10 @@ internal static partial class UpdateView
     private static async Task DownloadAsync(Ctx x, UpdateCheck.Release r, ContentControl body, bool auto)
     {
         using var cts = new CancellationTokenSource();
-        var percent = Txt("Downloading… 0%", TextSize.Description, false, Muted);
-        body.Content = Card(Head("arrow_sync", auto ? $"Updating AI Stackprint to {r.Version}…" : $"AI Stackprint {r.Version} is available", Accent),
+        var percent = Txt(T.Get("app.update.percent", ("percent", 0)), TextSize.Description, false, Muted);
+        body.Content = Card(Head("arrow_sync", auto ? T.Get("app.update.updating", ("version", r.Version)) : T.Get("app.update.available", ("version", r.Version)), Accent),
             Row(Busy.Loading("", 14), percent),
-            Row(Btn("Release page", () => Open(x, r), false, "open"), Btn("Later", () =>
+            Row(Btn(T.Get("app.update.page"), () => Open(x, r), false, "open"), Btn(T.Get("app.update.later"), () =>
             {
                 cts.Cancel();
                 Toast.Unpin(_notice);
@@ -104,11 +104,11 @@ internal static partial class UpdateView
         {
             if (await SelfUpdate.FindAsync() is not { } version)
             {
-                Failed(x, r, body, "No update package was found for this copy.", auto);
+                Failed(x, r, body, T.Get("app.update.noPackage"), auto);
                 return;
             }
 
-            await SelfUpdate.DownloadAsync(version, p => Avalonia.Threading.Dispatcher.UIThread.Post(() => percent.Text = $"Downloading… {p}%"), cts.Token);
+            await SelfUpdate.DownloadAsync(version, p => Avalonia.Threading.Dispatcher.UIThread.Post(() => percent.Text = T.Get("app.update.percent", ("percent", p))), cts.Token);
             ReadyCard(x, r with { Version = version }, body);
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
@@ -125,17 +125,17 @@ internal static partial class UpdateView
 
     /// <summary>Downloaded. Restart closes the app, applies it and opens the new version. Later closes the card: it installs when the app quits (or at the next start if the app could not finish).</summary>
     private static void ReadyCard(Ctx x, UpdateCheck.Release r, ContentControl body) =>
-        body.Content = Card(Head("arrow_sync", "Ready, restart to finish", SuccessMark),
-            Txt($"AI Stackprint {r.Version} is downloaded. Restart now, or it installs when you quit the app. Your settings and data stay.", TextSize.Description, false, Muted)
+        body.Content = Card(Head("arrow_sync", T.Get("app.update.ready"), SuccessMark),
+            Txt(T.Get("app.update.downloaded", ("version", r.Version)), TextSize.Description, false, Muted)
                 .With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap),
-            Row(Btn("Restart", () =>
+            Row(Btn(T.Get("app.update.restart"), () =>
             {
                 StateStore.Save(x.S.State);   // the app closes at once
                 SelfUpdate.Restart();
-            }, true, "arrow_sync"), Btn("Later", () => Toast.Unpin(_notice))));
+            }, true, "arrow_sync"), Btn(T.Get("app.update.later"), () => Toast.Unpin(_notice))));
 
     private static void Failed(Ctx x, UpdateCheck.Release r, ContentControl body, string why, bool auto) =>
-        body.Content = Card(Head("warning", "Could not update", WarningMark),
-            Txt("The update could not be downloaded or read. Try again, or use the release page.", TextSize.Description, false, Muted).With(t => ToolTip.SetTip(t, why)),
-            Row(Btn("Retry", () => Fire.Forget(InstallAsync(x, r, body, auto)), true, "arrow_sync"), Btn("Release page", () => Open(x, r), false, "open"), Btn("Later", () => Toast.Unpin(_notice))));
+        body.Content = Card(Head("warning", T.Get("app.update.failed"), WarningMark),
+            Txt(T.Get("app.update.failed.text"), TextSize.Description, false, Muted).With(t => ToolTip.SetTip(t, why)),
+            Row(Btn(T.Get("common.retry"), () => Fire.Forget(InstallAsync(x, r, body, auto)), true, "arrow_sync"), Btn(T.Get("app.update.page"), () => Open(x, r), false, "open"), Btn(T.Get("app.update.later"), () => Toast.Unpin(_notice))));
 }

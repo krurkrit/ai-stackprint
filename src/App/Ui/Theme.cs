@@ -39,10 +39,10 @@ internal static partial class Theme
     private static readonly States _darkStates = new("#FD0105", "#FBD530", "#58DD64", "#FD0105", "#FBD530", "#58DD64");
 
     /// <summary>Swatches offered in Appearance › Colors.</summary>
-    public static readonly (string Name, string Hex)[] Swatches =
+    public static (string Name, string Hex)[] Swatches =>
     [
-        ("Blue", BlueLight), ("Light blue", BlueDark), ("Orange", OrangeAccent), ("Brown", OrangeLight), ("Peach", OrangeDark),
-        ("Green", Success), ("Red", Error), ("Yellow", Warning), ("Graphite", Black), ("Paper", White)
+        (T.Get("colors.swatch.blue"), BlueLight), (T.Get("colors.swatch.lightBlue"), BlueDark), (T.Get("colors.swatch.orange"), OrangeAccent), (T.Get("colors.swatch.brown"), OrangeLight), (T.Get("colors.swatch.peach"), OrangeDark),
+        (T.Get("colors.swatch.green"), Success), (T.Get("colors.swatch.red"), Error), (T.Get("colors.swatch.yellow"), Warning), (T.Get("colors.swatch.graphite"), Black), (T.Get("colors.swatch.paper"), White)
     ];
 
     /// <summary>UI font stack: the chosen family (default Inter), then Noto Sans, then the platform default. Fonts are not bundled.</summary>

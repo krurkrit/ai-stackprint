@@ -88,7 +88,7 @@ internal sealed class AlertPopup : Window
 
             if (a.Pause)
             {
-                buttons.Children.Add(Btn("Pause alerts for 1 hour", () => message("pause")));
+                buttons.Children.Add(Btn(T.Get("tray.pause"), () => message("pause")));
             }
 
             sp.Children.Add(buttons);

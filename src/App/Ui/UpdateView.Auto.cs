@@ -22,15 +22,15 @@ internal static partial class UpdateView
     {
         if (!SelfUpdate.CanInstall)
         {
-            return Txt("Update automatically works only in a copy put in place by the installer (Setup.exe, .pkg). This copy is portable or run from source: use the release page.",
+            return Txt(T.Get("app.update.auto.notHere"),
                 TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
         }
 
-        var c = TraySettings.Switch("Update automatically", st.AutoUpdate, on =>
+        var c = TraySettings.Switch(T.Get("app.update.auto"), st.AutoUpdate, on =>
         {
             st.AutoUpdate = on;
             SettingsStore.Save(st);
-        }, "When the daily check finds a new version, it is downloaded in the background with its progress at the bottom right. It installs when you press Restart or quit the app.");
+        }, T.Get("app.update.auto.note"));
         TraySettings.Dim(c, st.CheckUpdates);
         return c;
     }
@@ -43,7 +43,7 @@ internal static partial class UpdateView
     {
         if (_downloading)
         {
-            Toast.Show($"Already downloading {r.Version}: see the card at the bottom right.", "arrow_sync", 4);
+            Toast.Show(T.Get("app.update.already", ("version", r.Version)), "arrow_sync", 4);
             return;
         }
 

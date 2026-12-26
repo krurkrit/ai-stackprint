@@ -85,7 +85,7 @@ internal static partial class UpdateView
         }
 
         var report = x.S.Updates;
-        var last = report.CheckedUtc is { } t ? $"Last check {LimitsView.Ago(t)} · {ReadableLog.Plural(report.Available, "update")}" : "Not checked yet";
+        var last = report.CheckedUtc is { } t ? T.Get("update.items.last", ("ago", LimitsView.Ago(t)), ("count", report.Available)) : T.Get("update.notCheckedYet");
         var lines = new StackPanel { Spacing = Space.XS };
         foreach (var (id, r) in report.Sources.Where(s => !s.Value.Ok))
         {
@@ -97,14 +97,11 @@ internal static partial class UpdateView
             Spacing = Space.L,
             Children =
             {
-                Title("Apps, plugins and skills", TextSize.Body),
-                Txt("AI Stackprint asks each source below, once a day, for the latest version of the apps it finds here. Claude Code plugins are checked against the marketplace copy on this computer: no network, and only as new as Claude Code's last marketplace refresh. " +
-                    "A skill from a plugin follows its plugin; a skill cloned from GitHub, or installed by a skills tool from there, is compared with its repository on GitHub. " +
-                    "It reads installed versions from files and never runs an app to ask. " +
-                    "Apps, plugins and skills are never updated by themselves: Update asks first and shows the command.", TextSize.Description, false, Muted),
-                TraySettings.Labeled(daily, "Check apps, plugins and skills for newer versions once a day"),
+                Title(T.Get("update.items.title"), TextSize.Body),
+                Txt(T.Get("update.items.about"), TextSize.Description, false, Muted),
+                TraySettings.Labeled(daily, T.Get("update.items.daily")),
                 hosts,
-                Row(Btn("Check now", () => CheckNow(x), false, "arrow_sync").With(b => b.IsEnabled = st.CheckItemUpdates && !x.S.CheckingUpdates), Txt(last, TextSize.Description, false, Muted)),
+                Row(Btn(T.Get("update.checkNow"), () => CheckNow(x), false, "arrow_sync").With(b => b.IsEnabled = st.CheckItemUpdates && !x.S.CheckingUpdates), Txt(last, TextSize.Description, false, Muted)),
                 lines
             }
         };
@@ -119,7 +116,7 @@ internal static partial class UpdateView
         var row = (StackPanel)Row(on, Mono(host), Txt(used, TextSize.Description, false, Muted));
         if (UpdateSources.AsksAgain(st, host))
         {
-            row.Children.Add(Txt("asks again", TextSize.Description, false, WarningKey).With(c => ToolTip.SetTip(c, "You allowed this host before it was asked about more. Until you allow it again, it is not asked.")));
+            row.Children.Add(Txt(T.Get("network.asksAgain"), TextSize.Description, false, WarningKey).With(c => ToolTip.SetTip(c, T.Get("network.asksAgain.tip"))));
         }
 
         return row;
@@ -162,17 +159,17 @@ internal static partial class UpdateView
     {
         if (UpdateManager.Command(d, item) is not { } command)
         {
-            await Dialogs.Message(x.Owner, $"Cannot update {d.Name}", $"{d.Name} has no update command here: open the app to update it.");
+            await Dialogs.Message(x.Owner, T.Get("update.cannot", ("name", d.Name)), T.Get("update.app.none", ("app", d.Name)));
             return;
         }
 
-        if (!await Dialogs.Confirm(x.Owner, $"Update {d.Name}",
-                $"Changes {item.Installed} to {item.Latest}. {d.Name}'s update command runs with your rights, with no shell:\n\n{UpdateManager.Show(command)}\n\nClose running {d.Name} sessions first. AI Stackprint checks again afterwards.", "Update"))
+        if (!await Dialogs.Confirm(x.Owner, T.Get("update.title", ("name", d.Name)),
+                T.Get("update.app.text", ("old", item.Installed ?? ""), ("new", item.Latest ?? ""), ("app", d.Name), ("command", UpdateManager.Show(command))), T.Get("update.button")))
         {
             return;
         }
 
-        Toast.Show($"Updating {d.Name}…", "arrow_sync", 6);
+        Toast.Show(T.Get("update.updating", ("name", d.Name)), "arrow_sync", 6);
         x.S.UpdatingApps[d.Id] = item.Latest ?? "";
         x.Refresh();   // the Apps page shows the spinner
         int code;
@@ -196,7 +193,7 @@ internal static partial class UpdateView
         }
 
         x.Rescan();   // the installed version changed on disk
-        await Dialogs.Message(x.Owner, code == 0 ? $"{d.Name} updated" : $"Update of {d.Name} failed" + (code > 0 ? $" (exit {code})" : ""), output, mono: true);
+        await Dialogs.Message(x.Owner, code == 0 ? T.Get("update.done", ("name", d.Name)) : FailedTitle(d.Name, code), output, mono: true);
         await CheckItems(x, x.S.Updates);
     }
 }

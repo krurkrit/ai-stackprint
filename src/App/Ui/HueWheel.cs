@@ -139,7 +139,7 @@ internal static class HueWheel
             }
 
             var c = colors[i];
-            var tip = $"Slot {i + 1} · #{c.R:X2}{c.G:X2}{c.B:X2}" + (i < palette ? "" : " · generated");
+            var tip = T.Get(i < palette ? "chartColors.slot" : "chartColors.slot.generated", ("number", i + 1), ("color", $"#{c.R:X2}{c.G:X2}{c.B:X2}"));
             var dot = new Grid
             {
                 Width = size,

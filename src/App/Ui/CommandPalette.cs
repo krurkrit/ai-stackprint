@@ -18,9 +18,9 @@ namespace AiStackprint.Ui;
 internal class CommandPalette(Ctx x, Panel layer, Action<string> go)
 {
     private const double TopOffset = 72;   // the palette opens below the title bar, like a search box
-    private sealed record Entry(string Icon, string Title, string Sub, Action Run);
+    private sealed record Entry(string Icon, string Title, string Sub, Action Run, bool First = false);
 
-    private readonly TextBox _box = SearchBox("Go to an app, skill, plugin, project or action", Sizes.LargeControl);
+    private readonly TextBox _box = SearchBox(T.Get("palette.hint"), Sizes.LargeControl);
     private readonly StackPanel _list = new() { Spacing = Space.XXS };
     private List<Entry> _all = [], _shown = [];
     private int _pick;
@@ -96,42 +96,69 @@ internal class CommandPalette(Ctx x, Panel layer, Action<string> go)
 
     private List<Entry> Entries()
     {
+        var (page, action) = (T.Get("palette.page"), T.Get("palette.action"));
         var e = new List<Entry>
         {
-            new("board", "Dashboard", "Page", () => go("Dashboard")), new("apps", "Apps", "Page", () => go("Apps")),
-            new("puzzle_piece", "Plugins", "Page", () => go("Plugin")), new("sparkle", "Skills", "Page", () => go("Skill")), new("prompt", "Commands", "Page", () => go("Command")), new("bot", "Agents", "Page", () => go("Agent")), new("server", "Servers", "Page", () => go("Mcp")), new("arrow_sync", "Agents sync", "Page", () => go("Setup")), new("flash", "Hooks", "Page", () => go("Hooks")), new("shield", "Permissions", "Page", () => go("Permissions")), new("data_pie", "Usage", "Page", () => go("Usage")), new("brain_circuit", "Models", "Page", () => go("Models")),
-            new("document_text", "Logs", "Page", () => go("Logs")), new("stethoscope", "Health", "Page", () => go("Health")), new("folder", "Projects", "Page", () => go("Projects")), new("history", "History", "Settings", () => go("Settings:History")), new("settings", "Settings", "Page", () => go("Settings")),
-            new("scan_text", "Rescan", "Action", x.Rescan), new("folder_add", "Add project folder", "Action", x.AddProject), new("search", "Find projects", "Action", x.FindProjects), new("add", "Add app", "Action", x.AddApp),
+            new("board", T.Get("dashboard.title"), page, () => go("Dashboard"), First: true),
+            new("apps", T.Get("apps.title"), page, () => go("Apps"), First: true),
+            new("puzzle_piece", T.Get("kind.plugins"), page, () => go("Plugin"), First: true),
+            new("sparkle", T.Get("kind.skills"), page, () => go("Skill"), First: true),
+            new("prompt", T.Get("kind.commands"), page, () => go("Command"), First: true),
+            new("bot", T.Get("kind.agents"), page, () => go("Agent"), First: true),
+            new("server", T.Get("servers.title"), page, () => go("Mcp"), First: true),
+            new("arrow_sync", T.Get("sync.title"), page, () => go("Setup"), First: true),
+            new("flash", T.Get("hooks.title"), page, () => go("Hooks"), First: true),
+            new("shield", T.Get("permissions.title"), page, () => go("Permissions"), First: true),
+            new("data_pie", T.Get("usage.title"), page, () => go("Usage"), First: true),
+            new("brain_circuit", T.Get("models.title"), page, () => go("Models"), First: true),
+            new("document_text", T.Get("logs.title"), page, () => go("Logs"), First: true),
+            new("stethoscope", T.Get("health.title"), page, () => go("Health"), First: true),
+            new("folder", T.Get("projects.title"), page, () => go("Projects"), First: true),
+            new("history", T.Get("history.title"), T.Get("settings.title"), () => go("Settings:History")),
+            new("settings", T.Get("settings.title"), page, () => go("Settings"), First: true),
+            new("scan_text", T.Get("palette.rescan"), action, x.Rescan, First: true),
+            new("folder_add", T.Get("projects.add"), action, x.AddProject, First: true),
+            new("search", T.Get("projects.find"), action, x.FindProjects, First: true),
+            new("add", T.Get("apps.add"), action, x.AddApp, First: true),
         };
         foreach (var a in x.ShownApps.OrderBy(a => a.Name))
         {
-            e.Add(new(Icons.ForCategory(a.Category), a.Name, a.Installed ? "App" : "App · not found", () => go("App:" + a.Id)));
+            e.Add(new(Icons.ForCategory(a.Category), a.Name, T.Get(a.Installed ? "palette.app" : "palette.app.missing"), () => go("App:" + a.Id)));
         }
 
         foreach (var d in x.ShownDefs.Where(d => d.Logs.Count > 0))
         {
-            e.Add(new("document_text", d.Name + " logs", "Logs", () => go("Logs:" + d.Id)));
+            e.Add(new("document_text", T.Get("palette.logs", ("app", d.Name)), T.Get("logs.title"), () => go("Logs:" + d.Id)));
         }
 
         foreach (var p in Ctx.ByName(x.S.Projects))
         {
-            e.Add(new("folder", Ctx.ProjectName(p), "Project · " + p, () => go("Project:" + p)));
+            e.Add(new("folder", Ctx.ProjectName(p), T.Get("palette.project", ("path", p)), () => go("Project:" + p)));
         }
 
         foreach (var i in x.S.Items.Where(i => i.Kind is "Skill" or "Plugin" or "Command" or "Agent").OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase))
         {
-            e.Add(new(i.Kind switch { "Plugin" => "puzzle_piece", "Skill" => "sparkle", _ => "bot" }, i.Name, $"{i.Kind} · {i.Source} · {i.Level}", () => x.Open(i)));
+            e.Add(new(i.Kind switch { "Plugin" => "puzzle_piece", "Skill" => "sparkle", _ => "bot" }, i.Name, T.Get("palette.item", ("kind", KindName(i.Kind)), ("source", i.Source), ("level", Levels.Name(i.Level))), () => x.Open(i)));
         }
 
         return e;
     }
+
+    /// <summary>"Skill": what one item is.</summary>
+    private static string KindName(string kind) => kind switch
+    {
+        "Plugin" => T.Get("kind.plugin"),
+        "Skill" => T.Get("kind.skill"),
+        "Command" => T.Get("kind.command"),
+        _ => T.Get("kind.agent")
+    };
 
     private void Filter()
     {
         var q = (_box.Text ?? "").Trim();
         _shown = [.. (q == "" ? _all.Take(12) : _all.Where(e => e.Title.Contains(q, StringComparison.OrdinalIgnoreCase) || e.Sub.Contains(q, StringComparison.OrdinalIgnoreCase))
             .OrderBy(e => e.Title.StartsWith(q, StringComparison.OrdinalIgnoreCase) ? 0 : e.Title.Contains(q, StringComparison.OrdinalIgnoreCase) ? 1 : 2)
-            .ThenBy(e => e.Sub == "Page" || e.Sub == "Action" ? 0 : 1).Take(40))];
+            .ThenBy(e => e.First ? 0 : 1).Take(40))];
         _pick = Math.Clamp(_pick, 0, Math.Max(0, _shown.Count - 1));
         _list.Children.Clear();
         for (var i = 0; i < _shown.Count; i++)
@@ -160,7 +187,7 @@ internal class CommandPalette(Ctx x, Panel layer, Action<string> go)
         }
         if (_shown.Count == 0)
         {
-            _list.Children.Add(Txt("Nothing found.", TextSize.Description, false, Muted).With(t => t.Margin = new Thickness(Space.L, Space.S)));
+            _list.Children.Add(Txt(T.Get("table.empty"), TextSize.Description, false, Muted).With(t => t.Margin = new Thickness(Space.L, Space.S)));
         }
     }
 

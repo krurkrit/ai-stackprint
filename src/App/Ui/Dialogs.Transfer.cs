@@ -19,7 +19,7 @@ internal static partial class Dialogs
         var parts = DataParts.All;
         var all = false;
         CheckBox Part(string label, DataParts p) => Check(label, true, on => parts = on ? parts | p : parts & ~p);
-        var go = Btn("Export…", () =>
+        var go = Btn(T.Get("transfer.export"), () =>
         {
             if (parts != DataParts.None)
             {
@@ -32,17 +32,17 @@ internal static partial class Dialogs
             Spacing = Space.L,
             Children =
             {
-                Txt("One file to move your setup to another computer or keep as a copy. No state, caches, logs or secrets; paths under your home folder are written as ~/.", TextSize.Description, false, Muted),
+                Txt(T.Get("transfer.export.about"), TextSize.Description, false, Muted),
                 new WrapPanel
                 {
                     ItemSpacing = Space.XL,
-                    Children = { Part("Settings", DataParts.Settings), Part("Models", DataParts.Models), Part("Apps", DataParts.Apps), Part("Projects", DataParts.Projects), Part("Usage archive", DataParts.Usage) }
+                    Children = { Part(T.Get("settings.title"), DataParts.Settings), Part(T.Get("models.title"), DataParts.Models), Part(T.Get("apps.title"), DataParts.Apps), Part(T.Get("projects.title"), DataParts.Projects), Part(T.Get("settings.page.archive"), DataParts.Usage) }
                 },
-                Radios([("Only my changes", "c"), ("All values", "a")], "c", v => all = v == "a"),
-                Txt("Only my changes: what you changed from the defaults and the model data. All values: every setting and every model, as this version has them.", TextSize.Description, false, Muted),
+                Radios([(T.Get("transfer.changes"), "c"), (T.Get("transfer.allValues"), "a")], "c", v => all = v == "a"),
+                Txt(T.Get("transfer.changes.about"), TextSize.Description, false, Muted),
             }
         };
-        w = Shell("Export", body, Btn("Cancel", () =>
+        w = Shell(T.Get("transfer.export.short"), body, Btn(T.Get("common.cancel"), () =>
         {
             done(null);
             w!.Close(false);
@@ -60,31 +60,31 @@ internal static partial class Dialogs
         var moved = new Dictionary<string, string>();
         var body = new StackPanel { Spacing = Space.L };
         body.Children.Add(Txt(plan.AllValues
-            ? "This file holds every value, not only changes. Each one goes over yours; values equal to this version's defaults or model data are not saved as your changes."
-            : "These values go over yours; everything else stays as it is. Each file is copied to backups/ first.", TextSize.Description, false, Muted));
+            ? T.Get("transfer.import.all")
+            : T.Get("transfer.import.changes"), TextSize.Description, false, Muted));
         if (plan.Changes.Count > 0)
         {
-            var rows = plan.Changes.Select(c => new TableRow([Txt(c.Part.ToString(), TextSize.TableCell, false, Muted), Txt(Label(c), TextSize.Body, true), Txt(c.Before ?? "–", TextSize.TableCell, false, Muted), Txt(c.After ?? "–", TextSize.TableCell)]));
+            var rows = plan.Changes.Select(c => new TableRow([Txt(PartName(c.Part), TextSize.TableCell, false, Muted), Txt(Label(c), TextSize.Body, true), Txt(c.Before ?? "–", TextSize.TableCell, false, Muted), Txt(c.After ?? "–", TextSize.TableCell)]));
             body.Children.Add(new ScrollViewer
             {
                 MaxHeight = Heights.ViewerS,
-                Content = Table.Build([new Col("Part", ".8*"), new Col("What", "2*"), new Col("Now", "1.2*"), new Col("Imported", "1.2*")], rows),
+                Content = Table.Build([new Col(T.Get("transfer.part"), ".8*"), new Col(T.Get("transfer.what"), "2*"), new Col(T.Get("transfer.now"), "1.2*"), new Col(T.Get("transfer.imported"), "1.2*")], rows),
             });
         }
 
         foreach (var missing in plan.MissingProjects)
         {
-            var state = Txt("Skipped", TextSize.Description, false, Muted);
-            var locate = Btn("Locate…", async () =>
+            var state = Txt(T.Get("transfer.skipped"), TextSize.Description, false, Muted);
+            var locate = Btn(T.Get("transfer.locate"), async () =>
             {
-                var r = await w!.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = $"Where is {Ctx.ProjectName(missing)}?" });
+                var r = await w!.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = T.Get("transfer.where", ("project", Ctx.ProjectName(missing))) });
                 if (r.Count > 0 && r[0].TryGetLocalPath() is { } p)
                 {
                     moved[missing] = p;
                     state.Text = "→ " + p;
                 }
             }, false, "folder_open");
-            body.Children.Add(Line("warning", WarningMark, Txt($"Project not found here: {missing}", TextSize.Description), locate, state));
+            body.Children.Add(Line("warning", WarningMark, Txt(T.Get("transfer.missing", ("path", missing)), TextSize.Description), locate, state));
         }
 
         foreach (var n in plan.Notes)
@@ -92,12 +92,12 @@ internal static partial class Dialogs
             body.Children.Add(Line("info", Muted, Txt(n, TextSize.Description, false, Muted)));
         }
 
-        var go = Btn("Import (backup first)", () =>
+        var go = Btn(T.Get("transfer.import.go"), () =>
         {
             done(moved);
             w!.Close(true);
         }, true);
-        w = Shell("Import", body, Btn("Cancel", () =>
+        w = Shell(T.Get("transfer.import.short"), body, Btn(T.Get("common.cancel"), () =>
         {
             done(null);
             w!.Close(false);
@@ -105,6 +105,16 @@ internal static partial class Dialogs
         w.Width = OuterWidth(Widths.DialogL);
         return w;
     }
+
+    /// <summary>The part of the file a change belongs to.</summary>
+    private static string PartName(DataParts part) => part switch
+    {
+        DataParts.Settings => T.Get("settings.title"),
+        DataParts.Models => T.Get("models.title"),
+        DataParts.Apps => T.Get("apps.title"),
+        DataParts.Projects => T.Get("projects.title"),
+        _ => T.Get("settings.page.archive")
+    };
 
     /// <summary>An icon, text that wraps in the space left, then any controls at the end.</summary>
     /// <summary>A change named as the app words it: "Check for updates", "claude-opus-5-5 · Input price"; apps, projects and usage keep their names.</summary>

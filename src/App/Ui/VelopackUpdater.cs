@@ -72,7 +72,7 @@ internal sealed class VelopackUpdater : IAppUpdater
     }
 
     public Task DownloadAsync(Action<int> progress, CancellationToken ct) =>
-        Active.DownloadUpdatesAsync(_found ?? throw new InvalidOperationException("No update package was found for this copy."), progress, ct);
+        Active.DownloadUpdatesAsync(_found ?? throw new InvalidOperationException(T.Get("app.update.noPackageFound")), progress, ct);
 
     public void Restart() => Active.ApplyUpdatesAndRestart(_found?.TargetFullRelease);
 

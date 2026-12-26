@@ -78,9 +78,9 @@ internal sealed class TrayHost : IDisposable
     {
         var s = _h.S.Settings;
         var paused = _h.AlertsPaused;
-        _widget!.Header = s.WidgetEnabled ? "Hide widget" : "Show widget";   // says what a click does: no check mark
+        _widget!.Header = s.WidgetEnabled ? T.Get("tray.hideWidget") : T.Get("tray.showWidget");   // says what a click does: no check mark
         _pause!.IsVisible = s.AlertsEnabled;   // nothing to pause while alerts are off
-        _pause.Header = paused is { } until ? $"Resume (paused to {until.ToLocalTime():HH:mm})" : "Pause alerts for 1 hour";
+        _pause.Header = paused is { } until ? T.Get("tray.resume", ("time", until.ToLocalTime().ToString("HH:mm"))) : T.Get("tray.pause");
         var icon = paused == null ? "alert_off" : "alert_on";
         if (_pauseIcon != icon)
         {
@@ -97,15 +97,15 @@ internal sealed class TrayHost : IDisposable
     {
         var s = _h.S.Settings;
         var m = new NativeMenu();
-        m.Items.Add(new NativeMenuItem("Open AI Stackprint") { Icon = TrayIconArt.Logo(), Command = new Act(() => _h.Open(null)) });   // the app's own logo
+        m.Items.Add(new NativeMenuItem(T.Get("tray.open")) { Icon = TrayIconArt.Logo(), Command = new Act(() => _h.Open(null)) });   // the app's own logo
         _widget = Item("glance", "", dark, () => _h.ShowWidget(!s.WidgetEnabled));
         m.Items.Add(_widget);
         _pauseIcon = "alert_off";
         _pause = Item("alert_off", "", dark, () => _h.PauseAlerts(_h.AlertsPaused == null));
         m.Items.Add(_pause);
-        m.Items.Add(Item("settings", "Settings", dark, _h.OpenTraySettings));   // the tray and widget settings, without the main window
+        m.Items.Add(Item("settings", T.Get("settings.title"), dark, _h.OpenTraySettings));   // the tray and widget settings, without the main window
         m.Items.Add(new NativeMenuItemSeparator());
-        m.Items.Add(Item("sign_out", "Quit", dark, _h.Quit));
+        m.Items.Add(Item("sign_out", T.Get("tray.quit"), dark, _h.Quit));
         return m;
     }
 

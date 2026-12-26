@@ -171,7 +171,8 @@ internal partial class MainWindow
         Watch(targets, projects);
         if (kind == ScanKind.Asked && !first)
         {
-            Toast.Show($"Scanned: {ReadableLog.Plural(_s.Apps.Count(a => a.Installed), "app")}, {ReadableLog.Plural(_s.Items.Count(i => i.Kind == "Skill"), "skill")}, {ReadableLog.Plural(_s.Items.Count(i => i.Kind == "Plugin"), "plugin")}", "scan_text");
+            Toast.Show(T.Get("scan.done", ("apps", T.Get("common.apps", ("count", _s.Apps.Count(a => a.Installed)))),
+                ("skills", T.Get("common.skills", ("count", _s.Items.Count(i => i.Kind == "Skill")))), ("plugins", T.Get("common.plugins", ("count", _s.Items.Count(i => i.Kind == "Plugin"))))), "scan_text");
         }
 
         if (first && kind == ScanKind.Asked && !PerfRun)

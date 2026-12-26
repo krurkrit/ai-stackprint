@@ -81,7 +81,7 @@ internal static partial class MarkdownView
         }
 
         s.Dispose();
-        throw new IOException("Image too large to show.");
+        throw new IOException(T.Get("file.imageTooLarge"));
     });
 
     /// <summary>A raster image as it is (no width of its own), or else an SVG.</summary>

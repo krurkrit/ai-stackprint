@@ -33,14 +33,14 @@ internal partial class MainWindow
             WindowDecorations = WindowDecorations.BorderOnly;   // our own buttons replace the drawn caption buttons
         }
 
-        _backBtn = HistoryBtn(TitleBtn("arrow_left", "Back (Alt+←)", Back));
-        _forwardBtn = HistoryBtn(TitleBtn("arrow_right", "Forward (Alt+→)", Forward));
+        _backBtn = HistoryBtn(TitleBtn("arrow_left", T.Get("window.back"), Back));
+        _forwardBtn = HistoryBtn(TitleBtn("arrow_right", T.Get("window.forward"), Forward));
         Button menu = null!;
-        menu = TitleBtn("navigation", "Collapse menu", () =>
+        menu = TitleBtn("navigation", T.Get("window.collapseMenu"), () =>
         {
             _navOpen = !_navOpen;
             _side.Width = _navOpen ? OpenWidth : ClosedWidth;
-            ToolTip.SetTip(menu, _navOpen ? "Collapse menu" : "Expand menu");
+            ToolTip.SetTip(menu, _navOpen ? T.Get("window.collapseMenu") : T.Get("window.expandMenu"));
             RefreshNav();
         });
         var left = new StackPanel
@@ -55,7 +55,7 @@ internal partial class MainWindow
                 t.Margin = new Thickness(Space.S, 0, Space.L, 0);
             }), _backBtn, _forwardBtn }
         };
-        var search = Btn("Search · Ctrl+K", _palette.Open, false, "search").With(b =>
+        var search = Btn(T.Get("window.search"), _palette.Open, false, "search").With(b =>
         {
             b.MinHeight = 0;
             b.Height = Sizes.CompactControl;
@@ -66,7 +66,7 @@ internal partial class MainWindow
             b.VerticalAlignment = VerticalAlignment.Center;   // shorter than the bar, like an input in it
             b.HorizontalContentAlignment = HorizontalAlignment.Left;
             b.Themed(BackgroundProperty, SideKey);
-            ToolTip.SetTip(b, "Find apps, skills, plugins, projects and actions");
+            ToolTip.SetTip(b, T.Get("window.search.tip"));
         });
         var row = new Grid
         {
@@ -81,13 +81,13 @@ internal partial class MainWindow
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HorizontalAlignment.Right
         };
-        _rescanBtn = TitleBtn("scan_text", "Rescan (F5)", Scan);
+        _rescanBtn = TitleBtn("scan_text", T.Get("window.rescan"), Scan);
         right.Children.Add(_rescanBtn);
         _themeHost.Content = ThemeSwitch();
         right.Children.Add(_themeHost);
         if (!mac)
         {
-            _maxBtn = TitleBtn("maximize", "Maximize", ToggleMaximize);
+            _maxBtn = TitleBtn("maximize", T.Get("window.maximize"), ToggleMaximize);
             PropertyChanged += (_, e) => { if (e.Property == WindowStateProperty) { UpdateMaxButton(); } };
             right.Children.Add(new Border
             {
@@ -95,9 +95,9 @@ internal partial class MainWindow
                 Height = IconSize.M,
                 Margin = new Thickness(Space.M, 0)
             }.Themed(Border.BackgroundProperty, BorderKey));   // theme | window buttons
-            right.Children.Add(TitleBtn("subtract", "Minimize", () => WindowState = WindowState.Minimized));
+            right.Children.Add(TitleBtn("subtract", T.Get("window.minimize"), () => WindowState = WindowState.Minimized));
             right.Children.Add(_maxBtn);
-            right.Children.Add(DangerHover(TitleBtn("dismiss", "Close", CloseByUser)));
+            right.Children.Add(DangerHover(TitleBtn("dismiss", T.Get("common.close"), CloseByUser)));
             foreach (var b in right.Children.OfType<Button>().TakeLast(3))
             {
                 b.Cursor = Avalonia.Input.Cursor.Default;   // window buttons keep the arrow, like the system's own
@@ -145,8 +145,8 @@ internal partial class MainWindow
 
     private readonly ContentControl _themeHost = new() { VerticalAlignment = VerticalAlignment.Center };
 
-    private static readonly (string Mode, string Icon, string Tip)[] _themes =
-        [("System", "desktop", "Follow the system theme"), ("Light", "weather_sunny", "Light theme"), ("Dark", "weather_moon", "Dark theme")];
+    private static (string Mode, string Icon, string Tip)[] Themes =>
+        [("System", "desktop", T.Get("window.theme.system")), ("Light", "weather_sunny", T.Get("appearance.light")), ("Dark", "weather_moon", T.Get("appearance.dark"))];
 
     /// <summary>System / moon / sun in one rounded group at the right of the title bar; the chosen one is filled with the selection color.</summary>
     private Border ThemeSwitch()
@@ -156,7 +156,7 @@ internal partial class MainWindow
             Orientation = Orientation.Horizontal,
             Spacing = Space.XXS
         };
-        foreach (var (mode, icon, tip) in _themes)
+        foreach (var (mode, icon, tip) in Themes)
         {
             var on = mode == _s.Settings.Theme;
             var b = TitleBtn(icon, tip, () => SetTheme(mode));
@@ -167,7 +167,7 @@ internal partial class MainWindow
                 Motion.Glide(b, "theme", mode);
             }
 
-            Avalonia.Automation.AutomationProperties.SetName(b, tip + (on ? " (on)" : ""));
+            Avalonia.Automation.AutomationProperties.SetName(b, on ? T.Get("window.on", ("mode", tip)) : tip);
             group.Children.Add(b);
         }
 
@@ -235,14 +235,14 @@ internal partial class MainWindow
             Height = IconSize.S,
             Children = { Busy.Spinner(IconSize.S, Accent) }
         } : Icon("scan_text", IconSize.S);
-        ToolTip.SetTip(_rescanBtn, _scanning ? "Scanning…" : "Rescan (F5)");
+        ToolTip.SetTip(_rescanBtn, _scanning ? T.Get("window.scanning") : T.Get("window.rescan"));
     }
 
     private void UpdateMaxButton()
     {
         var max = WindowState == WindowState.Maximized;
         _maxBtn.Content = Icon(max ? "restore" : "maximize", IconSize.S);
-        ToolTip.SetTip(_maxBtn, max ? "Restore" : "Maximize");
+        ToolTip.SetTip(_maxBtn, max ? T.Get("window.restore") : T.Get("window.maximize"));
     }
 
     private void UpdateHistoryButtons()

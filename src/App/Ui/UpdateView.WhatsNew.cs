@@ -72,7 +72,7 @@ internal static partial class UpdateView
         var rest = (notes.Groups.Count == 0 ? 0 : notes.Groups[0].Items.Count) - shown.Count;
         if (rest > 0)
         {
-            more.Add($"{rest} more {notes.Groups[0].Title.ToLowerInvariant()}");
+            more.Add(T.Get("whatsNew.more", ("number", rest), ("group", notes.Groups[0].Title.ToLowerInvariant())));
         }
 
         foreach (var g in notes.Groups.Skip(1))
@@ -82,21 +82,21 @@ internal static partial class UpdateView
 
         var parts = new List<Control>
         {
-            Head("sparkle", $"AI Stackprint updated to {n.Version}", Accent),
-            Txt($"Installed from {from}", TextSize.Description, false, Muted)
+            Head("sparkle", T.Get("whatsNew.updated", ("version", n.Version)), Accent),
+            Txt(T.Get("whatsNew.from", ("version", from)), TextSize.Description, false, Muted)
         };
         parts.AddRange(shown.Select(s => Txt("• " + s, TextSize.Description).With(t => t.TextWrapping = TextWrapping.Wrap)));
         if (more.Count > 0)
         {
-            parts.Add(Txt("and " + string.Join(", ", more), TextSize.Description, false, Muted));
+            parts.Add(Txt(T.Get("whatsNew.and", ("list", string.Join(", ", more))), TextSize.Description, false, Muted));
         }
 
         var body = Pin();
-        parts.Add(Row(Btn("See what's new", () =>
+        parts.Add(Row(Btn(T.Get("whatsNew.see"), () =>
         {
             Toast.Unpin(_notice);
             ShowNotes(x, n.Version, n.Markdown);
-        }, true, "sparkle"), Btn("Dismiss", () => Toast.Unpin(_notice))));
+        }, true, "sparkle"), Btn(T.Get("app.update.dismiss"), () => Toast.Unpin(_notice))));
         body.Content = Card(parts[0], [.. parts.Skip(1)]);
     }
 
@@ -117,7 +117,7 @@ internal static partial class UpdateView
 
     /// <summary>"What's new in 0.8.1" beside a newer version found by Check now: its notes before you update (none: no button).</summary>
     private static Control WhatsNewButton(Ctx x, UpdateCheck.Release r) =>
-        string.IsNullOrWhiteSpace(r.Notes) ? new Border() : Btn($"What's new in {r.Version}", () => ShowNotes(x, r.Version.ToString(), r.Notes), false, "sparkle");
+        string.IsNullOrWhiteSpace(r.Notes) ? new Border() : Btn(T.Get("credits.whatsNew", ("version", r.Version)), () => ShowNotes(x, r.Version.ToString(), r.Notes), false, "sparkle");
 
     private static Control WhatsNewSwitch(Ctx x)
     {
@@ -127,6 +127,6 @@ internal static partial class UpdateView
             x.S.Settings.ShowWhatsNew = sw.IsChecked == true;
             SettingsStore.Save(x.S.Settings);
         };
-        return TraySettings.Labeled(sw, "Show what's new after an update", "Once per version, from the release notes the update check already received. Nothing else is asked.");
+        return TraySettings.Labeled(sw, T.Get("whatsNew.show"), T.Get("whatsNew.show.note"));
     }
 }

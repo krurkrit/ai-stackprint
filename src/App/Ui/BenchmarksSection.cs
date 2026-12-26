@@ -64,34 +64,33 @@ internal static class BenchmarksSection
         var key = new TextBox
         {
             PasswordChar = '•',
-            PlaceholderText = saved ? "A key is saved; paste a new one to replace it" : "Artificial Analysis API key",
+            PlaceholderText = saved ? T.Get("benchmarks.key.replace") : T.Get("benchmarks.key.hint"),
             Width = Widths.DialogM
         };
         var result = new ContentControl();
-        var save = Btn("Save key", () => SaveKey(x, key.Text), false, "save");
-        var keyRow = saved ? Row(key, save, DangerBtn("Remove key", () => _ = RemoveKey(x), "delete")) : Row(key, save);
+        var save = Btn(T.Get("benchmarks.saveKey"), () => SaveKey(x, key.Text), false, "save");
+        var keyRow = saved ? Row(key, save, DangerBtn(T.Get("benchmarks.removeKey"), () => _ = RemoveKey(x), "delete")) : Row(key, save);
 
-        var last = x.S.State.BenchmarkCheckedUtc is { } at ? $"Last download {at.ToLocalTime():yyyy-MM-dd HH:mm}: {x.S.State.BenchmarkResult}" : "Not downloaded yet.";
-        return Section("trophy", "Benchmarks", new StackPanel
+        var last = x.S.State.BenchmarkCheckedUtc is { } at ? T.Get("benchmarks.last", ("time", T.Date(at.ToLocalTime(), "date.sortable")), ("result", x.S.State.BenchmarkResult ?? "")) : T.Get("benchmarks.notYet");
+        return Section("trophy", T.Get("settings.page.benchmarks"), new StackPanel
         {
             Spacing = Space.L,
             Children =
             {
-                Txt($"Compares models on the Models page, using Artificial Analysis ({BenchmarkUpdate.Host}). Needs a free key. Off until you add one. " +
-                "Downloads once a day at most and sends only the key, only to that host. The key stays on this computer and is never logged or exported; only its last 4 characters are shown.", TextSize.Description, false, Muted),
-                Row(Btn("Artificial Analysis", () => Open(x, BenchmarkUpdate.Site + "/data-api"), false, "open"), Txt("Get a free key from your account there.", TextSize.Description, false, Muted)),
-                TraySettings.Labeled(on, "Download benchmark scores once a day"),
+                Txt(T.Get("benchmarks.about", ("host", BenchmarkUpdate.Host)), TextSize.Description, false, Muted),
+                Row(Btn("Artificial Analysis", () => Open(x, BenchmarkUpdate.Site + "/data-api"), false, "open"), Txt(T.Get("benchmarks.getKey"), TextSize.Description, false, Muted)),
+                TraySettings.Labeled(on, T.Get("benchmarks.daily")),
                 keyRow,
-                Txt(saved ? $"Key saved: {Masked(x.S.State.BenchmarkKey!)}" : "No key saved.", TextSize.Description, false, Muted),
-                Row(Btn("Refresh now", async () =>
+                Txt(saved ? T.Get("benchmarks.keySaved", ("key", Masked(x.S.State.BenchmarkKey!))) : T.Get("benchmarks.noKey"), TextSize.Description, false, Muted),
+                Row(Btn(T.Get("benchmarks.refresh"), async () =>
                 {
                     if (!Ready(x))
                     {
-                        result.Content = Txt("Turn the switch on and save a key first.", TextSize.Description, false, Muted);
+                        result.Content = Txt(T.Get("benchmarks.first"), TextSize.Description, false, Muted);
                         return;
                     }
 
-                    result.Content = Busy.Loading($"Asking {BenchmarkUpdate.Host}…");
+                    result.Content = Busy.Loading(T.Get("limits.asking", ("host", BenchmarkUpdate.Host)));
                     var r = await Fetch(x);
                     result.Content = r.Ok
                         ? Txt(r.Message, TextSize.Description, false, Muted)
@@ -126,8 +125,8 @@ internal static class BenchmarksSection
     /// <summary>Asks first (the key cannot be shown again to copy it back), then forgets it.</summary>
     private static async Task RemoveKey(Ctx x)
     {
-        if (!await Dialogs.Confirm(x.Owner, "Remove key",
-            "Remove the saved Artificial Analysis key? The Models page stops showing benchmark scores until you save a key again.", "Remove", danger: true))
+        if (!await Dialogs.Confirm(x.Owner, T.Get("benchmarks.remove.title"),
+            T.Get("benchmarks.remove.text"), T.Get("benchmarks.remove"), danger: true))
         {
             return;
         }

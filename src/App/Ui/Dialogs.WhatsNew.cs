@@ -27,9 +27,9 @@ internal static partial class Dialogs
             }
         }
 
-        w = Shell($"What's new in AI Stackprint {version}", new ScrollViewer { MaxHeight = Heights.Viewer, Content = list },
-            Btn("Open release page", openPage, false, "open"),
-            Btn("Close", () => w!.Close(), true).With(b =>
+        w = Shell(T.Get("whatsNew.title", ("version", version)), new ScrollViewer { MaxHeight = Heights.Viewer, Content = list },
+            Btn(T.Get("whatsNew.openPage"), openPage, false, "open"),
+            Btn(T.Get("common.close"), () => w!.Close(), true).With(b =>
             {
                 b.IsDefault = true;
                 b.IsCancel = true;

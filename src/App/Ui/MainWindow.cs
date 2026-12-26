@@ -225,7 +225,7 @@ internal partial class MainWindow : Window
 
         // Selected text copies just the selection; otherwise the block's whole text
         var chosen = tb is SelectableTextBlock { SelectedText.Length: > 0 } sel ? sel.SelectedText : tb.Text;
-        var item = new MenuItem { Header = tb is SelectableTextBlock { SelectedText.Length: > 0 } ? "Copy selection" : "Copy" };
+        var item = new MenuItem { Header = tb is SelectableTextBlock { SelectedText.Length: > 0 } ? T.Get("common.copySelection") : T.Get("common.copy") };
         item.Click += (_, _) => Toast.Copy(this, chosen, T.Get("toast.textCopied"));
         new ContextMenu { Items = { item } }.Open(tb);
         e.Handled = true;
