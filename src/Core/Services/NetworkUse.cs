@@ -10,7 +10,7 @@ namespace AiStackprint.Services;
 /// <param name="Hosts">The hosts it asks; empty when they are the addresses written in a file.</param>
 /// <param name="Sends">What a request holds.</param>
 /// <param name="LastCheck">When it last checked (UTC), where the app keeps that; null otherwise. Limits: the last request of this run.</param>
-public sealed record NetworkUse(string Id, string Name, string? When, IReadOnlyList<string> Hosts, string Sends, bool On, DateTime? LastCheck)
+public sealed record NetworkUse(string Id, Phrase Name, Phrase? When, IReadOnlyList<string> Hosts, Phrase Sends, bool On, DateTime? LastCheck)
 {
     /// <summary>The app whose limits it reads; null for anything else.</summary>
     public AppDefinition? App { get; init; }

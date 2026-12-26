@@ -42,14 +42,14 @@ public partial class AlertRulesTests
         Assert.Empty(Check(Snap(_now.AddMinutes(-30), 60, 66)));
         var a = Assert.Single(Check(Snap(_now, 82, 66)));
         Assert.Equal(AlertKind.ShortNearlyFull, a.Kind);
-        Assert.Equal("Claude Code: 5-hour limit at 82%", a.Title);
-        Assert.Contains("It resets at 10:40. At this pace the weekly limit is reached", a.Text);
-        Assert.EndsWith("before its reset.", a.Text);
+        Assert.Equal("Claude Code: 5-hour limit at 82%", a.Title.English);
+        Assert.Contains("It resets at 10:40. At this pace the weekly limit is reached", a.Text.English);
+        Assert.EndsWith("before its reset.", a.Text.English);
         Assert.True(a.Pause);
         Assert.Empty(Check(Snap(_now.AddMinutes(5), 84, 66)));   // still above 80: not again
         Assert.Empty(Check(Snap(_now.AddMinutes(10), 70, 66)));   // falling never alerts
         Assert.Empty(Check(Snap(_now.AddMinutes(15), 85, 66)));   // 80 again in the same window: sent already
-        Assert.Contains("limit at 96%", Assert.Single(Check(Snap(_now.AddMinutes(20), 96, 67))).Title);
+        Assert.Contains("limit at 96%", Assert.Single(Check(Snap(_now.AddMinutes(20), 96, 67))).Title.English);
     }
 
     [Fact]
@@ -74,8 +74,8 @@ public partial class AlertRulesTests
         Only("early");
         var a = Assert.Single(Check(Snap(_now, 10, 66)));
         Assert.Equal(AlertKind.RunsOutEarly, a.Kind);
-        Assert.Equal("Claude Code: weekly limit runs out early", a.Title);
-        Assert.Matches(@"^At this pace it's reached \w{3} \d\d:\d\d, \d+ d \d+ h before the reset\. Slow to \d+\.\d% a day to last\.$", a.Text);
+        Assert.Equal("Claude Code: weekly limit runs out early", a.Title.English);
+        Assert.Matches(@"^At this pace it's reached \w{3} \d\d:\d\d, \d+ d \d+ h before the reset\. Slow to \d+\.\d% a day to last\.$", a.Text.English);
         Assert.Empty(Check(Snap(_now.AddHours(2), 10, 70)));
         Assert.Single(Check(Snap(_now.AddDays(1), 10, 80)));
         Assert.Equal(6, _s.AlertRules[0].If!.All![0].Above![0]);
@@ -103,8 +103,8 @@ public partial class AlertRulesTests
         Check(Snap(_now, 10, 94));
         var a = Assert.Single(Check(Snap(_now.AddMinutes(5), 10, 0, _weekly.AddDays(7))));
         Assert.Equal(AlertKind.Reset, a.Kind);
-        Assert.Equal("Claude Code: weekly limit reset", a.Title);
-        Assert.Equal("You used 94% last week. Next reset Tue 22:00.", a.Text);
+        Assert.Equal("Claude Code: weekly limit reset", a.Title.English);
+        Assert.Equal("You used 94% last week. Next reset Tue 22:00.", a.Text.English);
         Assert.False(a.Pause);
 
         _s.AlertRules[0].On = false;
@@ -120,8 +120,8 @@ public partial class AlertRulesTests
         var start = _weekly.AddDays(-7);
         var a = Assert.Single(Check(Snap(start.AddHours(168 * 0.3), 0, 10)));   // 10 % after 30 %: about 33 % by the reset
         Assert.Equal(AlertKind.UsageLeft, a.Kind);
-        Assert.Equal("Claude Code: weekly limit under-used", a.Title);
-        Assert.Matches(@"^30% of the week has passed\. At this pace about 33% is used by Tue 22:00; you can use about \d+\.\d% a day\.$", a.Text);
+        Assert.Equal("Claude Code: weekly limit under-used", a.Title.English);
+        Assert.Matches(@"^30% of the week has passed\. At this pace about 33% is used by Tue 22:00; you can use about \d+\.\d% a day\.$", a.Text.English);
         Assert.Empty(Check(Snap(start.AddHours(168 * 0.4), 0, 13)));
         Assert.Single(Check(Snap(start.AddHours(168 * 0.55), 0, 20)));   // 50 % passed: once more
         Assert.Empty(Check(Snap(start.AddHours(168 * 0.6), 0, 20)));
@@ -138,12 +138,12 @@ public partial class AlertRulesTests
 
         // 40 % left: the rest of this window (8 %) and three more full ones (30 %) reach 98 % by the reset
         var a = Assert.Single(Check(Snap(now, 20, 60, fiveReset: next), history: history));
-        Assert.Equal("Claude Code: room to use more", a.Title);
-        Assert.Equal("Even using every 5-hour window in full, the weekly limit is not reached before its reset.", a.Text);
+        Assert.Equal("Claude Code: room to use more", a.Title.English);
+        Assert.Equal("Even using every 5-hour window in full, the weekly limit is not reached before its reset.", a.Text.English);
 
         var b = new AlertRules();   // 37 % left: full 1 h 30 before the reset
         var hit = Assert.Single(b.Check("claude-code", "Claude Code", Snap(now, 20, 63, fiveReset: next), history, _s, new Dictionary<string, DateTime>(), null, now, now.ToUniversalTime(), out _));
-        Assert.Matches(@"^Using every 5-hour window in full, the weekly limit is reached \w{3} \d\d:\d\d, 1 h before its reset\.$", hit.Text);
+        Assert.Matches(@"^Using every 5-hour window in full, the weekly limit is reached \w{3} \d\d:\d\d, 1 h before its reset\.$", hit.Text.English);
         Assert.Empty(new AlertRules().Check("claude-code", "Claude Code", Snap(now, 20, 66, fiveReset: next), history, _s, new Dictionary<string, DateTime>(), null, now, now.ToUniversalTime(), out _));
     }
 
@@ -156,7 +156,7 @@ public partial class AlertRulesTests
         var five = day.AddHours(9);   // a 5-hour window from 04:00 to 09:00
         Assert.Empty(Check(Snap(day.AddHours(7.5), 85, 66, fiveReset: five)));    // 07:30: muted, not checked
         Assert.Empty(Check(Snap(day.AddHours(8.1), 86, 66, fiveReset: five)));    // 08:06: the silent check marks the 80 % one
-        Assert.Contains("limit at 96%", Assert.Single(Check(Snap(day.AddHours(8.5), 96, 66, fiveReset: five))).Title);
+        Assert.Contains("limit at 96%", Assert.Single(Check(Snap(day.AddHours(8.5), 96, 66, fiveReset: five))).Title.English);
     }
 
     [Fact]
@@ -193,9 +193,9 @@ public partial class AlertRulesTests
     [Fact]
     public void Spans_read_in_days_hours_or_minutes()
     {
-        Assert.Equal("2 d 15 h", AlertRules.Span(new TimeSpan(2, 15, 10, 0)));
-        Assert.Equal("15 h", AlertRules.Span(TimeSpan.FromHours(15.5)));
-        Assert.Equal("40 min", AlertRules.Span(TimeSpan.FromMinutes(40)));
+        Assert.Equal("2 d 15 h", LimitWords.Span(new TimeSpan(2, 15, 10, 0)).English);
+        Assert.Equal("15 h", LimitWords.Span(TimeSpan.FromHours(15.5)).English);
+        Assert.Equal("40 min", LimitWords.Span(TimeSpan.FromMinutes(40)).English);
     }
 
     private static AlertRule Rule(string json) => JsonSerializer.Deserialize<AlertRule>(json, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase })!;

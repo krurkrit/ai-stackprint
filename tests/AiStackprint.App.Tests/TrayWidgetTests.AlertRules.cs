@@ -78,8 +78,8 @@ public sealed partial class TrayWidgetTests
         var value = d.Window.GetVisualDescendants().OfType<TextBox>().Single(t => t.Text == "80");
         value.Text = "60";
         Dispatcher();
-        Assert.Equal("Claude Code: alert", d.Check.Alert!.Title);
-        Assert.Equal("Weekly 66%.", d.Check.Alert.Text);
+        Assert.Equal("Claude Code: alert", d.Check.Alert!.Title.English);
+        Assert.Equal("Weekly 66%.", d.Check.Alert.Text.English);
         Assert.True(d.Check.Checks[d.Rule.If!.All![0]].Met);
 
         value.Text = "sixty";   // not a number: no value, so no Save
@@ -164,8 +164,8 @@ public sealed partial class TrayWidgetTests
         Dispatcher();
         Assert.Contains("Sends when the long window resets: the use it reached, and the next reset.", Ui.Texts(d.Window));
         Ui.Click(Labeled(d.Window, "Send a test"));
-        var sent = Assert.Single(_notes.Sent, a => a.Title.EndsWith("(test)", StringComparison.Ordinal));   // the host's own check may have sent the rules' alerts
-        Assert.Equal("Claude Code: Limit resets (test)", sent.Title);
+        var sent = Assert.Single(_notes.Sent, a => a.Title.English.EndsWith("(test)", StringComparison.Ordinal));   // the host's own check may have sent the rules' alerts
+        Assert.Equal("Claude Code: Limit resets (test)", sent.Title.English);
         Assert.DoesNotContain(h.S.State.AlertsSent.Keys, k => k.Contains("test", StringComparison.Ordinal));
         d.Window.Close();
         page.Close();

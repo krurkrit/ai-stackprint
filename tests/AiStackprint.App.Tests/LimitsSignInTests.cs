@@ -22,7 +22,7 @@ public sealed class LimitsSignInTests
         s.Settings.LimitsEnabled = [d.Id];
         var tmp = Path.Combine(Path.GetTempPath(), "sign-in-" + Guid.NewGuid() + ".json");
         var x = new Ctx(s, new Window(), _ => { }, () => { }) { Limits = new LimitsService(() => s.Settings, new LimitHistory(tmp)) };
-        x.Limits.Seed(d.Id, new(state, null, null, "No saved sign-in.", false));
+        x.Limits.Seed(d.Id, new(state, null, null, Phrase.Raw("No saved sign-in."), false));
         return [.. Ui.Texts(Ui.Show(LimitsView.Card(x, d)))];
     }
 

@@ -126,9 +126,6 @@ public sealed partial class AlertRules
         return rule.Once != "day" && ctx.Window(rule.Once)?.ResetsAt is { } reset ? Hour(reset) : ctx.Now.ToString("yyyyMMdd", _en);
     }
 
-    /// <summary>"2 d 15 h", "15 h" or "40 min".</summary>
-    public static string Span(TimeSpan t) => t.TotalHours >= 24 ? $"{(int)t.TotalDays} d {t.Hours} h" : t.TotalHours >= 1 ? $"{(int)t.TotalHours} h" : $"{Math.Max(1, t.Minutes)} min";
-
     /// <summary>A reset time rounded to the hour: providers' reset times move by seconds between readings.</summary>
     private static string Hour(DateTime t) => t.AddMinutes(30).ToString("yyyyMMddHH", _en);
 }

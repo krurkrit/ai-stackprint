@@ -38,8 +38,8 @@ public partial class AlertRulesTests
         var history = Minutes(_now, 90, DateTime.MinValue);
         var a = Assert.Single(Check(Snap(_now, 90, 87), history: history));
         Assert.Equal(AlertKind.Rule, a.Kind);
-        Assert.Equal("Claude Code: slow down", a.Title);
-        Assert.Equal("5-hour 90% (pace 61%) for 5 min; Weekly 87%, full about 08:55 at this rate.", a.Text);
+        Assert.Equal("Claude Code: slow down", a.Title.English);
+        Assert.Equal("5-hour 90% (pace 61%) for 5 min; Weekly 87%, full about 08:55 at this rate.", a.Text.English);
         Assert.Equal("switch to Sonnet", a.Note);
         Assert.True(a.Silent);
         Assert.Empty(Check(Snap(_now.AddMinutes(1), 90, 88), history: history));   // once per weekly window
@@ -59,7 +59,7 @@ public partial class AlertRulesTests
     public void The_other_branch_of_an_or_group_alerts_alone()
     {
         _s.AlertRules = [Rule(SlowDown)];
-        Assert.Equal("Weekly 92%.", Assert.Single(Check(Snap(_now, 10, 92))).Text);
+        Assert.Equal("Weekly 92%.", Assert.Single(Check(Snap(_now, 10, 92))).Text.English);
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public partial class AlertRulesTests
         _s.AlertRules = [Rule(Both.Replace(" MISSING", ""))];
         Assert.Empty(Check(weeklyOnly));
         _s.AlertRules = [Rule(Both.Replace(" MISSING", ", \"missing\": \"skip\""))];
-        Assert.Equal("Claude Code: both", Assert.Single(Check(weeklyOnly)).Title);
+        Assert.Equal("Claude Code: both", Assert.Single(Check(weeklyOnly)).Title.English);
     }
 
     [Fact]

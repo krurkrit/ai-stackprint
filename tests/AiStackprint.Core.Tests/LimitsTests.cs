@@ -23,10 +23,10 @@ public sealed class LimitsTests : IDisposable
     public void Expired_sign_in_message_says_how_long_ago_and_how_to_renew()
     {
         var m = LimitsService.ExpiredMessage("Claude Code", "claude", DateTime.UtcNow.AddHours(-27));
-        Assert.Contains("Expired 27 hours ago", m);
-        Assert.Contains("Run `claude`.", m);
-        Assert.Contains("Open Cursor.", LimitsService.ExpiredMessage("Cursor", null, DateTime.UtcNow.AddHours(-2)));
-        Assert.Contains("3 days ago", LimitsService.ExpiredMessage("Claude Code", "claude", DateTime.UtcNow.AddDays(-3).AddMinutes(-5)));
+        Assert.Contains("Expired 27 hours ago", m.English);
+        Assert.Contains("Run `claude`.", m.English);
+        Assert.Contains("Open Cursor.", LimitsService.ExpiredMessage("Cursor", null, DateTime.UtcNow.AddHours(-2)).English);
+        Assert.Contains("3 days ago", LimitsService.ExpiredMessage("Claude Code", "claude", DateTime.UtcNow.AddDays(-3).AddMinutes(-5)).English);
     }
 
     [Fact]
@@ -41,7 +41,7 @@ public sealed class LimitsTests : IDisposable
         Assert.Equal(35, s.Windows[0].UsedPercent);
         Assert.NotNull(s.Windows[0].ResetsAt);
         Assert.Null(s.Windows[1].ResetsAt);
-        Assert.Equal("Extra usage is on.", s.Note);
+        Assert.Equal("Extra usage is on.", s.Note!.English);
         Assert.Equal("Max 20x", ClaudeLimits.Plan("max", "default_claude_max_20x"));
         Assert.Equal("Pro", ClaudeLimits.Plan("pro", null));
     }
@@ -154,9 +154,9 @@ public sealed class LimitsTests : IDisposable
         }, []);
         Assert.False(svc.Status("x").Busy);
         Assert.Null(svc.Fetched("x"));
-        Assert.Equal("The provider did not answer in time.", LimitsService.ShortMessage(new TaskCanceledException()));
-        Assert.Equal("The provider answered 500.", LimitsService.ShortMessage(new HttpRequestException("x", null, System.Net.HttpStatusCode.InternalServerError)));
-        Assert.Equal("Cannot reach the provider (offline?).", LimitsService.ShortMessage(new HttpRequestException("x")));
-        Assert.Equal("Could not read the reply: bad", LimitsService.ShortMessage(new FormatException("bad")));
+        Assert.Equal("The provider did not answer in time.", LimitsService.ShortMessage(new TaskCanceledException()).English);
+        Assert.Equal("The provider answered 500.", LimitsService.ShortMessage(new HttpRequestException("x", null, System.Net.HttpStatusCode.InternalServerError)).English);
+        Assert.Equal("Cannot reach the provider (offline?).", LimitsService.ShortMessage(new HttpRequestException("x")).English);
+        Assert.Equal("Could not read the reply: bad", LimitsService.ShortMessage(new FormatException("bad")).English);
     }
 }

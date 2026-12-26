@@ -122,7 +122,7 @@ internal sealed partial class RuleDialog
         };
         if (choices == null)
         {
-            return Txt((m?.Unit(n) ?? "").Trim(), TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+            return Txt(m?.Unit(n) switch { "h" => T.Get("rule.unit.hours"), "min" => T.Get("rule.minutes"), var u => u ?? "" }, TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
         }
 
         var current = n.Measure == "overPace" ? (n.Unit == "%" ? 1 : 0) : (n.Unit == "h" ? 1 : 0);

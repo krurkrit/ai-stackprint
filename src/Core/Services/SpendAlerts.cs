@@ -80,9 +80,11 @@ public static class SpendAlerts
         var all = rule.App == AlertRules.AllApps;
         var period = PeriodName(rule.Window);
         var key = $"{KeyPrefix}{rule.Id}|{rule.App}|{amount.ToString("0.##", _en)}|{Start(rule.Window, today).ToString("yyyyMMdd", _en)}|{period}|{rule.Project}";
-        var where = rule.Project == null ? "" : " in " + rule.Project;
-        var title = $"{(all ? "All apps" : appName(rule.App))}{where}: {(rule.Name.Length > 0 ? rule.Name : "Spend limit reached")}";
-        var text = $"About {Money(Math.Round(spent, 2))} {(period == Month ? "this month" : "today")}, at or over your {Money(amount)}. Estimated from your logs.";
+        var who = all ? Phrase.Of("alerts.allApps") : Phrase.Raw(appName(rule.App));
+        var title = AlertRules.Title(rule.Project == null ? who : Phrase.Of("alert.spend.in", ("app", who), ("project", rule.Project)), rule, Phrase.Of("alert.spend"));
+        var text = period == Month
+            ? Phrase.Of("alert.spend.month", ("cost", Money(Math.Round(spent, 2))), ("amount", Money(amount)))
+            : Phrase.Of("alert.spend.day", ("cost", Money(Math.Round(spent, 2))), ("amount", Money(amount)));
         return new Alert(AlertKind.Rule, key, all ? "" : rule.App, title, text, Pause: true, rule.Note, Silent: !rule.Sound)
         {
             Page = all ? "Usage" : "Usage:" + rule.App

@@ -57,7 +57,7 @@ internal sealed class TrayHost : IDisposable
             _icon.Icon = TrayIconArt.App();
         }
 
-        _icon.ToolTipText = WidgetRows.Tooltip(apps);
+        _icon.ToolTipText = WidgetRows.Tooltip(apps, T.Get);
         var menuDark = Application.Current?.ActualThemeVariant == Avalonia.Styling.ThemeVariant.Dark;
         if (_icon.Menu == null || _menuDark != menuDark)
         {

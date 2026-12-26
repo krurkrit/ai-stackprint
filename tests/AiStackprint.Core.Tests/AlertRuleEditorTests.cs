@@ -27,14 +27,14 @@ public sealed class AlertRuleEditorTests
 
         var p = AlertRules.Preview(rule, "claude-code", "Claude Code", _snap, [], _now);
         Assert.False(p.Checks[used].Met);
-        Assert.Equal("Weekly 66%", p.Checks[used].Now);
+        Assert.Equal("Weekly 66%", p.Checks[used].Now.English);
         Assert.True(p.Checks[high].Met);
         Assert.Null(p.Checks[monthly].Met);   // left out: no such window
-        Assert.Equal("this app has no Monthly window", p.Checks[monthly].Now);
+        Assert.Equal("this app has no Monthly window", p.Checks[monthly].Now.English);
         Assert.True(p.Checks[group].Met);
         Assert.True(p.Checks[rule.If].Met);
-        Assert.Equal("Claude Code: busy", p.Alert!.Title);
-        Assert.Equal("5-hour 82%.", p.Alert.Text);
+        Assert.Equal("Claude Code: busy", p.Alert!.Title.English);
+        Assert.Equal("5-hour 82%.", p.Alert.Text.English);
     }
 
     [Fact]
@@ -43,7 +43,7 @@ public sealed class AlertRuleEditorTests
         var c = new AlertNode { Measure = "used", Window = "5-hour", Above = [80], For = 5 };
         var p = AlertRules.Preview(new AlertRule { Id = "x", If = c }, "claude-code", "Claude Code", _snap, [], _now);
         Assert.False(p.Checks[c].Met);
-        Assert.Equal("5-hour 82%, not yet for 5 min", p.Checks[c].Now);
+        Assert.Equal("5-hour 82%, not yet for 5 min", p.Checks[c].Now.English);
         Assert.Null(p.Alert);
         Assert.Empty(AlertRules.Preview(new AlertRule { Id = "r", Event = "resets" }, "a", "A", _snap, [], _now).Checks);
     }
@@ -59,17 +59,17 @@ public sealed class AlertRuleEditorTests
     public void A_rule_that_cannot_be_saved_says_why(string node, string? problem)
     {
         var n = System.Text.Json.JsonSerializer.Deserialize<AlertNode>(node, new System.Text.Json.JsonSerializerOptions { PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase })!;
-        Assert.Equal(problem, AlertRuleCheck.Problem(new AlertRule { If = n }));
+        Assert.Equal(problem, AlertRuleCheck.Problem(new AlertRule { If = n })?.English);
     }
 
     [Fact]
     public void Notes_and_groups_have_their_limits()
     {
-        Assert.Equal("The note is longer than 80 characters.", AlertRuleCheck.Problem(new AlertRule { Event = "resets", Note = new string('n', 81) }));
-        Assert.Equal("Add a condition.", AlertRuleCheck.Problem(new AlertRule { If = new AlertNode { All = [] } }));
-        Assert.Equal("A rule has 8 conditions at most.", AlertRuleCheck.Problem(new AlertRule { If = new AlertNode { Any = [.. Enumerable.Range(0, 9).Select(_ => Cond("used", "long", 50))] } }));
+        Assert.Equal("The note is longer than 80 characters.", AlertRuleCheck.Problem(new AlertRule { Event = "resets", Note = new string('n', 81) })!.English);
+        Assert.Equal("Add a condition.", AlertRuleCheck.Problem(new AlertRule { If = new AlertNode { All = [] } })!.English);
+        Assert.Equal("A rule has 8 conditions at most.", AlertRuleCheck.Problem(new AlertRule { If = new AlertNode { Any = [.. Enumerable.Range(0, 9).Select(_ => Cond("used", "long", 50))] } })!.English);
         var deep = new AlertNode { All = [new() { Any = [new() { All = [new() { Any = [Cond("used", "long", 50)] }] }] }] };
-        Assert.Equal("Groups go 3 levels deep at most.", AlertRuleCheck.Problem(new AlertRule { If = deep }));
+        Assert.Equal("Groups go 3 levels deep at most.", AlertRuleCheck.Problem(new AlertRule { If = deep })!.English);
     }
 
     [Fact]
@@ -123,7 +123,7 @@ public sealed class AlertRuleEditorTests
         var s = SettingsStore.Defaults();
         s.AlertRules = [copy];
         var a = Assert.Single(new AlertRules().Check("claude-code", "Claude Code", _snap, [], s, new Dictionary<string, DateTime>(), null, _now, _now.ToUniversalTime(), out _));
-        Assert.Equal("Claude Code: 5-hour limit at 82%", a.Title);
+        Assert.Equal("Claude Code: 5-hour limit at 82%", a.Title.English);
         Assert.Equal(AlertKind.ShortNearlyFull, a.Kind);
     }
 }

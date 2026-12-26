@@ -85,7 +85,7 @@ internal sealed partial class UsageWidget
 
         if (a.Stale && a.Status != null)
         {
-            sp.Children.Add(Txt(a.Status, TextSize.Description, false, Muted).With(t => t.Margin = new Thickness(0, Space.S, 0, 0)));
+            sp.Children.Add(Txt(T.Get(a.Status), TextSize.Description, false, Muted).With(t => t.Margin = new Thickness(0, Space.S, 0, 0)));
         }
 
         return first ? sp : new Border
@@ -106,7 +106,7 @@ internal sealed partial class UsageWidget
             ColumnSpacing = Space.M,
             Margin = new Thickness(0, Space.M, 0, 0)
         };
-        g.Children.Add(Txt(r.Window, TextSize.Description, false, Muted).With(t =>
+        g.Children.Add(Txt(LimitNames.Window(r.Window), TextSize.Description, false, Muted).With(t =>
         {
             t.VerticalAlignment = VerticalAlignment.Center;
             t.TextWrapping = TextWrapping.NoWrap;
@@ -124,7 +124,7 @@ internal sealed partial class UsageWidget
             Grid.SetColumn(t, 2);
         }));
         var sp = new StackPanel { Children = { g } };
-        if (r.Line.Length > 0)
+        if (r.Line is { } said)
         {
             var warns = r.Warns && !stale;
             var line = new DockPanel { Margin = new Thickness(Widths.WidgetIndent, Sizes.PaceMarkRise, 0, 0) };   // starts under the bar
@@ -139,11 +139,11 @@ internal sealed partial class UsageWidget
                 line.Children.Add(icon);
             }
 
-            line.Children.Add(Txt(r.Line, TextSize.Description, false, warns ? WarningKey : Muted).With(t =>
+            line.Children.Add(Txt(T.Get(said), TextSize.Description, false, warns ? WarningKey : Muted).With(t =>
             {
                 t.TextWrapping = TextWrapping.NoWrap;
                 t.TextTrimming = TextTrimming.CharacterEllipsis;   // the widget has a fixed width: a longer line ends in "…", whole in the tooltip
-                ToolTip.SetTip(t, r.Line);
+                ToolTip.SetTip(t, T.Get(said));
             }));
             sp.Children.Add(line);
         }

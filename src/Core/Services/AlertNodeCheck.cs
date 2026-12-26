@@ -7,4 +7,4 @@ namespace AiStackprint.Services;
 /// One condition or group of a rule, checked with a reading (<see cref="AlertRules.Preview"/>): <paramref name="Met"/> true or false, null when it is left
 /// out (the app has no such window and the condition says to skip it); <paramref name="Now"/> is its value now in words.
 /// </summary>
-public sealed record AlertNodeCheck(bool? Met, string Now);
+public sealed record AlertNodeCheck(bool? Met, Phrase Now);

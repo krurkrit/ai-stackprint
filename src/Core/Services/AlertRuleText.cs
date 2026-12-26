@@ -12,85 +12,103 @@ public static class AlertRuleText
 {
     private static readonly CultureInfo _en = CultureInfo.InvariantCulture;
 
-    public static string Sentence(AlertRule r)
+    public static Phrase Sentence(AlertRule r) => r.Event switch
     {
-        if (r.Event == AlertRuleCheck.ResetsEvent)
+        AlertRuleCheck.ResetsEvent => Phrase.Of("rule.says.resets", ("window", WindowInText(r.Window))),
+        AlertRuleCheck.SignInEvent => r.App == AlertRules.AllApps ? Phrase.Of("rule.says.signIn.any") : Phrase.Of("rule.says.signIn"),
+        AlertRuleCheck.InstructionsEvent => Phrase.Of("rule.says.instructions", ("percent", r.Percent ?? AlertRuleCheck.DefaultPercent)),
+        AlertRuleCheck.SpendEvent => Spend(r),
+        _ => r.If is { } n ? Phrase.Of("rule.says.when", ("conditions", Node(n, true))) : Phrase.Raw("")
+    };
+
+    private static Phrase Spend(AlertRule r)
+    {
+        var amount = SpendAlerts.Money(r.Amount ?? AlertRuleCheck.DefaultAmount);
+        var month = SpendAlerts.PeriodName(r.Window) == SpendAlerts.Month;
+        if (r.Project is { } project)
         {
-            return $"When the {Window(r.Window).ToLowerInvariant()} resets";
+            return r.App == AlertRules.AllApps
+                ? month ? Phrase.Of("rule.says.spend.all.month.project", ("project", project), ("amount", amount)) : Phrase.Of("rule.says.spend.all.day.project", ("project", project), ("amount", amount))
+                : month ? Phrase.Of("rule.says.spend.month.project", ("project", project), ("amount", amount)) : Phrase.Of("rule.says.spend.day.project", ("project", project), ("amount", amount));
         }
 
-        if (r.Event == AlertRuleCheck.SignInEvent)
-        {
-            return r.App == AlertRules.AllApps ? "When an app needs sign-in again" : "When it needs sign-in again";
-        }
-
-        if (r.Event == AlertRuleCheck.InstructionsEvent)
-        {
-            return $"When a project's instruction files reach {r.Percent ?? AlertRuleCheck.DefaultPercent}% of an app's limit";
-        }
-
-        if (r.Event == AlertRuleCheck.SpendEvent)
-        {
-            var apps = r.App == AlertRules.AllApps ? " of all apps together" : "";
-            return $"When the estimated cost{apps} this {SpendAlerts.PeriodName(r.Window)} {(r.Project == null ? "" : $"in {r.Project} ")}reaches {SpendAlerts.Money(r.Amount ?? AlertRuleCheck.DefaultAmount)}";
-        }
-
-        return r.If is { } n ? "When " + Node(n, true) : "";
+        return r.App == AlertRules.AllApps
+            ? month ? Phrase.Of("rule.says.spend.all.month", ("amount", amount)) : Phrase.Of("rule.says.spend.all.day", ("amount", amount))
+            : month ? Phrase.Of("rule.says.spend.month", ("amount", amount)) : Phrase.Of("rule.says.spend.day", ("amount", amount));
     }
 
     /// <summary>"Short window", "Long window", or the window's own name.</summary>
-    public static string Window(string? name) => name switch
+    public static Phrase Window(string? name) => name switch
     {
-        "short" => "Short window",
-        null or "long" => "Long window",
-        _ => name
+        "short" => Phrase.Of("rule.window.short"),
+        null or "long" => Phrase.Of("rule.window.long"),
+        _ => LimitWords.Window(name)
+    };
+
+    /// <summary><see cref="Window"/> inside a sentence.</summary>
+    public static Phrase WindowInText(string? name) => name switch
+    {
+        "short" => Phrase.Of("rule.window.shortInText"),
+        null or "long" => Phrase.Of("rule.window.longInText"),
+        _ => LimitWords.InText(name)
     };
 
     /// <summary>The active hours in words: "any time", "not between 22:00 and 08:00, every day".</summary>
-    public static string Hours(AlertHours h)
+    public static Phrase Hours(AlertHours h)
     {
-        var days = h.Days.Count == 0 || h.Days.Count == 7 ? "every day"
-            : h.Days.Order().SequenceEqual([1, 2, 3, 4, 5]) ? "weekdays"
-            : h.Days.Order().SequenceEqual([0, 6]) ? "weekends"
-            : string.Join(", ", h.Days.Order().Select(d => ((DayOfWeek)d).ToString()[..3]));
+        var days = h.Days.Count == 0 || h.Days.Count == 7 ? Phrase.Of("rule.days.every")
+            : h.Days.Order().SequenceEqual([1, 2, 3, 4, 5]) ? Phrase.Of("rule.days.weekdays")
+            : h.Days.Order().SequenceEqual([0, 6]) ? Phrase.Of("rule.days.weekends")
+            : Phrase.List(h.Days.Order().Select(d => Phrase.Date(new DateTime(2023, 1, 1 + d, 0, 0, 0, DateTimeKind.Unspecified), "date.weekdayOnly")));   // January 1, 2023 was a Sunday
         return h.Mode switch
         {
-            "only" => $"only between {h.From} and {h.To}, {days}",
-            "not" => $"not between {h.From} and {h.To}, {days}",
-            _ => "any time"
+            "only" => Phrase.Of("rule.hours.only", ("from", h.From), ("to", h.To), ("days", days)),
+            "not" => Phrase.Of("rule.hours.not", ("from", h.From), ("to", h.To), ("days", days)),
+            _ => Phrase.Of("rule.hours.any")
         };
     }
 
-    private static string Node(AlertNode n, bool top)
+    /// <summary>A value with its unit (<see cref="IAlertMeasure.Unit"/>): "80%", "2 h".</summary>
+    public static Phrase Value(double v, string unit) => (V(v), unit) switch
+    {
+        var (n, u) when u == "%" => Phrase.Of("rule.value.percent", ("number", n)),
+        var (n, u) when u == "points" => Phrase.Of("rule.value.points", ("number", n)),
+        var (n, u) when u == "h" => Phrase.Of("rule.value.hours", ("number", n)),
+        var (n, u) when u == "min" => Phrase.Of("rule.value.minutes", ("number", n)),
+        var (n, _) => Phrase.Raw(n)
+    };
+
+    private static Phrase Node(AlertNode n, bool top)
     {
         if (n.IsGroup)
         {
-            var text = string.Join(n.All != null ? " and " : " or ", n.Items.Select(i => Node(i, false)));
-            return top || n.Items.Count < 2 ? text : $"({text})";
+            var items = n.Items.Select(i => Node(i, false)).ToList();
+            if (items.Count == 0)
+            {
+                return Phrase.Raw("");
+            }
+
+            var said = items.Aggregate((a, b) => n.All != null ? Phrase.Of("rule.says.and", ("first", a), ("then", b)) : Phrase.Of("rule.says.or", ("first", a), ("then", b)));
+            return top || items.Count < 2 ? said : Phrase.Of("rule.says.group", ("conditions", said));
         }
 
         var m = AlertMeasures.Find(n.Measure);
         var unit = m?.Unit(n) ?? "";
-        var parts = new List<string>();
-        if (n.Above is { Count: > 0 } a)
-        {
-            parts.Add("at least " + string.Join(", then ", a.Select(v => V(v) + unit)));
-        }
-
-        if (n.Below is { Count: > 0 } b)
-        {
-            parts.Add("under " + string.Join(", then ", b.Select(v => V(v) + unit)));
-        }
-
+        var above = n.Above is { Count: > 0 } a ? Phrase.Of("rule.says.atLeast", ("value", Values(a, unit))) : null;
+        var below = n.Below is { Count: > 0 } b ? Phrase.Of("rule.says.under", ("value", Values(b, unit))) : null;
         if (n is { Measure: "overPace", Above: [0], Below: null or [] })
         {
-            parts = [];   // "over its pace by at least 0 points" is just "over its pace"
+            above = null;   // "over its pace by at least 0 points" is just "over its pace"
         }
 
-        var lasts = n.For is > 0 && m?.CanLast == true ? $" for {n.For} min" : "";
-        var what = parts.Count == 0 ? "over its pace" : $"{m?.Label ?? n.Measure} {string.Join(" and ", parts)}";
-        return $"{Window(n.Window)} {what}{lasts}";
+        var bounds = above != null && below != null ? Phrase.Of("rule.says.and", ("first", above), ("then", below)) : above ?? below;
+        var condition = bounds == null ? Phrase.Of("rule.says.overPace", ("window", Window(n.Window)))
+            : Phrase.Of("rule.says.condition", ("window", Window(n.Window)), ("measure", m?.Label ?? Phrase.Raw(n.Measure ?? "")), ("value", bounds));
+        return n.For is > 0 && m?.CanLast == true ? Phrase.Of("alert.now.for", ("reason", condition), ("minutes", n.For.Value)) : condition;
     }
+
+    private static Phrase Values(List<double> values, string unit) =>
+        values.Select(v => Value(v, unit)).Aggregate((a, b) => Phrase.Of("rule.says.then", ("first", a), ("then", b)));
 
     private static string V(double v) => v.ToString("0.##", _en);
 }

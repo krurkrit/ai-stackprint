@@ -42,11 +42,11 @@ public sealed class ContextAlertsTests
         var s = On();
         Assert.Empty(Check(s, Use(20_000)));
         var near = Assert.Single(Check(s, Use(27_900)));
-        Assert.Equal("proj: Instruction files near the limit", near.Title);
-        Assert.Equal("Codex CLI: 27,900 of 32,768 bytes (85%)", near.Text);
+        Assert.Equal("proj: Instruction files near the limit", near.Title.English);
+        Assert.Equal("Codex CLI: 27,900 of 32,768 bytes (85%)", near.Text.English);
         Assert.Equal("Project:" + _project, near.Page);
         Assert.Empty(Check(s, Use(28_000)));   // still near: sent already
-        Assert.Contains("over the limit (122%)", Assert.Single(Check(s, Use(40_004))).Text);
+        Assert.Contains("over the limit (122%)", Assert.Single(Check(s, Use(40_004))).Text.English);
         Assert.Empty(Check(s, Use(40_004)));
         Assert.Empty(Check(s, Use(10_000)));   // under the share: re-armed
         Assert.Empty(_sent);
@@ -58,7 +58,7 @@ public sealed class ContextAlertsTests
     {
         var api = Path.Combine(_project, "services", "api");
         var a = Assert.Single(Check(On(), Use(27_000), Use(40_000, start: api)));
-        Assert.Equal("Codex CLI from services/api: 40,000 of 32,768 bytes, over the limit (122%)\nCodex CLI: 27,000 of 32,768 bytes (82%)", a.Text);
+        Assert.Equal("Codex CLI from services/api: 40,000 of 32,768 bytes, over the limit (122%)\nCodex CLI: 27,000 of 32,768 bytes (82%)", a.Text.English);
     }
 
     [Fact]
@@ -102,7 +102,7 @@ public sealed class ContextAlertsTests
         Assert.Null(r.If);
         Assert.Null(r.Window);
         Assert.Null(AlertRuleCheck.Problem(r));
-        Assert.Equal("When a project's instruction files reach 100% of an app's limit", AlertRuleText.Sentence(r));
+        Assert.Equal("When a project's instruction files reach 100% of an app's limit", AlertRuleText.Sentence(r).English);
     }
 
     [Fact]

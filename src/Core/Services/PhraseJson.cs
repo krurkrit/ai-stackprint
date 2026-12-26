@@ -1,6 +1,7 @@
 // Copyright (c) AI Stackprint contributors.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -37,7 +38,8 @@ internal sealed class PhraseJson : JsonConverter<Phrase>
         var known = id switch
         {
             Phrase.RawId => values is [(_, string)],
-            Phrase.ListId or Phrase.SentencesId or Phrase.DotsId => true,
+            Phrase.DateId => values is [(_, string pattern), (_, string at)] && EnglishTexts.All.ContainsKey(pattern) && DateTime.TryParse(at, CultureInfo.InvariantCulture, out _),
+            Phrase.ListId or Phrase.SentencesId or Phrase.DotsId or Phrase.ReasonsId or Phrase.LinesId => true,
             _ => EnglishTexts.All.TryGetValue(id, out var text) && (!text.Text.Plural || values.Exists(v => v is (LanguageText.Count, long)))
         };
         return known ? Phrase.FromFile(id, [.. values]) : throw new JsonException("Unknown phrase " + id);

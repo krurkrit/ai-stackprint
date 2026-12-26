@@ -178,6 +178,18 @@ public sealed class OtherLanguageTests : IDisposable
     }
 
     [Fact]
+    public void An_alert_rule_reads_in_the_language()
+    {
+        T.Use(Language());
+        var rule = new AlertRule { Event = AlertRuleCheck.SignInEvent, App = "claude-code" };
+        Assert.Equal(Marked("When it needs sign-in again"), T.Get(AlertRuleText.Sentence(rule)));
+        var alert = SignInAlerts.Make(rule, "claude-code", "Claude Code", "");
+        Assert.Equal(Marked($"Claude Code: {Marked("sign in again")}"), T.Get(alert.Title));
+        Assert.Equal(Marked("Open Claude Code"), T.Said(alert.Open));
+        Assert.Contains(System.Security.SecurityElement.Escape(T.Get(alert.Text)), Notifier.WindowsToast.Xml(alert), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Dates_use_the_names_of_the_language_and_a_list_of_the_wrong_length_is_left_out()
     {
         var at = new DateTime(2026, 3, 4, 5, 6, 0, DateTimeKind.Local);

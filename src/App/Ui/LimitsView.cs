@@ -218,11 +218,11 @@ internal static partial class LimitsView
 
             if (s.Windows.Count == 0)
             {
-                sp.Children.Add(Txt(s.Note ?? T.Get("limits.none"), TextSize.Description, false, Muted));
+                sp.Children.Add(Txt(s.Note is { } said ? T.Get(said) : T.Get("limits.none"), TextSize.Description, false, Muted));
             }
             else if (s.Note != null && !compact)
             {
-                sp.Children.Add(Txt(s.Note, TextSize.Description, false, Muted));
+                sp.Children.Add(Txt(T.Get(s.Note), TextSize.Description, false, Muted));
             }
 
             if (!compact && d.AccountOf == null && Pace(x, d, s) is { } pace)
@@ -235,7 +235,7 @@ internal static partial class LimitsView
             // A grid, not a row: the message is a sentence and wraps beside its icon in a narrow cell
             var mark = Icon(st.State is LimitState.Off ? "info" : "warning", IconSize.S).Themed(TextElement.ForegroundProperty, st.State is LimitState.Off ? Muted : WarningMark);
             mark.VerticalAlignment = VerticalAlignment.Top;
-            var message = Txt(st.Message, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
+            var message = Txt(T.Get(st.Message), TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
             Grid.SetColumn(message, 1);
             sp.Children.Add(new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), ColumnSpacing = Space.M, Children = { mark, message } });
         }

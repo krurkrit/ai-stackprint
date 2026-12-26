@@ -183,7 +183,7 @@ public sealed class LimitProviderIoTests : IDisposable
 
         var noProject = new StubHandler(_ => StubHandler.Json("""{ "currentTier": { "id": "free-tier" } }"""));
         var none = await p.Fetch(new HttpClient(noProject), c, TestContext.Current.CancellationToken);
-        Assert.Equal("No Google Cloud project for quota.", none.Note);
+        Assert.Equal("No Google Cloud project for quota.", none.Note!.English);
         Assert.Single(noProject.Requests);
     }
 

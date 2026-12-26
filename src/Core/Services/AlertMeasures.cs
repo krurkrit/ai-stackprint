@@ -35,17 +35,17 @@ public static partial class AlertMeasures
     private sealed class Used : IAlertMeasure
     {
         public string Id => "used";
-        public string Label => "used";
+        public Phrase Label => Phrase.Of("rule.measure.used");
         public bool CanLast => true;
         public double? Value(AlertContext c, LimitWindow w, AlertNode n) => UsedNow(c, w);
-        public string Describe(AlertContext c, LimitWindow w, AlertNode n, double value) => $"{w.Name} {N(value)}%";
+        public Phrase Describe(AlertContext c, LimitWindow w, AlertNode n, double value) => Phrase.Of("alert.now.used", ("window", LimitWords.Window(w.Name)), ("percent", N(value)));
         public string Unit(AlertNode n) => "%";
     }
 
     private sealed class OverPace : IAlertMeasure
     {
         public string Id => "overPace";
-        public string Label => "over its pace by";
+        public Phrase Label => Phrase.Of("rule.measure.overPace");
         public bool CanLast => true;
 
         public double? Value(AlertContext c, LimitWindow w, AlertNode n)
@@ -59,15 +59,15 @@ public static partial class AlertMeasures
             return n.Unit == "%" ? (even <= 0 ? null : (used / even - 1) * 100) : used - even;
         }
 
-        public string Describe(AlertContext c, LimitWindow w, AlertNode n, double value) => $"{w.Name} {N(UsedNow(c, w))}% (pace {N(Even(c, w) ?? 0)}%)";
-        public string Unit(AlertNode n) => n.Unit == "%" ? "%" : " points";
+        public Phrase Describe(AlertContext c, LimitWindow w, AlertNode n, double value) => Phrase.Of("alert.now.pace", ("window", LimitWords.Window(w.Name)), ("percent", N(UsedNow(c, w))), ("pace", N(Even(c, w) ?? 0)));
+        public string Unit(AlertNode n) => n.Unit == "%" ? "%" : "points";
     }
 
     /// <summary>Minutes until 100 % at the rise of the last 30 minutes of readings (of the same window); never full (infinity) while it does not rise.</summary>
     private sealed class FullIn : IAlertMeasure
     {
         public string Id => "fullIn";
-        public string Label => "full in";
+        public Phrase Label => Phrase.Of("rule.measure.fullIn");
         public bool CanLast => true;
 
         public double? Value(AlertContext c, LimitWindow w, AlertNode n)
@@ -94,18 +94,18 @@ public static partial class AlertMeasures
             return perMinute <= 0 ? double.PositiveInfinity : (100 - w.UsedPercent) / perMinute;
         }
 
-        public string Describe(AlertContext c, LimitWindow w, AlertNode n, double value) => double.IsPositiveInfinity(value)
-            ? $"{w.Name} {N(w.UsedPercent)}%, not rising"
-            : $"{w.Name} {N(w.UsedPercent)}%, full about {WidgetRows.Time(c.Now.AddMinutes(value))} at this rate";
+        public Phrase Describe(AlertContext c, LimitWindow w, AlertNode n, double value) => double.IsPositiveInfinity(value)
+            ? Phrase.Of("alert.now.notRising", ("window", LimitWords.Window(w.Name)), ("percent", N(w.UsedPercent)))
+            : Phrase.Of("alert.now.fullIn", ("window", LimitWords.Window(w.Name)), ("percent", N(w.UsedPercent)), ("time", WidgetRows.Time(c.Now.AddMinutes(value))));
 
-        public string Unit(AlertNode n) => " min";
+        public string Unit(AlertNode n) => "min";
     }
 
     /// <summary>Percent of the window passed, or hours since it started (<c>"unit": "h"</c>).</summary>
     private sealed class Elapsed : IAlertMeasure
     {
         public string Id => "elapsed";
-        public string Label => "time passed";
+        public Phrase Label => Phrase.Of("rule.measure.elapsed");
         public bool CanLast => false;
 
         public double? Value(AlertContext c, LimitWindow w, AlertNode n)
@@ -119,20 +119,20 @@ public static partial class AlertMeasures
             return n.Unit == "h" ? Math.Max(0, gone.TotalHours) : Math.Clamp(100 * gone / l, 0, 100);
         }
 
-        public string Describe(AlertContext c, LimitWindow w, AlertNode n, double value) => n.Unit == "h"
-            ? $"{AlertRules.Span(TimeSpan.FromHours(value))} into the {WidgetRows.Lower(w.Name)} window"
-            : $"{N(value)}% of the {WidgetRows.Lower(w.Name)} window passed";
+        public Phrase Describe(AlertContext c, LimitWindow w, AlertNode n, double value) => n.Unit == "h"
+            ? Phrase.Of("alert.now.into", ("span", LimitWords.Span(TimeSpan.FromHours(value))), ("window", LimitWords.InText(w.Name)))
+            : Phrase.Of("alert.now.passed", ("percent", N(value)), ("window", LimitWords.InText(w.Name)));
 
-        public string Unit(AlertNode n) => n.Unit == "h" ? " h" : "%";
+        public string Unit(AlertNode n) => n.Unit == "h" ? "h" : "%";
     }
 
     private sealed class UntilReset : IAlertMeasure
     {
         public string Id => "untilReset";
-        public string Label => "time to its reset";
+        public Phrase Label => Phrase.Of("rule.measure.untilReset");
         public bool CanLast => false;
         public double? Value(AlertContext c, LimitWindow w, AlertNode n) => w.ResetsAt is { } r && r > c.Now ? (r - c.Now).TotalHours : null;
-        public string Describe(AlertContext c, LimitWindow w, AlertNode n, double value) => $"{w.Name} resets {WidgetRows.Day(w.ResetsAt!.Value)}";
-        public string Unit(AlertNode n) => " h";
+        public Phrase Describe(AlertContext c, LimitWindow w, AlertNode n, double value) => Phrase.Of("alert.now.resets", ("window", LimitWords.Window(w.Name)), ("time", LimitWords.Day(w.ResetsAt!.Value)));
+        public string Unit(AlertNode n) => "h";
     }
 }

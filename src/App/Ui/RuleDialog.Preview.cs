@@ -82,16 +82,16 @@ internal sealed partial class RuleDialog
             var name = app == null ? T.Get("rule.preview.theApp") : _x.AppName(app);
             _signIn = SignInAlerts.Make(_r, app ?? "", name, "");
             _previewHead.Text = app == null ? T.Get("rule.preview.signIn.any") : T.Get("rule.preview.signIn", ("app", name));
-            _toast.Children.Add(Txt(_signIn.Title, TextSize.Badge, true));
-            _toast.Children.Add(Txt(_signIn.Text, TextSize.Description).With(t => t.TextWrapping = TextWrapping.Wrap));
-            _verdict.Text = T.Get("rule.preview.signIn.verdict", ("button", _signIn.Open ?? ""));
+            _toast.Children.Add(Txt(T.Get(_signIn.Title), TextSize.Badge, true));
+            _toast.Children.Add(Txt(T.Get(_signIn.Text), TextSize.Description).With(t => t.TextWrapping = TextWrapping.Wrap));
+            _verdict.Text = T.Get("rule.preview.signIn.verdict", ("button", T.Said(_signIn.Open)));
             return;
         }
 
         if (_r.Event != null)
         {
             _previewHead.Text = T.Get("rule.preview.next");
-            _toast.Children.Add(Txt(T.Get("rule.preview.resets.verdict", ("window", AlertRuleText.Window(_r.Window).ToLowerInvariant())), TextSize.Description, false, Muted));
+            _toast.Children.Add(Txt(T.Get("rule.preview.resets.verdict", ("window", AlertRuleText.WindowInText(_r.Window))), TextSize.Description, false, Muted));
             _verdict.Text = "";
             return;
         }
@@ -108,8 +108,8 @@ internal sealed partial class RuleDialog
         _previewHead.Text = T.Get("rule.preview.reading", ("app", _x.AppName(app!)), ("time", (_check.At.Kind == DateTimeKind.Utc ? _check.At.ToLocalTime() : _check.At).ToString("HH:mm")));
         if (_check.Alert is { } a)
         {
-            _toast.Children.Add(Txt(a.Title, TextSize.Badge, true));
-            _toast.Children.Add(Txt(a.Text, TextSize.Description).With(t => t.TextWrapping = TextWrapping.Wrap));
+            _toast.Children.Add(Txt(T.Get(a.Title), TextSize.Badge, true));
+            _toast.Children.Add(Txt(T.Get(a.Text), TextSize.Description).With(t => t.TextWrapping = TextWrapping.Wrap));
             if (a.Note != null)
             {
                 _toast.Children.Add(Txt(a.Note, TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
@@ -132,8 +132,8 @@ internal sealed partial class RuleDialog
         _previewHead.Text = _x.S.HealthReady ? T.Get("rule.preview.checked") : T.Get("rule.preview.checking");
         if (_instructions is { } a)
         {
-            _toast.Children.Add(Txt(a.Title, TextSize.Badge, true));
-            _toast.Children.Add(Txt(a.Text, TextSize.Description).With(t => t.TextWrapping = TextWrapping.Wrap));
+            _toast.Children.Add(Txt(T.Get(a.Title), TextSize.Badge, true));
+            _toast.Children.Add(Txt(T.Get(a.Text), TextSize.Description).With(t => t.TextWrapping = TextWrapping.Wrap));
             if (a.Note != null)
             {
                 _toast.Children.Add(Txt(a.Note, TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
@@ -174,8 +174,8 @@ internal sealed partial class RuleDialog
         _spend = SpendAlerts.Make(_r, _usage, _x.AppName, today);
         if (_spend is { } a)
         {
-            _toast.Children.Add(Txt(a.Title, TextSize.Badge, true));
-            _toast.Children.Add(Txt(a.Text, TextSize.Description).With(t => t.TextWrapping = TextWrapping.Wrap));
+            _toast.Children.Add(Txt(T.Get(a.Title), TextSize.Badge, true));
+            _toast.Children.Add(Txt(T.Get(a.Text), TextSize.Description).With(t => t.TextWrapping = TextWrapping.Wrap));
             if (a.Note != null)
             {
                 _toast.Children.Add(Txt(a.Note, TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
@@ -238,9 +238,9 @@ internal sealed partial class RuleDialog
             AlertRuleCheck.SignInEvent => _signIn,
             _ => _check?.Alert
         };
-        var a = made ?? new Alert(AlertKind.Rule, "", app ?? "", name + ": " + (_r.Name.Length > 0 ? _r.Name : T.Get("rule.alert")),
-            AlertRuleText.Sentence(_r) + ".", false, _r.Note, !_r.Sound);
-        Notifier.Current.Show(a with { Title = T.Get("rule.test", ("title", a.Title)), Key = "test|" + Guid.NewGuid().ToString("N") });
+        var a = made ?? new Alert(AlertKind.Rule, "", app ?? "", Phrase.Of("alert.title", ("about", name), ("rule", _r.Name.Length > 0 ? Phrase.Raw(_r.Name) : Phrase.Of("rule.alert"))),
+            Phrase.Of("alert.because", ("reasons", AlertRuleText.Sentence(_r))), false, _r.Note, !_r.Sound);
+        Notifier.Current.Show(a with { Title = Phrase.Of("rule.test", ("title", a.Title)), Key = "test|" + Guid.NewGuid().ToString("N") });
         _sent.Text = T.Get("rule.preview.sentAt", ("time", DateTime.Now.ToString("HH:mm:ss")));
     }
 }

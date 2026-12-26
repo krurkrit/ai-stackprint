@@ -74,9 +74,9 @@ public sealed partial class NetworkUsesTests
 
         var rows = NetworkUses.Limits(s, null);
 
-        Assert.Equal([("Claude Code", false), ("Codex CLI", true)], rows.Select(r => (r.Name, r.On)));
+        Assert.Equal([("Claude Code", false), ("Codex CLI", true)], rows.Select(r => (r.Name.English, r.On)));
         Assert.Equal("chatgpt.com", Assert.Single(rows[1].Hosts));
-        Assert.Equal("Its saved sign-in and account id", rows[1].Sends);
+        Assert.Equal("Its saved sign-in and account id", rows[1].Sends.English);
         Assert.Equal(["Cursor (cursor.com)"], NetworkUses.NotHere(s));
     }
 
@@ -106,7 +106,7 @@ public sealed partial class NetworkUsesTests
             UpdateSources.Allow(st, h, true);
         }
 
-        Assert.All(NetworkUses.Others(s).Concat(NetworkUses.Limits(s, null)), u => Assert.True(u.On, u.Name));
+        Assert.All(NetworkUses.Others(s).Concat(NetworkUses.Limits(s, null)), u => Assert.True(u.On, u.Name.English));
 
         NetworkUses.TurnAllOff(st);
 

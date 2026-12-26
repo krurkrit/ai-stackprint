@@ -62,10 +62,10 @@ internal static class NetworkSection
 
     private static TableRow Row(Ctx x, NetworkUse u)
     {
-        var name = new StackPanel { Children = { Txt(NetworkNames.Name(u), TextSize.Body, true) } };
-        if (NetworkNames.When(u) is { } when)
+        var name = new StackPanel { Children = { Txt(T.Get(u.Name), TextSize.Body, true) } };
+        if (u.When is { } when)
         {
-            name.Children.Add(Wrapped(when, Muted));
+            name.Children.Add(Wrapped(T.Get(when), Muted));
         }
 
         var hosts = new StackPanel();
@@ -83,7 +83,7 @@ internal static class NetworkSection
             hosts.Children.Add(Wrapped(T.Get("network.fileAddresses")));
         }
 
-        Control sends = Wrapped(NetworkNames.Sends(u));
+        Control sends = Wrapped(T.Get(u.Sends));
         if (u.Id is NetworkUses.Npm or NetworkUses.Skills)
         {
             var names = IconBtn("info", T.Get("network.showNames"), () => UpdateView.ShowAsked(x, u.Hosts[0]));
@@ -95,7 +95,7 @@ internal static class NetworkSection
             ? Wrapped(T.Get("network.asksAgain"), WarningKey).With(t => ToolTip.SetTip(t, T.Get("network.asksAgain.tip")))
             : Wrapped(u.LastCheck is { } at ? LimitsView.Ago(at) : "–", u.LastCheck == null ? Muted : Text);
         var sw = new ToggleSwitch { IsChecked = u.On, OnContent = "", OffContent = "" };
-        Avalonia.Automation.AutomationProperties.SetName(sw, NetworkNames.Name(u));
+        Avalonia.Automation.AutomationProperties.SetName(sw, T.Get(u.Name));
         sw.IsCheckedChanged += (_, _) =>
         {
             if (sw.IsChecked != u.On)   // put back after Cancel: nothing changed

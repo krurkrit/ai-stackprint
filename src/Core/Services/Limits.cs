@@ -1,6 +1,7 @@
 // Copyright (c) AI Stackprint contributors.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+using System.Globalization;
 using System.Net;
 
 using AiStackprint.Models;
@@ -140,11 +141,11 @@ public sealed partial class LimitsService(Func<Settings> settings, LimitHistory?
         {
             if (!Enabled(d.Id))
             {
-                next = new(logs != null ? LimitState.Ok : LimitState.Off, logs, old, logs == null ? "Live limits off." : null, false);
+                next = new(logs != null ? LimitState.Ok : LimitState.Off, logs, old, logs == null ? Phrase.Of("limits.off") : null, false);
             }
             else if ((signedIn = d.AccountFolder is { } folder ? p.CredentialIn(folder) : p.Credential(PathUtil.Home)) is not { } c)
             {
-                next = new(LimitState.NoSignIn, logs, old, "No sign-in file (may be in keychain).", false);
+                next = new(LimitState.NoSignIn, logs, old, Phrase.Of("limits.state.noSignIn"), false);
             }
             else if (e.Status.State == LimitState.SignInAgain && Stamp(c.File) == e.CredStamp)
             {
@@ -174,12 +175,12 @@ public sealed partial class LimitsService(Func<Settings> settings, LimitHistory?
             }
         }
         catch (LimitHttpException ex) when (ex.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
-        { next = new(LimitState.SignInAgain, old ?? logs, old, "Sign-in rejected. Sign in again.", false); }
+        { next = new(LimitState.SignInAgain, old ?? logs, old, Phrase.Of("limits.state.rejected"), false); }
         catch (LimitHttpException ex) when (ex.StatusCode == HttpStatusCode.TooManyRequests)
         {
             var wait = ex.RetryAfter ?? TimeSpan.FromMinutes(5);
             retry = DateTime.UtcNow + (wait > TimeSpan.FromMinutes(15) ? TimeSpan.FromMinutes(15) : wait);
-            next = new(LimitState.RateLimited, old ?? logs, old, $"The provider asked to wait; trying again after {retry.ToLocalTime():HH:mm}.", false);
+            next = new(LimitState.RateLimited, old ?? logs, old, Phrase.Of("limits.state.wait", ("time", WidgetRows.Time(retry.ToLocalTime()))), false);
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or System.Text.Json.JsonException or IOException or UnauthorizedAccessException
                                        or InvalidOperationException or Microsoft.Data.Sqlite.SqliteException
@@ -218,20 +219,20 @@ public sealed partial class LimitsService(Func<Settings> settings, LimitHistory?
     }
 
     /// <summary>Says when the saved sign-in ran out and how to renew it (the app never refreshes it itself).</summary>
-    public static string ExpiredMessage(string app, string? cli, DateTime expiresUtc)
+    public static Phrase ExpiredMessage(string app, string? cli, DateTime expiresUtc)
     {
         var age = DateTime.UtcNow - expiresUtc;
-        var ago = age.TotalHours < 1 ? "less than an hour ago" : age.TotalHours < 48 ? $"{(int)age.TotalHours} hours ago" : $"{(int)age.TotalDays} days ago";
-        var renew = cli != null ? $"Run `{cli}`." : $"Open {app}.";
-        return $"Expired {ago}. {renew}";
+        var ago = age.TotalHours < 1 ? Phrase.Of("limits.state.expired.now") : age.TotalHours < 48 ? Phrase.Of("limits.state.expired.hours", ("count", (int)age.TotalHours)) : Phrase.Of("limits.state.expired.days", ("count", (int)age.TotalDays));
+        var renew = cli != null ? Phrase.Of("limits.state.run", ("command", cli)) : Phrase.Of("limits.state.open", ("app", app));
+        return Phrase.Sentences(ago, renew);
     }
 
-    internal static string ShortMessage(Exception ex) => ex switch
+    internal static Phrase ShortMessage(Exception ex) => ex switch
     {
-        TaskCanceledException => "The provider did not answer in time.",
-        HttpRequestException h when h.StatusCode != null => $"The provider answered {(int)h.StatusCode}.",
-        HttpRequestException => "Cannot reach the provider (offline?).",
-        _ => "Could not read the reply: " + ex.Message
+        TaskCanceledException => Phrase.Of("limits.state.timeout"),
+        HttpRequestException h when h.StatusCode != null => Phrase.Of("limits.state.answered", ("code", ((int)h.StatusCode).ToString(CultureInfo.InvariantCulture))),
+        HttpRequestException => Phrase.Of("limits.state.offline"),
+        _ => Phrase.Of("limits.state.unreadable", ("error", ex.Message))
     };
 
     private static DateTime Stamp(string file) { try { return File.GetLastWriteTimeUtc(file); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return default; } }

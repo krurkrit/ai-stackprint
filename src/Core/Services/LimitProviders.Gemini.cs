@@ -15,7 +15,7 @@ public class GeminiLimits : ILimitProvider
 {
     public string Id => "gemini";
     public string Host => "cloudcode-pa.googleapis.com";
-    public string Sends => "Its saved sign-in and project id";
+    public Phrase Sends => Phrase.Of("network.sends.project");
     private const string Api = "https://cloudcode-pa.googleapis.com/v1internal:";
 
     public Credential? Credential(string home)
@@ -41,7 +41,7 @@ public class GeminiLimits : ILimitProvider
         var plan = tier.OptStr("name") ?? tier.OptStr("id");
         if (project == null)
         {
-            return new(plan, [], DateTime.Now, "No Google Cloud project for quota.");
+            return new(plan, [], DateTime.Now, Phrase.Of("limits.note.noProject"));
         }
 
         var quota = await Post(http, c, "retrieveUserQuota", JsonSerializer.Serialize(new { project }), ct).ConfigureAwait(false);

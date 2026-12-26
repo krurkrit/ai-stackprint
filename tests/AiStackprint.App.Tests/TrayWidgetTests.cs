@@ -100,7 +100,7 @@ public sealed partial class TrayWidgetTests : IDisposable
     {
         var h = Host(set: s => s.WidgetEnabled = true);
         var old = h.Limits.Status("claude-code").Data!;
-        h.Limits.Seed("claude-code", new(LimitState.Offline, old, null, "Cannot reach the provider (offline?).", false));
+        h.Limits.Seed("claude-code", new(LimitState.Offline, old, null, Phrase.Raw("Cannot reach the provider (offline?)."), false));
         Dispatcher();
         var texts = Ui.Texts(h.Widget!);
         Assert.Contains(texts, t => t.StartsWith("as of ", StringComparison.Ordinal));
@@ -278,7 +278,7 @@ public sealed partial class TrayWidgetTests : IDisposable
         var now = DateTime.Now;
         h.Limits.Seed("claude-code", new(LimitState.Ok, new("Max", [new("5-hour", 96, now.AddHours(2)), new("Weekly", 66, now.AddDays(4))], now.AddSeconds(5)), null, null, false));
         Dispatcher();
-        Assert.Contains(_notes.Sent, a => a.Kind == AlertKind.ShortNearlyFull && a.Title == "Claude Code: 5-hour limit at 96%");
+        Assert.Contains(_notes.Sent, a => a.Kind == AlertKind.ShortNearlyFull && a.Title.English == "Claude Code: 5-hour limit at 96%");
         var count = _notes.Sent.Count;
         h.Limits.Seed("claude-code", h.Limits.Status("claude-code"));
         Dispatcher();
@@ -309,14 +309,14 @@ public sealed partial class TrayWidgetTests : IDisposable
     [AvaloniaFact]
     public void The_toast_carries_the_alert_and_its_buttons_as_links()
     {
-        var xml = Notifier.WindowsToast.Xml(new(AlertKind.ShortNearlyFull, "k", "claude-code", "Claude Code: 5-hour limit at 80%", "It resets at 10:40 & soon.", true));
+        var xml = Notifier.WindowsToast.Xml(new(AlertKind.ShortNearlyFull, "k", "claude-code", Phrase.Raw("Claude Code: 5-hour limit at 80%"), Phrase.Raw("It resets at 10:40 & soon."), true));
         Assert.Contains("<text>Claude Code: 5-hour limit at 80%</text>", xml);
         Assert.Contains("10:40 &amp; soon.", xml);
         Assert.DoesNotContain("<image", xml);   // the icon and "AI Stackprint" are only in the header Windows draws; the body is only the alert
         Assert.Contains("launch=\"aistackprint:open/Usage:claude-code\"", xml);   // a click on the toast opens the page: no Open button
         Assert.DoesNotContain("content=\"Open\"", xml);
         Assert.Contains("arguments=\"aistackprint:pause\"", xml);
-        Assert.DoesNotContain("<actions>", Notifier.WindowsToast.Xml(new(AlertKind.Reset, "k", "x", "t", "b", false)));
+        Assert.DoesNotContain("<actions>", Notifier.WindowsToast.Xml(new(AlertKind.Reset, "k", "x", Phrase.Raw("t"), Phrase.Raw("b"), false)));
     }
 
     [AvaloniaTheory]
@@ -329,8 +329,8 @@ public sealed partial class TrayWidgetTests : IDisposable
         n.Show();
         Assert.Contains("Still running in the tray", Ui.Texts(n));
         Assert.Equal(["Got it", "Quit now"], Ui.ButtonTexts(n));
-        var alert = Ui.Show(TrayNotice.Card(AlertPopup.Body(new(AlertKind.RunsOutEarly, "k", "claude-code", "Claude Code: weekly limit runs out early",
-            "At this pace it's reached Sun 01:40, 2 d 15 h before the reset. Slow to 10.0% a day to last.", false), _ => { })));
+        var alert = Ui.Show(TrayNotice.Card(AlertPopup.Body(new(AlertKind.RunsOutEarly, "k", "claude-code", Phrase.Raw("Claude Code: weekly limit runs out early"),
+            Phrase.Raw("At this pace it's reached Sun 01:40, 2 d 15 h before the reset. Slow to 10.0% a day to last."), false), _ => { })));
         alert.Width = Widths.Widget;
         alert.SizeToContent = SizeToContent.Height;   // as the real pop-up
         Dispatcher();

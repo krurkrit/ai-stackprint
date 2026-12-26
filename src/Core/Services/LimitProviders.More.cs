@@ -15,7 +15,7 @@ public partial class CursorLimits : ILimitProvider
 {
     public string Id => "cursor";
     public string Host => "cursor.com";
-    public string Sends => "Its saved sign-in and user id";
+    public Phrase Sends => Phrase.Of("network.sends.user");
 
     /// <summary>Another database file, for tests (null = the one Cursor keeps).</summary>
     internal static string? DbOverride { get; set; }
@@ -112,7 +112,7 @@ public partial class CursorLimits : ILimitProvider
         }
         Walk(doc.RootElement, "");
         var list = windows.DistinctBy(w => w.Name).Select(w => w with { ResetsAt = reset }).ToList();
-        return new(plan == null ? null : LimitProviders.Cap(plan), list, now, list.Count == 0 ? "Cursor's reply had no usage figures this app recognizes." : null);
+        return new(plan == null ? null : LimitProviders.Cap(plan), list, now, list.Count == 0 ? Phrase.Of("limits.note.cursor") : null);
     }
 
     private static string Name(string key) => LimitProviders.Cap(WordStart().Replace(key, " $1").ToLowerInvariant());

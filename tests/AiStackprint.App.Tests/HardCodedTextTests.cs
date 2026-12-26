@@ -32,7 +32,7 @@ public partial class HardCodedTextTests
         "LogsView.Files.cs", "LogsView.Groups.cs", "LogsView.Sessions.cs", "LogsView.cs", "LogViewer.AllFiles.cs", "LogViewer.Bookmarks.cs", "LogViewer.Export.cs", "LogViewer.Follow.cs", "LogViewer.Lines.cs", "LogViewer.Load.cs", "LogViewer.Modes.cs", "LogViewer.Results.cs", "LogViewer.Search.cs", "LogViewer.SessionSearch.cs", "LogViewer.Window.cs", "LogViewer.cs", "ReadableLog.Bookmark.cs", "ReadableLog.Compact.cs", "ReadableLog.Content.cs", "ReadableLog.Copy.cs", "ReadableLog.Follow.cs", "ReadableLog.Graph.cs", "ReadableLog.Lines.cs", "ReadableLog.Result.cs", "ReadableLog.Summary.cs", "ReadableLog.Usage.cs", "ReadableLog.Window.cs", "ReadableLog.cs",
         "FontNames.cs", "FontSetting.cs", "SettingsView.cs", "AppearanceSection.cs", "AppearanceSection.Samples.cs", "ColorSettings.Samples.cs", "ColorSettings.Editor.cs", "ColorSettings.Choices.cs", "ColorSettings.cs", "ChartPaletteSettings.Codes.cs", "ChartPaletteSettings.cs", "ChartPaletteSettings.Preview.cs", "ChartPaletteSettings.Generator.cs",
         "AlertsSection.cs", "AlertHoursPick.cs", "RuleDialog.Conditions.cs", "RuleDialog.Events.cs", "RuleDialog.Preview.cs", "RuleDialog.cs",
-        "NetworkNames.cs", "NetworkSection.cs", "TagsSection.cs", "TransferSection.cs", "UsageArchiveSection.cs", "BenchmarksSection.cs", "CreditsSection.cs", "UpdateView.cs", "UpdateView.Auto.cs", "UpdateView.Back.cs", "UpdateView.Install.cs", "UpdateView.Items.cs", "UpdateView.ModelData.cs", "UpdateView.WhatsNew.cs", "TraySettings.cs", "WidgetLook.cs", "TraySettingsWindow.cs", "TrayNotice.cs", "TrayHost.cs",
+        "NetworkSection.cs", "TagsSection.cs", "TransferSection.cs", "UsageArchiveSection.cs", "BenchmarksSection.cs", "CreditsSection.cs", "UpdateView.cs", "UpdateView.Auto.cs", "UpdateView.Back.cs", "UpdateView.Install.cs", "UpdateView.Items.cs", "UpdateView.ModelData.cs", "UpdateView.WhatsNew.cs", "TraySettings.cs", "WidgetLook.cs", "TraySettingsWindow.cs", "TrayNotice.cs", "TrayHost.cs",
         "MainWindow.Route.cs", "MainWindow.Settings.cs", "MainWindow.Actions.cs", "MainWindow.Nav.cs", "MainWindow.Scan.cs", "MainWindow.TitleBar.cs", "MainWindow.cs", "CommandPalette.cs", "CrashNotice.cs", "Dialogs.Transfer.cs", "Dialogs.WhatsNew.cs", "FileView.cs", "MarkdownView.Images.cs", "MarkdownView.Preview.cs", "AlertPopup.cs", "AppHost.Alerts.cs", "VelopackUpdater.cs", "UsageWidget.Rows.cs", "UsageWidget.Settings.cs", "UsageWidget.cs", "OklchTab.cs", "HueWheel.cs", "AnsiPalettes.cs",
         "KeyNames.cs"
     ];
@@ -71,7 +71,9 @@ public partial class HardCodedTextTests
     private static readonly string[] _movedCore =
     [
         "Health.cs", "SafetyScan.cs", "SkillCheck.cs", "ProjectChecks.cs", "ProjectChecks.Config.cs", "ProjectChecks.Files.cs", "ProjectChecks.Nested.cs", "ProjectChecks.Shared.cs", "ModelRetirement.cs", "CleanupPeriod.cs",
-        "ContextHow.cs", "Permissions.cs", "Permissions.Formats.cs", "Hooks.cs", "McpServers.cs", "ConfigSummary.cs", "KeyScan.cs", "ClaudeSettings.cs", "EffortSettings.cs"
+        "ContextHow.cs", "Permissions.cs", "Permissions.Formats.cs", "Hooks.cs", "McpServers.cs", "ConfigSummary.cs", "KeyScan.cs", "ClaudeSettings.cs", "EffortSettings.cs",
+        "LimitWords.cs", "AlertMeasures.cs", "AlertMeasures.Pace.cs", "AlertRuleText.cs", "AlertRuleCheck.Editor.cs", "AlertRules.Preview.cs", "AlertRules.Texts.cs", "ContextAlerts.cs", "SignInAlerts.cs", "SpendAlerts.cs",
+        "Limits.cs", "ClaudeLimits.cs", "LimitProviders.Gemini.cs", "WidgetRows.cs", "NetworkUses.cs"
     ];
 
     /// <summary>As <see cref="_data"/>, for <see cref="_movedCore"/>: item kinds, levels and areas are values there; also what History records.</summary>
@@ -80,7 +82,8 @@ public partial class HardCodedTextTests
         ("Health.cs", "Claude Code skill list"),
         ("ProjectChecks.Config.cs", "Bash"),
         ("ProjectChecks.Shared.cs", "Claude Code"), ("ProjectChecks.Shared.cs", "Gemini CLI"), ("ProjectChecks.Shared.cs", "Qwen Code"),
-        ("Hooks.cs", "Prompt: "), ("McpServers.cs", "Local (user file)"), ("KeyScan.cs", "Signed in"), ("KeyScan.cs", "Set twice"), ("KeyScan.cs", "Plain text"), ("KeyScan.cs", "Not read"), ("KeyScan.cs", "Not set"), ("KeyScan.cs", "Set"),
+        ("SpendAlerts.cs", ", _en)}|{Start(rule.Window, today).ToString("), ("SpendAlerts.cs", "Usage"), ("ClaudeLimits.cs", "Bearer"), ("ClaudeLimits.cs", "Weekly"), ("ClaudeLimits.cs", "Extra usage"),   // a window's name in a reading is a value: LimitWords
+        ("LimitProviders.Gemini.cs", "Bearer"), ("LimitProviders.Gemini.cs", "Requests"), ("WidgetRows.cs", "AI Stackprint"), ("LimitWords.cs", "Weekly"), ("LimitWords.cs", "Daily"), ("LimitWords.cs", "Extra usage"), ("LimitWords.cs", "Premium requests"), ("LimitWords.cs", "Limit"), ("Hooks.cs", "Prompt: "), ("McpServers.cs", "Local (user file)"), ("KeyScan.cs", "Signed in"), ("KeyScan.cs", "Set twice"), ("KeyScan.cs", "Plain text"), ("KeyScan.cs", "Not read"), ("KeyScan.cs", "Not set"), ("KeyScan.cs", "Set"),
         ("Permissions.cs", "Warning"), ("Permissions.cs", "Information"), ("Permissions.cs", "None"),
         ("CleanupPeriod.cs", "Claude Code"), ("CleanupPeriod.cs", "{Key} set to {target} (Health › Set to 90 days)")
     ];

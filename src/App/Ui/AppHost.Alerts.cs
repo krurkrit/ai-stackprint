@@ -182,6 +182,6 @@ internal sealed partial class AppHost
     private bool _inTrayTold;
 
     /// <summary>What the notification says the first time in a run that × hides the window.</summary>
-    public static Alert InTrayAlert => new(AlertKind.InTray, "in-tray", "", T.Get("tray.still.title"),
-        T.Get("tray.still.text"), Pause: false);
+    public static Alert InTrayAlert => new(AlertKind.InTray, "in-tray", "", Phrase.Of("tray.still.title"),
+        Phrase.Of("tray.still.text"), Pause: false);
 }

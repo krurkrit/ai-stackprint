@@ -126,7 +126,7 @@ internal sealed partial class RuleDialog
     private Control HoursPick()
     {
         var own = new ContentControl();
-        var global = Txt(AlertRuleText.Hours(_x.S.Settings.AlertHours), TextSize.Description, false, Muted);
+        var global = Txt(T.Get(AlertRuleText.Hours(_x.S.Settings.AlertHours)), TextSize.Description, false, Muted);
         void Show()
         {
             own.Content = _r.Hours is { } h ? AlertHoursPick.Build(h, Refresh) : null;
@@ -157,7 +157,7 @@ internal sealed partial class RuleDialog
         {
             "day" => T.Get("rule.once.day"),
             "again" => T.Get("rule.once.again"),
-            _ => AlertRuleText.Window(v).ToLowerInvariant()
+            _ => T.Get(AlertRuleText.WindowInText(v))
         }).ToArray();
         return AlertHoursPick.Pick(labels, values.IndexOf(_r.Once), i => _r.Once = values[i]);
     }
@@ -166,7 +166,7 @@ internal sealed partial class RuleDialog
     private List<(string Label, string Value)> Windows()
     {
         var names = _x.S.Settings.LimitsEnabled.SelectMany(a => _x.Limits?.Status(a).Data?.Windows.Select(w => w.Name) ?? []).Distinct().Order();
-        return [(T.Get("rule.window.short"), "short"), (T.Get("rule.window.long"), "long"), .. names.Select(n => (n, n))];
+        return [(T.Get("rule.window.short"), "short"), (T.Get("rule.window.long"), "long"), .. names.Select(n => (LimitNames.Window(n), n))];
     }
 
     private ComboBox WindowPick(string? current, Action<string> picked)
@@ -188,7 +188,7 @@ internal sealed partial class RuleDialog
             ? []
             : AlertRules.Applicable(_x.S.Settings.AlertRules, _r.App)
                 .Where(r => r.Id != _r.Id && r.Id != _r.Overrides && r.Event is not (AlertRuleCheck.SpendEvent or AlertRuleCheck.InstructionsEvent))
-                .Select(r => r.Name.Length > 0 ? r.Name : AlertRuleText.Sentence(r)).ToList();
+                .Select(r => r.Name.Length > 0 ? r.Name : T.Get(AlertRuleText.Sentence(r))).ToList();
         _already.Text = on.Count == 0 ? "" : T.Get("rule.already", ("app", _x.AppName(_r.App)), ("rules", string.Join(", ", on)));
         _already.IsVisible = on.Count > 0;
     }
@@ -198,7 +198,7 @@ internal sealed partial class RuleDialog
     {
         _reads.Text = T.Get("rule.reads", ("rule", AlertRuleText.Sentence(_r))) + (_r.If != null ? " " + T.Get("rule.reads.joiner") : "");
         var problem = AlertRuleCheck.Problem(_r);
-        _problem.Text = problem ?? "";
+        _problem.Text = T.Said(problem);
         _problem.IsVisible = problem != null;
         _save.IsEnabled = problem == null;
         ShowAlready();

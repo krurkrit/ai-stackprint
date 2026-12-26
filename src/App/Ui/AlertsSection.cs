@@ -112,7 +112,7 @@ internal static class AlertsSection
         };
         var text = new StackPanel { Spacing = Space.XXS };
         text.Children.Add(Txt(r.Name.Length > 0 ? r.Name : T.Get("alerts.rule"), TextSize.Body, true));
-        text.Children.Add(Wrap(Txt(Unbroken(AlertRuleText.Sentence(r) + (r.Hours is { } h ? $" · {AlertRuleText.Hours(h)}" : "")), TextSize.Description)));
+        text.Children.Add(Wrap(Txt(Unbroken(T.Get(Phrase.Dots(AlertRuleText.Sentence(r), r.Hours is { } h ? AlertRuleText.Hours(h) : null))), TextSize.Description)));
         if (r.Overrides is { } o && st.AlertRules.FirstOrDefault(a => a.Id == o) is { } replaced)
         {
             text.Children.Add(Wrap(Txt(T.Get("alerts.rule.replaces", ("rule", Name(replaced)), ("app", x.AppName(r.App))), TextSize.Description, false, Muted)));

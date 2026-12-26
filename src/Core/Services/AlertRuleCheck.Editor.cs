@@ -39,11 +39,11 @@ public static partial class AlertRuleCheck
     }
 
     /// <summary>Why the rule cannot be saved as it is, in a sentence; null when it can.</summary>
-    public static string? Problem(AlertRule r)
+    public static Phrase? Problem(AlertRule r)
     {
         if ((r.Note?.Length ?? 0) > MaxNote)
         {
-            return $"The note is longer than {MaxNote} characters.";
+            return Phrase.Of("rule.problem.note", ("count", MaxNote));
         }
 
         if (r.Event != null)
@@ -51,42 +51,42 @@ public static partial class AlertRuleCheck
             return r.Event switch
             {
                 ResetsEvent or SignInEvent => null,
-                InstructionsEvent => r.Percent is null or (>= 1 and <= 100) ? null : "The share of the limit is 1% to 100%.",
-                SpendEvent => r.Amount is >= 1 and <= MaxAmount ? null : "The amount is $1 to $1,000,000.",
-                _ => "This event is not known."
+                InstructionsEvent => r.Percent is null or (>= 1 and <= 100) ? null : Phrase.Of("rule.problem.share"),
+                SpendEvent => r.Amount is >= 1 and <= MaxAmount ? null : Phrase.Of("rule.problem.amount"),
+                _ => Phrase.Of("rule.problem.event")
             };
         }
 
         if (r.If is not { } tree || Count(tree) == 0)
         {
-            return "Add a condition.";
+            return Phrase.Of("rule.problem.empty");
         }
 
         if (Count(tree) > MaxConditions)
         {
-            return $"A rule has {MaxConditions} conditions at most.";
+            return Phrase.Of("rule.problem.many", ("count", MaxConditions));
         }
 
         return Problem(tree, 1);
     }
 
-    private static string? Problem(AlertNode n, int depth)
+    private static Phrase? Problem(AlertNode n, int depth)
     {
         if (n.IsGroup)
         {
-            return depth > MaxDepth ? $"Groups go {MaxDepth} levels deep at most."
-                : n.Items.Count == 0 ? "A group is empty: add a condition to it, or remove it."
+            return depth > MaxDepth ? Phrase.Of("rule.problem.deep", ("count", MaxDepth))
+                : n.Items.Count == 0 ? Phrase.Of("rule.problem.group")
                 : n.Items.Select(i => Problem(i, depth + 1)).FirstOrDefault(p => p != null);
         }
 
         var values = (n.Above ?? []).Concat(n.Below ?? []).ToList();
         var percent = AlertMeasures.Find(n.Measure)?.Unit(n) == "%" && n.Measure != "overPace";
-        return AlertMeasures.Find(n.Measure) == null ? "Pick what a condition measures."
-            : values.Count == 0 ? "Each condition needs a value: a number, or numbers with commas."
-            : values.Any(v => double.IsNaN(v) || v < 0) ? "Values cannot be negative."
-            : percent && values.Any(v => v > 100) ? "A percent is 100 at most."
-            : values.Count > 1 && !_several.Contains(n.Measure) ? "Only \"used\" and \"time passed\" take several values."
-            : n.For is < 0 or > MaxFor ? $"\"For\" is 0 to {MaxFor} minutes."
+        return AlertMeasures.Find(n.Measure) == null ? Phrase.Of("rule.problem.measure")
+            : values.Count == 0 ? Phrase.Of("rule.problem.value")
+            : values.Any(v => double.IsNaN(v) || v < 0) ? Phrase.Of("rule.problem.negative")
+            : percent && values.Any(v => v > 100) ? Phrase.Of("rule.problem.percent")
+            : values.Count > 1 && !_several.Contains(n.Measure) ? Phrase.Of("rule.problem.several")
+            : n.For is < 0 or > MaxFor ? Phrase.Of("rule.problem.for", ("count", MaxFor))
             : null;
     }
 

@@ -1,6 +1,7 @@
 // Copyright (c) AI Stackprint contributors.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+using System.Globalization;
 using System.Text.Json.Serialization;
 
 namespace AiStackprint.Services;
@@ -14,7 +15,9 @@ namespace AiStackprint.Services;
 public sealed class Phrase : IEquatable<Phrase>
 {
     /// <summary>Not ids: a text that is not the app's own (an error of the system, a name), and phrases one after the other.</summary>
-    internal const string RawId = "", ListId = ",", SentencesId = " ", DotsId = "·";
+    internal const string RawId = "", ListId = ",", SentencesId = " ", DotsId = "·", ReasonsId = ";", LinesId = "\n", DateId = "@";
+
+    private const string DateForm = "yyyy-MM-ddTHH:mm:ss";
 
     private static readonly Texts _english = new(null);
 
@@ -56,6 +59,15 @@ public sealed class Phrase : IEquatable<Phrase>
     /// <summary>Notes with a dot between ("from plugin x · switched off"); a null is left out.</summary>
     public static Phrase Dots(params ReadOnlySpan<Phrase?> all) => Parts(DotsId, all);
 
+    /// <summary>"a; b".</summary>
+    public static Phrase Reasons(params ReadOnlySpan<Phrase?> all) => Parts(ReasonsId, all);
+
+    /// <summary>One under the other.</summary>
+    public static Phrase Lines(params ReadOnlySpan<Phrase?> all) => Parts(LinesId, all);
+
+    /// <summary>A date in the pattern with this id (<c>date.day</c>), with the language's month and day names.</summary>
+    public static Phrase Date(DateTime at, string patternId) => new(DateId, [("", patternId), ("", at.ToString(DateForm, CultureInfo.InvariantCulture))]);
+
     private static Phrase Parts(string id, ReadOnlySpan<Phrase?> all)
     {
         var said = new List<(string, object)>();
@@ -90,6 +102,9 @@ public sealed class Phrase : IEquatable<Phrase>
         ListId => Join(", ", texts),
         SentencesId => Join(" ", texts),
         DotsId => Join(" · ", texts),
+        ReasonsId => Join("; ", texts),
+        LinesId => Join("\n", texts),
+        DateId => texts.Date(DateTime.ParseExact((string)_values[1].Value, DateForm, CultureInfo.InvariantCulture), (string)_values[0].Value),
         _ => texts.Get(Id, _values)
     };
 

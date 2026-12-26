@@ -6,7 +6,7 @@ using System.Collections.Frozen;
 namespace AiStackprint.Services;
 
 /// <summary>The texts the app shows: a language's where it has a usable one, else English. Made once per language, so a lookup is one dictionary read.</summary>
-public sealed class Texts
+public sealed partial class Texts
 {
     private sealed record Entry(LanguageText Text, Func<long, string> Form);
 

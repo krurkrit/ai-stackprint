@@ -29,7 +29,7 @@ internal sealed partial class RuleDialog
     private ComboBox MeasurePick(AlertNode? n, bool events)
     {
         var measures = AlertMeasures.All;
-        var labels = measures.Select(m => m.Label).Concat(events ? EventLabels : []).ToArray();
+        var labels = measures.Select(m => T.Get(m.Label)).Concat(events ? EventLabels : []).ToArray();
         var current = _r.Event != null ? measures.Length + Array.IndexOf(_eventIds, _r.Event) : Array.IndexOf(measures, AlertMeasures.Find(n?.Measure));
         return AlertHoursPick.Pick(labels, current, i =>
         {

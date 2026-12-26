@@ -25,7 +25,7 @@ public static class NetworkUses
         [.. s.LimitDefs.Where(d => LimitProviders.Find(d.Limits) != null && Shown(s, d)).OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase).Select(d =>
         {
             var p = LimitProviders.Find(d.Limits)!;
-            return new NetworkUse(d.Id, d.Name, p.AlsoAsks is { } also ? "limits, and " + also : null, [p.Host], p.Sends, s.Settings.LimitsEnabled.Contains(d.Id), limits?.Asked(d.Id)) { App = d };
+            return new NetworkUse(d.Id, Phrase.Raw(d.Name), p.AlsoAsks is { } also ? Phrase.Of("network.limitsAnd", ("also", also)) : null, [p.Host], p.Sends, s.Settings.LimitsEnabled.Contains(d.Id), limits?.Asked(d.Id)) { App = d };
         })];
 
     /// <summary>Apps whose limits could be read but that were not found on this computer, or are hidden (a hidden app is not scanned).</summary>
@@ -37,18 +37,18 @@ public static class NetworkUses
     {
         var st = s.Settings;
         DateTime? Checked(string host) => UpdateSources.All.Where(u => u.Host == host).Select(u => s.Updates.Sources.GetValueOrDefault(u.Id)?.CheckedUtc).Max();
-        NetworkUse Source(string id, string name, string host, string sends) => new(id, name, "once a day", [host], sends, st.CheckItemUpdates && UpdateSources.Allowed(st, host), Checked(host))
+        NetworkUse Source(string id, Phrase name, string host, Phrase sends) => new(id, name, Phrase.Of("network.onceADay"), [host], sends, st.CheckItemUpdates && UpdateSources.Allowed(st, host), Checked(host))
         {
             AsksAgain = st.CheckItemUpdates && UpdateSources.AsksAgain(st, host)
         };
         return
         [
-            new(Release, "AI Stackprint and model data", "once a day", [UpdateCheck.Host, Downloads], $"Nothing about you. {Downloads} is only for the download of a new version, by itself if Update automatically is on", st.CheckUpdates, Later(s.State.UpdateCheckedUtc, s.State.ModelDataCheckedUtc)),
-            Source(Npm, "Newer versions of apps", NpmUpdates.RegistryHost, "Package names"),
-            Source(Skills, "Newer versions of skills", GitSkillUpdates.ApiHost, "Repository and branch names"),
-            new(Benchmarks, "Benchmark scores", "once a day", [BenchmarkUpdate.Host], "Your own API key", st.BenchmarksEnabled && !string.IsNullOrWhiteSpace(s.State.BenchmarkKey), s.State.BenchmarkCheckedUtc),
-            new(Outages, "Provider outages", "while a limits card shows", [.. ProviderStatus.Hosts.Values], "Nothing: public status pages", st.CheckStatus, null),
-            new(Images, "Web images in previews", "when you preview a file", [], "Only the request, no cookies", st.LoadWebImages, null)
+            new(Release, Phrase.Of("network.release"), Phrase.Of("network.onceADay"), [UpdateCheck.Host, Downloads], Phrase.Of("network.release.sends", ("host", Downloads)), st.CheckUpdates, Later(s.State.UpdateCheckedUtc, s.State.ModelDataCheckedUtc)),
+            Source(Npm, Phrase.Of("network.npm"), NpmUpdates.RegistryHost, Phrase.Of("network.npm.sends")),
+            Source(Skills, Phrase.Of("network.skills"), GitSkillUpdates.ApiHost, Phrase.Of("network.skills.sends")),
+            new(Benchmarks, Phrase.Of("network.benchmarks"), Phrase.Of("network.onceADay"), [BenchmarkUpdate.Host], Phrase.Of("network.benchmarks.sends"), st.BenchmarksEnabled && !string.IsNullOrWhiteSpace(s.State.BenchmarkKey), s.State.BenchmarkCheckedUtc),
+            new(Outages, Phrase.Of("network.outages"), Phrase.Of("network.outages.when"), [.. ProviderStatus.Hosts.Values], Phrase.Of("network.outages.sends"), st.CheckStatus, null),
+            new(Images, Phrase.Of("network.images"), Phrase.Of("network.images.when"), [], Phrase.Of("network.images.sends"), st.LoadWebImages, null)
         ];
     }
 

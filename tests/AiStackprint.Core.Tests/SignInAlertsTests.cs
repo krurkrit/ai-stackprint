@@ -33,9 +33,9 @@ public sealed class SignInAlertsTests
         var s = With();
 
         var a = Assert.Single(Check(s, LimitState.SignInAgain));
-        Assert.Equal("Codex: sign in again", a.Title);
-        Assert.Equal("Codex no longer accepts the saved sign-in. Live limits are paused until you sign in.", a.Text);
-        Assert.Equal(("codex-cli", "Open Codex", true), (a.AppId, a.Open, a.Pause));
+        Assert.Equal("Codex: sign in again", a.Title.English);
+        Assert.Equal("Codex no longer accepts the saved sign-in. Live limits are paused until you sign in.", a.Text.English);
+        Assert.Equal(("codex-cli", "Open Codex", true), (a.AppId, a.Open!.English, a.Pause));
         Assert.Empty(Check(s, LimitState.SignInAgain));
         Assert.Empty(Check(s, LimitState.SignInAgain, _utc.AddDays(3)));   // still needed: no reminder, the key is kept fresh
         Assert.Equal(_utc.AddDays(3), _sent.Values.Single());
@@ -81,7 +81,7 @@ public sealed class SignInAlertsTests
 
         Assert.Null(kept.Window);
         Assert.Null(AlertRuleCheck.Problem(kept));
-        Assert.Equal("When an app needs sign-in again", AlertRuleText.Sentence(kept));
+        Assert.Equal("When an app needs sign-in again", AlertRuleText.Sentence(kept).English);
         var due = new AlertRules().Check("codex-cli", "Codex", new LimitSnapshot(null, [new("5-hour", 50, _utc.AddHours(2))], _utc), [], With(), _sent, null, _noon, _utc, out _);
         Assert.DoesNotContain(due, x => x.Key.Contains("|si|", StringComparison.Ordinal));   // the limit rules leave it alone
     }

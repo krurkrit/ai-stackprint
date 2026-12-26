@@ -4,4 +4,4 @@
 namespace AiStackprint.Services;
 
 /// <summary>One limit window in the usage widget. <paramref name="Pace"/>: where an even pace would be now (0–100), null when the window's length is not known.</summary>
-public record WidgetRow(string Window, double Used, double? Pace, string Line, bool Warns);
+public record WidgetRow(string Window, double Used, double? Pace, Phrase? Line, bool Warns);

@@ -61,7 +61,7 @@ public sealed class LimitResetsTests
         Assert.Equal("https://chatgpt.com/backend-api/wham/rate-limit-reset-credits", req.RequestUri!.ToString());   // not .../consume
         Assert.Equal("acc-1", req.Headers.GetValues("ChatGPT-Account-Id").Single());
         Assert.Equal("", http.Bodies.Single());
-        Assert.Equal("the list of your limit resets (their expiry dates)", new CodexLimits().AlsoAsks);
+        Assert.Equal("the list of your limit resets (their expiry dates)", new CodexLimits().AlsoAsks!.English);
     }
 
     [Fact]

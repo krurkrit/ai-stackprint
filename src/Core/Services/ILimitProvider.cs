@@ -12,7 +12,7 @@ public interface ILimitProvider
     /// <summary>The only host this provider calls.</summary>
     string Host { get; }
     /// <summary>What a request holds, as Settings › Network says it.</summary>
-    string Sends => "Its saved sign-in";
+    Phrase Sends => Phrase.Of("network.sends.signIn");
     Credential? Credential(string home);
     /// <summary>The environment variable that moves the app's sign-in to another folder; null when the app can show only one account.</summary>
     string? FolderVariable => null;
@@ -30,7 +30,7 @@ public interface ILimitProvider
     /// A provider that does says so in <see cref="AlsoAsks"/>, which the consent dialog repeats.
     /// </summary>
     Task<IReadOnlyList<LimitReset>?> Resets(HttpClient http, Credential c, CancellationToken ct) => Task.FromResult<IReadOnlyList<LimitReset>?>(null);
-    string? AlsoAsks => null;
+    Phrase? AlsoAsks => null;
     /// <summary>The app's own sign-in command (program first, fixed arguments), run in a terminal after the user confirms; null when the app has none to run from here.</summary>
     IReadOnlyList<string>? SignIn => null;
 }

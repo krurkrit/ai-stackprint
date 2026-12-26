@@ -12,7 +12,7 @@ public interface IAlertMeasure
     string Id { get; }
 
     /// <summary>Its words in a rule's sentence ("over its pace by").</summary>
-    string Label { get; }
+    Phrase Label { get; }
 
     /// <summary>It can be required for some minutes (<see cref="AlertNode.For"/>): it is worked out from one reading, not from a forecast.</summary>
     bool CanLast { get; }
@@ -21,8 +21,8 @@ public interface IAlertMeasure
     double? Value(AlertContext c, LimitWindow w, AlertNode n);
 
     /// <summary>The value in words for the alert's text ("Weekly 87%, full about Sat 21:00 at this pace").</summary>
-    string Describe(AlertContext c, LimitWindow w, AlertNode n, double value);
+    Phrase Describe(AlertContext c, LimitWindow w, AlertNode n, double value);
 
-    /// <summary>The unit after a value in a rule's sentence ("%", " h").</summary>
+    /// <summary>The unit after a value in a rule's sentence ("%", "points", "h", "min": <see cref="AlertRuleText.Value"/>).</summary>
     string Unit(AlertNode n);
 }

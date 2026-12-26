@@ -12,7 +12,7 @@ namespace AiStackprint.Services;
 /// </summary>
 public partial class CodexLimits
 {
-    public string? AlsoAsks => "the list of your limit resets (their expiry dates)";
+    public Phrase? AlsoAsks => Phrase.Of("limits.resets.also");
 
     public async Task<IReadOnlyList<LimitReset>?> Resets(HttpClient http, Credential c, CancellationToken ct)
     {

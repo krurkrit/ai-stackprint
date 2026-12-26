@@ -15,29 +15,29 @@ public static partial class AlertMeasures
     private sealed class FullBeforeReset : IAlertMeasure
     {
         public string Id => "fullBeforeReset";
-        public string Label => "full before its reset by";
+        public Phrase Label => Phrase.Of("rule.measure.fullBeforeReset");
         public bool CanLast => false;
 
         public double? Value(AlertContext c, LimitWindow w, AlertNode n) =>
             c.Pace(w.Name) is { } p ? (p.FullAt is { } f && f < p.End ? (p.End - f).TotalHours : 0) : null;
 
-        public string Describe(AlertContext c, LimitWindow w, AlertNode n, double value) => c.Pace(w.Name) is { FullAt: { } f } && value > 0
-            ? $"{w.Name} {N(w.UsedPercent)}%, full about {WidgetRows.Day(f)} at this pace, {AlertRules.Span(TimeSpan.FromHours(value))} before its reset"
-            : $"{w.Name} {N(w.UsedPercent)}%, lasts to its reset at this pace";
+        public Phrase Describe(AlertContext c, LimitWindow w, AlertNode n, double value) => c.Pace(w.Name) is { FullAt: { } f } && value > 0
+            ? Phrase.Of("alert.now.fullBefore", ("window", LimitWords.Window(w.Name)), ("percent", N(w.UsedPercent)), ("time", LimitWords.Day(f)), ("span", LimitWords.Span(TimeSpan.FromHours(value))))
+            : Phrase.Of("alert.now.lasts", ("window", LimitWords.Window(w.Name)), ("percent", N(w.UsedPercent)));
 
-        public string Unit(AlertNode n) => " h";
+        public string Unit(AlertNode n) => "h";
     }
 
     /// <summary>Percent of the window used by its reset at the recent pace.</summary>
     private sealed class ForecastAtReset : IAlertMeasure
     {
         public string Id => "forecastAtReset";
-        public string Label => "forecast at its reset";
+        public Phrase Label => Phrase.Of("rule.measure.forecast");
         public bool CanLast => false;
         public double? Value(AlertContext c, LimitWindow w, AlertNode n) => c.Pace(w.Name) is { } p ? 100 - p.LeftAtReset : null;
 
-        public string Describe(AlertContext c, LimitWindow w, AlertNode n, double value) =>
-            $"{w.Name} {N(w.UsedPercent)}%, about {N(value)}% used by {WidgetRows.Day(w.ResetsAt!.Value)} at this pace";
+        public Phrase Describe(AlertContext c, LimitWindow w, AlertNode n, double value) =>
+            Phrase.Of("alert.now.forecast", ("window", LimitWords.Window(w.Name)), ("percent", N(w.UsedPercent)), ("forecast", N(value)), ("time", LimitWords.Day(w.ResetsAt!.Value)));
 
         public string Unit(AlertNode n) => "%";
     }
@@ -49,7 +49,7 @@ public static partial class AlertMeasures
     private sealed class FullAtShortPace : IAlertMeasure
     {
         public string Id => "fullAtShortPace";
-        public string Label => "full at the short-window pace, before its reset by";
+        public Phrase Label => Phrase.Of("rule.measure.fullAtShortPace");
         public bool CanLast => false;
 
         public double? Value(AlertContext c, LimitWindow w, AlertNode n) => FullAt(c, w) is { } x ? (x.Full is { } f ? (x.End - f).TotalHours : 0) : null;
@@ -76,14 +76,14 @@ public static partial class AlertMeasures
             return (at < p.End ? at : null, p.End);
         }
 
-        public string Describe(AlertContext c, LimitWindow w, AlertNode n, double value)
+        public Phrase Describe(AlertContext c, LimitWindow w, AlertNode n, double value)
         {
-            var shortName = c.Pace(w.Name)?.Short?.Name ?? "short";
+            var shortName = AlertRules.ShortName(c.Pace(w.Name));
             return FullAt(c, w) is { Full: { } f } && value > 0
-                ? $"using every {shortName} window in full, {WidgetRows.Lower(w.Name)} is full {WidgetRows.Day(f)}, {AlertRules.Span(TimeSpan.FromHours(value))} before its reset"
-                : $"even using every {shortName} window in full, {WidgetRows.Lower(w.Name)} is not full before its reset";
+                ? Phrase.Of("alert.now.shortPace", ("short", shortName), ("window", LimitWords.InText(w.Name)), ("time", LimitWords.Day(f)), ("span", LimitWords.Span(TimeSpan.FromHours(value))))
+                : Phrase.Of("alert.now.shortPace.lasts", ("short", shortName), ("window", LimitWords.InText(w.Name)));
         }
 
-        public string Unit(AlertNode n) => " h";
+        public string Unit(AlertNode n) => "h";
     }
 }

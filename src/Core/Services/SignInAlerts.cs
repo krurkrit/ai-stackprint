@@ -70,7 +70,7 @@ public static class SignInAlerts
 
     /// <summary>The alert a rule sends for an app whose saved sign-in was refused (also the dialog's preview).</summary>
     public static Alert Make(AlertRule rule, string appId, string app, string key) =>
-        new(AlertKind.Rule, key, appId, $"{app}: {(rule.Name.Length > 0 ? rule.Name : "sign in again")}",
-            $"{app} no longer accepts the saved sign-in. Live limits are paused until you sign in.", true, rule.Note, !rule.Sound)
-        { Open = "Open " + app };
+        new(AlertKind.Rule, key, appId, AlertRules.Title(Phrase.Raw(app), rule, Phrase.Of("alert.signIn")),
+            Phrase.Of("alert.signIn.text", ("app", app)), true, rule.Note, !rule.Sound)
+        { Open = Phrase.Of("alert.open", ("app", app)) };
 }

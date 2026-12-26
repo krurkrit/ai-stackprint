@@ -62,4 +62,15 @@ public class PhraseTests
         Assert.Equal("เมื่อ Codex เริ่ม: AGENTS.md ว่าง", p.In(new Texts(thai, english)));
         Assert.Equal("When Codex starts: AGENTS.md is empty.", p.In(new Texts(null, english)));
     }
+
+    [Fact]
+    public void A_date_takes_the_names_of_the_language_and_comes_back_from_a_file()
+    {
+        var day = LimitWords.Day(new DateTime(2026, 3, 4, 5, 6, 0, DateTimeKind.Local));
+        var thai = new Texts(new LanguageFile("th", "ไทย", "Thai", [], new Dictionary<string, LanguageText> { ["date.days.short"] = new("อา, จ, อ, พ, พฤ, ศ, ส") }));
+        Assert.Equal("Wed 05:06", day.English);
+        Assert.Equal("พ 05:06", day.In(thai));
+        Assert.Equal(day, System.Text.Json.JsonSerializer.Deserialize<Phrase>(System.Text.Json.JsonSerializer.Serialize(day)));
+        Assert.Throws<System.Text.Json.JsonException>(() => System.Text.Json.JsonSerializer.Deserialize<Phrase>("""["@", "", "date.weekdayTimeOnly", "", "soon"]"""));
+    }
 }

@@ -81,20 +81,24 @@ public static class ContextAlerts
         var lines = uses.OrderByDescending(u => u.Percent).Take(Shown).Select(u => Line(u, appName)).ToList();
         if (uses.Count > Shown)
         {
-            lines.Add($"and {uses.Count - Shown} more");
+            lines.Add(Phrase.Of("alert.instructions.more", ("count", uses.Count - Shown)));
         }
 
-        return new Alert(AlertKind.Rule, key, uses[0].AppId, $"{project}: {(rule.Name.Length > 0 ? rule.Name : "Instruction files near the limit")}", string.Join("\n", lines), Pause: true, rule.Note, Silent: !rule.Sound)
+        return new Alert(AlertKind.Rule, key, uses[0].AppId, AlertRules.Title(Phrase.Raw(project), rule, Phrase.Of("alert.instructions")), Phrase.Lines([.. lines]), Pause: true, rule.Note, Silent: !rule.Sound)
         {
             Page = "Project:" + uses[0].Project
         };
     }
 
     /// <summary>"Codex CLI from services/api: 27,900 of 32,768 bytes (85%)", or "… over the limit (112%)".</summary>
-    public static string Line(ContextUse u, Func<string, string> appName)
+    public static Phrase Line(ContextUse u, Func<string, string> appName)
     {
-        var from = ContextBudget.Same(u.Start, u.Project) ? "" : " from " + Path.GetRelativePath(u.Project, u.Start).Replace(Path.DirectorySeparatorChar, '/');
+        var app = ContextBudget.Same(u.Start, u.Project) ? Phrase.Raw(appName(u.AppId))
+            : Phrase.Of("alert.instructions.from", ("app", appName(u.AppId)), ("folder", Path.GetRelativePath(u.Project, u.Start).Replace(Path.DirectorySeparatorChar, '/')));
         var pct = u.Percent.ToString("0", _en);
-        return $"{appName(u.AppId)}{from}: {u.Used.ToString("N0", _en)} of {u.Limit.ToString("N0", _en)} {u.Unit}" + (u.Level == ContextLevel.Over ? $", over the limit ({pct}%)" : $" ({pct}%)");
+        var unit = u.Unit == "bytes" ? Phrase.Of("unit.bytes") : Phrase.Of("unit.characters");
+        return u.Level == ContextLevel.Over
+            ? Phrase.Of("alert.instructions.line.over", ("app", app), ("used", u.Used), ("limit", u.Limit), ("unit", unit), ("percent", pct))
+            : Phrase.Of("alert.instructions.line", ("app", app), ("used", u.Used), ("limit", u.Limit), ("unit", unit), ("percent", pct));
     }
 }

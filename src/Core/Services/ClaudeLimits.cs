@@ -84,12 +84,12 @@ public partial class ClaudeLimits : ILimitProvider
     {
         using var doc = JsonDocument.Parse(json);
         var windows = new List<LimitWindow>();
-        string? note = null;
+        Phrase? note = null;
         foreach (var p in doc.RootElement.EnumerateObject())
         {
             if (p.Name == "extra_usage" && p.Value.ValueKind == JsonValueKind.Object && p.Value.TryGetProperty("is_enabled", out var on) && on.ValueKind == JsonValueKind.True)
             {
-                note = "Extra usage is on.";
+                note = Phrase.Of("limits.note.extra");
             }
 
             if (p.Value.OptNum("utilization") is not { } u)

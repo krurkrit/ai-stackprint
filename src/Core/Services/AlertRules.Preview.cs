@@ -33,33 +33,35 @@ public sealed partial class AlertRules
             var items = n.Items.Select(i => Walk(i, c, checks)).ToList();
             var counted = items.OfType<bool>().ToList();
             bool? met = counted.Count == 0 ? null : n.All != null ? counted.All(b => b) : counted.Any(b => b);
-            checks[n] = new(met, n.All != null ? "all of these" : "any of these");
+            checks[n] = new(met, n.All != null ? Phrase.Of("rule.check.all") : Phrase.Of("rule.check.any"));
             return met;
         }
 
         var (state, _) = Condition(n, c, "");
         var m = AlertMeasures.Find(n.Measure);
         var w = c.Window(n.Window);
-        string text;
+        Phrase text;
         if (m == null)
         {
-            text = "unknown measure";
+            text = Phrase.Of("rule.check.unknown");
         }
         else if (w == null)
         {
-            text = $"this app has no {(n.Window is null or "short" or "long" ? n.Window ?? "long" : n.Window)} window";
+            text = n.Window is null or "short" or "long"
+                ? Phrase.Of("rule.check.no", ("window", AlertRuleText.WindowInText(n.Window)))
+                : Phrase.Of("rule.check.noWindow", ("window", LimitWords.Window(n.Window)));
         }
         else if (m.Value(c, w, n) is { } v)
         {
             text = m.Describe(c, w, n, v);
             if (state == State.False && n.For is > 0 && m.CanLast && Met(n, v).Item1)
             {
-                text += $", not yet for {n.For} min";
+                text = Phrase.Of("alert.now.notYet", ("reason", text), ("minutes", n.For.Value));
             }
         }
         else
         {
-            text = $"{w.Name}: not known yet";
+            text = Phrase.Of("rule.check.notKnown", ("window", LimitWords.Window(w.Name)));
         }
 
         bool? result = state switch

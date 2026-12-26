@@ -43,7 +43,7 @@ internal static partial class LimitsView
             SettingsStore.Save(x.S.Settings);
             x.Host?.Apply();
             x.Host?.CheckSpend();
-            Toast.Show(T.Get("limits.alert.added", ("alert", saved.Name.Length > 0 ? saved.Name : AlertRuleText.Sentence(saved))), "alert_on");
+            Toast.Show(T.Get("limits.alert.added", ("alert", saved.Name.Length > 0 ? saved.Name : T.Get(AlertRuleText.Sentence(saved)))), "alert_on");
             x.Refresh();
         }
     }

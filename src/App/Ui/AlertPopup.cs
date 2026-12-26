@@ -77,11 +77,11 @@ internal sealed class AlertPopup : Window
                 Txt("AI Stackprint", TextSize.Description, false, Muted)
             }
         };
-        var sp = new StackPanel { Spacing = Space.XXS, Children = { head, Txt(a.Title, TextSize.Badge, true), Txt(a.Text, TextSize.Description, false, Muted) } };
+        var sp = new StackPanel { Spacing = Space.XXS, Children = { head, Txt(T.Get(a.Title), TextSize.Badge, true), Txt(T.Get(a.Text), TextSize.Description, false, Muted) } };
         if (a.Pause || a.Open != null)
         {
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Space.S, Margin = new Thickness(0, Space.XS, 0, 0) };
-            if (a.Open is { } label)
+            if (T.Said(a.Open) is { Length: > 0 } label)
             {
                 buttons.Children.Add(Btn(label, () => message(Notifier.OpenMessage(a))));
             }

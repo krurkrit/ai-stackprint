@@ -19,7 +19,7 @@ public class WidgetRowsTests
     private static LimitStatus Ok(LimitSnapshot s) => new(LimitState.Ok, s, null, null, false);
 
     private static WidgetApp Build(LimitSnapshot s, IReadOnlyList<LimitReading>? history = null, LimitState state = LimitState.Ok, Func<string, bool>? shows = null) =>
-        WidgetRows.Build("claude-code", "Claude Code", new LimitStatus(state, s, null, state == LimitState.Ok ? null : "Cannot reach the provider (offline?).", false),
+        WidgetRows.Build("claude-code", "Claude Code", new LimitStatus(state, s, null, state == LimitState.Ok ? null : Phrase.Raw("Cannot reach the provider (offline?)."), false),
             history ?? [], shows ?? (_ => true), _now)!;
 
     [Fact]
@@ -29,8 +29,8 @@ public class WidgetRowsTests
         var a = Build(Snap(Win("5-hour", 75, new DateTime(2026, 11, 12, 10, 40, 0, DateTimeKind.Local)), Win("Weekly", 10, _now.AddDays(5))));
         var r = a.Rows[0];
         Assert.True(r.Warns);
-        Assert.StartsWith("Full about 09:", r.Line);
-        Assert.EndsWith(" · resets 10:40", r.Line);
+        Assert.StartsWith("Full about 09:", r.Line!.English);
+        Assert.EndsWith(" · resets 10:40", r.Line.English);
         Assert.Equal(60.7, r.Pace!.Value, 1);   // 3 h 2 min of 5 h (the window started at 05:40)
     }
 
@@ -39,7 +39,7 @@ public class WidgetRowsTests
     {
         var a = Build(Snap(Win("5-hour", 10, new DateTime(2026, 11, 12, 10, 40, 0, DateTimeKind.Local)), Win("Weekly", 10, _now.AddDays(5))));
         Assert.False(a.Rows[0].Warns);
-        Assert.Equal("Resets 10:40", a.Rows[0].Line);
+        Assert.Equal("Resets 10:40", a.Rows[0].Line!.English);
     }
 
     [Fact]
@@ -47,7 +47,7 @@ public class WidgetRowsTests
     {
         var t = new DateTime(2026, 11, 12, 20, 10, 50, DateTimeKind.Local);   // a Thursday
         Assert.Equal("20:10", WidgetRows.Time(t));
-        Assert.Equal("Thu 20:10", WidgetRows.Day(t));
+        Assert.Equal("Thu 20:10", LimitWords.Day(t).English);
         Assert.Equal("16:59", WidgetRows.Time(new DateTime(2026, 11, 12, 16, 59, 59, DateTimeKind.Local)));
     }
 
@@ -57,14 +57,14 @@ public class WidgetRowsTests
         var reset = new DateTime(2026, 11, 17, 22, 0, 0, DateTimeKind.Local);   // a Tuesday; the window started Tue 10 November 22:00
         var early = Build(Snap(Win("Weekly", 66, reset))).Rows[0];   // 66 % in 1 d 10.7 h: runs out on the weekend
         Assert.True(early.Warns);
-        Assert.Matches(@"^Limit \w{3} \d\d:\d\d · resets Tue 22:00$", early.Line);
+        Assert.Matches(@"^Limit \w{3} \d\d:\d\d · resets Tue 22:00$", early.Line!.English);
 
         var left = Build(Snap(Win("Weekly", 5, reset))).Rows[0];
         Assert.False(left.Warns);
-        Assert.Matches(@"^Resets Tue 22:00 · ~\d+% left$", left.Line);
+        Assert.Matches(@"^Resets Tue 22:00 · ~\d+% left$", left.Line!.English);
 
         var lasts = Build(Snap(Win("Weekly", 19, reset))).Rows[0];   // close to the even pace (20.6 %): little left
-        Assert.Equal("Resets Tue 22:00 · lasts", lasts.Line);
+        Assert.Equal("Resets Tue 22:00 · lasts", lasts.Line!.English);
     }
 
     [Fact]
@@ -72,8 +72,8 @@ public class WidgetRowsTests
     {
         var reset = new DateTime(2026, 11, 17, 22, 0, 0, DateTimeKind.Local);
         var a = Build(Snap(Win("Weekly", 5, reset), Win("Weekly · Sonnet", 30, reset), Win("Premium requests", 40, null)));
-        Assert.Equal("Resets Tue 22:00", a.Rows[1].Line);
-        Assert.Equal("", a.Rows[2].Line);
+        Assert.Equal("Resets Tue 22:00", a.Rows[1].Line!.English);
+        Assert.Null(a.Rows[2].Line);
         Assert.Null(a.Rows[2].Pace);   // no known length: no pace mark
     }
 
@@ -88,7 +88,7 @@ public class WidgetRowsTests
 
         var stale = Build(s, state: LimitState.Offline);
         Assert.True(stale.Stale);
-        Assert.Equal("Cannot reach the provider (offline?).", stale.Status);
+        Assert.Equal("Cannot reach the provider (offline?).", stale.Status!.English);
     }
 
     [Fact]
@@ -105,13 +105,13 @@ public class WidgetRowsTests
     public void The_summary_tooltip_and_most_used_follow_the_readings()
     {
         var a = Build(Snap(Win("5-hour", 75, _now.AddHours(2)), Win("Weekly", 66, _now.AddDays(5))));
-        Assert.Equal("Claude Code · 5-hour 75%, weekly 66%", WidgetRows.Summary(a));
+        Assert.Equal("Claude Code · 5-hour 75%, weekly 66%", WidgetRows.Summary(a).English);
         Assert.Equal(75, WidgetRows.MostUsed([a])!.Value.Used);
         Assert.Null(WidgetRows.MostUsed([]));
-        Assert.Equal("AI Stackprint", WidgetRows.Tooltip([]));
+        Assert.Equal("AI Stackprint", WidgetRows.Tooltip([], p => p.English));
 
         var many = Enumerable.Range(0, 5).Select(i => a with { Name = "Some app with a long name " + i }).ToList();
-        var tip = WidgetRows.Tooltip(many);
+        var tip = WidgetRows.Tooltip(many, p => p.English);
         Assert.True(tip.Length <= WidgetRows.TooltipMax);
         Assert.Matches(@"\+\d more$", tip);
     }

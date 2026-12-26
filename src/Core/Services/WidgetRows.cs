@@ -43,23 +43,23 @@ public static class WidgetRows
     /// <summary>A window's row: its even-pace mark and the line under it ("~N% left" and "lasts" are forecasts at the recent pace) (see the table in docs/decisions.md › Tray and widget).</summary>
     public static WidgetRow Row(LimitWindow w, LimitPace? pace, DateTime now)
     {
-        string line;
+        Phrase? line;
         var warns = false;
         if (pace?.Short is { } sh && sh.Name == w.Name)
         {
             warns = sh.FullAt is { } f && f < sh.End;
-            line = warns ? $"Full about {Time(sh.FullAt!.Value)} · resets {Time(sh.End)}" : $"Resets {Time(sh.End)}";
+            line = warns ? Phrase.Of("widget.line.full", ("time", Time(sh.FullAt!.Value)), ("reset", Time(sh.End))) : Phrase.Of("widget.line.resets", ("time", Time(sh.End)));
         }
         else if (pace != null && pace.Name == w.Name)
         {
             warns = pace.FullAt is { } f && f < pace.End;
-            line = warns ? $"Limit {Day(pace.FullAt!.Value)} · resets {Day(pace.End)}"
-                : pace.LeftAtReset > LeftWorthSaying ? $"Resets {Day(pace.End)} · ~{Math.Round(pace.LeftAtReset):0}% left"
-                : $"Resets {Day(pace.End)} · lasts";
+            line = warns ? Phrase.Of("widget.line.limit", ("time", LimitWords.Day(pace.FullAt!.Value)), ("reset", LimitWords.Day(pace.End)))
+                : pace.LeftAtReset > LeftWorthSaying ? Phrase.Of("widget.line.left", ("time", LimitWords.Day(pace.End)), ("percent", (int)Math.Round(pace.LeftAtReset)))
+                : Phrase.Of("widget.line.lasts", ("time", LimitWords.Day(pace.End)));
         }
         else
         {
-            line = w.ResetsAt is { } r ? $"Resets {(LimitPacing.Length(w.Name) is { } l && l <= TimeSpan.FromDays(1) ? Time(r) : Day(r))}" : "";
+            line = w.ResetsAt is { } r ? Phrase.Of("widget.line.resets", ("time", LimitPacing.Length(w.Name) is { } l && l <= TimeSpan.FromDays(1) ? Phrase.Raw(Time(r)) : LimitWords.Day(r))) : null;
         }
 
         return new(w.Name, Math.Clamp(w.UsedPercent, 0, 100), PaceMark(w, now), line, warns);
@@ -77,20 +77,22 @@ public static class WidgetRows
     }
 
     /// <summary>One app on one line: <c>Claude Code · 5-hour 75%, weekly 66%</c>.</summary>
-    public static string Summary(WidgetApp a) => $"{a.Name} · " + string.Join(", ", a.Rows.Select(r => $"{Lower(r.Window)} {Math.Round(r.Used):0}%"));
+    public static Phrase Summary(WidgetApp a) => Phrase.Dots(Phrase.Raw(a.Name),
+        Phrase.List(a.Rows.Select(r => Phrase.Of("alert.now.used", ("window", LimitWords.InText(r.Window)), ("percent", (int)Math.Round(r.Used))))));
 
+    /// <param name="say">Puts a phrase in the language on screen: the length that counts is the one shown.</param>
     /// <summary>The tray tooltip: one line per app; past <see cref="TooltipMax"/> characters the first apps and <c>+N more</c>.</summary>
-    public static string Tooltip(IReadOnlyList<WidgetApp> apps)
+    public static string Tooltip(IReadOnlyList<WidgetApp> apps, Func<Phrase, string> say)
     {
         if (apps.Count == 0)
         {
             return "AI Stackprint";
         }
 
-        var lines = apps.Select(Summary).ToList();
+        var lines = apps.Select(a => say(Summary(a))).ToList();
         for (var n = lines.Count; n > 0; n--)
         {
-            var text = string.Join("\n", lines.Take(n)) + (n < lines.Count ? $"\n+{lines.Count - n} more" : "");
+            var text = string.Join("\n", lines.Take(n)) + (n < lines.Count ? "\n" + say(Phrase.Of("widget.more", ("count", lines.Count - n))) : "");
             if (text.Length <= TooltipMax)
             {
                 return text;
@@ -104,12 +106,6 @@ public static class WidgetRows
     public static (WidgetApp App, double Used)? MostUsed(IEnumerable<WidgetApp> apps) =>
         apps.Where(a => a.Rows.Count > 0).Select(a => (App: a, Used: a.Rows.Max(r => r.Used))).OrderByDescending(t => t.Used).Cast<(WidgetApp, double)?>().FirstOrDefault();
 
-    /// <summary>"5-hour" stays as the provider names it; "Weekly" reads "weekly" inside a sentence.</summary>
-    public static string Lower(string window) => window.Length > 0 && char.IsUpper(window[0]) ? char.ToLowerInvariant(window[0]) + window[1..] : window;
-
     /// <summary>The minute, seconds cut as on the app pages: 20:10:50 reads 20:10, never a minute that has not begun.</summary>
     public static string Time(DateTime t) => t.ToString("HH:mm", _en);
-
-    /// <summary>Day and minute, seconds cut (see <see cref="Time"/>).</summary>
-    public static string Day(DateTime t) => t.ToString("ddd HH:mm", _en);
 }

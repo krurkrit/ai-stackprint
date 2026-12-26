@@ -53,7 +53,7 @@ public sealed class SpendAlertsTests
         var rule = Rule(1);
         rule.Project = "p";
         Assert.Equal(11, SpendAlerts.Spent(rule, _usage, _today));
-        Assert.Equal("All apps in p: Spend limit reached", SpendAlerts.Make(rule, _usage, id => id, _today)!.Title);
+        Assert.Equal("All apps in p: Spend limit reached", SpendAlerts.Make(rule, _usage, id => id, _today)!.Title.English);
         rule.Project = "other";
         Assert.Null(SpendAlerts.Make(rule, _usage, id => id, _today));
     }
@@ -63,8 +63,8 @@ public sealed class SpendAlertsTests
     {
         var s = On(Rule(11));
         var a = Assert.Single(Check(s));
-        Assert.Equal("All apps: Spend limit reached", a.Title);
-        Assert.Equal("About $11 today, at or over your $11. Estimated from your logs.", a.Text);
+        Assert.Equal("All apps: Spend limit reached", a.Title.English);
+        Assert.Equal("About $11 today, at or over your $11. Estimated from your logs.", a.Text.English);
         Assert.Equal("Usage", a.Page);
         Assert.Empty(Check(s));
         s.AlertRules[0].Amount = 10;   // a changed amount is a new limit
@@ -86,7 +86,7 @@ public sealed class SpendAlertsTests
         Assert.Equal(("day", 1m), (r.Window, r.Amount));
         Assert.NotNull(AlertRuleCheck.Problem(Rule(0)));
         Assert.Null(AlertRuleCheck.Problem(r));
-        Assert.Equal("When the estimated cost of all apps together this month reaches $1,500", AlertRuleText.Sentence(Rule(1500, "month")));
+        Assert.Equal("When the estimated cost of all apps together this month reaches $1,500", AlertRuleText.Sentence(Rule(1500, "month")).English);
     }
 
     [Fact]
