@@ -9,7 +9,7 @@ namespace AiStackprint.Services;
 /// <param name="Status"><see cref="UpdateStatus"/>.</param>
 /// <param name="Why">For <see cref="UpdateStatus.Unknown"/>: why it cannot be checked ("from a local folder", "no source recorded").</param>
 /// <param name="Source">Where the latest version comes from, as shown ("npm package @openai/codex").</param>
-public sealed record UpdateItem(string Kind, string Id, string Name, string App, string? Installed, string? Latest, string Status, string? Why = null, string? Source = null)
+public sealed record UpdateItem(string Kind, string Id, string Name, string App, string? Installed, string? Latest, string Status, Phrase? Why = null, Phrase? Source = null)
 {
     /// <summary>How it was installed, when that decides the update command ("npm": a global npm package; <see cref="ToolSkillUpdates.Tool"/>: the skills tool). Only picks between commands built from the app's definition.</summary>
     public string? Via { get; init; }

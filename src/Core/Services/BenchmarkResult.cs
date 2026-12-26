@@ -4,4 +4,4 @@
 namespace AiStackprint.Services;
 
 /// <summary>What a benchmark download did. <see cref="Message"/> never contains the key.</summary>
-public sealed record BenchmarkResult(bool Ok, string Message, int Count);
+public sealed record BenchmarkResult(bool Ok, Phrase Message, int Count);

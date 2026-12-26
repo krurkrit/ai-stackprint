@@ -83,7 +83,7 @@ internal partial class AddAppDialog
         var def = AppFolderProbe.Build(name, _cat.SelectedItem as string ?? "custom", folder, Entries);
         if (AppCatalog.Refuse(def) is { } why)
         {
-            Refused(why);   // a tool AI Stackprint already supports: no second copy of it
+            Refused(T.Get(why));   // a tool AI Stackprint already supports: no second copy of it
             return;
         }
 

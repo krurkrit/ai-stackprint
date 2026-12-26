@@ -51,18 +51,18 @@ public static class ModelDataUpdate
             using var res = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
             if (res.StatusCode == HttpStatusCode.NotModified)
             {
-                return new(false, true, "The model data is up to date.", etag);
+                return new(false, true, Phrase.Of("modelData.upToDate"), etag);
             }
 
             if (!res.IsSuccessStatusCode)
             {
-                var why = res.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests ? " (GitHub's limit for requests without sign-in; tried again tomorrow)" : "";
-                return Fail($"GitHub answered {(int)res.StatusCode}{why}.");
+                return Fail(res.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests ? Phrase.Of("modelData.limited", ("code", (int)res.StatusCode))
+                    : Phrase.Of("update.host.answered", ("host", "GitHub"), ("code", (int)res.StatusCode)));
             }
 
             if (res.Content.Headers.ContentLength > MaxBytes)
             {
-                return Fail("The model data is larger than expected; not used.");
+                return Fail(Phrase.Of("modelData.tooLarge"));
             }
 
             newTag = res.Headers.ETag?.ToString();
@@ -70,16 +70,16 @@ public static class ModelDataUpdate
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            return Fail("GitHub did not answer in time.");
+            return Fail(Phrase.Of("app.update.late"));
         }
         catch (HttpRequestException e)
         {
-            return Fail("Could not reach GitHub: " + e.Message);
+            return Fail(Phrase.Of("update.host.unreachable", ("host", "GitHub"), ("error", e.Message)));
         }
 
         if (body.Length > MaxBytes || Check(body) is not { } updated)
         {
-            return Fail(body.Length > MaxBytes ? "The model data is larger than expected; not used." : Problem(body));
+            return Fail(body.Length > MaxBytes ? Phrase.Of("modelData.tooLarge") : Problem(body));
         }
 
         try
@@ -91,15 +91,15 @@ public static class ModelDataUpdate
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return Fail("Could not save the model data: " + e.Message);
+            return Fail(Phrase.Of("modelData.notStored", ("error", e.Message)));
         }
 
-        return new(true, true, $"Model data from {updated} saved.", newTag);
+        return new(true, true, Phrase.Of("modelData.stored", ("date", updated)), newTag);
     }
 
     public static Task<ModelDataResult> RunAsync(HttpClient http, string cacheFile, string? etag) => RunAsync(http, cacheFile, etag, default);
 
-    private static ModelDataResult Fail(string message) => new(false, false, message, null);
+    private static ModelDataResult Fail(Phrase message) => new(false, false, message, null);
 
     /// <summary>The data date when <paramref name="body"/> is model data this app can use: version 1, a date, at least one model, each with a provider.</summary>
     internal static string? Check(string body)
@@ -118,14 +118,14 @@ public static class ModelDataUpdate
         catch (JsonException) { return null; }
     }
 
-    private static string Problem(string body)
+    private static Phrase Problem(string body)
     {
         try
         {
             return JsonNode.Parse(body)?["version"] is JsonValue v && v.TryGetValue(out int n) && n > 1
-                ? "The model data on GitHub needs a newer AI Stackprint; the copy you have is kept."
-                : "The model data on GitHub is not in the expected form; the copy you have is kept.";
+                ? Phrase.Of("modelData.newer")
+                : Phrase.Of("modelData.unexpected");
         }
-        catch (JsonException) { return "The model data on GitHub is not valid JSON; the copy you have is kept."; }
+        catch (JsonException) { return Phrase.Of("modelData.notJson"); }
     }
 }

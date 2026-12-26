@@ -77,7 +77,7 @@ public static class UpdateCheck
         : dismissed == newer.Version.ToString() ? Step.None
         : Step.Notice;
 
-    /// <summary>The latest release on GitHub. Throws <see cref="HttpRequestException"/> or <see cref="JsonException"/> when it cannot be read; null when there is none.</summary>
+    /// <summary>The latest release on GitHub. Throws <see cref="SaidException"/>, <see cref="HttpRequestException"/> or <see cref="JsonException"/> when it cannot be read; null when there is none.</summary>
     public static async Task<Release?> LatestAsync(CancellationToken ct)
     {
         using var req = new HttpRequestMessage(HttpMethod.Get, $"https://{Host}/repos/{Repo}/releases/latest");
@@ -91,7 +91,7 @@ public static class UpdateCheck
 
         if (!res.IsSuccessStatusCode)
         {
-            throw new HttpRequestException($"GitHub answered {(int)res.StatusCode} {res.ReasonPhrase}.", null, res.StatusCode);
+            throw new SaidException(Phrase.Of("update.host.answered", ("host", "GitHub"), ("code", (int)res.StatusCode)));
         }
 
         return Parse(await res.Content.ReadAsStringAsync(ct).ConfigureAwait(false));

@@ -93,9 +93,9 @@ public sealed class DataTransferTests : IDisposable
         var (there, project) = Filled();
         var here = Files("here");
         var plan = Plan(Export(there), here);
-        Assert.Contains(plan.Changes, c => c.Part == DataParts.Settings && c.What == "theme" && c.After == "Dark");
+        Assert.Contains(plan.Changes, c => c.Part == DataParts.Settings && c.What == "theme" && c.After?.English == "Dark");
         Assert.DoesNotContain(plan.Changes, c => DataImport.Consents.Contains(c.What));
-        Assert.Contains(plan.Notes, n => n.Contains("Check for updates", StringComparison.Ordinal));
+        Assert.Contains(plan.Notes, n => n.English.Contains("Check for updates", StringComparison.Ordinal));
         Assert.Equal([Path.Combine(_root, "gone")], plan.MissingProjects);
 
         var backup = DataImport.Apply(plan, here, new Dictionary<string, string>(), _now, _models);
@@ -179,7 +179,7 @@ public sealed class DataTransferTests : IDisposable
         var json = """{ "version": 1, "exported": "2026-11-16", "values": "changes", "apps": [ { "id": "custom.claude-code", "name": "Claude Code", "category": "agent" } ] }""";
         var plan = DataImport.Plan(json, here, _models);
         Assert.Empty(plan.Changes);
-        Assert.Contains(plan.Notes, n => n.Contains("built in", StringComparison.Ordinal));
+        Assert.Contains(plan.Notes, n => n.English.Contains("built in", StringComparison.Ordinal));
         Assert.Null(DataImport.Apply(plan, here, new Dictionary<string, string>(), _now, _models));
     }
 
@@ -208,7 +208,7 @@ public sealed class DataTransferTests : IDisposable
         var fresh = Plan(export, empty);
         var change = Assert.Single(fresh.Changes);
         Assert.Equal((DataParts.Usage, "claude-code"), (change.Part, change.What));
-        Assert.Contains("1 day added", change.After, StringComparison.Ordinal);
+        Assert.Contains("1 day added", change.After!.English, StringComparison.Ordinal);
 
         var backup = DataImport.Apply(fresh, empty, new Dictionary<string, string>(), DateTime.Now, _models);
         Assert.NotNull(backup);

@@ -95,7 +95,7 @@ internal partial class HistoryView
             Row(Icon(icon, IconSize.S).Themed(TextElement.ForegroundProperty, Muted), Txt(label, TextSize.Description)),
             Txt(c.Apps, TextSize.Body, true),
             new StackPanel { Children = { Txt(c.Item, TextSize.Body, true), Txt(c.What, TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap) } },
-            NowCell(r.Why ?? T.Get("history.unchanged"), warn),
+            NowCell(T.Get(r.Why ?? Phrase.Of("history.unchanged")), warn),
             Actions(r)
         ];
         return new TableRow(cells, () => Details(r));
@@ -129,7 +129,7 @@ internal partial class HistoryView
         var restore = Btn(T.Get("history.restore"), () => Restore(r.Change), false, "arrow_reset").With(b => b.IsEnabled = r.Why == null);
         if (r.Why != null)
         {
-            ToolTip.SetTip(restore, r.Why);
+            ToolTip.SetTip(restore, T.Get(r.Why));
         }
 
         var folder = IconBtn("folder_open", T.Get("history.openOne"), () => PathUtil.OpenFolder(r.Change.Folder));

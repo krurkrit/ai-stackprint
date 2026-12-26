@@ -19,10 +19,10 @@ public static partial class ModelCatalog
     public static string OldPricesFile => Path.Combine(DataFolder.Root, "prices.json");
 
     /// <summary>Shown once when models.json comes from a newer AI Stackprint: changes to it are not saved.</summary>
-    public static string? Problem => ProblemOf(OverridesFile);
+    public static Phrase? Problem => ProblemOf(OverridesFile);
 
-    internal static string? ProblemOf(string file) => _format.IsNewer(file)
-        ? "models.json comes from a newer AI Stackprint: model changes made here are not saved."
+    internal static Phrase? ProblemOf(string file) => _format.IsNewer(file)
+        ? Phrase.Of("start.newer.models")
         : null;
 
     /// <summary>The models object of your file, or null when there is none or it cannot be read.</summary>

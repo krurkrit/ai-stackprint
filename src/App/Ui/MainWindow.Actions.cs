@@ -216,7 +216,7 @@ internal partial class MainWindow
 
         if (AppCatalog.SaveUser(def) is { } refused)
         {
-            Toast.Show(refused, "warning");   // the dialog checks first; this is the same check at save time
+            Toast.Show(T.Get(refused), "warning");   // the dialog checks first; this is the same check at save time
             return;
         }
 

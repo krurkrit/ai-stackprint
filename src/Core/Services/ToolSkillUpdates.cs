@@ -20,7 +20,7 @@ public sealed class ToolSkillUpdates : IUpdateSource
 
     public string Id => "skills-tool";
     public string? Host => GitSkillUpdates.ApiHost;
-    public string UsedFor => "Skills installed by a skills tool";
+    public Phrase UsedFor => Phrase.Of("update.for.tool");
 
     /// <summary>The skill rows the tool installed (a folder several apps read gives one row per app).</summary>
     public static IEnumerable<(ToolSkill Tool, Item Skill)> Installed(IEnumerable<Item> items, SkillsLock locked) =>
@@ -28,8 +28,10 @@ public sealed class ToolSkillUpdates : IUpdateSource
             .Select(i => (Tool: locked.Find(Path.GetDirectoryName(i.Path)!), Skill: i)).Where(p => p.Tool != null).Select(p => (p.Tool!, p.Skill));
 
     /// <summary>"acme/skills (main)" for each GitHub repository a check asks about, as the consent dialog lists them.</summary>
-    public static IReadOnlyList<string> Asked(IEnumerable<Item> items, SkillsLock locked) =>
-        [.. Installed(items, locked).Select(p => p.Tool).Where(t => t.CanAsk).Select(t => $"{t.Source} ({t.Ref ?? "its default branch"})").Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)];
+    public static IReadOnlyList<Phrase> Asked(IEnumerable<Item> items, SkillsLock locked) =>
+        [.. Installed(items, locked).Select(p => p.Tool).Where(t => t.CanAsk).DistinctBy(t => $"{t.Source} {t.Ref}", StringComparer.OrdinalIgnoreCase)
+            .OrderBy(t => t.Source, StringComparer.OrdinalIgnoreCase).ThenBy(t => t.Ref, StringComparer.OrdinalIgnoreCase)
+            .Select(t => Phrase.Of("update.host.repo", ("repo", t.Source), ("branch", t.Ref is { } r ? Phrase.Raw(r) : Phrase.Of("update.host.defaultBranch"))))];
 
     public async Task<IReadOnlyList<UpdateItem>> CheckAsync(UpdateContext context, CancellationToken ct)
     {
@@ -45,8 +47,8 @@ public sealed class ToolSkillUpdates : IUpdateSource
 
             var (latest, why) = (default(string), tool switch
             {
-                { OnGitHub: false } => "only GitHub is asked",
-                { CanAsk: false } => "its lock file entry does not say what to compare",
+                { OnGitHub: false } => Phrase.Of("update.why.onlyGitHub"),
+                { CanAsk: false } => Phrase.Of("update.why.lockEntry"),
                 _ => null
             });
             if (why == null)
@@ -58,7 +60,7 @@ public sealed class ToolSkillUpdates : IUpdateSource
                 }
 
                 (latest, why) = (listing.Folders.GetValueOrDefault(tool.FolderThere!), listing.Why);
-                why = latest == null ? why ?? $"{tool.Source} has no folder {tool.FolderThere} any more" : null;
+                why = latest == null ? why ?? Phrase.Of("update.why.folderGone", ("repo", tool.Source), ("folder", tool.FolderThere!)) : null;
             }
 
             var status = why != null ? UpdateStatus.Unknown : latest == tool.Hash ? UpdateStatus.UpToDate : UpdateStatus.Available;
@@ -69,7 +71,7 @@ public sealed class ToolSkillUpdates : IUpdateSource
     }
 
     /// <summary>The id of every folder in a repository ("" its root), or why there is none.</summary>
-    private sealed record Listing(Dictionary<string, string> Folders, string? Why);
+    private sealed record Listing(Dictionary<string, string> Folders, Phrase? Why);
 
     private static async Task<Listing> Ask(HttpClient http, string repo, string branch, CancellationToken ct)
     {
@@ -80,7 +82,7 @@ public sealed class ToolSkillUpdates : IUpdateSource
         using var res = await http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
         if (res.StatusCode is System.Net.HttpStatusCode.NotFound or System.Net.HttpStatusCode.Conflict or System.Net.HttpStatusCode.UnprocessableEntity)
         {
-            return new([], $"GitHub has no public {repo}" + (branch == "HEAD" ? "" : $" with a branch {branch}"));   // gone, private or empty
+            return new([], branch == "HEAD" ? Phrase.Of("update.why.repoGone", ("repo", repo)) : Phrase.Of("update.why.repoBranchGone", ("repo", repo), ("branch", branch)));   // gone, private or empty
         }
 
         if (!res.IsSuccessStatusCode)
@@ -90,7 +92,7 @@ public sealed class ToolSkillUpdates : IUpdateSource
 
         if (res.Content.Headers.ContentLength > MaxReply)
         {
-            return new([], $"{repo} is too large to compare");
+            return new([], Phrase.Of("update.why.tooLarge", ("repo", repo)));
         }
 
         await res.Content.LoadIntoBufferAsync(MaxReply, ct).ConfigureAwait(false);   // a longer reply is an HttpRequestException
@@ -98,12 +100,12 @@ public sealed class ToolSkillUpdates : IUpdateSource
         var root = doc.RootElement;
         if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("sha", out var sha) || !root.TryGetProperty("tree", out var tree) || tree.ValueKind != JsonValueKind.Array)
         {
-            throw new JsonException($"{Host} did not send a list of files.");
+            throw new SaidException(Phrase.Of("update.host.noFiles", ("host", Host)));
         }
 
         if (root.TryGetProperty("truncated", out var cut) && cut.ValueKind == JsonValueKind.True)
         {
-            return new([], $"{repo} is too large to compare");
+            return new([], Phrase.Of("update.why.tooLarge", ("repo", repo)));
         }
 
         var folders = new Dictionary<string, string>(StringComparer.Ordinal) { [""] = sha.GetString() ?? "" };

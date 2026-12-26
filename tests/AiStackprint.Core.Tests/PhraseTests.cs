@@ -3,6 +3,7 @@
 
 using System.Text.Json;
 
+using AiStackprint.Models;
 using AiStackprint.Services;
 
 using Xunit;
@@ -72,5 +73,19 @@ public class PhraseTests
         Assert.Equal("พ 05:06", day.In(thai));
         Assert.Equal(day, System.Text.Json.JsonSerializer.Deserialize<Phrase>(System.Text.Json.JsonSerializer.Serialize(day)));
         Assert.Throws<System.Text.Json.JsonException>(() => System.Text.Json.JsonSerializer.Deserialize<Phrase>("""["@", "", "date.weekdayTimeOnly", "", "soon"]"""));
+    }
+
+    [Theory]
+    [InlineData("\"742 models saved.\"")]   // before the texts had ids
+    [InlineData("[\"gone.id\"]")]
+    [InlineData("{ \"a\": [1, 2] }")]
+    public void A_text_state_json_cannot_read_is_dropped_and_the_rest_stays(string old)
+    {
+        var state = JsonSerializer.Deserialize<UiState>($$"""{ "BenchmarkResult": {{old}}, "BenchmarkKey": "k" }""")!;
+        Assert.Null(state.BenchmarkResult);
+        Assert.Equal("k", state.BenchmarkKey);
+
+        state.BenchmarkResult = Phrase.Of("benchmarks.stored", ("count", 742));
+        Assert.Equal("742 models saved.", JsonSerializer.Deserialize<UiState>(JsonSerializer.Serialize(state))!.BenchmarkResult?.English);
     }
 }

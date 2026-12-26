@@ -132,7 +132,7 @@ public sealed class TagsTests : IDisposable
         Assert.Contains("project|~/code/app", export["tags"]!.AsObject().Select(kv => kv.Key));
 
         var plan = DataImport.Plan(export.ToJsonString(), here);
-        Assert.Contains(plan.Changes, c => c.What == "Tags" && c.After == "1 tag added");
+        Assert.Contains(plan.Changes, c => c.What == "Tags" && c.After?.English == "1 tag added");
         var backup = DataImport.Apply(plan, here, new Dictionary<string, string>(), DateTime.Now);
         Assert.NotNull(backup);
         Assert.True(File.Exists(Path.Combine(backup, "tags.json")));   // backed up first: History can put it back

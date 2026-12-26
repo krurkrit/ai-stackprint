@@ -25,17 +25,17 @@ public static class LogTrash
     public static List<LogFile> OlderThan(IEnumerable<LogFile> files, int days) => OlderThan(files, days, null);
 
     /// <summary>Moves each file to the bin. Refuses paths not in <paramref name="allowed"/>. Returns (moved, failed with reason).</summary>
-    public static (List<string> Moved, List<(string Path, string Reason)> Failed) Delete(IEnumerable<string> paths, IEnumerable<LogFile> allowed, string? trashRoot)
+    public static (List<string> Moved, List<(string Path, Phrase Reason)> Failed) Delete(IEnumerable<string> paths, IEnumerable<LogFile> allowed, string? trashRoot)
     {
         var ok = allowed.Select(f => Path.GetFullPath(f.Path)).ToHashSet(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
         var moved = new List<string>();
-        var failed = new List<(string, string)>();
+        var failed = new List<(string, Phrase)>();
         foreach (var p in paths)
         {
             var full = Path.GetFullPath(p);
             if (!ok.Contains(full))
             {
-                failed.Add((p, "Not one of this app's log files."));
+                failed.Add((p, Phrase.Of("logs.delete.notListed")));
                 continue;
             }
             try
@@ -43,12 +43,12 @@ public static class LogTrash
                 ToTrash(full, trashRoot);
                 moved.Add(p);
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or PlatformNotSupportedException) { failed.Add((p, e.Message)); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or PlatformNotSupportedException) { failed.Add((p, Phrase.Raw(e.Message))); }
         }
         return (moved, failed);
     }
 
-    public static (List<string> Moved, List<(string Path, string Reason)> Failed) Delete(IEnumerable<string> paths, IEnumerable<LogFile> allowed) => Delete(paths, allowed, null);
+    public static (List<string> Moved, List<(string Path, Phrase Reason)> Failed) Delete(IEnumerable<string> paths, IEnumerable<LogFile> allowed) => Delete(paths, allowed, null);
 
     internal static void ToTrash(string path, string? trashRoot)
     {

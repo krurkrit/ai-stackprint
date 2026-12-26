@@ -114,7 +114,7 @@ public sealed class BenchmarkTests : IDisposable
         var http = new Fake(r => r.RequestUri!.Query.Contains("page=1") ? Json(Page(1, true, "m-one", "m-two")) : Json(Page(2, false, "m-three")));
         var file = Path.Combine(_dir, "benchmarks.json");
         var r = await BenchmarkUpdate.RunAsync(new HttpClient(http), " secret-key ", file, TestContext.Current.CancellationToken);
-        Assert.True(r.Ok, r.Message);
+        Assert.True(r.Ok, r.Message.English);
         Assert.Equal(3, r.Count);
         Assert.Equal(2, http.Requests.Count);
         Assert.All(http.Requests, q => Assert.Equal("artificialanalysis.ai", q.RequestUri!.Host));
@@ -136,8 +136,8 @@ public sealed class BenchmarkTests : IDisposable
         BenchmarkStore.Save([B("old", 1)], file);
         var r = await BenchmarkUpdate.RunAsync(new HttpClient(new Fake(_ => Json("{}", code))), "secret-key", file, TestContext.Current.CancellationToken);
         Assert.False(r.Ok);
-        Assert.Contains(text, r.Message);
-        Assert.DoesNotContain("secret-key", r.Message);
+        Assert.Contains(text, r.Message.English);
+        Assert.DoesNotContain("secret-key", r.Message.English);
         Assert.Equal(["old"], BenchmarkStore.Load(file).Select(b => b.Slug));
     }
 

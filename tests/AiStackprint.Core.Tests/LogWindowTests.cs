@@ -123,7 +123,6 @@ public sealed class LogWindowTests : IDisposable
         Assert.Equal(["four"], LogWindow.Parse(F(newer), tail).Entries.Select(e => e.Text));
         var earlier = LogWindow.Earlier(tail, 40);
         Assert.Equal(1, earlier.PartOf(earlier.To - 1));
-        Assert.Contains("of", LogWindow.Where(earlier), StringComparison.Ordinal);
     }
 
     [Fact]

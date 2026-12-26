@@ -30,7 +30,7 @@ public static class SetupDiff
         var ops = Ops(Split(left), Split(right));
         if (ops == null)
         {
-            return [new DiffRow(DiffKind.Same, 1, "Too long to compare here.", "Too long to compare here.", -1, 1)];
+            return [];   // too long: SideDiff.Comparable tells, and the page says so
         }
 
         var rows = new List<DiffRow>();
@@ -88,14 +88,6 @@ public static class SetupDiff
         {
             return false;
         }
-    }
-
-    /// <summary>The same diff as lines: "- " only in the first, "+ " only in the second, "  " in both.</summary>
-    public static IReadOnlyList<string> Lines(string? first, string? second)
-    {
-        var a = Split(first);
-        var b = Split(second);
-        return Ops(a, b) is { } ops ? [.. ops.Select(o => (o.Op == ' ' ? "  " : o.Op + " ") + o.Text)] : [$"Too long to compare here ({a.Length:N0} and {b.Length:N0} lines)."];
     }
 
     private static List<(char Op, string Text)>? Ops(string[] a, string[] b)

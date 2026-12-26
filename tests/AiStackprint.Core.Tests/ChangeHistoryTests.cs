@@ -44,7 +44,7 @@ public sealed class ChangeHistoryTests : IDisposable
         var undo = list.Single(c => c.Kind == ChangeKind.Restore);
         Assert.Equal(("Claude Code", "settings.json"), (undo.Apps, undo.Item));
         Assert.StartsWith("Put back the copy from ", undo.What);
-        Assert.StartsWith("Restored ", ChangeBackups.Why(list.Single(c => c.Kind == ChangeKind.Config)));
+        Assert.StartsWith("Restored ", ChangeBackups.Why(list.Single(c => c.Kind == ChangeKind.Config))!.English);
 
         ChangeBackups.Restore(undo, Backups);
         Assert.Equal("{ \"a\": 2 }", File.ReadAllText(file));
@@ -59,8 +59,8 @@ public sealed class ChangeHistoryTests : IDisposable
         Assert.Null(Assert.Single(r.Entries).Copy);
 
         File.WriteAllText(file, "rules, edited by hand");
-        Assert.StartsWith("Changed since: edited", ChangeBackups.Why(r));
-        Assert.Throws<IOException>(() => ChangeBackups.Restore(r, Backups));
+        Assert.StartsWith("Changed since: edited", ChangeBackups.Why(r)!.English);
+        Assert.Throws<SaidException>(() => ChangeBackups.Restore(r, Backups));
         Assert.True(File.Exists(file));
 
         File.WriteAllText(file, "rules");
@@ -81,7 +81,7 @@ public sealed class ChangeHistoryTests : IDisposable
         var r = Assert.Single(ChangeBackups.List(Backups));
         Assert.Equal(ChangeKind.SkillRemove, r.Kind);
         Write(Path.Combine("skills", "old-notes", "SKILL.md"), "another");
-        Assert.Equal("A skill named old-notes is there now", ChangeBackups.Why(r));
+        Assert.Equal("A skill named old-notes is there now", ChangeBackups.Why(r)!.English);
 
         ChangeBackups.Delete(folder);
         ChangeBackups.Restore(r, Backups);
@@ -130,8 +130,8 @@ public sealed class ChangeHistoryTests : IDisposable
         var r = Assert.Single(ChangeBackups.List(Backups));
         var before = Directory.GetDirectories(Backups).Length;
 
-        Assert.StartsWith(why, ChangeBackups.Why(r));
-        Assert.Throws<IOException>(() => ChangeBackups.Restore(r, Backups));
+        Assert.StartsWith(why, ChangeBackups.Why(r)!.English);
+        Assert.Throws<SaidException>(() => ChangeBackups.Restore(r, Backups));
         Assert.Equal(before, Directory.GetDirectories(Backups).Length);
         Assert.Null(ChangeBackups.List(Backups)[0].Restored);
     }
@@ -144,7 +144,7 @@ public sealed class ChangeHistoryTests : IDisposable
         var r = Assert.Single(ChangeBackups.List(Backups));
         ChangeBackups.Delete(Path.Combine(r.Folder, "1"));
 
-        Assert.Equal("Its backup is missing", ChangeBackups.Why(r));
+        Assert.Equal("Its backup is missing", ChangeBackups.Why(r)!.English);
     }
 
     [Fact]

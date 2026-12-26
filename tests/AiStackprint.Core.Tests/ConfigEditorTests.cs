@@ -38,7 +38,7 @@ public sealed class ConfigEditorTests : IDisposable
     {
         var f = File("settings.json", "{}");
         var (_, stamp) = ConfigEditor.Read(f);
-        Assert.Throws<InvalidOperationException>(() => ConfigEditor.Save(f, "{ broken", stamp, Note, _tmp));
+        Assert.Throws<SaidException>(() => ConfigEditor.Save(f, "{ broken", stamp, Note, _tmp));
         Assert.Equal("{}", System.IO.File.ReadAllText(f));
     }
 

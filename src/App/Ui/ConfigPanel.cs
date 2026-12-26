@@ -121,7 +121,7 @@ internal class ConfigPanel : StackPanel
         }
         if (ConfigEditor.Validate(_path, _code.Text) is { } error)
         {
-            await Dialogs.Message(_x.Owner, T.Get("editor.notSaved"), error);
+            await Dialogs.Message(_x.Owner, T.Get("editor.notSaved"), T.Get(error));
             return;
         }
         if (!await Dialogs.Confirm(_x.Owner, T.Get("editor.save.title", ("file", Path.GetFileName(_path))),
@@ -141,7 +141,7 @@ internal class ConfigPanel : StackPanel
         }
         catch (FileChangedException e)
         {
-            if (await Dialogs.Confirm(_x.Owner, T.Get("editor.changed"), T.Get("editor.changed.text", ("error", e.Message)), T.Get("editor.reload")))
+            if (await Dialogs.Confirm(_x.Owner, T.Get("editor.changed"), T.Get("editor.changed.text", ("error", T.Error(e))), T.Get("editor.reload")))
             {
                 (_original, _stamp) = ConfigEditor.Read(_path);
                 Cancel();
@@ -149,7 +149,7 @@ internal class ConfigPanel : StackPanel
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            await Dialogs.Message(_x.Owner, T.Get("editor.notSaved"), e.Message);
+            await Dialogs.Message(_x.Owner, T.Get("editor.notSaved"), T.Error(e));
         }
     }
 }

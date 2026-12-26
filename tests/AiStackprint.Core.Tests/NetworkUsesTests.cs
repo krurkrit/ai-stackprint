@@ -126,7 +126,7 @@ public sealed partial class NetworkUsesTests
 
         s.Settings.CheckItemUpdates = true;
         var at = new DateTime(2026, 12, 26, 9, 12, 0, DateTimeKind.Utc);
-        s.Updates = new(at, new() { ["npm"] = new(at, true, "Up to date", []) });
+        s.Updates = new(at, new() { ["npm"] = new(at, true, Phrase.Raw("Up to date"), []) });
 
         Assert.Equal((true, at), (Row(NetworkUses.Npm).On, Row(NetworkUses.Npm).LastCheck));
         Assert.Equal((false, true, null), (Row(NetworkUses.Skills).On, Row(NetworkUses.Skills).AsksAgain, Row(NetworkUses.Skills).LastCheck));

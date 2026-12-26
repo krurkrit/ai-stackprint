@@ -4,4 +4,4 @@
 namespace AiStackprint.Services;
 
 /// <summary>One value an import changes: <paramref name="What"/> is a setting, a model field, an app or a project folder.</summary>
-public sealed record ImportChange(DataParts Part, string What, string? Before, string? After);
+public sealed record ImportChange(DataParts Part, string What, Phrase? Before, Phrase? After);

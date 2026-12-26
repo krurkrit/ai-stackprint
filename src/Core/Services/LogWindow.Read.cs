@@ -129,8 +129,5 @@ public static partial class LogWindow
         return (Encoding.UTF8.GetString(buf, skip, n - skip).Replace("\r\n", "\n"), from == 0 ? 1 : LineIndex.LinesBefore(path, from) + 1);
     }
 
-    /// <summary>Where the window is in its log, for the viewer's header: "MB 3.8–8.8 of 10".</summary>
-    public static string Where(LogSpan s) => $"{Mb(s.From)}–{Mb(s.To)} MB of {Mb(s.Total)} MB";
-
     public static string Mb(long b) => (b / 1048576.0).ToString(b < 10 << 20 ? "0.0" : "0", System.Globalization.CultureInfo.CurrentCulture);
 }

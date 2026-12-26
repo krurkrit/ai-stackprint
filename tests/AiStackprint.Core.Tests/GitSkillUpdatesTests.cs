@@ -104,7 +104,7 @@ public sealed class GitSkillUpdatesTests : IDisposable
         Assert.Equal("https://github.com/acme/skills.git", repo.Remote);
         Assert.Equal("github.com/acme/skills", repo.Shown);
         Assert.Equal(("acme", "skills"), repo.GitHub);
-        Assert.Equal("git clone · github.com/acme/skills · main", GitSkillUpdates.SourceOf(repo));
+        Assert.Equal("git clone · github.com/acme/skills · main", GitSkillUpdates.SourceOf(repo).English);
         Assert.Equal("a1b2c3d", GitRepo.Short(repo.Commit));
         Assert.Null(GitRepo.Read(_dir));   // no .git of its own
 
@@ -129,11 +129,11 @@ public sealed class GitSkillUpdatesTests : IDisposable
         File.Delete(Path.Combine(folder, "notes.md"));
         File.WriteAllText(Path.Combine(folder, "untracked.txt"), "not counted");
         Assert.Equal(2, GitIndex.Changes(repo));
-        Assert.Equal("2 files have your own changes.", UpdateManager.CannotUpdate(folder));
+        Assert.Equal("2 files have your own changes.", UpdateManager.CannotUpdate(folder)!.English);
 
         File.WriteAllText(Path.Combine(repo.GitDir, "index"), "not an index");
         Assert.Null(GitIndex.Changes(repo));
-        Assert.StartsWith("Its git index cannot be read", UpdateManager.CannotUpdate(folder));
+        Assert.StartsWith("Its git index cannot be read", UpdateManager.CannotUpdate(folder)!.English);
     }
 
     [Fact]
@@ -154,8 +154,8 @@ public sealed class GitSkillUpdatesTests : IDisposable
         var deploy = found.Single(i => i.Name == "deploy");
         Assert.Equal((UpdateStatus.Available, Installed, Newer, 0), (deploy.Status, deploy.Installed, deploy.Latest, deploy.Changes));
         Assert.Equal(Path.GetDirectoryName(items[0].Path), deploy.Id);
-        Assert.Equal("GitHub has no public branch main in acme/missing", found.Single(i => i.Name == "gone").Why);
-        Assert.Equal("only GitHub remotes are asked", found.Single(i => i.Name == "triage").Why);
+        Assert.Equal("GitHub has no public branch main in acme/missing", found.Single(i => i.Name == "gone").Why!.English);
+        Assert.Equal("only GitHub remotes are asked", found.Single(i => i.Name == "triage").Why!.English);
         Assert.Equal(["acme/missing (main)", "acme/skills (feat/new)", "acme/skills (main)"], GitSkillUpdates.Asked(items));
     }
 
@@ -164,7 +164,7 @@ public sealed class GitSkillUpdatesTests : IDisposable
     {
         var gh = new GitHub(_ => (HttpStatusCode.Forbidden, "{\"message\":\"API rate limit exceeded\"}"));
 
-        var e = await Assert.ThrowsAsync<HttpRequestException>(() => new GitSkillUpdates().CheckAsync(Context(gh, Clone("deploy", "https://github.com/acme/skills")), TestContext.Current.CancellationToken));
+        var e = await Assert.ThrowsAsync<SaidException>(() => new GitSkillUpdates().CheckAsync(Context(gh, Clone("deploy", "https://github.com/acme/skills")), TestContext.Current.CancellationToken));
         Assert.Contains("try again in an hour", e.Message);
     }
 

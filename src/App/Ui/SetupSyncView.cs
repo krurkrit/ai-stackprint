@@ -127,6 +127,9 @@ internal sealed partial class SetupSyncView(Ctx x)
     }
 
     /// <summary>A kind of row (<see cref="SetupCompare"/>) as the page names it.</summary>
+    /// <summary>A row's name as shown: the instruction file has no name of its own.</summary>
+    internal static string RowName(string kind, string name) => kind == SetupCompare.Instructions ? T.Get("sync.globalInstructions") : name;
+
     internal static string KindName(string kind) => kind == SetupCompare.Instructions ? T.Get("sync.kind.instructions")
         : kind == SetupCompare.Skills ? T.Get("kind.skills")
         : kind == SetupCompare.Servers ? T.Get("kind.mcps") : kind;
@@ -152,7 +155,7 @@ internal sealed partial class SetupSyncView(Ctx x)
         foreach (var (kind, icon) in _kinds)
         {
             var columns = grid.Apps[kind].Where(id => !_off.Contains(id)).ToList();
-            var rows = grid.Rows.Where(r => r.Kind == kind && _status.Contains(r.Status.ToString()) && r.Name.Contains(_query, StringComparison.OrdinalIgnoreCase)).ToList();
+            var rows = grid.Rows.Where(r => r.Kind == kind && _status.Contains(r.Status.ToString()) && RowName(r.Kind, r.Name).Contains(_query, StringComparison.OrdinalIgnoreCase)).ToList();
             if (columns.Count > 0 && rows.Count > 0)
             {
                 any = true;

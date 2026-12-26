@@ -71,7 +71,7 @@ internal static class BenchmarksSection
         var save = Btn(T.Get("benchmarks.saveKey"), () => SaveKey(x, key.Text), false, "save");
         var keyRow = saved ? Row(key, save, DangerBtn(T.Get("benchmarks.removeKey"), () => _ = RemoveKey(x), "delete")) : Row(key, save);
 
-        var last = x.S.State.BenchmarkCheckedUtc is { } at ? T.Get("benchmarks.last", ("time", T.Date(at.ToLocalTime(), "date.sortable")), ("result", x.S.State.BenchmarkResult ?? "")) : T.Get("benchmarks.notYet");
+        var last = x.S.State.BenchmarkCheckedUtc is { } at ? T.Get("benchmarks.last", ("time", T.Date(at.ToLocalTime(), "date.sortable")), ("result", T.Said(x.S.State.BenchmarkResult))) : T.Get("benchmarks.notYet");
         return Section("trophy", T.Get("settings.page.benchmarks"), new StackPanel
         {
             Spacing = Space.L,
@@ -93,8 +93,8 @@ internal static class BenchmarksSection
                     result.Content = Busy.Loading(T.Get("limits.asking", ("host", BenchmarkUpdate.Host)));
                     var r = await Fetch(x);
                     result.Content = r.Ok
-                        ? Txt(r.Message, TextSize.Description, false, Muted)
-                        : Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark), Txt(r.Message, TextSize.Description, false, Muted));
+                        ? Txt(T.Get(r.Message), TextSize.Description, false, Muted)
+                        : Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark), Txt(T.Get(r.Message), TextSize.Description, false, Muted));
                 }, false, "arrow_sync"), result),
                 Txt(last, TextSize.Description, false, Muted)
             }

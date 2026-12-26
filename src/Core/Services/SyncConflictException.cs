@@ -4,4 +4,4 @@
 namespace AiStackprint.Services;
 
 /// <summary>A copy Agents sync was about to write changed on disk after the page showed it: nothing was written, and a reload shows it as it is now.</summary>
-public sealed class SyncConflictException(string message) : IOException(message);
+public sealed class SyncConflictException(Phrase said) : SaidException(said);

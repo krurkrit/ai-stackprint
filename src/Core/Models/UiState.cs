@@ -1,6 +1,9 @@
 // Copyright (c) AI Stackprint contributors.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
+using System.Text.Json.Serialization;
+using AiStackprint.Services;
+
 namespace AiStackprint.Models;
 
 public class UiState
@@ -15,10 +18,12 @@ public class UiState
     public string? WhatsNewShown { get; set; }          // the version whose What's new card was shown (once per version)
     public DateTime? ModelDataCheckedUtc { get; set; }  // last model data check, whatever its result
     public string? ModelDataEtag { get; set; }          // GitHub's ETag of the copy in cache/models.json (If-None-Match)
-    public string? ModelDataResult { get; set; }        // what the last check found, as shown in Settings
+    [JsonConverter(typeof(KeptPhraseJson))]
+    public Phrase? ModelDataResult { get; set; }        // what the last check found, as shown in Settings
     public string? BenchmarkKey { get; set; }           // your Artificial Analysis API key: machine-only (state.json is never exported), never shown or logged
     public DateTime? BenchmarkCheckedUtc { get; set; }  // last benchmark download, whatever its result
-    public string? BenchmarkResult { get; set; }        // what it found, as shown in Settings
+    [JsonConverter(typeof(KeptPhraseJson))]
+    public Phrase? BenchmarkResult { get; set; }        // what it found, as shown in Settings
     public List<string> ComparedModels { get; set; } = [];   // models in the Compare tab's slots of the Models page, in slot order
     public List<Bookmark> Bookmarks { get; set; } = [];     // steps starred or noted in the log viewer: machine-only, never exported
     public List<string>? ValueRuns { get; set; }            // runs picked on the Value chart of the Models page; null: the best run of each model

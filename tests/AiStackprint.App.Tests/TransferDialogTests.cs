@@ -17,9 +17,9 @@ public sealed class TransferDialogTests
 {
     private static ImportPlan Plan(bool all) => new(
         [], all,
-        [new(DataParts.Settings, "theme", "System", "Dark"), new(DataParts.Models, "claude-opus-5-5 · price.input", "4", "5")],
+        [new(DataParts.Settings, "theme", Phrase.Raw("System"), Phrase.Raw("Dark")), new(DataParts.Models, "claude-opus-5-5 · price.input", Phrase.Raw("4"), Phrase.Raw("5"))],
         ["/gone/demo"],
-        ["Settings: Check for updates is not imported (network calls stay as they are here; turn them on in Settings)."]);
+        [Phrase.Raw("Settings: Check for updates is not imported (network calls stay as they are here; turn them on in Settings).")]);
 
     [AvaloniaFact]
     public void The_preview_lists_changes_missing_projects_and_notes_and_returns_on_import()

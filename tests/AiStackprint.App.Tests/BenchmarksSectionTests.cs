@@ -2,6 +2,7 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 using AiStackprint.Models;
+using AiStackprint.Services;
 using AiStackprint.Ui;
 
 using Avalonia.Controls;
@@ -48,7 +49,7 @@ public sealed class BenchmarksSectionTests
         {
             BenchmarkKey = "aa_secret-value",
             BenchmarkCheckedUtc = new DateTime(2026, 11, 17, 8, 0, 0, DateTimeKind.Utc),
-            BenchmarkResult = "742 models saved."
+            BenchmarkResult = Phrase.Raw("742 models saved.")
         }, true);
         var texts = Ui.Texts(w);
         Assert.Contains("Key saved: ••••alue", texts);

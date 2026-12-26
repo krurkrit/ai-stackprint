@@ -107,7 +107,7 @@ internal static class AppActions
     {
         if (SkillManager.CannotRemove(skill) is { } why)
         {
-            await Dialogs.Message(x.Owner, T.Get("actions.removeSkill.cannot"), why);
+            await Dialogs.Message(x.Owner, T.Get("actions.removeSkill.cannot"), T.Get(why));
             return;
         }
         if (!await Dialogs.Confirm(x.Owner, T.Get("actions.remove.title", ("name", skill.Name)),
@@ -148,9 +148,9 @@ internal static class AppActions
     {
         List<string> cmd;
         try { cmd = PluginManager.Build(d.PluginCommands!.Remove, plugin.Name, plugin.Scope ?? "user"); }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException)
+        catch (SaidException e)
         {
-            await Dialogs.Message(x.Owner, T.Get("actions.removePlugin.cannot"), e.Message);
+            await Dialogs.Message(x.Owner, T.Get("actions.removePlugin.cannot"), T.Error(e));
             return;
         }
         var line = string.Join(' ', cmd);
@@ -207,7 +207,7 @@ internal static class AppActions
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            await Dialogs.Message(x.Owner, failed, e.Message);
+            await Dialogs.Message(x.Owner, failed, T.Error(e));
         }
         if (back)
         {
@@ -223,7 +223,7 @@ internal static class AppActions
 
     /// <summary>Runs an app's own command and shows what it said; <paramref name="done"/> runs when it succeeded.</summary>
     /// <param name="failedCode">The id of the title when the command ended with a code other than 0.</param>
-    private static async Task Run(Ctx x, string title, string failed, string failedCode, Func<Task<(int Code, string Output)>> act, Action done)
+    private static async Task Run(Ctx x, string title, string failed, string failedCode, Func<Task<(int Code, Phrase Output)>> act, Action done)
     {
         try
         {
@@ -233,11 +233,11 @@ internal static class AppActions
                 done();
             }
 
-            await Dialogs.Message(x.Owner, code == 0 ? title : T.Get(failedCode, ("code", code)), output, mono: true);
+            await Dialogs.Message(x.Owner, code == 0 ? title : T.Get(failedCode, ("code", code)), T.Get(output), mono: true);
         }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException or FileNotFoundException or System.ComponentModel.Win32Exception)
+        catch (Exception e) when (e is IOException or System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            await Dialogs.Message(x.Owner, failed, e.Message);
+            await Dialogs.Message(x.Owner, failed, T.Error(e));
         }
         x.Rescan();
     }

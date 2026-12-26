@@ -34,8 +34,8 @@ public static class AppCatalog
     public static string UserFile => Path.Combine(DataFolder.Root, "apps.json");
 
     /// <summary>Shown once when apps.json comes from a newer AI Stackprint: apps you add or remove here are not saved.</summary>
-    public static string? Problem => _format.IsNewer(UserFile)
-        ? "apps.json comes from a newer AI Stackprint: apps you add or remove here are not saved."
+    public static Phrase? Problem => _format.IsNewer(UserFile)
+        ? Phrase.Of("start.newer.apps")
         : null;
 
     /// <summary>The built-in app definitions only (default/apps.json), a new list on each call.</summary>
@@ -77,11 +77,11 @@ public static class AppCatalog
     public static Catalog Read() => Read(null);
 
     /// <summary>Why <paramref name="def"/> cannot be added (a built-in app has its id or name), or null.</summary>
-    public static string? Refuse(AppDefinition def) =>
-        BuiltInFor(def, BuiltIn()) is { } b ? $"{b.Name} is already supported: it is built in. Use its page, or Settings › Apps to show it again if it is hidden." : null;
+    public static Phrase? Refuse(AppDefinition def) =>
+        BuiltInFor(def, BuiltIn()) is { } b ? Phrase.Of("addApp.builtIn", ("app", b.Name)) : null;
 
     /// <summary>Adds or replaces a custom app (the id gets <see cref="CustomPrefix"/>); returns why it was refused, or null.</summary>
-    public static string? SaveUser(AppDefinition def, string? file)
+    public static Phrase? SaveUser(AppDefinition def, string? file)
     {
         if (!def.Id.StartsWith(CustomPrefix, StringComparison.Ordinal))
         {
@@ -101,7 +101,7 @@ public static class AppCatalog
         return null;
     }
 
-    public static string? SaveUser(AppDefinition def) => SaveUser(def, null);
+    public static Phrase? SaveUser(AppDefinition def) => SaveUser(def, null);
 
     /// <summary>Deletes your entry with this id from apps.json (a custom app, or one a built-in app replaced).</summary>
     public static void RemoveUser(string id, string? file)

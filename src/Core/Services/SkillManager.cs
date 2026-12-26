@@ -38,13 +38,13 @@ public static class SkillManager
     {
         if (!File.Exists(Path.Combine(source, "SKILL.md")))
         {
-            throw new InvalidOperationException("The folder has no SKILL.md.");
+            throw new SaidException(Phrase.Of("skill.noFile"));
         }
 
         var dest = Path.Combine(targetRoot, Path.GetFileName(source.TrimEnd('/', '\\')));
         if (Directory.Exists(dest) || File.Exists(dest))
         {
-            throw new InvalidOperationException($"A skill named \"{Path.GetFileName(dest)}\" already exists there.");
+            throw new SaidException(Phrase.Of("skill.exists", ("name", Path.GetFileName(dest))));
         }
 
         CopyDir(source, dest);
@@ -59,11 +59,11 @@ public static class SkillManager
                 .SelectMany(d => Files(d).Select(f => Path.GetFileName(d) + "/" + f))];
 
     /// <summary>Why a skill cannot be removed here, or null when it can.</summary>
-    public static string? CannotRemove(Item skill) =>
-        skill.Kind != "Skill" ? "Not a skill." :
-        skill.Plugin != null ? "This skill ships inside a plugin. Remove the plugin instead." :
-        skill.Bundled ? "This skill ships with the app itself." :
-        skill.Level == "System" ? "System-level skills are managed by an administrator." : null;
+    public static Phrase? CannotRemove(Item skill) =>
+        skill.Kind != "Skill" ? Phrase.Of("skill.not") :
+        skill.Plugin != null ? Phrase.Of("skill.inPlugin") :
+        skill.Bundled ? Phrase.Of("skill.bundled") :
+        skill.Level == "System" ? Phrase.Of("skill.system") : null;
 
     /// <summary>
     /// Moves the skill (its folder, or the .md file for flat layouts) into a new <c>skill-remove-…</c> folder in <paramref name="backups"/> (default: the app's
@@ -73,7 +73,7 @@ public static class SkillManager
     {
         if (CannotRemove(skill) is { } why)
         {
-            throw new InvalidOperationException(why);
+            throw new SaidException(why);
         }
 
         var folder = Path.GetFileName(skill.Path).Equals("SKILL.md", StringComparison.OrdinalIgnoreCase);

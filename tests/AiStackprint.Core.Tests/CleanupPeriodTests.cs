@@ -172,7 +172,7 @@ public sealed class CleanupPeriodTests : IDisposable
         File.Delete(User);
         var create = CleanupPeriod.Prepare([_claude], _home)!;
         Write(User, "{}");
-        Assert.Throws<IOException>(() => CleanupPeriod.Apply(create));   // made meanwhile: never overwritten
+        Assert.Throws<SaidException>(() => CleanupPeriod.Apply(create));   // made meanwhile: never overwritten
         Assert.Equal("{}", File.ReadAllText(User));
     }
 }

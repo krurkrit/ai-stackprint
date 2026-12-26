@@ -62,8 +62,8 @@ public sealed class JsonTextEditTests
     [Fact]
     public void Text_that_is_not_a_JSON_object_is_refused()
     {
-        Assert.Throws<InvalidOperationException>(() => Set("[1, 2]"));
-        Assert.Throws<InvalidOperationException>(() => Set("30"));
+        Assert.Throws<SaidException>(() => Set("[1, 2]"));
+        Assert.Throws<SaidException>(() => Set("30"));
         Assert.ThrowsAny<JsonException>(() => Set("{\"a\": "));
     }
 }

@@ -16,7 +16,7 @@ public interface IUpdateSource
     string? Host { get; }
 
     /// <summary>What it is used for, as shown beside its host switch ("Apps installed from npm").</summary>
-    string UsedFor { get; }
+    Phrase UsedFor { get; }
 
     /// <summary>Checks everything it knows how to check. Throws <see cref="HttpRequestException"/>, <see cref="System.Text.Json.JsonException"/> or <see cref="IOException"/> when it cannot (the checker keeps its last good result).</summary>
     Task<IReadOnlyList<UpdateItem>> CheckAsync(UpdateContext context, CancellationToken ct);

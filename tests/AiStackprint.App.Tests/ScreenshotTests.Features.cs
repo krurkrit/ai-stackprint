@@ -79,8 +79,8 @@ public sealed partial class ScreenshotTests
             export.Close();
 
             var plan = new ImportPlan([], false,
-                [new(DataParts.Settings, "theme", "System", "Dark"), new(DataParts.Models, "claude-opus-5-5 · price.input", "4", "5")],
-                ["/gone/demo"], ["Settings: Check for updates is not imported (network calls stay as they are here)."]);
+                [new(DataParts.Settings, "theme", Phrase.Raw("System"), Phrase.Raw("Dark")), new(DataParts.Models, "claude-opus-5-5 · price.input", Phrase.Raw("4"), Phrase.Raw("5"))],
+                ["/gone/demo"], [Phrase.Raw("Settings: Check for updates is not imported (network calls stay as they are here).")]);
             var import = Dialogs.ImportPreview(plan, _ => { });
             import.Show();
             Settle();
@@ -100,17 +100,17 @@ public sealed partial class ScreenshotTests
     private static UpdateReport SampleUpdates()
     {
         static UpdateItem Plugin(string name, string? latest) =>
-            new("Plugin", name, name, "claude-code", "1.2.0", latest, latest == null ? UpdateStatus.Unknown : UpdateStatus.Available, latest == null ? "no marketplace of this name is set up" : null);
+            new("Plugin", name, name, "claude-code", "1.2.0", latest, latest == null ? UpdateStatus.Unknown : UpdateStatus.Available, latest == null ? Phrase.Raw("no marketplace of this name is set up") : null);
         return new(DateTime.UtcNow, new()
         {
-            ["npm"] = new(DateTime.UtcNow, true, "2 updates",
+            ["npm"] = new(DateTime.UtcNow, true, Phrase.Raw("2 updates"),
             [
                 new("App", "@anthropic-ai/claude-code", "Claude Code", "claude-code", "2.0.14", "2.0.21", UpdateStatus.Available),
                 new("App", "@google/gemini-cli", "Gemini CLI", "gemini-cli", "0.8.2", "0.9.0", UpdateStatus.Available),
             ]),
-            ["marketplace"] = new(DateTime.UtcNow, true, "4 updates",
+            ["marketplace"] = new(DateTime.UtcNow, true, Phrase.Raw("4 updates"),
                 [Plugin("git-helper@mk", "1.3.0"), Plugin("pdf-tools@mk", "2.2.0"), Plugin("review@mk", "0.4.0"), Plugin("lint@mk", "1.2.1"), Plugin("mine@local", null), Plugin("notes@local", null)]),
-            ["git"] = new(DateTime.UtcNow, true, "1 update", [new("Skill", "/s/deploy", "deploy", "claude-code", "a1b2c3d4e5f6", "e4f5a6b7c8d9", UpdateStatus.Available) { Changes = 0 }]),
+            ["git"] = new(DateTime.UtcNow, true, Phrase.Raw("1 update"), [new("Skill", "/s/deploy", "deploy", "claude-code", "a1b2c3d4e5f6", "e4f5a6b7c8d9", UpdateStatus.Available) { Changes = 0 }]),
         });
     }
 }

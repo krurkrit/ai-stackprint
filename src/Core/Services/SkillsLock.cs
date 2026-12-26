@@ -82,7 +82,7 @@ public sealed class SkillsLock
         var path = Str("skillPath")?.Replace('\\', '/');
         var there = path == null ? null : path.EndsWith("SKILL.md", StringComparison.OrdinalIgnoreCase) ? path[..^"SKILL.md".Length].Trim('/') : path.Trim('/');
         var hash = Str("skillFolderHash") is { Length: 40 } h && h.All(Uri.IsHexDigit) ? h.ToLowerInvariant() : null;
-        return new(name, folder, WithoutUser(Str("source") ?? url ?? "source not recorded"), github, Str("ref"), there, hash, Time("installedAt"), Time("updatedAt")) { Copies = Str("installMode") == "copy" };
+        return new(name, folder, WithoutUser(Str("source") ?? url ?? ""), github, Str("ref"), there, hash, Time("installedAt"), Time("updatedAt")) { Copies = Str("installMode") == "copy" };
     }
 
     private static string WithoutUser(string source) =>

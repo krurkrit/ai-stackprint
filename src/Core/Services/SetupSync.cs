@@ -65,7 +65,7 @@ public static partial class SetupSync
     {
         if (writes.FirstOrDefault(w => w.Original != null && File.Exists(w.File) && File.ReadAllText(w.File) != w.Original) is { } changed)
         {
-            throw new IOException($"{changed.File} changed since it was read. Nothing was written.");
+            throw new SaidException(Phrase.Of("sync.changedSince", ("path", changed.File)));
         }
 
         var when = now?.Invoke() ?? DateTime.Now;

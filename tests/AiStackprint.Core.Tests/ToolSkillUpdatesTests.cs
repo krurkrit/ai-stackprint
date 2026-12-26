@@ -67,7 +67,7 @@ public sealed class ToolSkillUpdatesTests : IDisposable
 
         var s = Lock().Find(Folder("pdf"))!;
 
-        Assert.Equal(("skills tool · acme/agent-skills", "skills/pdf", Installed), (s.Shown, s.FolderThere, s.Hash));
+        Assert.Equal(("skills tool · acme/agent-skills", "skills/pdf", Installed), (s.Shown.English, s.FolderThere, s.Hash));
         Assert.Null(Lock().Find(Folder("other")));
         Assert.Null(Lock().Find(Path.Combine(_home, ".claude", "skills", "pdf")));   // a copy elsewhere is not known to be the tool's
         File.WriteAllText(Path.Combine(_home, ".agents", ".skill-lock.json"), "{ not json");
@@ -92,7 +92,7 @@ public sealed class ToolSkillUpdatesTests : IDisposable
         Assert.Equal(0, GitTree.Changes(Lock().Find(Folder("same"))!));
         Assert.Equal(0, GitTree.Changes(Lock().Find(Folder("mode"))!));
         Assert.Equal(4, GitTree.Changes(Lock().Find(Folder("mine"))!));
-        Assert.StartsWith("4 files were changed", UpdateManager.CannotUpdate(Lock().Find(Folder("mine"))!));
+        Assert.StartsWith("4 files were changed", UpdateManager.CannotUpdate(Lock().Find(Folder("mine"))!)!.English);
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public sealed class ToolSkillUpdatesTests : IDisposable
         var s = Lock().Find(Folder("pdf"))!;
 
         Assert.Null(GitTree.Changes(s));
-        Assert.Contains("copy of it in each app's folder", UpdateManager.CannotUpdate(s));
+        Assert.Contains("copy of it in each app's folder", UpdateManager.CannotUpdate(s)!.English);
     }
 
     [Fact]
@@ -156,8 +156,8 @@ public sealed class ToolSkillUpdatesTests : IDisposable
         Assert.Equal("https://api.github.com/repos/acme/agent-skills/git/trees/HEAD?recursive=1", Assert.Single(github.Asked).AbsoluteUri);
         Assert.Equal([UpdateStatus.UpToDate, UpdateStatus.Available, UpdateStatus.Unknown, UpdateStatus.Unknown], r.Select(i => i.Status));
         Assert.Equal((Installed, Newer, ToolSkillUpdates.Tool), (r[1].Installed, r[1].Latest, r[1].Via));
-        Assert.Contains("no folder skills/gone", r[2].Why);
-        Assert.Equal(("only GitHub is asked", "skills tool · git.example.org/team"), (r[3].Why, r[3].Source));   // no user name or password
+        Assert.Contains("no folder skills/gone", r[2].Why!.English);
+        Assert.Equal(("only GitHub is asked", "skills tool · git.example.org/team"), (r[3].Why?.English, r[3].Source?.English));   // no user name or password
     }
 
     [Fact]
@@ -165,9 +165,9 @@ public sealed class ToolSkillUpdatesTests : IDisposable
     {
         var item = Install("pdf");
 
-        Assert.Contains("no public acme/agent-skills", Assert.Single(await Check(new GitHub(_ => (HttpStatusCode.NotFound, "")), item)).Why);
-        Assert.Contains("too large", Assert.Single(await Check(new GitHub(_ => (HttpStatusCode.OK, """{ "sha": "x", "truncated": true, "tree": [] }""")), item)).Why);
-        await Assert.ThrowsAsync<HttpRequestException>(() => Check(new GitHub(_ => (HttpStatusCode.Forbidden, "")), item));
+        Assert.Contains("no public acme/agent-skills", Assert.Single(await Check(new GitHub(_ => (HttpStatusCode.NotFound, "")), item)).Why!.English);
+        Assert.Contains("too large", Assert.Single(await Check(new GitHub(_ => (HttpStatusCode.OK, """{ "sha": "x", "truncated": true, "tree": [] }""")), item)).Why!.English);
+        await Assert.ThrowsAsync<SaidException>(() => Check(new GitHub(_ => (HttpStatusCode.Forbidden, "")), item));
     }
 
     [Theory]

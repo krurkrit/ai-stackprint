@@ -121,8 +121,8 @@ public sealed class SystemEdgeTests : IDisposable
     {
         var (code, output) = await PluginManager.Run(["dotnet", "--version"], _tmp);
         Assert.Equal(0, code);
-        Assert.Matches(@"^\d+\.\d+", output);
-        await Assert.ThrowsAsync<FileNotFoundException>(() => PluginManager.Run(["definitely-not-a-program-ai"], null));
+        Assert.Matches(@"^\d+\.\d+", output.English);
+        await Assert.ThrowsAsync<SaidException>(() => PluginManager.Run(["definitely-not-a-program-ai"], null));
         Assert.Null(PluginManager.Which(Path.Combine(_tmp, "missing.exe")));
         Assert.Equal(Path.Combine(_tmp, "real.exe"), PluginManager.Which(Touch("real.exe")));
         Assert.NotNull(PluginManager.Which("dotnet"));

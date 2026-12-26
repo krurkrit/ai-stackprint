@@ -15,9 +15,9 @@ internal static partial class UpdateView
     {
         List<string>? command;
         try { command = UpdateManager.PluginCommand(d, plugin.Name); }
-        catch (ArgumentException e)
+        catch (SaidException e)
         {
-            await Dialogs.Message(x.Owner, T.Get("update.plugin.cannot"), e.Message);
+            await Dialogs.Message(x.Owner, T.Get("update.plugin.cannot"), T.Error(e));
             return;
         }
 
@@ -46,11 +46,11 @@ internal static partial class UpdateView
                 AppActions.Note(ChangeKind.PluginUpdate, d, $"{plugin.Name} {item.Installed} → {item.Latest}", command);
             }
 
-            await Dialogs.Message(x.Owner, code == 0 ? T.Get("update.done", ("name", plugin.Name)) : T.Get("update.failedCode", ("name", plugin.Name), ("code", code)), output, mono: true);
+            await Dialogs.Message(x.Owner, code == 0 ? T.Get("update.done", ("name", plugin.Name)) : T.Get("update.failedCode", ("name", plugin.Name), ("code", code)), T.Get(output), mono: true);
         }
-        catch (Exception e) when (e is FileNotFoundException or System.ComponentModel.Win32Exception or InvalidOperationException)
+        catch (Exception e) when (e is IOException or System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            await Dialogs.Message(x.Owner, T.Get("update.failed", ("name", plugin.Name)), e.Message);
+            await Dialogs.Message(x.Owner, T.Get("update.failed", ("name", plugin.Name)), T.Error(e));
         }
 
         x.Rescan();   // the installed version changed on disk

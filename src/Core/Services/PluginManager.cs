@@ -22,32 +22,32 @@ public static partial class PluginManager
     {
         if (template.Count == 0)
         {
-            throw new InvalidOperationException("This app has no plugin command configured.");
+            throw new SaidException(Phrase.Of("plugin.noCommand"));
         }
 
         if (!PluginId().IsMatch(plugin))
         {
-            throw new ArgumentException($"\"{plugin}\" is not a valid plugin id (name or name@marketplace).");
+            throw new SaidException(Phrase.Of("plugin.badId", ("id", plugin)));
         }
 
         if (!_scopes.Contains(scope))
         {
-            throw new ArgumentException($"Unknown scope \"{scope}\".");
+            throw new SaidException(Phrase.Of("plugin.badScope", ("scope", scope)));
         }
 
         return [.. template.Select(a => a.Replace("{plugin}", plugin).Replace("{scope}", scope))];
     }
 
-    public static Task<(int Code, string Output)> Install(AppDefinition d, string plugin, string scope, string? project) =>
+    public static Task<(int Code, Phrase Output)> Install(AppDefinition d, string plugin, string scope, string? project) =>
         Run(Build(d.PluginCommands?.Install ?? [], plugin, scope), project);
 
-    public static Task<(int Code, string Output)> Remove(AppDefinition d, Item plugin) =>
+    public static Task<(int Code, Phrase Output)> Remove(AppDefinition d, Item plugin) =>
         Run(Build(d.PluginCommands?.Remove ?? [], plugin.Name, plugin.Scope ?? "user"), plugin.Project);
 
     /// <summary>Runs argv[0] found on PATH with the rest as separate arguments. cwd is the project folder for project scopes.</summary>
-    public static async Task<(int Code, string Output)> Run(List<string> argv, string? cwd)
+    public static async Task<(int Code, Phrase Output)> Run(List<string> argv, string? cwd)
     {
-        var exe = Which(argv[0]) ?? throw new FileNotFoundException($"\"{argv[0]}\" was not found on PATH.");
+        var exe = Which(argv[0]) ?? throw new SaidException(Phrase.Of("plugin.notOnPath", ("command", argv[0])));
         var psi = new ProcessStartInfo(exe)
         {
             RedirectStandardOutput = true,
@@ -75,9 +75,9 @@ public static partial class PluginManager
         catch (OperationCanceledException)
         {
             p.Kill(true);
-            return (-1, output + "\nTimed out after 5 minutes.");
+            return (-1, Phrase.Lines(Phrase.Raw(output.ToString()), Phrase.Of("plugin.timedOut")));
         }
-        return (p.ExitCode, output.ToString().Trim());
+        return (p.ExitCode, Phrase.Raw(output.ToString().Trim()));
     }
 
     /// <summary>Resolves a command on PATH, honouring PATHEXT on Windows (claude.exe, claude.cmd).</summary>

@@ -23,12 +23,12 @@ public class PluginManagerTests
     [InlineData("a b")]
     [InlineData("")]
     public void Build_rejects_unsafe_plugin_ids(string id) =>
-        Assert.Throws<ArgumentException>(() => PluginManager.Build(_template, id, "user"));
+        Assert.Throws<SaidException>(() => PluginManager.Build(_template, id, "user"));
 
     [Fact]
     public void Build_rejects_unknown_scope_and_empty_template()
     {
-        Assert.Throws<ArgumentException>(() => PluginManager.Build(_template, "fmt", "managed"));
-        Assert.Throws<InvalidOperationException>(() => PluginManager.Build([], "fmt", "user"));
+        Assert.Throws<SaidException>(() => PluginManager.Build(_template, "fmt", "managed"));
+        Assert.Throws<SaidException>(() => PluginManager.Build([], "fmt", "user"));
     }
 }

@@ -17,7 +17,7 @@ public sealed partial record ToolSkill(string Name, string Folder, string Source
     public bool Copies { get; init; }
 
     /// <summary>"skills tool · acme/agent-skills", as the Source column shows it.</summary>
-    public string Shown => "skills tool · " + Source + (Ref is { } r ? " · " + r : "");
+    public Phrase Shown => Phrase.Dots(Phrase.Of("update.source.tool"), Source == "" ? Phrase.Of("update.source.notRecorded") : Phrase.Raw(Source), Ref is { } r ? Phrase.Raw(r) : null);
 
     /// <summary>The name can be passed to the tool: one plain word, so it is never read as an option or as a pattern that names other skills.</summary>
     public bool SafeName => PlainName().IsMatch(Name);

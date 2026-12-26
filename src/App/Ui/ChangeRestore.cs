@@ -18,7 +18,7 @@ internal static class ChangeRestore
     {
         if (ChangeBackups.Why(c) is { } why)
         {
-            await Dialogs.Message(x.Owner, T.Get("history.restore.failed"), why + ".");
+            await Dialogs.Message(x.Owner, T.Get("history.restore.failed"), T.Get(why) + ".");
             return false;
         }
 
@@ -39,7 +39,7 @@ internal static class ChangeRestore
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            await Dialogs.Message(x.Owner, T.Get("history.restore.failed"), e.Message);
+            await Dialogs.Message(x.Owner, T.Get("history.restore.failed"), T.Error(e));
             return false;
         }
 

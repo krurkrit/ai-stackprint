@@ -94,7 +94,7 @@ public static partial class DataImport
 
             if (ModelCatalog.WriteOverrides(mine, f.Models) is { } why)
             {
-                throw new IOException(why);
+                throw new SaidException(why);
             }
         }
 

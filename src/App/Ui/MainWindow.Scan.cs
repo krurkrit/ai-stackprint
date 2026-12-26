@@ -211,7 +211,7 @@ internal partial class MainWindow
         {
             if (problem != null)
             {
-                Toast.Show(problem, "warning", 10);
+                Toast.Show(T.Get(problem), "warning", 10);
             }
         }
 

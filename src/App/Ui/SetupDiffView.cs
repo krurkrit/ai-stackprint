@@ -62,7 +62,7 @@ internal sealed partial class SetupDiffView(Ctx x)
             _row = row;
             return Compose();
         });
-        return Page(H1(T.Get("sync.title"), "Setup", name), _body.Free());
+        return Page(H1(T.Get("sync.title"), "Setup", SetupSyncView.RowName(kind, name)), _body.Free());
     }
 
     private Control Compose()

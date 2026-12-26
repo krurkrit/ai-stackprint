@@ -95,7 +95,7 @@ internal static partial class DashboardView
             var rows = c.Changes.OrderBy(ch => ch.What).ThenBy(ch => ch.Name, StringComparer.OrdinalIgnoreCase).Take(12).Select(ch => new TableRow(
             [
                 Chip(ChangeName(ch.What), ch.What switch { "Added" => SuccessMark, "Removed" => ErrorMark, _ => WarningMark }), Txt(ItemNames.Kind(ch.Kind), TextSize.TableCell, false, Muted),
-                Txt(ch.Name, TextSize.Body, true), Txt(x.S.Def(ch.App)?.Name ?? ch.App, TextSize.TableCell, false, Muted), Txt(ch.Detail ?? "", TextSize.TableCell, false, Muted)
+                Txt(ch.Name, TextSize.Body, true), Txt(x.S.Def(ch.App)?.Name ?? ch.App, TextSize.TableCell, false, Muted), Txt(T.Said(ch.Detail), TextSize.TableCell, false, Muted)
             ], ch.What == "Removed" ? null : ch.Kind is "MCP server" or "LSP server" ? () => x.Go("Mcp") : ch.Kind == "Hook" ? () => x.Go("Hooks") : () => { if (x.S.Items.FirstOrDefault(i => i.Path == ch.Path && i.Name == ch.Name) is { } it) { x.Open(it); } }));
             body = new StackPanel
             {

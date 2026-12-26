@@ -18,8 +18,8 @@ public static class ProjectStore
     public static string File => Path.Combine(DataFolder.Root, FileName);
 
     /// <summary>Shown once when projects.json comes from a newer AI Stackprint: changes to the list are not saved.</summary>
-    public static string? Problem => _format.IsNewer(File)
-        ? "projects.json comes from a newer AI Stackprint: project folders you add or remove here are not saved."
+    public static Phrase? Problem => _format.IsNewer(File)
+        ? Phrase.Of("start.newer.projects")
         : null;
 
     /// <summary>The saved list, without duplicates or empty paths; empty when there is no file or it cannot be read.</summary>

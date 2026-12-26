@@ -39,7 +39,7 @@ internal sealed partial class SetupDiffView
             return null;
         }
 
-        var why = SetupSync.CannotReplace(target, def) ?? (_stale ? T.Get("sync.stale") : null);
+        var why = SetupSync.CannotReplace(target, def) is { } not ? T.Get(not) : _stale ? T.Get("sync.stale") : null;
         var button = Btn(T.Get("sync.replace", ("app", app)), () => Fire.Forget(ReplaceAsync(row.Name, def, source, target, letter)), true);
         button.IsEnabled = why == null;
         if (why != null)
@@ -102,12 +102,12 @@ internal sealed partial class SetupDiffView
         catch (SyncConflictException e)
         {
             _stale = true;
-            await Dialogs.Message(x.Owner, T.Get("sync.notReplaced"), e.Message);
+            await Dialogs.Message(x.Owner, T.Get("sync.notReplaced"), T.Error(e));
             _body.Content = Compose();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            await Dialogs.Message(x.Owner, T.Get("sync.notReplaced"), e.Message, warn: true);
+            await Dialogs.Message(x.Owner, T.Get("sync.notReplaced"), T.Error(e), warn: true);
             x.Rescan();
             x.Go("Setup:" + _key);
         }

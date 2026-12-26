@@ -45,7 +45,7 @@ public sealed class UpdateSettingsTests
         {
             s.Settings.CheckItemUpdates = true;
             s.Settings.UpdateHosts = [NpmUpdates.RegistryHost];
-            s.Updates = new(DateTime.UtcNow.AddMinutes(-5), new() { ["npm"] = new(DateTime.UtcNow.AddMinutes(-5), false, "Could not reach registry.npmjs.org: no route. The last result is kept.", [new("App", "p", "A", "a", "1.0", "1.1", UpdateStatus.Available)]) });
+            s.Updates = new(DateTime.UtcNow.AddMinutes(-5), new() { ["npm"] = new(DateTime.UtcNow.AddMinutes(-5), false, Phrase.Raw("Could not reach registry.npmjs.org: no route. The last result is kept."), [new("App", "p", "A", "a", "1.0", "1.1", UpdateStatus.Available)]) });
         });
         var texts = Ui.Texts(w);
 

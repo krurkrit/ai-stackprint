@@ -88,7 +88,7 @@ public sealed class NpmUpdatesTests : IDisposable
 
         var codex = Assert.Single(items);
         Assert.Equal(("codex-cli", UpdateStatus.Unknown), (codex.App, codex.Status));
-        Assert.Contains("not recorded", codex.Why, StringComparison.Ordinal);
+        Assert.Contains("not recorded", codex.Why!.English, StringComparison.Ordinal);
         Assert.Empty(registry.Asked);   // nothing to compare: nothing asked
     }
 
@@ -101,7 +101,7 @@ public sealed class NpmUpdatesTests : IDisposable
         Assert.Equal(UpdateStatus.Unknown, item.Status);
 
         var broken = new Registry(_ => (HttpStatusCode.InternalServerError, ""));
-        await Assert.ThrowsAsync<HttpRequestException>(() => Source().CheckAsync(Context(broken, [App("opencode", "opencode-ai")]), TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<SaidException>(() => Source().CheckAsync(Context(broken, [App("opencode", "opencode-ai")]), TestContext.Current.CancellationToken));
 
         var evil = new Registry(_ => Latest("1.0.0"));
         Assert.Empty(await Source().CheckAsync(Context(evil, [App("x", "../../etc/passwd"), App("y", "pkg name; rm -rf /")]), TestContext.Current.CancellationToken));

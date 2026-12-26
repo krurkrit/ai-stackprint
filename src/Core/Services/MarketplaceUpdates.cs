@@ -17,7 +17,7 @@ public sealed class MarketplaceUpdates : IUpdateSource
 {
     public string Id => "marketplace";
     public string? Host => null;
-    public string UsedFor => "Claude Code plugins, against the marketplace copy on this computer";
+    public Phrase UsedFor => Phrase.Of("update.for.marketplace");
 
     /// <summary>The key of a plugin row in the report: its id, and for a plugin installed at a project or local scope also the scope and project.</summary>
     public static string KeyOf(string pluginId, string? scope, string? project) =>
@@ -65,7 +65,7 @@ public sealed class MarketplaceUpdates : IUpdateSource
                     var key = KeyOf(p.Name, scope, project);
                     if (market == null || !markets.TryGetValue(market, out var where))
                     {
-                        res.Add(new("Plugin", key, p.Name, d.Id, shown, null, UpdateStatus.Unknown, "no marketplace of this name is set up", null));
+                        res.Add(new("Plugin", key, p.Name, d.Id, shown, null, UpdateStatus.Unknown, Phrase.Of("update.why.noMarketplace"), null));
                         continue;
                     }
 
@@ -74,8 +74,8 @@ public sealed class MarketplaceUpdates : IUpdateSource
                         catalogs[market] = catalog = Catalog(where.Folder);
                     }
 
-                    var source = $"marketplace {market}" + (where.Refreshed is { } r ? $", refreshed {r:yyyy-MM-dd}" : "");
-                    res.Add(Latest(catalog, where.Folder, name) is not { } latest ? new("Plugin", key, p.Name, d.Id, shown, null, UpdateStatus.Unknown, "it is no longer in the marketplace", source)
+                    var source = where.Refreshed is { } r ? Phrase.Of("update.source.marketplaceAt", ("name", market), ("date", $"{r:yyyy-MM-dd}")) : Phrase.Of("update.source.marketplace", ("name", market));
+                    res.Add(Latest(catalog, where.Folder, name) is not { } latest ? new("Plugin", key, p.Name, d.Id, shown, null, UpdateStatus.Unknown, Phrase.Of("update.why.notInMarketplace"), source)
                         : Compare(key, p.Name, d.Id, version, sha, latest, source));
                 }
             }
@@ -95,7 +95,7 @@ public sealed class MarketplaceUpdates : IUpdateSource
         return res;
     }
 
-    private static UpdateItem Compare(string key, string id, string app, string? version, string? sha, (string? Version, string? Sha) latest, string source)
+    private static UpdateItem Compare(string key, string id, string app, string? version, string? sha, (string? Version, string? Sha) latest, Phrase source)
     {
         if (latest.Version != null && version != null)
         {
@@ -107,7 +107,7 @@ public sealed class MarketplaceUpdates : IUpdateSource
             return new("Plugin", key, id, app, version ?? Short(sha), version == null ? Short(latest.Sha) : latest.Version ?? Short(latest.Sha), UpdateStatus.Of(sha, latest.Sha), null, source);
         }
 
-        return new("Plugin", key, id, app, version ?? Short(sha), null, UpdateStatus.Unknown, "the marketplace pins no version, so it follows the repository's latest (only the network knows it)", source);
+        return new("Plugin", key, id, app, version ?? Short(sha), null, UpdateStatus.Unknown, Phrase.Of("update.why.notPinned"), source);
     }
 
     /// <summary>The version and pinned commit a catalog entry lists for a plugin; null when the plugin is not in it.</summary>

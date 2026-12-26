@@ -31,7 +31,7 @@ public static class BenchmarkUpdate
     {
         if (string.IsNullOrWhiteSpace(key))
         {
-            return new(false, "Enter an API key first.", 0);
+            return new(false, Phrase.Of("benchmarks.keyFirst"), 0);
         }
 
         var rows = new List<Benchmark>();
@@ -50,7 +50,7 @@ public static class BenchmarkUpdate
                 var body = await res.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
                 if (body.Length > MaxBytes || JsonNode.Parse(body) is not JsonObject o || o["data"] is not JsonArray data)
                 {
-                    return new(false, "Artificial Analysis answered in an unexpected form; the copy you have is kept.", 0);
+                    return new(false, Phrase.Of("benchmarks.unexpected"), 0);
                 }
 
                 rows.AddRange(data.OfType<JsonObject>().Select(Parse).OfType<Benchmark>());
@@ -60,28 +60,28 @@ public static class BenchmarkUpdate
                 }
             }
         }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return new(false, "Artificial Analysis did not answer in time.", 0); }
-        catch (HttpRequestException e) { return new(false, "Could not reach Artificial Analysis: " + e.Message, 0); }
-        catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException) { return new(false, "Artificial Analysis answered in an unexpected form; the copy you have is kept.", 0); }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return new(false, Phrase.Of("update.host.late", ("host", "Artificial Analysis")), 0); }
+        catch (HttpRequestException e) { return new(false, Phrase.Of("update.host.unreachable", ("host", "Artificial Analysis"), ("error", e.Message)), 0); }
+        catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException) { return new(false, Phrase.Of("benchmarks.unexpected"), 0); }
 
         if (rows.Count == 0)
         {
-            return new(false, "Artificial Analysis returned no models; the copy you have is kept.", 0);
+            return new(false, Phrase.Of("benchmarks.noModels"), 0);
         }
 
         try { BenchmarkStore.Save(rows, cacheFile); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return new(false, "Could not save the benchmarks: " + e.Message, 0); }
-        return new(true, $"{rows.Count:N0} models saved.", rows.Count);
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return new(false, Phrase.Of("benchmarks.notStored", ("error", e.Message)), 0); }
+        return new(true, Phrase.Of("benchmarks.stored", ("count", rows.Count)), rows.Count);
     }
 
     public static Task<BenchmarkResult> RunAsync(HttpClient http, string key, string cacheFile) => RunAsync(http, key, cacheFile, default);
 
-    private static string Failure(HttpStatusCode code) => code switch
+    private static Phrase Failure(HttpStatusCode code) => code switch
     {
-        HttpStatusCode.Unauthorized => "Artificial Analysis does not accept this key.",
-        HttpStatusCode.Forbidden => "This key may not use the free list (a different plan, or the key is not valid).",
-        HttpStatusCode.TooManyRequests => "Artificial Analysis asked to wait (request limit); tried again tomorrow.",
-        _ => $"Artificial Analysis answered {(int)code}."
+        HttpStatusCode.Unauthorized => Phrase.Of("benchmarks.badKey"),
+        HttpStatusCode.Forbidden => Phrase.Of("benchmarks.forbidden"),
+        HttpStatusCode.TooManyRequests => Phrase.Of("benchmarks.wait"),
+        _ => Phrase.Of("update.host.answered", ("host", "Artificial Analysis"), ("code", (int)code))
     };
 
     /// <summary>One model of the reply; null when it has no slug.</summary>

@@ -182,11 +182,11 @@ public sealed class AppsViewTests
             Defs = [new AppDefinition { Id = "a", Name = "Alpha", Update = new AppUpdate { Npm = "@x/alpha", Command = ["alpha", "update"] } }, new AppDefinition { Id = "b", Name = "Beta" }, new AppDefinition { Id = "c", Name = "Gamma" }],
             Updates = new(DateTime.UtcNow, new()
             {
-                ["npm"] = new(DateTime.UtcNow, true, "1 update",
+                ["npm"] = new(DateTime.UtcNow, true, Phrase.Raw("1 update"),
                 [
                     new("App", "@x/alpha", "Alpha", "a", "1.0.0", "1.1.0", UpdateStatus.Available),
                     new("App", "@x/beta", "Beta", "b", "2.0.0", "2.0.0", UpdateStatus.UpToDate),
-                    new("App", "@x/gamma", "Gamma", "c", null, null, UpdateStatus.Unknown, "its version is not recorded"),
+                    new("App", "@x/gamma", "Gamma", "c", null, null, UpdateStatus.Unknown, Phrase.Raw("its version is not recorded")),
                 ])
             })
         };

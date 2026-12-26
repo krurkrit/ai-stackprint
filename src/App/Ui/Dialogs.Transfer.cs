@@ -64,7 +64,7 @@ internal static partial class Dialogs
             : T.Get("transfer.import.changes"), TextSize.Description, false, Muted));
         if (plan.Changes.Count > 0)
         {
-            var rows = plan.Changes.Select(c => new TableRow([Txt(PartName(c.Part), TextSize.TableCell, false, Muted), Txt(Label(c), TextSize.Body, true), Txt(c.Before ?? "–", TextSize.TableCell, false, Muted), Txt(c.After ?? "–", TextSize.TableCell)]));
+            var rows = plan.Changes.Select(c => new TableRow([Txt(PartName(c.Part), TextSize.TableCell, false, Muted), Txt(Label(c), TextSize.Body, true), Txt(c.Before is { } before ? T.Get(before) : "–", TextSize.TableCell, false, Muted), Txt(c.After is { } after ? T.Get(after) : "–", TextSize.TableCell)]));
             body.Children.Add(new ScrollViewer
             {
                 MaxHeight = Heights.ViewerS,
@@ -89,7 +89,7 @@ internal static partial class Dialogs
 
         foreach (var n in plan.Notes)
         {
-            body.Children.Add(Line("info", Muted, Txt(n, TextSize.Description, false, Muted)));
+            body.Children.Add(Line("info", Muted, Txt(T.Get(n), TextSize.Description, false, Muted)));
         }
 
         var go = Btn(T.Get("transfer.import.go"), () =>
@@ -120,8 +120,9 @@ internal static partial class Dialogs
     /// <summary>A change named as the app words it: "Check for updates", "claude-opus-5-5 · Input price"; apps, projects and usage keep their names.</summary>
     private static string Label(ImportChange c) => c.Part switch
     {
-        DataParts.Settings => ImportLabels.Setting(c.What),
-        DataParts.Models => ImportLabels.ModelChange(c.What),
+        DataParts.Settings => T.Get(ImportLabels.Setting(c.What)),
+        DataParts.Models => T.Get(ImportLabels.ModelChange(c.What)),
+        DataParts.Projects when c.What == DataImport.TagsRow => T.Get("settings.page.tags"),
         _ => c.What
     };
 

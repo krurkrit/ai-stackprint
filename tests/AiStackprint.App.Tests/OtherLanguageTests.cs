@@ -190,6 +190,19 @@ public sealed class OtherLanguageTests : IDisposable
     }
 
     [Fact]
+    public void What_the_managers_the_import_and_a_refused_save_say_is_in_the_language()
+    {
+        T.Use(Language());
+        Assert.Equal(Marked("Theme"), T.Get(ImportLabels.Setting("theme")));
+        Assert.Equal($"gpt-6 · {Marked("Input price")}", T.Get(ImportLabels.ModelChange("gpt-6 · price.input")));
+        Assert.Equal(Marked("Max output"), ModelNames.Field("maxOutput"));
+        Assert.Equal(Marked("a.json changed on disk after you opened it."), T.Error(new FileChangedException("/u/a.json")));
+        var why = Assert.Throws<ImportRefusedException>(() => DataImport.Plan("[]", null!));
+        Assert.StartsWith("⟦", T.Error(why), StringComparison.Ordinal);
+        Assert.Equal(Marked("Global instructions"), SetupSyncView.RowName(SetupCompare.Instructions, "Global instructions"));
+    }
+
+    [Fact]
     public void Dates_use_the_names_of_the_language_and_a_list_of_the_wrong_length_is_left_out()
     {
         var at = new DateTime(2026, 3, 4, 5, 6, 0, DateTimeKind.Local);

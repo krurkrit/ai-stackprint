@@ -63,7 +63,7 @@ public sealed class AgentsExportTests : IDisposable
         var backups = Path.Combine(_tmp, "backups");
         ConfigEditor.Create(file, "one", Note, backups);
         Assert.Equal("one", File.ReadAllText(file));
-        Assert.Throws<IOException>(() => ConfigEditor.Create(file, "two", Note, backups));
+        Assert.Throws<SaidException>(() => ConfigEditor.Create(file, "two", Note, backups));
 
         var stamp = ConfigEditor.StampOf(file);
         var backup = ConfigEditor.Save(file, "three", stamp, Note, backups);

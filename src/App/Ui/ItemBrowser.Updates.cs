@@ -99,7 +99,7 @@ internal partial class ItemBrowser
         }
 
         return (RepoOf(i) is { } repo ? GitSkillUpdates.SourceOf(repo) : ToolOf(i)?.Shown) is { } source
-            ? SourceLines(source, UpdateOf(i))
+            ? SourceLines(T.Get(source), UpdateOf(i))
             : Txt(T.Get("library.source.none"), TextSize.Description, false, Muted);
     }
 
@@ -113,7 +113,7 @@ internal partial class ItemBrowser
         }
         else if (u is { Status: UpdateStatus.Unknown })
         {
-            lines.Children.Add(Txt(T.Get("update.cannotCheck.why", ("why", u.Why ?? "")), TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
+            lines.Children.Add(Txt(T.Get("update.cannotCheck.why", ("why", T.Said(u.Why))), TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
         }
 
         return lines;
@@ -135,7 +135,7 @@ internal partial class ItemBrowser
         {
             if (u is { Status: UpdateStatus.Unknown })
             {
-                ToolTip.SetTip(t, T.Get("update.cannotCheck.why", ("why", u.Why ?? "")));
+                ToolTip.SetTip(t, T.Get("update.cannotCheck.why", ("why", T.Said(u.Why))));
             }
         });
     }

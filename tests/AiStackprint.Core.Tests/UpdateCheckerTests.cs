@@ -20,7 +20,7 @@ public sealed class UpdateCheckerTests : IDisposable
         public int Calls { get; private set; }
         public string Id => id;
         public string? Host => host;
-        public string UsedFor => id;
+        public Phrase UsedFor => Phrase.Raw(id);
 
         public Task<IReadOnlyList<UpdateItem>> CheckAsync(UpdateContext context, CancellationToken ct)
         {
@@ -47,7 +47,7 @@ public sealed class UpdateCheckerTests : IDisposable
         Assert.Equal((1, 0, 1), (npm.Calls, vsx.Calls, local.Calls));   // nothing was asked of open-vsx.org
         Assert.Equal(["marketplace", "npm"], report.Sources.Keys.Order());
         Assert.Equal(2, report.Available);
-        Assert.Equal("1 update", report.Sources["npm"].Message);
+        Assert.Equal("1 update", report.Sources["npm"].Message.English);
         Assert.Equal(_now, report.CheckedUtc);
     }
 
@@ -61,7 +61,7 @@ public sealed class UpdateCheckerTests : IDisposable
 
         var npm = after.Sources["npm"];
         Assert.False(npm.Ok);
-        Assert.Contains("Could not reach registry.npmjs.org: no route", npm.Message, StringComparison.Ordinal);
+        Assert.Contains("Could not reach registry.npmjs.org: no route", npm.Message.English, StringComparison.Ordinal);
         Assert.Equal(_now.AddDays(-1), npm.CheckedUtc);   // the result is from the day before
         Assert.Equal("0.47.0", Assert.Single(npm.Items).Latest);
         Assert.Equal(_now, after.CheckedUtc);   // the run happened: it is not tried again until tomorrow

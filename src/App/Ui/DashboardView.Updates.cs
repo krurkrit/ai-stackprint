@@ -62,7 +62,7 @@ internal static partial class DashboardView
 
         foreach (var failed in r.Sources.Values.Where(s => !s.Ok))
         {
-            body.Children.Add(Failed(failed.Message));
+            body.Children.Add(Failed(T.Get(failed.Message)));
         }
 
         return Section("arrow_circle_up", T.Get("filter.updates"), body, note, now).With(b => b.Name = UpdatesName);

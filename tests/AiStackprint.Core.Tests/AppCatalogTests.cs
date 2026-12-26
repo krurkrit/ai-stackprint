@@ -53,7 +53,7 @@ public sealed class AppCatalogTests : IDisposable
     [InlineData("custom.other", " claude CODE ")]
     public void A_built_in_id_or_name_is_refused(string id, string name)
     {
-        Assert.Contains("already supported", AppCatalog.SaveUser(App(id, name), File));
+        Assert.Contains("already supported", AppCatalog.SaveUser(App(id, name), File)!.English);
         Assert.False(System.IO.File.Exists(File));
     }
 

@@ -43,10 +43,10 @@ public sealed class SkillManagerTests : IDisposable
     public void Install_refuses_folder_without_skill_md_and_existing_name()
     {
         var empty = Directory.CreateDirectory(Path.Combine(_tmp, "empty")).FullName;
-        Assert.Throws<InvalidOperationException>(() => SkillManager.Install(empty, Path.Combine(_tmp, "root"), Note, backups: Bak));
+        Assert.Throws<SaidException>(() => SkillManager.Install(empty, Path.Combine(_tmp, "root"), Note, backups: Bak));
         var src = MakeSkill(Path.Combine(_tmp, "src"), "pdf");
         SkillManager.Install(src, Path.Combine(_tmp, "root"), Note, backups: Bak);
-        Assert.Throws<InvalidOperationException>(() => SkillManager.Install(src, Path.Combine(_tmp, "root"), Note, backups: Bak));
+        Assert.Throws<SaidException>(() => SkillManager.Install(src, Path.Combine(_tmp, "root"), Note, backups: Bak));
     }
 
     [Fact]
@@ -74,8 +74,8 @@ public sealed class SkillManagerTests : IDisposable
     {
         var dir = MakeSkill(Path.Combine(_tmp, "root"), "pdf");
         var file = Path.Combine(dir, "SKILL.md");
-        Assert.Throws<InvalidOperationException>(() => SkillManager.Remove(Skill(file, "System"), Note, Bak));
-        Assert.Throws<InvalidOperationException>(() => SkillManager.Remove(Skill(file, plugin: "p@m"), Note, Bak));
+        Assert.Throws<SaidException>(() => SkillManager.Remove(Skill(file, "System"), Note, Bak));
+        Assert.Throws<SaidException>(() => SkillManager.Remove(Skill(file, plugin: "p@m"), Note, Bak));
         Assert.True(File.Exists(file));
     }
 

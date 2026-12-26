@@ -33,7 +33,7 @@ internal partial class ModelsView
         if (scores.Count == 0)
         {
             var again = new ContentControl();
-            return Section("data_pie", title, Hint(x.S.State.BenchmarkResult is { Length: > 0 } why ? T.Get("models.noScores") + " " + why : T.Get("models.noScores"),
+            return Section("data_pie", title, Hint(x.S.State.BenchmarkResult is { } why ? T.Get("models.noScores") + " " + T.Get(why) : T.Get("models.noScores"),
                 Btn(T.Get("models.downloadNow"), async () =>
                 {
                     again.Content = Busy.Loading(T.Get("limits.asking", ("host", BenchmarkUpdate.Host)));

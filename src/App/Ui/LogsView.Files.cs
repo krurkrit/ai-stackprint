@@ -144,7 +144,7 @@ internal partial class LogsView
 
         if (failed.Count > 0)
         {
-            await Dialogs.Message(x.Owner, T.Get("logs.delete.failed"), string.Join("\n", failed.Select(f => $"{Path.GetFileName(f.Path)}: {f.Reason}")));
+            await Dialogs.Message(x.Owner, T.Get("logs.delete.failed"), string.Join("\n", failed.Select(f => $"{Path.GetFileName(f.Path)}: {T.Get(f.Reason)}")));
         }
 
         x.Go("Logs:" + _app);

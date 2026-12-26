@@ -20,7 +20,7 @@ public sealed partial class NpmUpdates(Func<IEnumerable<string>>? roots = null) 
 
     public string Id => "npm";
     public string? Host => RegistryHost;
-    public string UsedFor => "Apps installed from npm, and their native installs";
+    public Phrase UsedFor => Phrase.Of("update.for.npm");
 
     /// <summary>A package name as npm writes it: lowercase, an optional @scope/. Anything else is never put in a URL or a command.</summary>
     [GeneratedRegex(@"^(@[a-z0-9][a-z0-9._-]*/)?[a-z0-9][a-z0-9._-]*$")]
@@ -39,10 +39,10 @@ public sealed partial class NpmUpdates(Func<IEnumerable<string>>? roots = null) 
                 continue;   // not installed on this computer
             }
 
-            var source = $"npm package {package}";
+            var source = Phrase.Of("update.source.npm", ("name", package));
             if (installed == null)
             {
-                res.Add(new("App", package, d.Name, d.Id, null, null, UpdateStatus.Unknown, "its version is not recorded where AI Stackprint can read it", source));
+                res.Add(new("App", package, d.Name, d.Id, null, null, UpdateStatus.Unknown, Phrase.Of("update.why.noVersion"), source));
                 continue;
             }
 
@@ -52,7 +52,7 @@ public sealed partial class NpmUpdates(Func<IEnumerable<string>>? roots = null) 
             }
 
             res.Add(version == null
-                ? new("App", package, d.Name, d.Id, installed, null, UpdateStatus.Unknown, "the registry has no version of this package", source)
+                ? new("App", package, d.Name, d.Id, installed, null, UpdateStatus.Unknown, Phrase.Of("update.why.notInRegistry"), source)
                 : new("App", package, d.Name, d.Id, installed, version, UpdateStatus.Of(installed, version), null, source) { Via = via });
         }
 
@@ -159,12 +159,12 @@ public sealed partial class NpmUpdates(Func<IEnumerable<string>>? roots = null) 
 
         if (!res.IsSuccessStatusCode)
         {
-            throw new HttpRequestException($"{RegistryHost} answered {(int)res.StatusCode}.", null, res.StatusCode);
+            throw new SaidException(Phrase.Of("update.host.answered", ("host", RegistryHost), ("code", (int)res.StatusCode)));
         }
 
         if (res.Content.Headers.ContentLength > MaxReply)
         {
-            throw new HttpRequestException($"{RegistryHost} sent a larger reply than expected.");
+            throw new SaidException(Phrase.Of("update.host.tooLarge", ("host", RegistryHost)));
         }
 
         using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync(ct).ConfigureAwait(false));

@@ -6,28 +6,28 @@ namespace AiStackprint.Services;
 public static partial class ChangeBackups
 {
     /// <summary>Why <paramref name="record"/> cannot be restored ("Changed since: edited 17 Dec 11:02"), or null when it can.</summary>
-    public static string? Why(ChangeRecord record)
+    public static Phrase? Why(ChangeRecord record)
     {
         if (record.Restored is { } done)
         {
-            return $"Restored {Time(done)}";
+            return Phrase.Of("history.why.restored", ("time", Phrase.Date(done, "date.dayMonthTime")));
         }
 
         if (record.Kind == ChangeKind.Trash)
         {
-            return $"In the {(OperatingSystem.IsWindows() ? "Recycle Bin" : "Trash")}: restore them there";
+            return Phrase.Of(OperatingSystem.IsWindows() ? "history.why.recycleBin" : "history.why.trash");
         }
 
         if (record.Entries.Count == 0)
         {
-            return "No backup: the tool's own command made this change";
+            return Phrase.Of("history.why.noBackup");
         }
 
         foreach (var e in record.Entries)
         {
             if (e.Copy != null && !Exists(Path.Combine(record.Folder, e.Copy)))
             {
-                return "Its backup is missing";
+                return Phrase.Of("history.why.missing");
             }
 
             var now = Stamp(e.Path);
@@ -38,10 +38,10 @@ public static partial class ChangeBackups
 
             if (e.After == null)
             {
-                return record.Kind == ChangeKind.SkillRemove ? $"A skill named {record.Item} is there now" : $"{Path.GetFileName(e.Path)} is there now";
+                return record.Kind == ChangeKind.SkillRemove ? Phrase.Of("history.why.skillThere", ("name", record.Item)) : Phrase.Of("history.why.fileThere", ("file", Path.GetFileName(e.Path)));
             }
 
-            return now == null ? $"Removed since: {e.Path}" : $"Changed since: edited {Time(Edited(e.Path))}";
+            return now == null ? Phrase.Of("history.why.removed", ("path", e.Path)) : Phrase.Of("history.why.changed", ("time", Phrase.Date(Edited(e.Path), "date.dayMonthTime")));
         }
 
         return null;
@@ -55,7 +55,7 @@ public static partial class ChangeBackups
     {
         if (Why(record) is { } why)
         {
-            throw new IOException(why + ". Nothing was restored.");
+            throw new SaidException(Phrase.Of("history.why.refused", ("why", why)));
         }
 
         var when = now?.Invoke() ?? DateTime.Now;

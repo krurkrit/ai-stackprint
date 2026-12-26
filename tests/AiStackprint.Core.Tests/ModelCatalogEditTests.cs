@@ -114,7 +114,7 @@ public sealed class ModelCatalogEditTests : IDisposable
     public void Bad_values_are_refused_and_nothing_is_written(string key, string field, string value, string shown)
     {
         var why = ModelCatalog.Save(_data, File_, key, new Dictionary<string, string?> { [field] = value });
-        Assert.Contains(shown, why, StringComparison.Ordinal);
+        Assert.Contains(shown, why!.English, StringComparison.Ordinal);
         Assert.False(File.Exists(File_));
     }
 
@@ -131,7 +131,7 @@ public sealed class ModelCatalogEditTests : IDisposable
     public void A_file_from_a_newer_version_is_not_changed()
     {
         File.WriteAllText(File_, """{ "version": 99, "models": {} }""");
-        Assert.Contains("newer AI Stackprint", ModelCatalog.Save(_data, File_, "gpt-6", new Dictionary<string, string?> { ["maxOutput"] = "1" }), StringComparison.Ordinal);
+        Assert.Contains("newer AI Stackprint", ModelCatalog.Save(_data, File_, "gpt-6", new Dictionary<string, string?> { ["maxOutput"] = "1" })!.English, StringComparison.Ordinal);
         Assert.Equal("""{ "version": 99, "models": {} }""", File.ReadAllText(File_));
     }
 
@@ -142,14 +142,14 @@ public sealed class ModelCatalogEditTests : IDisposable
         Assert.False(File.Exists(File_));
         File.WriteAllText(File_, "not a folder");
         var why = ModelCatalog.Save(_data, Path.Combine(File_, "models.json"), "gpt-6", new Dictionary<string, string?> { ["maxOutput"] = "1" });
-        Assert.StartsWith("models.json could not be saved", why, StringComparison.Ordinal);
+        Assert.StartsWith("models.json could not be saved", why!.English, StringComparison.Ordinal);
     }
 
     [Fact]
     public void Every_field_has_a_short_label()
     {
-        Assert.Equal(["Context", "Max output", "Input", "Output", "Cache read", "Cache write", "Cache write 1h", "Retires"], ModelCatalog.Fields.Select(ModelCatalog.Label));
-        Assert.Equal("other", ModelCatalog.Label("other"));
+        Assert.Equal(["Context", "Max output", "Input", "Output", "Cache read", "Cache write", "Cache write 1h", "Retires"], ModelCatalog.Fields.Select(f => ModelCatalog.Label(f).English));
+        Assert.Equal("other", ModelCatalog.Label("other").English);
     }
 
     [Fact]

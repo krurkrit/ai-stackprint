@@ -25,19 +25,19 @@ public sealed class DashboardUpdatesTests
     private readonly List<Item> _opened = [];
 
     private static UpdateItem Plugin(string name, string status = UpdateStatus.Available) =>
-        new("Plugin", name, name, "claude-code", "1.0.0", status == UpdateStatus.Available ? "1.1.0" : null, status, status == UpdateStatus.Unknown ? "no marketplace of this name is set up" : null);
+        new("Plugin", name, name, "claude-code", "1.0.0", status == UpdateStatus.Available ? "1.1.0" : null, status, status == UpdateStatus.Unknown ? Phrase.Raw("no marketplace of this name is set up") : null);
 
     /// <summary>Two apps, four plugins and a cloned skill with a newer version; two plugins that cannot be checked.</summary>
     private static Dictionary<string, SourceResult> Sources(bool npmOk = true) => new()
     {
-        ["npm"] = new(DateTime.UtcNow, npmOk, npmOk ? "2 updates" : "Could not reach registry.npmjs.org: No such host is known. The last result is kept.",
+        ["npm"] = new(DateTime.UtcNow, npmOk, Phrase.Raw(npmOk ? "2 updates" : "Could not reach registry.npmjs.org: No such host is known. The last result is kept."),
         [
             new("App", "@anthropic-ai/claude-code", "Claude Code", "claude-code", "2.0.14", "2.0.21", UpdateStatus.Available),
             new("App", "@google/gemini-cli", "Gemini CLI", "gemini-cli", "0.8.2", "0.9.0", UpdateStatus.Available),
         ]),
-        ["marketplace"] = new(DateTime.UtcNow, true, "4 updates",
+        ["marketplace"] = new(DateTime.UtcNow, true, Phrase.Raw("4 updates"),
             [Plugin("git-helper@mk"), Plugin("pdf-tools@mk"), Plugin("alpha@mk"), Plugin("beta@mk"), Plugin("mine@local", UpdateStatus.Unknown), Plugin("notes@local", UpdateStatus.Unknown)]),
-        ["git"] = new(DateTime.UtcNow, true, "1 update", [new("Skill", _deploy, "deploy", "claude-code", "a1b2c3d4e5f6", "e4f5a6b7c8d9", UpdateStatus.Available, null, "git clone") { Changes = 0 }]),
+        ["git"] = new(DateTime.UtcNow, true, Phrase.Raw("1 update"), [new("Skill", _deploy, "deploy", "claude-code", "a1b2c3d4e5f6", "e4f5a6b7c8d9", UpdateStatus.Available, null, Phrase.Raw("git clone")) { Changes = 0 }]),
     };
 
     private static AppState State(bool on = true, Dictionary<string, SourceResult>? sources = null)
@@ -134,7 +134,7 @@ public sealed class DashboardUpdatesTests
     {
         var s = State(sources: new()
         {
-            ["marketplace"] = new(DateTime.UtcNow, true, "Up to date", [Plugin("git-helper@mk", UpdateStatus.UpToDate), Plugin("mine@local", UpdateStatus.Unknown)])
+            ["marketplace"] = new(DateTime.UtcNow, true, Phrase.Raw("Up to date"), [Plugin("git-helper@mk", UpdateStatus.UpToDate), Plugin("mine@local", UpdateStatus.Unknown)])
         });
         var (w, _) = Show(s);
         var texts = Ui.Texts(Card(w)!);
@@ -215,12 +215,12 @@ public sealed class DashboardUpdatesTests
         s.Items.Add(new Item("Plugin", "pdf-tools@mk", "PDFs", "Claude Code", "User", "/p/pdf-tools") { App = "claude-code", Scope = "user", Version = "1.1.0" });
         s.Updates = new(DateTime.UtcNow, new()
         {
-            ["npm"] = new(DateTime.UtcNow, true, "1 update",
+            ["npm"] = new(DateTime.UtcNow, true, Phrase.Raw("1 update"),
             [
                 new("App", "@anthropic-ai/claude-code", "Claude Code", "claude-code", "2.0.14", "2.0.21", UpdateStatus.Available),
                 new("App", "@google/gemini-cli", "Gemini CLI", "gemini-cli", "0.9.0", "0.9.0", UpdateStatus.UpToDate),
             ]),
-            ["marketplace"] = new(DateTime.UtcNow, true, "1 update", [Plugin("git-helper@mk"), Plugin("pdf-tools@mk", UpdateStatus.UpToDate)]),
+            ["marketplace"] = new(DateTime.UtcNow, true, Phrase.Raw("1 update"), [Plugin("git-helper@mk"), Plugin("pdf-tools@mk", UpdateStatus.UpToDate)]),
         });
         s.Settings.HideNotInstalled = false;
         var w = new Window { Width = 1600, Height = 800 };

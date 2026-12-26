@@ -32,7 +32,7 @@ public sealed class ChangeAlertsTests : IDisposable
 
         File.WriteAllText(Path.Combine(Path.GetDirectoryName(s.Path)!, "scripts", "run.sh"), "echo hi");
         var c = Assert.Single(ScanDiff.Update([s], Snapshot).Changes);
-        Assert.Equal(("Edited", "Skill", "files changed"), (c.What, c.Kind, c.Detail));
+        Assert.Equal(("Edited", "Skill", "files changed"), (c.What, c.Kind, c.Detail?.English));
         Assert.Empty(ScanDiff.Update([s], Snapshot).Changes);
     }
 
@@ -49,7 +49,7 @@ public sealed class ChangeAlertsTests : IDisposable
         };
         ScanDiff.Update([p], Snapshot);
         var c = Assert.Single(ScanDiff.Update([p with { Version = "1.3.0" }], Snapshot).Changes);
-        Assert.Equal("version 1.2.0 → 1.3.0", c.Detail);
+        Assert.Equal("version 1.2.0 → 1.3.0", c.Detail!.English);
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public sealed class ChangeAlertsTests : IDisposable
         File.WriteAllText(file, Def("evil", "sk-abcdefghijklmnopqrstuvwxyz123456"));
         var servers = McpServers.Read([cfg]);
         var c = Assert.Single(ScanDiff.Update([cfg], Snapshot, servers).Changes, x => x.Kind == "MCP server");
-        Assert.Equal(("Edited", "x", "command or address changed"), (c.What, c.Name, c.Detail));
+        Assert.Equal(("Edited", "x", "command or address changed"), (c.What, c.Name, c.Detail?.English));
         Assert.DoesNotContain("evil", File.ReadAllText(Snapshot));
     }
 

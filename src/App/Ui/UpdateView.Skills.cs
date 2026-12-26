@@ -23,7 +23,7 @@ internal static partial class UpdateView
 
         var command = UpdateManager.GitCommand(folder);
         if (!await Dialogs.Confirm(x.Owner, T.Get("update.title", ("name", skill.Name)),
-                T.Get("update.skill.git", ("old", GitRepo.Short(item.Installed)), ("new", GitRepo.Short(item.Latest)), ("source", item.Source ?? ""), ("backups", DataFolder.Backups), ("command", UpdateManager.Show(command))),
+                T.Get("update.skill.git", ("old", GitRepo.Short(item.Installed)), ("new", GitRepo.Short(item.Latest)), ("source", T.Said(item.Source)), ("backups", DataFolder.Backups), ("command", UpdateManager.Show(command))),
                 T.Get("update.button")))
         {
             return;
@@ -54,7 +54,7 @@ internal static partial class UpdateView
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            (title, output) = (T.Get("update.failed", ("name", skill.Name)), e.Message);
+            (title, output) = (T.Get("update.failed", ("name", skill.Name)), T.Error(e));
         }
         finally
         {
@@ -132,7 +132,7 @@ internal static partial class UpdateView
         if (host == GitSkillUpdates.ApiHost)
         {
             static string List(IReadOnlyList<string> repos) => repos.Count == 0 ? T.Get("update.host.none") : string.Join("\n", repos);
-            return T.Get("update.host.github", ("host", host), ("clones", List(GitSkillUpdates.Asked(x.S.Items))), ("tools", List(ToolSkillUpdates.Asked(x.S.Items, SkillsLock.Read()))));
+            return T.Get("update.host.github", ("host", host), ("clones", List(GitSkillUpdates.Asked(x.S.Items))), ("tools", List([.. ToolSkillUpdates.Asked(x.S.Items, SkillsLock.Read()).Select(T.Get)])));
         }
 
         var packages = string.Join(", ", x.S.Defs.Select(d => d.Update?.Npm).OfType<string>().Order());

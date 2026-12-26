@@ -33,7 +33,7 @@ public sealed class UpdateManagerTests
     public void The_command_comes_from_the_definition_never_from_the_saved_result()
     {
         // A saved report cannot name a program or a package: the item only says "npm" or not
-        var tampered = Item("npm") with { Id = "evil; rm -rf /", Source = "npm package evil" };
+        var tampered = Item("npm") with { Id = "evil; rm -rf /", Source = Phrase.Raw("npm package evil") };
 
         Assert.Equal(["npm", "install", "-g", "@google/gemini-cli@latest"], UpdateManager.Command(App("@google/gemini-cli"), tampered));
         Assert.Null(UpdateManager.Command(App("bad name"), Item("npm")));          // a package name outside npm's form
@@ -46,7 +46,7 @@ public sealed class UpdateManagerTests
         var (code, output) = await UpdateManager.Run(["dotnet", "--version"]);
 
         Assert.Equal(0, code);
-        Assert.Matches(@"^\d+\.\d+", output);
-        await Assert.ThrowsAsync<FileNotFoundException>(() => UpdateManager.Run(["definitely-not-a-program-xyz"]));
+        Assert.Matches(@"^\d+\.\d+", output.English);
+        await Assert.ThrowsAsync<SaidException>(() => UpdateManager.Run(["definitely-not-a-program-xyz"]));
     }
 }

@@ -89,7 +89,7 @@ internal static partial class UpdateView
         var lines = new StackPanel { Spacing = Space.XS };
         foreach (var (id, r) in report.Sources.Where(s => !s.Value.Ok))
         {
-            lines.Children.Add(Txt($"{id}: {r.Message}", TextSize.Description, false, WarningKey));
+            lines.Children.Add(Txt($"{id}: {T.Get(r.Message)}", TextSize.Description, false, WarningKey));
         }
 
         return new StackPanel
@@ -112,7 +112,7 @@ internal static partial class UpdateView
         var st = x.S.Settings;
         var on = new ToggleSwitch { IsChecked = UpdateSources.Allowed(st, host), OnContent = "", OffContent = "" };
         on.IsCheckedChanged += (_, _) => Fire.Forget(AllowHost(x, host, on));
-        var used = string.Join("; ", UpdateSources.All.Where(s => s.Host == host).Select(s => s.UsedFor));
+        var used = string.Join("; ", UpdateSources.All.Where(s => s.Host == host).Select(s => T.Get(s.UsedFor)));
         var row = (StackPanel)Row(on, Mono(host), Txt(used, TextSize.Description, false, Muted));
         if (UpdateSources.AsksAgain(st, host))
         {
@@ -176,11 +176,12 @@ internal static partial class UpdateView
         string output;
         try
         {
-            (code, output) = await UpdateManager.Run(command);
+            (code, var said) = await UpdateManager.Run(command);
+            output = T.Get(said);
         }
-        catch (Exception e) when (e is FileNotFoundException or System.ComponentModel.Win32Exception or InvalidOperationException)
+        catch (Exception e) when (e is IOException or System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            (code, output) = (-1, e.Message);
+            (code, output) = (-1, T.Error(e));
         }
         finally
         {

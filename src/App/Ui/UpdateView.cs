@@ -86,7 +86,7 @@ internal static partial class UpdateView
 
         UpdateCheck.Release? newer;
         try { newer = UpdateCheck.Newer(await UpdateCheck.LatestAsync(), UpdateCheck.Current); }
-        catch (Exception e) when (e is HttpRequestException or System.Text.Json.JsonException or OperationCanceledException) { return; }   // quiet; tried again next start
+        catch (Exception e) when (e is SaidException or HttpRequestException or System.Text.Json.JsonException or OperationCanceledException) { return; }   // quiet; tried again next start
         x.S.State.UpdateCheckedUtc = DateTime.UtcNow;
         Remember(x, newer);
         StateStore.Save(x.S.State);
@@ -119,9 +119,9 @@ internal static partial class UpdateView
                     : Btn(T.Get("app.update.page"), () => Open(x, newer), true, "open"))
                 : Txt(latest == null ? T.Get("app.update.noRelease") : T.Get("app.update.latest", ("version", UpdateCheck.Label)), TextSize.Description, false, Muted);
         }
-        catch (Exception e) when (e is HttpRequestException or System.Text.Json.JsonException or OperationCanceledException)
+        catch (Exception e) when (e is SaidException or HttpRequestException or System.Text.Json.JsonException or OperationCanceledException)
         {
-            var why = e is OperationCanceledException ? T.Get("app.update.late") : e.Message;
+            var why = e is OperationCanceledException ? T.Get("app.update.late") : T.Error(e);
             result.Content = Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark),
                 Txt(T.Get("app.update.cannotCheck", ("error", why)), TextSize.Description, false, Muted), Btn(T.Get("common.retry"), () => CheckNow(x, result), false, "arrow_sync"));
         }

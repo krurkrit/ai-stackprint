@@ -78,18 +78,18 @@ internal static class TransferSection
         }
         catch (ImportRefusedException e)
         {
-            await Dialogs.Message(x.Owner, T.Get("transfer.cannot"), e.Message, warn: true);
+            await Dialogs.Message(x.Owner, T.Get("transfer.cannot"), T.Error(e), warn: true);
             return;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            await Dialogs.Message(x.Owner, T.Get("transfer.cannot"), e.Message, warn: true);
+            await Dialogs.Message(x.Owner, T.Get("transfer.cannot"), T.Error(e), warn: true);
             return;
         }
 
         if (plan.Changes.Count == 0 && plan.MissingProjects.Count == 0)
         {
-            await Dialogs.Message(x.Owner, T.Get("transfer.nothing"), string.Join("\n", [T.Get("transfer.nothing.text"), .. plan.Notes]));
+            await Dialogs.Message(x.Owner, T.Get("transfer.nothing"), string.Join("\n", [T.Get("transfer.nothing.text"), .. plan.Notes.Select(T.Get)]));
             return;
         }
 
@@ -106,6 +106,6 @@ internal static class TransferSection
             Toast.Show(backup == null ? T.Get("transfer.nothingChanged") : T.Get("transfer.done", ("path", backup)), "info", 6);
             x.Reload();
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { Toast.Show(T.Get("transfer.stopped", ("error", e.Message)), "warning", 8); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { Toast.Show(T.Get("transfer.stopped", ("error", T.Error(e))), "warning", 8); }
     }
 }

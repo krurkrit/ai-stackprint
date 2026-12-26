@@ -17,7 +17,7 @@ public static class JsonTextEdit
     /// <summary>
     /// Sets <paramref name="key"/> of the root object to <paramref name="value"/> (JSON text, such as <c>90</c>). Where the key is, only its value changes (the last one, when the key is
     /// there twice, as parsers keep the last); else the key is added as the first member, with the first member's indent and the file's line ending.
-    /// Throws <see cref="JsonException"/> when the text is not JSON and <see cref="InvalidOperationException"/> when its root is not an object.
+    /// Throws <see cref="JsonException"/> when the text is not JSON and <see cref="SaidException"/> when its root is not an object.
     /// </summary>
     public static string SetTopLevel(string json, string key, string value)
     {
@@ -25,7 +25,7 @@ public static class JsonTextEdit
         var reader = new Utf8JsonReader(bytes, _jsonc);
         if (!reader.Read() || reader.TokenType != JsonTokenType.StartObject)
         {
-            throw new InvalidOperationException("The file's root is not a JSON object.");
+            throw new SaidException(Phrase.Of("editor.notObject"));
         }
 
         var open = (int)reader.TokenStartIndex;
@@ -46,7 +46,7 @@ public static class JsonTextEdit
 
         if (reader.TokenType != JsonTokenType.EndObject)
         {
-            throw new InvalidOperationException("The file's root object does not end.");
+            throw new SaidException(Phrase.Of("editor.notClosed"));
         }
 
         if (found is { } v)

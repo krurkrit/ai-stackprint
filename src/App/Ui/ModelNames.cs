@@ -8,18 +8,7 @@ namespace AiStackprint.Ui;
 /// <summary>The fields of a model (<see cref="ModelCatalog.Fields"/>) and the axes of the radar charts as shown.</summary>
 internal static class ModelNames
 {
-    public static string Field(string field) => field switch
-    {
-        "contextWindow" => T.Get("models.context"),
-        "maxOutput" => T.Get("models.maxOutput"),
-        "price.input" => T.Get("usage.input"),
-        "price.output" => T.Get("usage.output"),
-        "price.cacheRead" => T.Get("usage.cacheRead"),
-        "price.cacheWrite" => T.Get("usage.cacheWrite"),
-        "price.cacheWrite1h" => T.Get("models.cacheWrite1h"),
-        "retires" => T.Get("models.retires"),
-        _ => field
-    };
+    public static string Field(string field) => T.Get(ModelCatalog.Label(field));
 
     /// <summary>An axis of a radar chart, where further out is better: a price reads "Cheap input".</summary>
     public static string Axis(string field) => field switch

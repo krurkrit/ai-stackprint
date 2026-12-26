@@ -17,25 +17,25 @@ public static partial class ModelCatalog
     public static List<ModelRow> Rows() => Rows(SourceModels(), OverridesFile);
 
     /// <summary>Saves your values for one model (field path → text; empty = the data's value). Returns why it was refused, or null.</summary>
-    public static string? Save(string key, IReadOnlyDictionary<string, string?> values) => Save(SourceModels(), OverridesFile, key, values);
+    public static Phrase? Save(string key, IReadOnlyDictionary<string, string?> values) => Save(SourceModels(), OverridesFile, key, values);
 
     /// <summary>Removes your value for one field, or (no field) all your changes to the model; a model you added is removed.</summary>
-    public static string? Reset(string key, string? field) => Reset(OverridesFile, key, field);
+    public static Phrase? Reset(string key, string? field) => Reset(OverridesFile, key, field);
 
-    public static string? Reset(string key) => Reset(key, null);
+    public static Phrase? Reset(string key) => Reset(key, null);
 
     /// <summary>A short name for a field path, as the page shows it.</summary>
-    public static string Label(string field) => field switch
+    public static Phrase Label(string field) => field switch
     {
-        "contextWindow" => "Context",
-        "maxOutput" => "Max output",
-        "price.input" => "Input",
-        "price.output" => "Output",
-        "price.cacheRead" => "Cache read",
-        "price.cacheWrite" => "Cache write",
-        "price.cacheWrite1h" => "Cache write 1h",
-        "retires" => "Retires",
-        _ => field,
+        "contextWindow" => Phrase.Of("models.context"),
+        "maxOutput" => Phrase.Of("models.maxOutput"),
+        "price.input" => Phrase.Of("usage.input"),
+        "price.output" => Phrase.Of("usage.output"),
+        "price.cacheRead" => Phrase.Of("usage.cacheRead"),
+        "price.cacheWrite" => Phrase.Of("usage.cacheWrite"),
+        "price.cacheWrite1h" => Phrase.Of("models.cacheWrite1h"),
+        "retires" => Phrase.Of("models.retires"),
+        _ => Phrase.Raw(field),
     };
 
     internal static List<ModelRow> Rows(JsonObject data, string file)
@@ -60,19 +60,19 @@ public static partial class ModelCatalog
         return rows;
     }
 
-    internal static string? Save(JsonObject data, string file, string key, IReadOnlyDictionary<string, string?> values)
+    internal static Phrase? Save(JsonObject data, string file, string key, IReadOnlyDictionary<string, string?> values)
     {
         key = key.Trim().ToLowerInvariant();
         if (!KeyPattern().IsMatch(key))
         {
-            return "A model name uses lowercase letters, digits and . _ : @ / - (as the apps log it).";
+            return Phrase.Of("models.not.name");
         }
 
         foreach (var (f, v) in values)
         {
             if (!string.IsNullOrWhiteSpace(v) && Parse(f, v.Trim()) == null)
             {
-                return $"{Label(f)}: {Expected(f)}.";
+                return Phrase.Of("models.not.value", ("field", Label(f)), ("expected", Expected(f)));
             }
         }
 
@@ -102,7 +102,7 @@ public static partial class ModelCatalog
         return WriteOverrides(mine, file);
     }
 
-    internal static string? Reset(string file, string key, string? field)
+    internal static Phrase? Reset(string file, string key, string? field)
     {
         var mine = ReadOverrides(file) ?? [];
         if (mine[key] is not JsonObject yours)
@@ -131,7 +131,7 @@ public static partial class ModelCatalog
         return source["models"] as JsonObject ?? [];
     }
 
-    internal static string? WriteOverrides(JsonObject mine, string file)
+    internal static Phrase? WriteOverrides(JsonObject mine, string file)
     {
         try
         {
@@ -139,7 +139,7 @@ public static partial class ModelCatalog
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return "models.json could not be saved: " + e.Message;
+            return Phrase.Of("models.not.saved", ("error", e.Message));
         }
 
         lock (_gate)
@@ -149,10 +149,10 @@ public static partial class ModelCatalog
         return null;
     }
 
-    private static string Expected(string field) =>
-        field == "retires" ? "a date as YYYY-MM-DD"
-        : field.StartsWith("price.", StringComparison.Ordinal) ? "a number of at least 0 (USD per 1M tokens)"
-        : "a whole number of at least 1";
+    private static Phrase Expected(string field) =>
+        field == "retires" ? Phrase.Of("models.expected.date")
+        : field.StartsWith("price.", StringComparison.Ordinal) ? Phrase.Of("models.expected.price")
+        : Phrase.Of("models.expected.whole");
 
     private static Dictionary<string, string> Values(JsonObject model)
     {

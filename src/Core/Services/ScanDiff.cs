@@ -54,9 +54,9 @@ public static class ScanDiff
                 {
                     changes.Add(new("Added", e.Kind, e.Name, e.App, e.Path));
                 }
-                else if (Edit(b, e) is { } detail)
+                else if (Edit(b, e) is (true, var detail))
                 {
-                    changes.Add(new Change("Edited", e.Kind, e.Name, e.App, e.Path) { Detail = detail == "" ? null : detail });
+                    changes.Add(new Change("Edited", e.Kind, e.Name, e.App, e.Path) { Detail = detail });
                 }
             }
 
@@ -109,24 +109,24 @@ public static class ScanDiff
         return new([.. merged.Values], shown.Since ?? later.Since);
     }
 
-    /// <summary>Null when nothing changed; otherwise what changed ("" when only the time did).</summary>
-    private static string? Edit(Entry b, Entry e)
+    /// <summary>Whether it changed, and what did (null when only the time did).</summary>
+    private static (bool Changed, Phrase? Detail) Edit(Entry b, Entry e)
     {
         if (e.Kind is "MCP server" or "LSP server" or "Hook")
         {
-            return b.Hash != null && e.Hash != null && b.Hash != e.Hash ? (e.Kind == "Hook" ? "command changed" : "command or address changed") : null;
+            return b.Hash != null && e.Hash != null && b.Hash != e.Hash ? (true, Phrase.Of(e.Kind == "Hook" ? "changes.command" : "changes.commandOrAddress")) : (false, null);
         }
 
         if (b.Version != null && e.Version != null && b.Version != e.Version)
         {
-            return $"version {b.Version} → {e.Version}";
+            return (true, Phrase.Of("changes.version", ("old", b.Version), ("new", e.Version)));
         }
 
         if (b.Hash != null && e.Hash != null && b.Hash != e.Hash)
         {
-            return "files changed";
+            return (true, Phrase.Of("changes.files"));
         }
 
-        return b.Ticks != e.Ticks ? "" : null;
+        return (b.Ticks != e.Ticks, null);
     }
 }

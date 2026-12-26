@@ -41,7 +41,7 @@ internal partial class AppsView
 
         if (string.IsNullOrEmpty(u.Installed))
         {
-            return Txt("–", TextSize.Description, false, Muted).With(t => ToolTip.SetTip(t, u.Why ?? ItemNames.Update(u.Status)));
+            return Txt("–", TextSize.Description, false, Muted).With(t => ToolTip.SetTip(t, u.Why is { } why ? T.Get(why) : ItemNames.Update(u.Status)));
         }
 
         var version = Mono(u.Installed);

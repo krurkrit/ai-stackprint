@@ -33,7 +33,7 @@ public sealed class ToolSkillsViewTests
             home.Write($".agents/skills/{n}/SKILL.md", $"---\nname: {n}\ndescription: A skill\n---\nText.\n");
         }
 
-        UpdateItem Found(string name, string? latest, string status, string? why, int changes) => new("Skill", Folder(name), name, "agents", Hash, latest, status, why) { Changes = changes, Via = ToolSkillUpdates.Tool };
+        UpdateItem Found(string name, string? latest, string status, string? why, int changes) => new("Skill", Folder(name), name, "agents", Hash, latest, status, why == null ? null : Phrase.Raw(why)) { Changes = changes, Via = ToolSkillUpdates.Tool };
         var s = new AppState
         {
             Defs = [new AppDefinition { Id = "agents", Name = "Shared agents" }],
@@ -41,7 +41,7 @@ public sealed class ToolSkillsViewTests
             Items = [.. names.Select(n => new Item("Skill", n, "A skill", "Shared agents", "User", Path.Combine(Folder(n), "SKILL.md")) { App = "agents" })],
             Updates = new(DateTime.UtcNow, new()
             {
-                ["skills-tool"] = new(DateTime.UtcNow, true, "2 updates",
+                ["skills-tool"] = new(DateTime.UtcNow, true, Phrase.Raw("2 updates"),
                 [
                     Found("computer-use", Newer, UpdateStatus.Available, null, 0), Found("notes", Newer, UpdateStatus.Available, null, 1), Found("house-rules", null, UpdateStatus.Unknown, "only GitHub is asked", 0)
                 ])

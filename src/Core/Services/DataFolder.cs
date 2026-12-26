@@ -21,7 +21,7 @@ public static class DataFolder
     public static string SkillBackups => Path.Combine(Backups, "skills");
 
     /// <summary>Set when some old files could not be moved this start (they stay where they were and are tried again next start).</summary>
-    public static string? MoveProblem { get; private set; }
+    public static Phrase? MoveProblem { get; private set; }
 
     /// <summary>Before anything reads or writes the folder: moves the files of older versions into it.</summary>
     public static void Prepare()
@@ -29,7 +29,7 @@ public static class DataFolder
         var appData = PathUtil.SystemFolder(Environment.SpecialFolder.ApplicationData);
         var r = Move([Path.Combine(appData, "AiStackprint"), Path.Combine(appData, "AiProfiler")], Root);
         MoveProblem = r.Failed > 0
-            ? $"{r.Failed} file(s) could not be moved to {Root}; they stay in the old folder and are tried again next start."
+            ? Phrase.Of("start.notMoved", ("count", r.Failed), ("folder", Root))
             : null;
     }
 

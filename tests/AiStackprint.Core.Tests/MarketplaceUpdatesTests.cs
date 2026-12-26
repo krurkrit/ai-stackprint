@@ -66,14 +66,14 @@ public sealed class MarketplaceUpdatesTests : IDisposable
         var smith = Of("agent-smith@mk");   // the entry's own version
         Assert.Equal(("2.5.0", "2.5.1", UpdateStatus.Available), (smith.Installed, smith.Latest, smith.Status));
         Assert.Equal(("claude-code", "Plugin"), (smith.App, smith.Kind));
-        Assert.Equal("marketplace mk, refreshed 2026-12-01", smith.Source);
+        Assert.Equal("marketplace mk, refreshed 2026-12-01", smith.Source!.English);
 
         Assert.Equal(UpdateStatus.UpToDate, Of("warp@mk").Status);            // a plugin inside the marketplace: its own manifest says 2.4.0
         Assert.Equal(UpdateStatus.UpToDate, Of("postman@mk").Status);         // a repository, the same pinned commit
         var tracker = Of("tracker@mk");                                      // a repository, a newer pinned commit
         Assert.Equal((UpdateStatus.Available, "aaaaaaa", "eeeeeee"), (tracker.Status, tracker.Installed is "1.0.0" ? "aaaaaaa" : tracker.Installed, tracker.Latest is null ? "" : "eeeeeee"));
         Assert.Equal(UpdateStatus.Unknown, Of("floating@mk").Status);         // follows the repository's head: only the network knows
-        Assert.Contains("pins no version", Of("floating@mk").Why, StringComparison.Ordinal);
+        Assert.Contains("pins no version", Of("floating@mk").Why!.English, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -83,8 +83,8 @@ public sealed class MarketplaceUpdatesTests : IDisposable
 
         var items = await Check();
 
-        Assert.Contains("no longer in the marketplace", items.Single(i => i.Id == "gone@mk").Why, StringComparison.Ordinal);
-        Assert.Contains("no marketplace of this name", items.Single(i => i.Id == "orphan@nowhere").Why, StringComparison.Ordinal);
+        Assert.Contains("no longer in the marketplace", items.Single(i => i.Id == "gone@mk").Why!.English, StringComparison.Ordinal);
+        Assert.Contains("no marketplace of this name", items.Single(i => i.Id == "orphan@nowhere").Why!.English, StringComparison.Ordinal);
         var warp = items.Where(i => i.Id.StartsWith("warp@mk", StringComparison.Ordinal)).ToList();
         Assert.Equal(2, warp.Count);   // the user copy and the project copy
         Assert.Equal(UpdateStatus.Available, warp.Single(i => i.Id == MarketplaceUpdates.KeyOf("warp@mk", "project", "/work/shop")).Status);   // 2.3.0 against 2.4.0
@@ -120,7 +120,7 @@ public sealed class MarketplaceUpdatesTests : IDisposable
         var d = new AppDefinition { Id = "claude-code", PluginCommands = new() { Update = ["claude", "plugin", "update", "{plugin}"] } };
 
         Assert.Equal(["claude", "plugin", "update", "agent-smith@mk"], UpdateManager.PluginCommand(d, "agent-smith@mk"));
-        Assert.Throws<ArgumentException>(() => UpdateManager.PluginCommand(d, "x; rm -rf /"));
+        Assert.Throws<SaidException>(() => UpdateManager.PluginCommand(d, "x; rm -rf /"));
         Assert.Null(UpdateManager.PluginCommand(new AppDefinition { Id = "other" }, "a@b"));
     }
 }

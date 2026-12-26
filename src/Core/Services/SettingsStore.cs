@@ -36,8 +36,8 @@ public static class SettingsStore
     public static string File => Path.Combine(DataFolder.Root, "settings.json");
 
     /// <summary>Shown once when settings.json comes from a newer AI Stackprint: changes here are not saved, so going back to it loses nothing.</summary>
-    public static string? Problem => _format.IsNewer(File)
-        ? "settings.json comes from a newer AI Stackprint: settings you change here are used but not saved."
+    public static Phrase? Problem => _format.IsNewer(File)
+        ? Phrase.Of("start.newer.settings")
         : null;
 
     /// <summary>A new set of the default settings (default/settings.json).</summary>

@@ -18,6 +18,9 @@ public static partial class DataImport
     private static bool Same(JsonNode? mine, JsonNode? theirs) =>
         mine is JsonObject m && theirs is JsonObject t ? JsonNode.DeepEquals(JsonLayers.Merge(m, t), m) : JsonNode.DeepEquals(mine, theirs);
 
+    /// <summary>What <see cref="ImportChange.What"/> says for the tags (they travel with the projects).</summary>
+    public const string TagsRow = "Tags";
+
     /// <summary>Settings that turn on network calls: always left as they are here.</summary>
     public static readonly string[] Consents = ["limitsEnabled", "checkUpdates", "autoUpdate", "checkItemUpdates", "updateHosts", "benchmarksEnabled", "checkStatus", "loadWebImages", "limitAccounts"];
 
@@ -31,18 +34,18 @@ public static partial class DataImport
                 CommentHandling = JsonCommentHandling.Skip,
                 AllowTrailingCommas = true
             }) as JsonObject
-                ?? throw new ImportRefusedException("This is not an AI Stackprint export.");
+                ?? throw new ImportRefusedException(Phrase.Of("transfer.not.export"));
         }
-        catch (JsonException e) { throw new ImportRefusedException($"This is not valid JSON (line {e.LineNumber + 1})."); }
+        catch (JsonException e) { throw new ImportRefusedException(Phrase.Of("transfer.not.json", ("line", (e.LineNumber ?? 0) + 1))); }
 
         if (data["version"] is not JsonValue v || !v.TryGetValue(out int version) || data["exported"] == null)
         {
-            throw new ImportRefusedException("This is not an AI Stackprint export.");
+            throw new ImportRefusedException(Phrase.Of("transfer.not.export"));
         }
 
         if (version > DataExport.Version)
         {
-            throw new ImportRefusedException("This export comes from a newer AI Stackprint. Update this app to import it.");
+            throw new ImportRefusedException(Phrase.Of("transfer.not.newer"));
         }
 
         if (data["settings"] is JsonObject imported)
@@ -51,7 +54,7 @@ public static partial class DataImport
         }
 
         var changes = new List<ImportChange>();
-        var notes = new List<string>();
+        var notes = new List<Phrase>();
         var missing = new List<string>();
         if (data["settings"] is JsonObject settings)
         {
@@ -60,11 +63,11 @@ public static partial class DataImport
             {
                 if (Consents.Contains(k))
                 {
-                    notes.Add($"Settings: {ImportLabels.Setting(k)} is not imported (network calls stay as they are here; turn them on in Settings).");
+                    notes.Add(Phrase.Of("transfer.note.consent", ("setting", ImportLabels.Setting(k))));
                 }
                 else if (!Same(current[k], value))
                 {
-                    changes.Add(new(DataParts.Settings, k, Show(current[k]), Show(value)));
+                    changes.Add(new(DataParts.Settings, k, Said(Show(current[k])), Said(Show(value))));
                 }
             }
         }
@@ -85,7 +88,7 @@ public static partial class DataImport
                 {
                     if (now.GetValueOrDefault(path) != after)
                     {
-                        changes.Add(new(DataParts.Models, $"{key} · {path}", now.GetValueOrDefault(path), after));
+                        changes.Add(new(DataParts.Models, $"{key} · {path}", Said(now.GetValueOrDefault(path)), Said(after)));
                     }
                 }
             }
@@ -98,11 +101,11 @@ public static partial class DataImport
             {
                 if (AppCatalog.Refuse(def) != null)
                 {
-                    notes.Add($"Apps: {def.Name} is built in now: not imported.");
+                    notes.Add(Phrase.Of("transfer.note.builtIn", ("app", def.Name)));
                 }
                 else if (have.Defs.Find(d => d.Id == def.Id) is not { } old || JsonSerializer.Serialize(old, AppCatalog._opt) != JsonSerializer.Serialize(def, AppCatalog._opt))
                 {
-                    changes.Add(new(DataParts.Apps, def.Name, have.Defs.Exists(d => d.Id == def.Id) ? "yours" : null, "imported"));
+                    changes.Add(new(DataParts.Apps, def.Name, have.Defs.Exists(d => d.Id == def.Id) ? Phrase.Of("transfer.yours") : null, Phrase.Of("transfer.theirs")));
                 }
             }
         }
@@ -114,7 +117,7 @@ public static partial class DataImport
             {
                 if (Directory.Exists(p.Path))
                 {
-                    changes.Add(new(DataParts.Projects, p.Path, null, "added"));
+                    changes.Add(new(DataParts.Projects, p.Path, null, Phrase.Of("transfer.added")));
                 }
                 else
                 {
@@ -125,7 +128,7 @@ public static partial class DataImport
 
         if (f.Tags != null && data["tags"] is JsonObject tags && Tags.Merge(tags, f.Home, Tags.Copy(TagStore.Load(f.Tags))) is var n and > 0)
         {
-            changes.Add(new(DataParts.Projects, "Tags", null, n == 1 ? "1 tag added" : $"{n} tags added"));
+            changes.Add(new(DataParts.Projects, TagsRow, null, Phrase.Of("transfer.tagsAdded", ("count", n))));
         }
 
         if (data["usage"] is JsonObject usage && f.Usage != null)
@@ -136,8 +139,8 @@ public static partial class DataImport
                 if (have.WouldChange(id, read) is { Count: > 0 } days)
                 {
                     var kept = have.Span(id);
-                    changes.Add(new(DataParts.Usage, id, kept == null ? null : $"{have.Read(id, DateOnly.MinValue, DateOnly.MaxValue).Buckets.Select(b => b.Day).Distinct().Count()} days",
-                        $"{days.Count} day{(days.Count == 1 ? "" : "s")} added or updated, {days[0]:d MMM yyyy} to {days[^1]:d MMM yyyy}"));
+                    changes.Add(new(DataParts.Usage, id, kept == null ? null : Phrase.Of("common.days", ("count", have.Read(id, DateOnly.MinValue, DateOnly.MaxValue).Buckets.Select(b => b.Day).Distinct().Count())),
+                        Phrase.Of("transfer.daysAdded", ("count", days.Count), ("from", Day(days[0])), ("to", Day(days[^1])))));
                 }
             }
         }
@@ -172,6 +175,10 @@ public static partial class DataImport
         return d;
     }
 
+    private static Phrase? Said(string? value) => value == null ? null : Phrase.Raw(value);
+
+    private static Phrase Day(DateOnly d) => Phrase.Date(d.ToDateTime(TimeOnly.MinValue), "date.dayMonthYear");
+
     private static string? Show(JsonNode? n) => n switch
     {
         null => null,
@@ -182,13 +189,13 @@ public static partial class DataImport
     private static Dictionary<string, UsageResult> Usage(JsonObject usage)
     {
         try { return UsageArchive.FromJson(usage); }
-        catch (JsonException) { throw new ImportRefusedException("The usage archive in this export cannot be read."); }
+        catch (JsonException) { throw new ImportRefusedException(Phrase.Of("transfer.not.usage")); }
     }
 
     private static List<AppDefinition> Apps(JsonArray apps)
     {
         try { return apps.Deserialize<List<AppDefinition>>(AppCatalog._opt) ?? []; }
-        catch (JsonException) { throw new ImportRefusedException("The apps in this export cannot be read."); }
+        catch (JsonException) { throw new ImportRefusedException(Phrase.Of("transfer.not.apps")); }
     }
 
     private static IEnumerable<SavedProject> Projects(JsonArray projects, string home)

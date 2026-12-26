@@ -11,42 +11,68 @@ namespace AiStackprint.Services;
 /// </summary>
 public static class ImportLabels
 {
-    private static readonly Dictionary<string, string> _settings = new(StringComparer.Ordinal)
+    /// <summary>A setting's name as the Settings page words it; a key from another version is split into words ("logLineNumbers" → "Log line numbers").</summary>
+    public static Phrase Setting(string key) => key switch
     {
-        ["hiddenApps"] = "Hidden apps",
-        ["light"] = "Light theme colors",
-        ["dark"] = "Dark theme colors",
-        ["chartColors"] = "Generated chart colors",
-        ["fadeSeconds"] = "New log lines (seconds)",
-        ["virtualListRows"] = "Rows built in long lists",
-        ["limitsEnabled"] = "Live limits",
-        ["limitsRefreshMinutes"] = "Live limits refresh (minutes)",
-        ["usageArchiveEnabled"] = "Keep usage counts",
-        ["usageArchiveDays"] = "Keep usage counts for (days)",
-        ["trayEnabled"] = "Keep running in the tray",
-        ["widgetEnabled"] = "Usage widget",
-        ["widgetOnTop"] = "Widget on top",
-        ["widgetShow"] = "Limits the widget shows",
-        ["alertsEnabled"] = "Send alerts",
-        ["alertHours"] = "Alerts active hours",
-        ["alertRules"] = "Alert rules",
-        ["checkUpdates"] = "Check for updates",
-        ["autoUpdate"] = "Update automatically",
-        ["checkItemUpdates"] = "Check apps, plugins and skills for updates",
-        ["updateHosts"] = "Hosts allowed for update checks",
-        ["benchmarksEnabled"] = "Benchmarks",
+        "hiddenApps" => Phrase.Of("setting.hiddenApps"),
+        "hideNotInstalled" => Phrase.Of("setting.hideNotInstalled"),
+        "projectApps" => Phrase.Of("setting.projectApps"),
+        "theme" => Phrase.Of("setting.theme"),
+        "fonts" => Phrase.Of("setting.fonts"),
+        "logLineNumbers" => Phrase.Of("setting.logLineNumbers"),
+        "fadeSeconds" => Phrase.Of("setting.fadeSeconds"),
+        "animations" => Phrase.Of("setting.animations"),
+        "virtualListRows" => Phrase.Of("setting.virtualListRows"),
+        "light" => Phrase.Of("setting.light"),
+        "dark" => Phrase.Of("setting.dark"),
+        "chartColors" => Phrase.Of("setting.chartColors"),
+        "limitsEnabled" => Phrase.Of("setting.limitsEnabled"),
+        "limitAccounts" => Phrase.Of("setting.limitAccounts"),
+        "showAccount" => Phrase.Of("setting.showAccount"),
+        "checkStatus" => Phrase.Of("setting.checkStatus"),
+        "loadWebImages" => Phrase.Of("setting.loadWebImages"),
+        "limitsRefreshMinutes" => Phrase.Of("setting.limitsRefreshMinutes"),
+        "usageArchiveEnabled" => Phrase.Of("setting.usageArchiveEnabled"),
+        "usageArchiveDays" => Phrase.Of("setting.usageArchiveDays"),
+        "trayEnabled" => Phrase.Of("setting.trayEnabled"),
+        "startAtLogin" => Phrase.Of("setting.startAtLogin"),
+        "widgetEnabled" => Phrase.Of("setting.widgetEnabled"),
+        "widgetOnTop" => Phrase.Of("setting.widgetOnTop"),
+        "widgetOpacity" => Phrase.Of("setting.widgetOpacity"),
+        "widgetTheme" => Phrase.Of("setting.widgetTheme"),
+        "widgetBackground" => Phrase.Of("setting.widgetBackground"),
+        "widgetText" => Phrase.Of("setting.widgetText"),
+        "widgetShow" => Phrase.Of("setting.widgetShow"),
+        "alertsEnabled" => Phrase.Of("setting.alertsEnabled"),
+        "alertHours" => Phrase.Of("setting.alertHours"),
+        "alertRules" => Phrase.Of("setting.alertRules"),
+        "checkUpdates" => Phrase.Of("setting.checkUpdates"),
+        "showWhatsNew" => Phrase.Of("setting.showWhatsNew"),
+        "autoUpdate" => Phrase.Of("setting.autoUpdate"),
+        "checkItemUpdates" => Phrase.Of("setting.checkItemUpdates"),
+        "updateHosts" => Phrase.Of("setting.updateHosts"),
+        "benchmarksEnabled" => Phrase.Of("setting.benchmarksEnabled"),
+        _ => Phrase.Raw(Words(key))
     };
 
-    /// <summary>A setting's name as the Settings page words it; a key not listed is split into words ("logLineNumbers" → "Log line numbers").</summary>
-    public static string Setting(string key) => _settings.TryGetValue(key, out var label) ? label : Words(key);
-
     /// <summary>A model value: "price.input" → "Input price", "contextWindow" → "Context window".</summary>
-    public static string Model(string path) =>
-        path.StartsWith("price.", StringComparison.Ordinal) ? Words(path["price.".Length..]) + " price" : Words(path.Replace('.', ' '));
+    public static Phrase Model(string path) => path switch
+    {
+        "provider" => Phrase.Of("filter.provider"),
+        "contextWindow" => Phrase.Of("transfer.model.context"),
+        "maxOutput" => Phrase.Of("models.maxOutput"),
+        "retires" => Phrase.Of("models.retires"),
+        "price.input" => Phrase.Of("transfer.model.input"),
+        "price.output" => Phrase.Of("transfer.model.output"),
+        "price.cacheRead" => Phrase.Of("transfer.model.cacheRead"),
+        "price.cacheWrite" => Phrase.Of("transfer.model.cacheWrite"),
+        "price.cacheWrite1h" => Phrase.Of("transfer.model.cacheWrite1h"),
+        _ => Phrase.Raw(Words(path.Replace('.', ' ')))
+    };
 
     /// <summary>A changed model value as "model · Input price"; the part after " · " is the value's key.</summary>
-    public static string ModelChange(string what) =>
-        what.LastIndexOf(" · ", StringComparison.Ordinal) is var at and >= 0 ? what[..(at + 3)] + Model(what[(at + 3)..]) : what;
+    public static Phrase ModelChange(string what) =>
+        what.LastIndexOf(" · ", StringComparison.Ordinal) is var at and >= 0 ? Phrase.Dots(Phrase.Raw(what[..at]), Model(what[(at + 3)..])) : Phrase.Raw(what);
 
     /// <summary>"cacheRead" → "Cache read": camel case into words, the first capitalized.</summary>
     private static string Words(string key)

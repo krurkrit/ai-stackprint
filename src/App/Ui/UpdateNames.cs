@@ -35,7 +35,7 @@ internal static class UpdateNames
     /// <summary>Why each one cannot be checked, a line each ("pdf-tools@mk (Plugin): …"); past <paramref name="max"/> lines, how many more.</summary>
     public static string Why(IReadOnlyList<UpdateItem> unknown, int max = 10)
     {
-        var lines = unknown.Take(max).Select(i => T.Get("update.unknown.why", ("name", i.Name), ("kind", ItemNames.Kind(i.Kind)), ("why", i.Why ?? T.Get("update.unknown.noReason")))).ToList();
+        var lines = unknown.Take(max).Select(i => T.Get("update.unknown.why", ("name", i.Name), ("kind", ItemNames.Kind(i.Kind)), ("why", i.Why ?? Phrase.Of("update.unknown.noReason")))).ToList();
         if (unknown.Count > max)
         {
             lines.Add(T.Get("dashboard.changes.more", ("number", unknown.Count - max)));

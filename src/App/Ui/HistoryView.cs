@@ -26,7 +26,7 @@ internal partial class HistoryView(Ctx x)
     private Data? _data;
 
     /// <summary>A change and why it cannot be restored now (null: it can).</summary>
-    internal sealed record Row(ChangeRecord Change, string? Why);
+    internal sealed record Row(ChangeRecord Change, Phrase? Why);
 
     /// <summary>What the page shows: the changes, the older backups and the size of the backups folder.</summary>
     internal sealed record Data(IReadOnlyList<Row> Rows, IReadOnlyList<OlderBackup> Older, long Size);
@@ -122,5 +122,5 @@ internal partial class HistoryView(Ctx x)
         }
     }
 
-    private void Details(Row r) => Fire.Forget(HistoryDetails.Show(x, r.Change, r.Why, Kind(r.Change.Kind).Label, Load));
+    private void Details(Row r) => Fire.Forget(HistoryDetails.Show(x, r.Change, r.Why is { } why ? T.Get(why) : null, Kind(r.Change.Kind).Label, Load));
 }

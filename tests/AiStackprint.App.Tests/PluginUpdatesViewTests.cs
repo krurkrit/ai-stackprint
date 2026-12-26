@@ -30,11 +30,11 @@ public sealed class PluginUpdatesViewTests
             ],
             Updates = new(DateTime.UtcNow, new()
             {
-                ["marketplace"] = new(DateTime.UtcNow, true, "1 update",
+                ["marketplace"] = new(DateTime.UtcNow, true, Phrase.Raw("1 update"),
                 [
                     new("Plugin", "git-helper@mk", "git-helper@mk", "claude-code", "1.2.0", "1.3.0", UpdateStatus.Available),
                     new("Plugin", "pdf-tools@mk", "pdf-tools@mk", "claude-code", "2.1.0", "2.1.0", UpdateStatus.UpToDate),
-                    new("Plugin", "mine@local", "mine@local", "claude-code", "0.1.0", null, UpdateStatus.Unknown, "no marketplace of this name is set up"),
+                    new("Plugin", "mine@local", "mine@local", "claude-code", "0.1.0", null, UpdateStatus.Unknown, Phrase.Raw("no marketplace of this name is set up")),
                 ])
             })
         };

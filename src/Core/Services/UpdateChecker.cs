@@ -14,7 +14,7 @@ namespace AiStackprint.Services;
 /// </summary>
 public static class UpdateChecker
 {
-    internal const int CurrentFormat = 1;
+    internal const int CurrentFormat = 2;
 
     /// <summary>The HTTP client the sources use. Tests give it one that answers from a function, so no request leaves the machine.</summary>
     internal static HttpClient Http { get; set; } = new() { Timeout = TimeSpan.FromSeconds(10) };
@@ -57,15 +57,20 @@ public static class UpdateChecker
             {
                 var items = (await s.CheckAsync(context, ct).ConfigureAwait(false)).ToList();
                 var n = items.Count(i => i.Available);
-                res[s.Id] = new(nowUtc, true, n == 0 ? "Up to date" : n == 1 ? "1 update" : $"{n} updates", items);
+                res[s.Id] = new(nowUtc, true, n == 0 ? Phrase.Of("update.upToDate") : Phrase.Of("update.found", ("count", n)), items);
             }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
             {
-                res[s.Id] = Failed(before, nowUtc, $"{s.Host} did not answer in time.");
+                res[s.Id] = Failed(before, nowUtc, Phrase.Of("update.host.late", ("host", s.Host ?? "")));
             }
             catch (Exception e) when (e is HttpRequestException or JsonException or IOException or UnauthorizedAccessException)
             {
-                res[s.Id] = Failed(before, nowUtc, e is HttpRequestException ? $"Could not reach {s.Host}: {e.Message}" : "Could not read: " + e.Message);
+                res[s.Id] = Failed(before, nowUtc, e switch
+                {
+                    SaidException said => said.Said,
+                    HttpRequestException => Phrase.Of("update.host.unreachable", ("host", s.Host ?? ""), ("error", e.Message)),
+                    _ => Phrase.Of("update.unreadable", ("error", e.Message))
+                });
             }
         }
 
@@ -78,7 +83,7 @@ public static class UpdateChecker
         RunAsync(UpdateSources.All, hosts, new(defs, items, Http, PathUtil.Home), last, DateTime.UtcNow, null, ct);
 
     /// <summary>The last good items stay, marked as not refreshed.</summary>
-    private static SourceResult Failed(SourceResult? before, DateTime nowUtc, string message) => new(before?.CheckedUtc ?? nowUtc, false, message + " The last result is kept.", before?.Items ?? []);
+    private static SourceResult Failed(SourceResult? before, DateTime nowUtc, Phrase message) => new(before?.CheckedUtc ?? nowUtc, false, Phrase.Sentences(message, Phrase.Of("update.kept")), before?.Items ?? []);
 
     private static void Save(UpdateReport report, string? file)
     {

@@ -81,7 +81,7 @@ public sealed class ModelDataUpdateTests : IDisposable
         File.WriteAllText(Cache, Good);
         var r = await Run(Reply(code, "{}"));
         Assert.False(r.Ok);
-        Assert.Contains(shown, r.Message, StringComparison.Ordinal);
+        Assert.Contains(shown, r.Message.English, StringComparison.Ordinal);
         Assert.Equal(Good, File.ReadAllText(Cache));
     }
 
@@ -95,7 +95,7 @@ public sealed class ModelDataUpdateTests : IDisposable
     {
         var r = await Run(Reply(HttpStatusCode.OK, body));
         Assert.False(r.Saved || r.Ok);
-        Assert.Contains(shown, r.Message, StringComparison.Ordinal);
+        Assert.Contains(shown, r.Message.English, StringComparison.Ordinal);
         Assert.False(File.Exists(Cache));
     }
 
@@ -109,7 +109,7 @@ public sealed class ModelDataUpdateTests : IDisposable
         });
         var r = await Run(slow, timeout: TimeSpan.FromMilliseconds(50));
         Assert.False(r.Ok);
-        Assert.Contains("in time", r.Message, StringComparison.Ordinal);
+        Assert.Contains("in time", r.Message.English, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -117,7 +117,7 @@ public sealed class ModelDataUpdateTests : IDisposable
     {
         var r = await Run(new Fake((_, _) => throw new HttpRequestException("No such host is known.")));
         Assert.False(r.Ok);
-        Assert.Contains("No such host", r.Message, StringComparison.Ordinal);
+        Assert.Contains("No such host", r.Message.English, StringComparison.Ordinal);
     }
 
     [Fact]

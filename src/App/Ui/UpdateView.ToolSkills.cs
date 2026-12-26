@@ -13,15 +13,15 @@ internal static partial class UpdateView
     private static async Task UpdateToolSkillAsync(Ctx x, Models.Item skill, UpdateItem item)
     {
         var tool = await Task.Run(() => SkillsLock.Read().Find(item.Id));   // read again: the command never comes from the saved check
-        var why = tool == null ? T.Get("update.skill.notListed") : await Task.Run(() => UpdateManager.CannotUpdate(tool));
+        var why = tool == null ? Phrase.Of("update.skill.notListed") : await Task.Run(() => UpdateManager.CannotUpdate(tool));
         var command = tool == null ? null : UpdateManager.ToolCommand(tool);
         if (tool == null || command == null || why != null)
         {
-            await Dialogs.Message(x.Owner, T.Get("update.cannot", ("name", skill.Name)), why ?? T.Get("update.skill.badName"), warn: true);
+            await Dialogs.Message(x.Owner, T.Get("update.cannot", ("name", skill.Name)), T.Get(why ?? Phrase.Of("update.skill.badName")), warn: true);
             return;
         }
 
-        var source = (tool.OnGitHub ? "github.com/" : "") + tool.Source;
+        var source = tool.Source == "" ? T.Get("update.source.notRecorded") : (tool.OnGitHub ? "github.com/" : "") + tool.Source;
         if (!await Dialogs.Confirm(x.Owner, T.Get("update.skill.toolTitle", ("name", skill.Name)),
                 T.Get("update.skill.tool", ("source", source), ("backups", DataFolder.Backups), ("command", UpdateManager.Show(command))), T.Get("update.button")))
         {

@@ -31,7 +31,7 @@ public static class ConfigEditor
     }
 
     /// <summary>Error message when the text is not valid for its file type, else null. JSON is checked (comments and trailing commas allowed); other formats are not.</summary>
-    public static string? Validate(string path, string text)
+    public static Phrase? Validate(string path, string text)
     {
         if (!Path.GetExtension(path).StartsWith(".json", StringComparison.OrdinalIgnoreCase))
         {
@@ -47,7 +47,7 @@ public static class ConfigEditor
             });
             return null;
         }
-        catch (JsonException e) { return $"Invalid JSON: {e.Message}"; }
+        catch (JsonException e) { return Phrase.Of("editor.badJson", ("error", e.Message)); }
     }
 
     /// <summary>
@@ -58,7 +58,7 @@ public static class ConfigEditor
     {
         if (Validate(path, text) is { } error)
         {
-            throw new InvalidOperationException(error);
+            throw new SaidException(error);
         }
 
         if (StampOf(path) != opened)
@@ -79,7 +79,7 @@ public static class ConfigEditor
     {
         if (File.Exists(path))
         {
-            throw new IOException($"{Path.GetFileName(path)} already exists.");
+            throw new SaidException(Phrase.Of("editor.exists", ("file", Path.GetFileName(path))));
         }
 
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);

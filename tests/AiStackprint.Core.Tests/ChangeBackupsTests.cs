@@ -43,7 +43,7 @@ public sealed class ChangeBackupsTests : IDisposable
         var source = Skill("claude", ("SKILL.md", "new"), ("notes.md", "y"), ("run.py", "same"));
         var seen = ChangeBackups.Stamp(target);
 
-        Assert.Equal("1 changed, 1 added, 1 removed", SetupSync.Summary(SetupSync.ReplaceFiles(target, source)));
+        Assert.Equal("1 changed, 1 added, 1 removed", SetupSync.Summary(SetupSync.ReplaceFiles(target, source)).English);
         var folder = SetupSync.Replace(source, target, Def("codex"), seen, Backups, "code-review", () => _first);
 
         Assert.Equal("new", File.ReadAllText(Path.Combine(target, "SKILL.md")));
@@ -73,7 +73,7 @@ public sealed class ChangeBackupsTests : IDisposable
         Assert.Equal(undo, list[0].Folder);   // newest first: the copy taken before the restore
         Assert.Equal((ChangeKind.Restore, $"Put back the copy from {_first.ToString("d MMM HH:mm", System.Globalization.CultureInfo.CurrentCulture)}"), (list[0].Kind, list[0].What));
         Assert.Null(ChangeBackups.Why(list[0]));
-        Assert.StartsWith("Restored ", ChangeBackups.Why(list[1]));   // once only
+        Assert.StartsWith("Restored ", ChangeBackups.Why(list[1])!.English);   // once only
 
         ChangeBackups.Restore(list[0], Backups, () => _later.AddMinutes(1));
         Assert.Equal("new", File.ReadAllText(Path.Combine(target, "SKILL.md")));
@@ -94,8 +94,8 @@ public sealed class ChangeBackupsTests : IDisposable
         SetupSync.Replace(source, target, Def("codex"), null, Backups, "code-review", () => _first);
         File.WriteAllText(Path.Combine(target, "SKILL.md"), "edited again");
         var backup = Assert.Single(ChangeBackups.List(Backups));
-        Assert.StartsWith("Changed since: edited", ChangeBackups.Why(backup));
-        Assert.Throws<IOException>(() => ChangeBackups.Restore(backup, Backups));
+        Assert.StartsWith("Changed since: edited", ChangeBackups.Why(backup)!.English);
+        Assert.Throws<SaidException>(() => ChangeBackups.Restore(backup, Backups));
         Assert.Equal("edited again", File.ReadAllText(Path.Combine(target, "SKILL.md")));
     }
 
@@ -123,12 +123,12 @@ public sealed class ChangeBackupsTests : IDisposable
         var empty = Directory.CreateDirectory(Path.Combine(root, "empty")).FullName;
 
         Assert.Null(SetupSync.CannotReplace(target, Def("codex")));
-        Assert.Equal("Its folder is not there any more.", SetupSync.CannotReplace(Path.Combine(root, "nowhere"), Def("codex")));
-        Assert.Equal("Its folder has no SKILL.md, so it is left alone.", SetupSync.CannotReplace(root, Def("codex")));   // a flat skill's "folder" is the whole skills folder
-        Assert.Equal("Its folder has no SKILL.md, so it is left alone.", SetupSync.CannotReplace(empty, Def("codex")));
-        Assert.Equal("It is not in one of Codex CLI's skills folders, so it is left alone.", SetupSync.CannotReplace(target, Def("claude")));
-        Assert.Throws<InvalidOperationException>(() => SetupSync.Replace(source, root, Def("codex"), null, Backups, ""));
-        Assert.Throws<InvalidOperationException>(() => SetupSync.Replace(empty, target, Def("codex"), null, Backups, ""));
+        Assert.Equal("Its folder is not there any more.", SetupSync.CannotReplace(Path.Combine(root, "nowhere"), Def("codex"))!.English);
+        Assert.Equal("Its folder has no SKILL.md, so it is left alone.", SetupSync.CannotReplace(root, Def("codex"))!.English);   // a flat skill's "folder" is the whole skills folder
+        Assert.Equal("Its folder has no SKILL.md, so it is left alone.", SetupSync.CannotReplace(empty, Def("codex"))!.English);
+        Assert.Equal("It is not in one of Codex CLI's skills folders, so it is left alone.", SetupSync.CannotReplace(target, Def("claude"))!.English);
+        Assert.Throws<SaidException>(() => SetupSync.Replace(source, root, Def("codex"), null, Backups, ""));
+        Assert.Throws<SaidException>(() => SetupSync.Replace(empty, target, Def("codex"), null, Backups, ""));
 
         Assert.Equal("keep", File.ReadAllText(Path.Combine(other, "SKILL.md")));
         Assert.Equal("old", File.ReadAllText(Path.Combine(target, "SKILL.md")));
@@ -156,7 +156,7 @@ public sealed class ChangeBackupsTests : IDisposable
 
         Assert.NotEqual(folder, again);   // the same second: a folder of its own
         var older = ChangeBackups.List(Backups).Single(b => b.Folder == folder);
-        Assert.StartsWith("Changed since", ChangeBackups.Why(older));
+        Assert.StartsWith("Changed since", ChangeBackups.Why(older)!.English);
         ChangeBackups.Restore(ChangeBackups.List(Backups).Single(b => b.Folder == again), Backups, () => _later);
         Assert.Equal("new", File.ReadAllText(file));
     }

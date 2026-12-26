@@ -29,8 +29,8 @@ internal static partial class UpdateView
                     var r = await FetchModelData(x);
                     status.Content = ModelDataStatus(x);
                     result.Content = r.Ok
-                        ? Txt(r.Message, TextSize.Description, false, Muted)
-                        : Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark), Txt(r.Message, TextSize.Description, false, Muted));
+                        ? Txt(T.Get(r.Message), TextSize.Description, false, Muted)
+                        : Row(Icon("warning", IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, WarningMark), Txt(T.Get(r.Message), TextSize.Description, false, Muted));
                 }, false, "arrow_sync"), result)
             }
         };
@@ -41,7 +41,7 @@ internal static partial class UpdateView
         var t = ModelCatalog.Load();
         var from = t.Updated ?? T.Get("modelData.unknownDate");
         var data = t.Downloaded ? T.Get("modelData.downloaded", ("date", from), ("count", t.Models.Count)) : T.Get("modelData.builtIn", ("date", from), ("count", t.Models.Count));
-        var last = x.S.State.ModelDataCheckedUtc is { } at ? T.Get("modelData.last", ("time", T.Date(at.ToLocalTime(), "date.sortable")), ("result", x.S.State.ModelDataResult ?? "")) : T.Get("modelData.notYet");
+        var last = x.S.State.ModelDataCheckedUtc is { } at ? T.Get("modelData.last", ("time", T.Date(at.ToLocalTime(), "date.sortable")), ("result", T.Said(x.S.State.ModelDataResult))) : T.Get("modelData.notYet");
         return Txt(data + " " + last, TextSize.Description, false, Muted);
     }
 

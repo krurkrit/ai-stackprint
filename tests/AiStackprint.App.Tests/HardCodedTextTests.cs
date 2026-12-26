@@ -73,7 +73,10 @@ public partial class HardCodedTextTests
         "Health.cs", "SafetyScan.cs", "SkillCheck.cs", "ProjectChecks.cs", "ProjectChecks.Config.cs", "ProjectChecks.Files.cs", "ProjectChecks.Nested.cs", "ProjectChecks.Shared.cs", "ModelRetirement.cs", "CleanupPeriod.cs",
         "ContextHow.cs", "Permissions.cs", "Permissions.Formats.cs", "Hooks.cs", "McpServers.cs", "ConfigSummary.cs", "KeyScan.cs", "ClaudeSettings.cs", "EffortSettings.cs",
         "LimitWords.cs", "AlertMeasures.cs", "AlertMeasures.Pace.cs", "AlertRuleText.cs", "AlertRuleCheck.Editor.cs", "AlertRules.Preview.cs", "AlertRules.Texts.cs", "ContextAlerts.cs", "SignInAlerts.cs", "SpendAlerts.cs",
-        "Limits.cs", "ClaudeLimits.cs", "LimitProviders.Gemini.cs", "WidgetRows.cs", "NetworkUses.cs"
+        "Limits.cs", "ClaudeLimits.cs", "LimitProviders.Gemini.cs", "WidgetRows.cs", "NetworkUses.cs",
+        "GitSkillUpdates.cs", "MarketplaceUpdates.cs", "NpmUpdates.cs", "ToolSkillUpdates.cs", "ToolSkill.cs", "SkillsLock.cs", "UpdateChecker.cs", "UpdateManager.cs", "UpdateCheck.cs", "BenchmarkUpdate.cs", "ModelDataUpdate.cs",
+        "PluginManager.cs", "SkillManager.cs", "ConfigEditor.cs", "JsonTextEdit.cs", "FileChangedException.cs", "SetupSync.cs", "SetupSync.Replace.cs", "SetupDiff.cs", "ChangeBackups.Restore.cs", "ScanDiff.cs", "DataImport.cs", "ImportLabels.cs",
+        "ModelCatalog.Edit.cs", "ModelCatalog.Overrides.cs", "SettingsStore.cs", "ProjectStore.cs", "AppCatalog.cs", "LogTrash.cs"
     ];
 
     /// <summary>As <see cref="_data"/>, for <see cref="_movedCore"/>: item kinds, levels and areas are values there; also what History records.</summary>
@@ -85,14 +88,16 @@ public partial class HardCodedTextTests
         ("SpendAlerts.cs", ", _en)}|{Start(rule.Window, today).ToString("), ("SpendAlerts.cs", "Usage"), ("ClaudeLimits.cs", "Bearer"), ("ClaudeLimits.cs", "Weekly"), ("ClaudeLimits.cs", "Extra usage"),   // a window's name in a reading is a value: LimitWords
         ("LimitProviders.Gemini.cs", "Bearer"), ("LimitProviders.Gemini.cs", "Requests"), ("WidgetRows.cs", "AI Stackprint"), ("LimitWords.cs", "Weekly"), ("LimitWords.cs", "Daily"), ("LimitWords.cs", "Extra usage"), ("LimitWords.cs", "Premium requests"), ("LimitWords.cs", "Limit"), ("Hooks.cs", "Prompt: "), ("McpServers.cs", "Local (user file)"), ("KeyScan.cs", "Signed in"), ("KeyScan.cs", "Set twice"), ("KeyScan.cs", "Plain text"), ("KeyScan.cs", "Not read"), ("KeyScan.cs", "Not set"), ("KeyScan.cs", "Set"),
         ("Permissions.cs", "Warning"), ("Permissions.cs", "Information"), ("Permissions.cs", "None"),
-        ("CleanupPeriod.cs", "Claude Code"), ("CleanupPeriod.cs", "{Key} set to {target} (Health › Set to 90 days)")
+        ("CleanupPeriod.cs", "Claude Code"), ("CleanupPeriod.cs", "{Key} set to {target} (Health › Set to 90 days)"),
+        ("BenchmarkUpdate.cs", "Artificial Analysis"), ("ChangeBackups.Restore.cs", "Put back the copy from {Time(record.When)}"), ("ScanDiff.cs", "Stamp"), ("ScanDiff.cs", "Added"),
+        ("ScanDiff.cs", "Edited"), ("ScanDiff.cs", "Removed"), ("DataImport.cs", "Tags"), ("LogTrash.cs", "Trash"), ("LogTrash.cs", "[Trash Info]\\nPath={Uri.EscapeDataString(path).Replace(")
     ];
 
     /// <summary>One word that is a value everywhere in Core: levels, kinds of items, areas of findings.</summary>
     private static readonly HashSet<string> _words =
     [
         "System", "Local", "Project", "User", "Skill", "Skills", "Plugin", "Plugins", "Agent", "Command", "Config", "Hook", "Hooks", "Models", "Projects", "Safety", "Config files",
-        "Settings", "MCP servers", "Ignore", "Mcp", "Bash", "Shell", "Mode", "Allow", "Ask", "Deny", "Sandbox"
+        "Settings", "MCP servers", "Ignore", "Mcp", "Bash", "Shell", "Mode", "Allow", "Ask", "Deny", "Sandbox", "App", "MCP server", "LSP server"
     ];
 
     /// <summary>A name with one of these endings is a file, a host or a command, not an id.</summary>

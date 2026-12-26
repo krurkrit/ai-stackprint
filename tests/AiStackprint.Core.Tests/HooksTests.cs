@@ -130,7 +130,7 @@ public sealed class HooksTests : IDisposable
 
         var changes = ScanDiff.Update([], file, null, Hooks.Read([Config(settings, "Settings", "User")], Home)).Changes;
 
-        Assert.Contains(changes, c => (c.What, c.Kind, c.Name, c.Detail) == ("Edited", "Hook", "Stop", "command changed"));
+        Assert.Contains(changes, c => (c.What, c.Kind, c.Name, c.Detail?.English) == ("Edited", "Hook", "Stop", "command changed"));
         Assert.Contains(changes, c => (c.What, c.Kind, c.Name) == ("Added", "Hook", "Start"));
     }
 }

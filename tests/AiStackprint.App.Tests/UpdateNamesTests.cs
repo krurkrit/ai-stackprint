@@ -13,19 +13,19 @@ public class UpdateNamesTests
 {
     private static readonly DateTime _at = new(2026, 12, 19, 9, 12, 0, DateTimeKind.Utc);
 
-    private static UpdateItem App(string name, string status = UpdateStatus.Available) => new("App", name, name, name.ToLowerInvariant(), "1.0", "1.1", status, status == UpdateStatus.Unknown ? "its version is not recorded" : null);
+    private static UpdateItem App(string name, string status = UpdateStatus.Available) => new("App", name, name, name.ToLowerInvariant(), "1.0", "1.1", status, status == UpdateStatus.Unknown ? Phrase.Raw("its version is not recorded") : null);
 
     private static UpdateItem Plugin(string name, string status = UpdateStatus.Available) =>
-        new("Plugin", name, name, "claude-code", "1.0", "1.1", status, status == UpdateStatus.Unknown ? "the marketplace pins no version" : null);
+        new("Plugin", name, name, "claude-code", "1.0", "1.1", status, status == UpdateStatus.Unknown ? Phrase.Raw("the marketplace pins no version") : null);
 
     private static UpdateItem Skill(string folder, string app, string status = UpdateStatus.Available) =>
-        new("Skill", folder, Path.GetFileName(folder), app, "a1b2c3d", "e4f5a6b", status, status == UpdateStatus.Unknown ? "only GitHub remotes are asked" : null);
+        new("Skill", folder, Path.GetFileName(folder), app, "a1b2c3d", "e4f5a6b", status, status == UpdateStatus.Unknown ? Phrase.Raw("only GitHub remotes are asked") : null);
 
     private static UpdateReport Report(params UpdateItem[] items) => new(_at, new()
     {
-        ["npm"] = new(_at, true, "", [.. items.Where(i => i.Kind == "App")]),
-        ["marketplace"] = new(_at, true, "", [.. items.Where(i => i.Kind == "Plugin")]),
-        ["git"] = new(_at, true, "", [.. items.Where(i => i.Kind == "Skill")]),
+        ["npm"] = new(_at, true, Phrase.Raw(""), [.. items.Where(i => i.Kind == "App")]),
+        ["marketplace"] = new(_at, true, Phrase.Raw(""), [.. items.Where(i => i.Kind == "Plugin")]),
+        ["git"] = new(_at, true, Phrase.Raw(""), [.. items.Where(i => i.Kind == "Skill")]),
     });
 
     [Fact]

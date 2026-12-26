@@ -121,7 +121,7 @@ internal static partial class Dialogs
             }
             else
             {
-                error.Text = why;
+                error.Text = T.Get(why);
                 error.IsVisible = true;
             }
         }, true).With(b => b.IsDefault = true);

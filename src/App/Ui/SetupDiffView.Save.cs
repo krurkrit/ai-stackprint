@@ -121,7 +121,7 @@ internal sealed partial class SetupDiffView
         }
         catch (IOException e)
         {
-            await Dialogs.Message(x.Owner, T.Get("sync.notSaved"), e.Message);
+            await Dialogs.Message(x.Owner, T.Get("sync.notSaved"), T.Error(e));
         }
     }
 
@@ -178,7 +178,7 @@ internal sealed partial class SetupDiffView
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException)
         {
-            await Dialogs.Message(x.Owner, T.Get("sync.notCopied"), e.Message);
+            await Dialogs.Message(x.Owner, T.Get("sync.notCopied"), T.Error(e));
         }
         finally
         {

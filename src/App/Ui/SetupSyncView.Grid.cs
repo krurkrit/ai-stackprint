@@ -79,11 +79,11 @@ internal sealed partial class SetupSyncView
         {
             g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
             var row = rows[r];
-            Put(g, Txt(row.Name, TextSize.Body).With(t =>
+            Put(g, Txt(RowName(row.Kind, row.Name), TextSize.Body).With(t =>
             {
                 t.VerticalAlignment = VerticalAlignment.Center;
                 t.TextTrimming = TextTrimming.CharacterEllipsis;
-                ToolTip.SetTip(t, row.Name);
+                ToolTip.SetTip(t, RowName(row.Kind, row.Name));
             }), r + 1, 0);
             Put(g, Txt(Status(row, columns), TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), r + 1, 1);
             for (var c = 0; c < columns.Count; c++)
@@ -125,7 +125,7 @@ internal sealed partial class SetupSyncView
             : T.Get("sync.cell.differs", ("app", x.AppName(app)), ("reference", RefName(row)), ("letter", ((char)('A' + entry.Version)).ToString()));
         var cell = new Border { Background = Brushes.Transparent, MinHeight = Sizes.CompactControl * 1.4, Cursor = clickable ? Hand : null, Child = Dot(entry.State) };
         ToolTip.SetTip(cell, tip);
-        Avalonia.Automation.AutomationProperties.SetName(cell, $"{row.Name}: {tip.Replace("\n", ". ")}");
+        Avalonia.Automation.AutomationProperties.SetName(cell, RowName(row.Kind, row.Name) + ": " + tip.Replace("\n", ". "));
         if (clickable)
         {
             void Open() => x.Go($"Setup:{row.Kind}|{row.Name}|{app}|{_reference}");

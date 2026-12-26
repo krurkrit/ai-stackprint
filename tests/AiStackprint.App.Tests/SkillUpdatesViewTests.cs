@@ -52,12 +52,12 @@ public sealed class SkillUpdatesViewTests : IDisposable
             ],
             Updates = new(DateTime.UtcNow, new()
             {
-                ["git"] = new(DateTime.UtcNow, true, "2 updates",
+                ["git"] = new(DateTime.UtcNow, true, Phrase.Raw("2 updates"),
                 [
-                    new("Skill", deploy, "deploy", "claude-code", Installed, Newer, UpdateStatus.Available, null, "git clone") { Changes = 0 },
-                    new("Skill", review, "review", "claude-code", Installed, Newer, UpdateStatus.Available, null, "git clone") { Changes = 2 },
+                    new("Skill", deploy, "deploy", "claude-code", Installed, Newer, UpdateStatus.Available, null, Phrase.Raw("git clone")) { Changes = 0 },
+                    new("Skill", review, "review", "claude-code", Installed, Newer, UpdateStatus.Available, null, Phrase.Raw("git clone")) { Changes = 2 },
                 ]),
-                ["marketplace"] = new(DateTime.UtcNow, true, "1 update", [new("Plugin", "pdf-tools@mk", "pdf-tools@mk", "claude-code", "2.1.0", "2.2.0", UpdateStatus.Available)])
+                ["marketplace"] = new(DateTime.UtcNow, true, Phrase.Raw("1 update"), [new("Plugin", "pdf-tools@mk", "pdf-tools@mk", "claude-code", "2.1.0", "2.2.0", UpdateStatus.Available)])
             })
         };
         s.Settings.CheckItemUpdates = checkOn;

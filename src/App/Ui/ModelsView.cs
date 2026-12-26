@@ -226,7 +226,7 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
         {
             if (_edits.Reset(r.Key, null) is { } why)
             {
-                Toast.Show(why, "warning", 6);
+                Toast.Show(T.Get(why), "warning", 6);
             }
 
             x.Refresh();

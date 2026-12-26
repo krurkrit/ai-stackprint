@@ -264,7 +264,7 @@ public sealed class SetupCompareTests : IDisposable
     [Fact]
     public void The_diff_marks_added_and_removed_lines_and_refuses_very_long_files()
     {
-        Assert.Equal(["  # Rules", "- Use tabs.", "+ Use spaces.", "  End"], SetupDiff.Lines("# Rules\nUse tabs.\nEnd", "# Rules\nUse spaces.\nEnd"));
-        Assert.Single(SetupDiff.Lines(string.Join('\n', Enumerable.Range(0, SetupDiff.Max + 1)), "x"));
+        Assert.Equal([DiffKind.Same, DiffKind.Changed, DiffKind.Same], SetupDiff.Aligned("# Rules\nUse tabs.\nEnd", "# Rules\nUse spaces.\nEnd").Select(r => r.Kind));
+        Assert.Empty(SetupDiff.Aligned(string.Join('\n', Enumerable.Range(0, SetupDiff.Max + 1)), "x"));
     }
 }

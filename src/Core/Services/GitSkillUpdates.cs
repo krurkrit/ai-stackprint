@@ -17,7 +17,7 @@ public sealed class GitSkillUpdates : IUpdateSource
 
     public string Id => "git";
     public string? Host => ApiHost;
-    public string UsedFor => "Skills cloned from GitHub";
+    public Phrase UsedFor => Phrase.Of("update.for.git");
 
     /// <summary>The skill rows whose folder is a clone, with that clone (a folder several apps read gives one row per app).</summary>
     public static IEnumerable<(GitRepo Repo, Item Skill)> Clones(IEnumerable<Item> items) =>
@@ -30,7 +30,8 @@ public sealed class GitSkillUpdates : IUpdateSource
             .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>"git clone · github.com/acme/skills · main", as the Source column shows it.</summary>
-    public static string SourceOf(GitRepo repo) => "git clone" + (repo.Shown is { } s ? " · " + s : "") + (repo.Upstream is { } b ? " · " + b : "");
+    public static Phrase SourceOf(GitRepo repo) =>
+        Phrase.Dots(Phrase.Of("update.source.git"), repo.Shown is { } s ? Phrase.Raw(s) : null, repo.Upstream is { } b ? Phrase.Raw(b) : null);
 
     public async Task<IReadOnlyList<UpdateItem>> CheckAsync(UpdateContext context, CancellationToken ct)
     {
@@ -45,20 +46,20 @@ public sealed class GitSkillUpdates : IUpdateSource
                 changes[repo.Folder] = changed = GitIndex.Changes(repo);
             }
 
-            UpdateItem Item(string? latest, string status, string? why = null) =>
+            UpdateItem Item(string? latest, string status, Phrase? why = null) =>
                 new("Skill", repo.Folder, skill.Name, skill.App, repo.Commit, latest, status, why, source) { Changes = changed };
 
             if (repo.GitHub is not { } gh)
             {
-                res.Add(Item(null, UpdateStatus.Unknown, repo.Remote == null ? "the clone has no remote" : "only GitHub remotes are asked"));
+                res.Add(Item(null, UpdateStatus.Unknown, Phrase.Of(repo.Remote == null ? "update.why.noRemote" : "update.why.onlyGitHubRemotes")));
             }
             else if (repo.Branch == null || !GitRepo.SafeBranch(repo.Upstream))
             {
-                res.Add(Item(null, UpdateStatus.Unknown, "the folder is not on a branch"));
+                res.Add(Item(null, UpdateStatus.Unknown, Phrase.Of("update.why.noBranch")));
             }
             else if (repo.Commit == null)
             {
-                res.Add(Item(null, UpdateStatus.Unknown, "its commit cannot be read"));
+                res.Add(Item(null, UpdateStatus.Unknown, Phrase.Of("update.why.noCommit")));
             }
             else
             {
@@ -69,7 +70,7 @@ public sealed class GitSkillUpdates : IUpdateSource
                 }
 
                 res.Add(head == null
-                    ? Item(null, UpdateStatus.Unknown, $"GitHub has no public branch {repo.Upstream} in {gh.Owner}/{gh.Repo}")
+                    ? Item(null, UpdateStatus.Unknown, Phrase.Of("update.why.branchGone", ("branch", repo.Upstream!), ("repo", $"{gh.Owner}/{gh.Repo}")))
                     : Item(head, string.Equals(head, repo.Commit, StringComparison.OrdinalIgnoreCase) ? UpdateStatus.UpToDate : UpdateStatus.Available));
             }
         }
@@ -77,9 +78,8 @@ public sealed class GitSkillUpdates : IUpdateSource
         return res;
     }
 
-    internal static HttpRequestException Refused(System.Net.HttpStatusCode code) =>
-        new(code is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests
-            ? $"{ApiHost} limits how often it is asked ({(int)code}); try again in an hour." : $"{ApiHost} answered {(int)code}.", null, code);
+    internal static SaidException Refused(System.Net.HttpStatusCode code) => new(code is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests
+        ? Phrase.Of("update.host.limited", ("host", ApiHost), ("code", (int)code)) : Phrase.Of("update.host.answered", ("host", ApiHost), ("code", (int)code)));
 
     /// <summary>The commit id at the head of a branch (GitHub sends only the id for this media type), or null when there is no such public branch.</summary>
     private static async Task<string?> Head(HttpClient http, string owner, string repo, string branch, CancellationToken ct)
@@ -100,10 +100,10 @@ public sealed class GitSkillUpdates : IUpdateSource
 
         if (res.Content.Headers.ContentLength > MaxReply)
         {
-            throw new HttpRequestException($"{ApiHost} sent a larger reply than expected.");
+            throw new SaidException(Phrase.Of("update.host.tooLarge", ("host", ApiHost)));
         }
 
         var sha = (await res.Content.ReadAsStringAsync(ct).ConfigureAwait(false)).Trim();
-        return sha.Length is 40 or 64 && sha.All(Uri.IsHexDigit) ? sha.ToLowerInvariant() : throw new System.Text.Json.JsonException($"{ApiHost} did not send a commit id.");
+        return sha.Length is 40 or 64 && sha.All(Uri.IsHexDigit) ? sha.ToLowerInvariant() : throw new SaidException(Phrase.Of("update.host.noCommit", ("host", ApiHost)));
     }
 }

@@ -32,7 +32,7 @@ internal partial class ItemDetail
             yield break;
         }
 
-        yield return (T.Get("column.source"), Line(GitSkillUpdates.SourceOf(repo)));
+        yield return (T.Get("column.source"), Line(T.Get(GitSkillUpdates.SourceOf(repo))));
         yield return (T.Get("item.installed"), Line(repo.Commit ?? T.Get("item.installed.unknown")));
         if (Latest(repo.Folder) is { } latest)
         {
@@ -71,14 +71,14 @@ internal partial class ItemDetail
         }
 
         var latest = u.Latest ?? "";
-        return Line(u.Status == UpdateStatus.Unknown ? T.Get("update.cannotCheck.why", ("why", u.Why ?? ""))
+        return Line(u.Status == UpdateStatus.Unknown ? T.Get("update.cannotCheck.why", ("why", T.Said(u.Why)))
             : x.S.Updates.CheckedUtc is { } t ? T.Get("item.latest.asked", ("version", latest), ("ago", LimitsView.Ago(t))) : latest);
     }
 
     private IEnumerable<(string Label, Control Value)> ToolLines(ToolSkill tool, string lockFile)
     {
         static string Day(DateTime? utc) => utc is { } t ? T.Date(t.ToLocalTime(), "date.dayMonthYear") : T.Get("item.notRecorded");
-        yield return (T.Get("column.source"), Line(tool.Shown));
+        yield return (T.Get("column.source"), Line(T.Get(tool.Shown)));
         yield return (T.Get("item.folderThere"), Line(tool.FolderThere switch { null => T.Get("item.notRecorded"), "" => T.Get("item.folderThere.root"), var f => f }));
         yield return (T.Get("item.installed"), Line(tool.Hash is { } h
             ? T.Get("item.installed.datesHash", ("installed", Day(tool.InstalledUtc)), ("updated", Day(tool.UpdatedUtc)), ("hash", GitRepo.Short(h)))

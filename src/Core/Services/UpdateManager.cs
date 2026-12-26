@@ -39,22 +39,20 @@ public static class UpdateManager
     public static List<string>? ToolCommand(ToolSkill skill) => skill.SafeName ? ["npx", "-y", "skills", "update", skill.Name, "-g", "-y"] : null;
 
     /// <summary>Why a skill from the skills tool cannot be updated now, or null when it can. Read fresh, not from the saved check.</summary>
-    public static string? CannotUpdate(ToolSkill skill) => skill.Copies ? "The skills tool keeps a copy of it in each app's folder and would rewrite them all: update it with the tool itself." : GitTree.Changes(skill) switch
+    public static Phrase? CannotUpdate(ToolSkill skill) => skill.Copies ? Phrase.Of("update.not.copies") : GitTree.Changes(skill) switch
     {
-        null => "Its files cannot be compared with what was installed, so your own changes cannot be told apart.",
+        null => Phrase.Of("update.not.toolUnknown"),
         0 => null,
-        1 => "1 file was changed on this computer since it was installed.",
-        var n => $"{n} files were changed on this computer since it was installed."
+        var n => Phrase.Of("update.not.toolChanged", ("count", n.Value))
     };
 
     /// <summary>Why a cloned skill cannot be updated now (your own changes, an unreadable index), or null when it can. Read fresh, not from the saved check.</summary>
-    public static string? CannotUpdate(string folder) => GitRepo.Read(folder) is not { } repo ? "The folder is no longer a git clone."
+    public static Phrase? CannotUpdate(string folder) => GitRepo.Read(folder) is not { } repo ? Phrase.Of("update.not.noClone")
         : GitIndex.Changes(repo) switch
         {
-            null => "Its git index cannot be read, so your own changes cannot be told apart.",
+            null => Phrase.Of("update.not.gitUnknown"),
             0 => null,
-            1 => "1 file has your own changes.",
-            var n => $"{n} files have your own changes."
+            var n => Phrase.Of("update.not.gitChanged", ("count", n.Value))
         };
 
     /// <summary>Copies a skill folder (hidden files too) into a new <c>skill-update-…</c> folder in <paramref name="backups"/> before an update; returns that folder.</summary>
@@ -76,5 +74,5 @@ public static class UpdateManager
     public static string Show(IReadOnlyList<string> command) => string.Join(' ', command);
 
     /// <summary>Runs <paramref name="command"/> (found on PATH) and returns its exit code and output.</summary>
-    public static Task<(int Code, string Output)> Run(IReadOnlyList<string> command) => PluginManager.Run([.. command], null);
+    public static Task<(int Code, Phrase Output)> Run(IReadOnlyList<string> command) => PluginManager.Run([.. command], null);
 }
