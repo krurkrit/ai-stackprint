@@ -90,7 +90,7 @@ public partial class HardCodedTextTests
         ("LimitProviders.Gemini.cs", "Bearer"), ("LimitProviders.Gemini.cs", "Requests"), ("WidgetRows.cs", "AI Stackprint"), ("LimitWords.cs", "Weekly"), ("LimitWords.cs", "Daily"), ("LimitWords.cs", "Extra usage"), ("LimitWords.cs", "Premium requests"), ("LimitWords.cs", "Limit"), ("Hooks.cs", "Prompt: "), ("McpServers.cs", "Local (user file)"), ("KeyScan.cs", "Signed in"), ("KeyScan.cs", "Set twice"), ("KeyScan.cs", "Plain text"), ("KeyScan.cs", "Not read"), ("KeyScan.cs", "Not set"), ("KeyScan.cs", "Set"),
         ("Permissions.cs", "Warning"), ("Permissions.cs", "Information"), ("Permissions.cs", "None"),
         ("CleanupPeriod.cs", "Claude Code"), ("CleanupPeriod.cs", "{Key} set to {target} (Health › Set to 90 days)"),
-        ("BenchmarkUpdate.cs", "Artificial Analysis"), ("ChangeBackups.Restore.cs", "Put back the copy from {Time(record.When)}"), ("ScanDiff.cs", "Stamp"), ("ScanDiff.cs", "Added"),
+        ("BenchmarkUpdate.cs", "Artificial Analysis"), ("ChangeBackups.Restore.cs", "Put back the copy from {Time(record.When)}"), ("ScanDiff.cs", "Stamp"), ("ScanDiff.cs", " server"), ("ProjectChecks.Config.cs", " server"), ("RouteScan.cs", " (Ollama)"), ("ScanDiff.cs", "Added"),
         ("ScanDiff.cs", "Edited"), ("ScanDiff.cs", "Removed"), ("DataImport.cs", "Tags"), ("LogTrash.cs", "Trash"), ("LogTrash.cs", "[Trash Info]\\nPath={Uri.EscapeDataString(path).Replace("),
         ("FontRoles.cs", "Inter"), ("FontRoles.cs", "JetBrains Mono"), ("FontRoles.cs", "Text"), ("FontRoles.cs", "Titles"), ("FontRoles.cs", "Tables and labels"), ("FontRoles.cs", "Menu"), ("FontRuleSet.cs", "Inter"), ("FontRuleSet.cs", "{p.Size:0.##}px {sign}{o:0.##} = {raw:0.##}px"), ("FontRuleSet.cs", "{me.Size:0.##}px"),
         ("Providers.cs", "OpenAI"), ("Providers.cs", "DeepSeek"), ("Providers.cs", "Google"), ("Providers.cs", "Ollama"), ("Providers.cs", "Bedrock"), ("Providers.cs", "Vertex")
@@ -143,6 +143,9 @@ public partial class HardCodedTextTests
     [Theory]
     [InlineData("Txt(\"No git\")", true)]
     [InlineData("Txt(\"no git here\")", true)]
+    [InlineData("Txt(\"Pick a color\")", true)]
+    [InlineData("Txt(\"Opacity, 0 to 100\")", true)]
+    [InlineData("label + \" (on)\"", true)]
     [InlineData("Txt(\"Checking…\")", true)]
     [InlineData("$\"{(int)ago.TotalHours} h ago\"", true)]
     [InlineData("\"Yesterday \" + time", true)]
@@ -173,7 +176,7 @@ public partial class HardCodedTextTests
         return d?.FullName ?? throw new DirectoryNotFoundException("AiStackprint.slnx not found above the test folder");
     }
 
-    [GeneratedRegex(@"\p{L}{2,}[,.;:]?\s+\p{L}{2,}|^\p{Lu}\p{Ll}+[….?!]?$|^\p{Lu}\p{Ll}+:?\s+$|\}\s*\p{L}{2,}|\}[\s·,(]+\p{L}+\s|\p{L}{2,}:?\s+\{")]
+    [GeneratedRegex(@"\p{L}{2,}[,.;:]?\s+\p{L}{2,}|\p{L}{2,},?\s+\p{L}\s+\p{L}{2,}|\p{L}{3,},?\s+\d+\s+\p{L}{2,}|\p{L}{2,} · \p{L}{2,}|^\s\(?\p{L}{2,}\)?$|^\p{Lu}\p{Ll}+[….?!]?$|^\p{Lu}\p{Ll}+:?\s+$|\}\s*\p{L}{2,}|\}[\s·,(]+\p{L}+\s|\p{L}{2,}:?\s+\{")]
     private static partial Regex Text();
 
     [GeneratedRegex("\"((?:[^\"\\\\]|\\\\.)*)\"")]

@@ -206,6 +206,7 @@
     "date.today": "Today",
     "date.weekday": "ddd d MMM",
     "date.weekdayYear": "ddd d MMM yyyy",
+    "date.weekdayLong": "dddd d MMMM",
     "date.yesterday": "Yesterday",
     "date.month": "MMM",
     "date.sortable": "yyyy-MM-dd HH:mm",
@@ -1878,6 +1879,7 @@
     "models.providers.intro": "Which apps use which provider, from the model names in config files and logs and each app's settings. Nothing is sent.",
     "models.providers.none": "No model names found yet in your apps' config files or the last 30 days of logs.",
     "models.runs": { "text": "{number} of {total} runs", "note": "A run: a model at one effort level" },
+    "models.runs.default": { "text": "default", "note": "The effort level a model uses when none is chosen" },
     "models.usedInLogs": { "one": "in your logs, last {count} day", "other": "in your logs, last {count} days" },
     "models.otherMakers": { "text": "Other", "note": "The makers without a color of their own, together" },
     "models.value.needsScores": "Needs benchmark scores (free key). Nothing about you is sent.",
@@ -2067,6 +2069,7 @@
     // Log viewer: one step of a session
     "step.bookmark": "Bookmark",
     "step.bookmark.keep": "Keep this step in the Bookmarks list of the file",
+    "step.bookmark.note": "Add a note",
     "step.bookmark.this": "Bookmark this step",
     "step.bookmark.remove": "Remove the bookmark",
     "step.you": "You",
@@ -2237,6 +2240,8 @@
     // Settings › Appearance: colors
     "colors.apply": "Apply",
     "colors.resetOne": "Reset to default",
+    "colors.opacity": "Opacity, 0 to 100 %",
+    "colors.pick": "Pick a color",
     "colors.group.code": "Code and terminal",
     "colors.code": "Code colors",
     "colors.terminal": "Terminal colors",
@@ -2439,6 +2444,7 @@
     "rule.mark.true.tip": "True: {value}",
     "rule.mark.false.tip": "False: {value}",
     "rule.mark.leftOut.tip": "Left out: {value}",
+    "rule.test.send": "Send a test",
     "rule.test": { "text": "{title} (test)", "note": "The title of a test notification" },
     "rule.preview.next": "With the next reading",
     "rule.preview.turnOn": "Turn on live limits for an app (Settings › Usage limits) to see what this rule would send with its reading.",
@@ -2749,7 +2755,7 @@
     "scan.done": { "text": "Scanned: {apps}, {skills}, {plugins}", "note": "{apps}: \"3 apps\"" },
 
     // The title bar
-    "window.on": { "text": "{mode} (on)", "note": "For a screen reader: the theme button that is chosen" },
+    "window.on": { "text": "{mode} (on)", "note": "For a screen reader: the button of a group that is chosen" },
     "window.back": "Back (Alt+←)",
     "window.forward": "Forward (Alt+→)",
     "window.collapseMenu": "Collapse menu",

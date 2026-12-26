@@ -25,7 +25,7 @@ internal partial class ReadableLog
         var note = new TextBox
         {
             Text = now?.Note,
-            PlaceholderText = "Add a note",
+            PlaceholderText = T.Get("step.bookmark.note"),
             MinWidth = Widths.Field
         };
         void Save() => marks.Set(e, star.IsChecked is true, note.Text);

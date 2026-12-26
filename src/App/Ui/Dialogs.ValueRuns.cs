@@ -75,7 +75,7 @@ internal static partial class Dialogs
             foreach (var run in runs)
             {
                 var ticked = names.Contains(run.Name);
-                efforts.Children.Add(RunBox(run.Effort == "" ? "default" : run.Effort.ToLowerInvariant(), ticked, Space.XL,
+                efforts.Children.Add(RunBox(run.Effort == "" ? T.Get("models.runs.default") : run.Effort.ToLowerInvariant(), ticked, Space.XL,
                     () => Pick(ticked ? names.Except([run.Name]) : names.Union([run.Name]))));
             }
 

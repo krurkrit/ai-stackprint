@@ -46,7 +46,7 @@ internal static partial class ColorSettings
             TextConverter = Percent.Instance,   // shown as 100%; typed with or without the %
             Value = (decimal)Math.Round(current.A / 255.0 * 100)
         }, "100%");
-        ToolTip.SetTip(opacity, "Opacity, 0 to 100 %");
+        ToolTip.SetTip(opacity, T.Get("colors.opacity"));
         var defaultPct = (int)Math.Round(fallback.A / 255.0 * 100);
 
         void Commit()
@@ -144,7 +144,7 @@ internal static partial class ColorSettings
             Flyout = flyout
         }
             .Themed(Avalonia.Controls.Primitives.TemplatedControl.BorderBrushProperty, BorderKey).KeepFill();   // shows the color, hovered or not
-        ToolTip.SetTip(preview, "Pick a color");
+        ToolTip.SetTip(preview, T.Get("colors.pick"));
         box.InnerLeftContent = preview;   // [■ #RRGGBB]
         var reset = IconBtn("arrow_reset", T.Get("colors.resetOne"), () => set(null));
         reset.IsEnabled = value != null;

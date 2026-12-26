@@ -116,7 +116,7 @@ internal static partial class W
             }
 
             AccentHover(b);   // under the pointer: like a side menu item
-            Avalonia.Automation.AutomationProperties.SetName(b, label + (on ? " (on)" : ""));
+            Avalonia.Automation.AutomationProperties.SetName(b, on ? T.Get("window.on", ("mode", label)) : label);
             b.Click += (_, _) => pick(value);
             group.Children.Add(b);
         }

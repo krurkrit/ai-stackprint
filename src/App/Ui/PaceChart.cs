@@ -189,7 +189,7 @@ internal sealed partial class PaceChart : Control
             var mid = days ? t.AddHours(12) : t;
             if (mid < _p.End)
             {
-                var label = Text(days ? t.ToString("ddd", CultureInfo.CurrentCulture) : t.ToString("HH:mm", CultureInfo.CurrentCulture), W.Muted);
+                var label = Text(days ? T.Date(t, "date.weekdayOnly") : t.ToString("HH:mm", CultureInfo.CurrentCulture), W.Muted);
                 c.DrawText(label, new Point(X(mid) - label.Width / 2, bottom + LabelGap / 2));
             }
         }

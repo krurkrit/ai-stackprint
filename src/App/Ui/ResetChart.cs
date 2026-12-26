@@ -146,7 +146,7 @@ internal sealed class ResetChart : Control
             }
 
             c.DrawLine(tick, new Point(X(t), bottom), new Point(X(t), bottom + LabelGap / 2));
-            var name = Text(t.ToString("ddd", CultureInfo.CurrentCulture), W.Muted);
+            var name = Text(T.Date(t, "date.weekdayOnly"), W.Muted);
             var at = X(t.AddHours(12)) - name.Width / 2;
             if (at >= Left && at + name.Width <= right)
             {

@@ -21,7 +21,7 @@ internal static class WidgetCard
     public static Border Make(string title, Action close, Control body)
     {
         var head = new DockPanel { Margin = new Thickness(0, 0, 0, Space.S) };
-        var x = UsageWidget.SmallBtn("dismiss", "Close", close);
+        var x = UsageWidget.SmallBtn("dismiss", T.Get("common.close"), close);
         DockPanel.SetDock(x, Dock.Right);
         head.Children.Add(x);
         head.Children.Add(Txt(title, TextSize.Badge, true).With(t => t.VerticalAlignment = VerticalAlignment.Center));

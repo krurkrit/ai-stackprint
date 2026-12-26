@@ -42,7 +42,7 @@ internal static partial class ColorSettings
     {
         Card => Frame(Txt(T.Get("appearance.sample.inProject")), Surface),
         Card + 1 => Frame(Txt(T.Get("appearance.sample.background")), MainKey),
-        Card + 2 => Frame(Txt("Dashboard · Apps"), SideKey),
+        Card + 2 => Frame(Txt($"{T.Get("dashboard.title")} · {T.Get("apps.title")}"), SideKey),
         Card + 3 => Frame(Txt("AI Stackprint"), TopKey),
         TextColor => Txt(T.Get("appearance.sample.applyHere")),
         TextColor + 1 => Txt(T.Get("appearance.sample.lastScanned"), TextSize.Body, false, Muted),

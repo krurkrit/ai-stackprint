@@ -80,7 +80,7 @@ internal partial class UsageView
         for (var d = 0; d < days; d += step)
         {
             var day = first.AddDays(d);
-            var label = Txt(day.Day == 1 ? day.ToString("MMM", CultureInfo.CurrentCulture) : day.Day.ToString(CultureInfo.CurrentCulture), TextSize.ChartLabel, false, Muted).With(t =>
+            var label = Txt(day.Day == 1 ? T.Date(day.ToDateTime(TimeOnly.MinValue), "date.month") : day.Day.ToString(CultureInfo.CurrentCulture), TextSize.ChartLabel, false, Muted).With(t =>
             {
                 t.TextWrapping = Avalonia.Media.TextWrapping.NoWrap;
                 t.HorizontalAlignment = HorizontalAlignment.Left;
@@ -169,7 +169,7 @@ internal partial class UsageView
 
         var shown = map.Rows.Where(r => r.Project != null).Select(r => r.Project!).ToHashSet();
         var list = apps.SelectMany(a => UsageMap.SessionsOn(a.Result.Spans ?? [], c.Day, row.Project, shown).Select(s => (a.App, Session: s))).OrderBy(p => p.Session.Start).ToList();
-        var title = Txt($"{NameOf(row)} · {c.Day.ToString("dddd d MMMM", CultureInfo.CurrentCulture)}", TextSize.Body, true);
+        var title = Txt(NameOf(row) + " · " + T.Date(c.Day.ToDateTime(TimeOnly.MinValue), "date.weekdayLong"), TextSize.Body, true);
         if (list.Count == 0)
         {
             return new StackPanel { Spacing = Space.M, Children = { title, Txt(T.Get("usage.heat.noSessions"), TextSize.Description, false, Muted) } };

@@ -47,7 +47,7 @@ internal sealed partial class RuleDialog
             BorderThickness = new Thickness(Stroke.Thin),
             Child = _toast
         }.Themed(Border.BackgroundProperty, Surface).Themed(Border.BorderBrushProperty, BorderKey);
-        var test = Btn("Send a test", SendTest, false, "alert_on");
+        var test = Btn(T.Get("rule.test.send"), SendTest, false, "alert_on");
         return new StackPanel { Spacing = Space.S, Children = { _previewHead, box, _verdict, Row(test, _sent) } };
     }
 
