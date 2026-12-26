@@ -45,20 +45,20 @@ internal class HooksView(Ctx x)
         _bar.Add("filter.level", _offLevels, h => [h.Level], Levels.Name, vs => Levels.Order.Where(vs.Contains));
         ProjectField.Add(_bar, _offProjects, h => h.Project);
         _bar.Add("filter.event", _offEvents, h => [h.EventLabel]);
-        _bar.Add("filter.status", _offStatus, h => [h.Warn ? "Warning" : "OK"], order: vs => vs.OrderByDescending(v => v == "OK"));
+        _bar.Add("filter.status", _offStatus, h => [h.Warn ? "Warning" : "OK"], v => v == "OK" ? T.Get("status.ok") : T.Get("status.warning"), vs => vs.OrderByDescending(v => v == "OK"));
         return _bar;
     }
 
     public Control Build()
     {
         var head = Head();
-        head.Children.Add(PageIntro.Titled("Hooks", "About hooks",
-            ("Runs", "A hook runs a command with your rights, or asks the model a prompt."),
-            ("When", "Runs on events: tool use, prompt, session start or end."),
-            ("Matcher", "Says which tools or files the hook applies to."),
-            ("Secrets", "Secret-looking values are hidden."),
-            ("Best effort", "Kiro's hook files are read best effort.")));
-        _box ??= SearchBox("Search event, matcher, app, command, plugin or file").With(b => b.Text = _query).OnPause(t =>
+        head.Children.Add(PageIntro.Titled(T.Get("hooks.title"), T.Get("hooks.about.title"),
+            (T.Get("column.runs"), T.Get("hooks.about.runs")),
+            (T.Get("hooks.about.when"), T.Get("hooks.about.when.text")),
+            (T.Get("hooks.column.matcher"), T.Get("hooks.about.matcher.text")),
+            (T.Get("hooks.about.secrets"), T.Get("hooks.about.secrets.text")),
+            (T.Get("hooks.about.bestEffort"), T.Get("hooks.about.bestEffort.text"))));
+        _box ??= SearchBox(T.Get("hooks.search")).With(b => b.Text = _query).OnPause(t =>
         {
             _query = t.Trim();
             Fill();
@@ -80,7 +80,7 @@ internal class HooksView(Ctx x)
             Txt(h.EventLabel, TextSize.Body, true),
             h.Apps.Count == 1 ? ItemDetail.AppLink(x, h.Apps[0], h.Apps[0]) : Txt(AppName(h), TextSize.TableCell),
             Level(h.Level, h.Project != null ? $"{Levels.Name(h.Level)} · {Ctx.ProjectName(h.Project)}" : null, h.LevelLabel),
-            h.Matcher is { Length: > 0 } m && m != "*" ? Mono(m) : Txt("Every", TextSize.TableCell, false, Muted),
+            h.Matcher is { Length: > 0 } m && m != "*" ? Mono(m) : Txt(T.Get("hooks.everyTool"), TextSize.TableCell, false, Muted),
             (h.Type == "command" ? Mono(h.What) : Txt(h.What, TextSize.TableCell)).With(t =>
             {
                 t.MaxLines = 3;
@@ -89,11 +89,11 @@ internal class HooksView(Ctx x)
             }),
             .. (notes ? [Txt(h.Note ?? "", TextSize.TableCell, false, h.Warn ? WarningKey : Muted)] : Array.Empty<Control>()),
             SourceCell.For(x, h.Plugin, h.Apps.FirstOrDefault() ?? "", h.File),
-            IconBtn("open", "Open file", () => PathUtil.OpenFile(h.File))
+            IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(h.File))
         ]));
-        _table.Content = TableSurface(Table.Build([Cols.Name("Event") with { HelpOpen = () => _ = Dialogs.HookEvents(x.Owner, x.S.Hooks) },Cols.App(), Cols.Level(), Cols.Type("Matcher"),
-            new Col("Runs", "2.4*"), .. (notes ? [new Col("Note", "1.5*")] : Array.Empty<Col>()), new Col("Source", "2*"), Cols.Action()], rows,
-            x.S.Hooks.Count == 0 ? "No hooks in the apps' settings or hook files or plugins." : "Nothing matches. Clear the search or filters."));
+        _table.Content = TableSurface(Table.Build([Cols.Name(T.Get("hooks.column.event")) with { HelpOpen = () => _ = Dialogs.HookEvents(x.Owner, x.S.Hooks) },Cols.App(), Cols.Level(), Cols.Type(T.Get("hooks.column.matcher")),
+            new Col(T.Get("column.runs"), "2.4*"), .. (notes ? [new Col(T.Get("column.note"), "1.5*")] : Array.Empty<Col>()), new Col(T.Get("column.source"), "2*"), Cols.Action()], rows,
+            x.S.Hooks.Count == 0 ? T.Get("hooks.empty") : T.Get("common.noMatch")));
     }
 
     private string AppName(Hook h) => string.Join(", ", h.Apps.Select(x.AppName));

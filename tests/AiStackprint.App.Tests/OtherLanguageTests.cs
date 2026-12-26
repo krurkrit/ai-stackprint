@@ -60,6 +60,8 @@ public sealed class OtherLanguageTests : IDisposable
         Assert.DoesNotContain("shared", texts);
         Assert.Contains(Marked("User"), texts);
         Assert.Contains(Marked("Name"), texts);
+        Assert.Contains(Marked("Servers"), texts);
+        Assert.DoesNotContain(texts, t => t is "Servers" or "Runs" or "Source" or "Level" or "App");
         Assert.Contains(texts, t => t.Contains($"{Marked("Level")}: {Marked("User")}", StringComparison.Ordinal) && t.Contains(Marked("1 of 2"), StringComparison.Ordinal));
         Ui.FilterOnly(w, Marked("Level"), Marked("Project"));
         Assert.Contains("shared", Ui.Texts(w));

@@ -46,19 +46,19 @@ internal class McpView(Ctx x)
         ProjectField.Add(_bar, _offProjects, s => s.Project);
         _bar.Add("common.tag", _offTags, s => Tags.FilterValues(x.S.Tags, Tags.Key(s)), order: Tags.FilterOrder);
         _bar.Add("filter.type", _offTypes, s => [s.Kind]);
-        _bar.Add("filter.status", _offStatus, s => [s.Warn ? "Warning" : "OK"], order: vs => vs.OrderByDescending(v => v == "OK"));
+        _bar.Add("filter.status", _offStatus, s => [s.Warn ? "Warning" : "OK"], v => v == "OK" ? T.Get("status.ok") : T.Get("status.warning"), vs => vs.OrderByDescending(v => v == "OK"));
         return _bar;
     }
 
     public Control Build()
     {
         var head = Head();
-        head.Children.Add(PageIntro.Titled("Servers", "About servers",
-            ("MCP", "An MCP server gives the model tools: a program an app starts with your rights, or a URL it connects to."),
-            ("LSP", "An LSP server gives the agent code intelligence. Most come from plugins."),
-            ("Read only", "Listed from every app's config files, at every level. Servers are never started or asked for their tools."),
-            ("Secrets", "Secret values are hidden; only where they are is shown.")));
-        _box ??= SearchBox("Search name, app, command, plugin or file").With(b => b.Text = _query).OnPause(t =>
+        head.Children.Add(PageIntro.Titled(T.Get("servers.title"), T.Get("servers.about.title"),
+            ("MCP", T.Get("servers.about.mcp")),
+            ("LSP", T.Get("servers.about.lsp")),
+            (T.Get("servers.about.readOnly"), T.Get("servers.about.readOnly.text")),
+            (T.Get("servers.about.secrets"), T.Get("servers.about.secrets.text"))));
+        _box ??= SearchBox(T.Get("servers.search")).With(b => b.Text = _query).OnPause(t =>
         {
             _query = t.Trim();
             Fill();
@@ -89,14 +89,18 @@ internal class McpView(Ctx x)
             }),   // a long command shows 3 lines; the whole command is in the tooltip and copies with a right-click
             .. (notes ? [Txt(s.Note ?? "", TextSize.TableCell, false, s.Warn ? WarningKey : Muted)] : Array.Empty<Control>()),
             SourceCell.For(x, s.Plugin, s.Apps.FirstOrDefault() ?? "", s.File),
-            IconBtn("open", "Open file", () => PathUtil.OpenFile(s.File))
+            IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(s.File))
         ], Menu: () => TagUi.Menu(x, Tags.Key(s), Fill)));
         _table.Content = TableSurface(Table.Build([Cols.Name(), Cols.App(), Cols.Level(), Cols.Type(help: HeaderHelp.Servers),
-            new Col("Runs", "2.4*"), .. (notes ? [new Col("Note", "1.5*")] : Array.Empty<Col>()), new Col("Source", "2*"), Cols.Action()], rows,
-            x.S.Mcp.Count == 0 ? "No MCP or LSP servers in the apps' config files or plugins." : "Nothing matches. Clear the search or filters."));
+            new Col(T.Get("column.runs"), "2.4*"), .. (notes ? [new Col(T.Get("column.note"), "1.5*")] : Array.Empty<Col>()), new Col(T.Get("column.source"), "2*"), Cols.Action()], rows,
+            x.S.Mcp.Count == 0 ? T.Get("servers.empty") : T.Get("common.noMatch")));
     }
 
     private string AppName(McpServer s) => string.Join(", ", s.Apps.Select(x.AppName));
 
-    private string Text(McpServer s) => $"{s.Name} {s.Kind} {AppName(s)} {s.What} {s.File} {s.Note} {s.Level} {s.Project} {s.Plugin} {string.Join(" ", Tags.Of(x.S.Tags, Tags.Key(s)))}";
+    private string Text(McpServer s)
+    {
+        var tags = string.Join(' ', Tags.Of(x.S.Tags, Tags.Key(s)));
+        return $"{s.Name} {s.Kind} {AppName(s)} {s.What} {s.File} {s.Note} {s.Level} {s.Project} {s.Plugin} {tags}";
+    }
 }

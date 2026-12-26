@@ -48,8 +48,8 @@ internal partial class PermissionsView(Ctx x)
         _bar.Add("filter.app", _offApps, p => p.Apps, x.AppName, vs => vs.OrderBy(x.AppName, StringComparer.OrdinalIgnoreCase));
         _bar.Add("filter.level", _offLevels, p => [p.Level], Levels.Name, vs => Levels.Order.Where(vs.Contains));
         ProjectField.Add(_bar, _offProjects, p => p.Project);
-        _bar.Add("filter.kind", _offKinds, p => [p.Kind], order: vs => Permissions.Kinds.Where(vs.Contains));
-        _bar.Add("filter.risk", _offRisks, p => [p.Risk], order: vs => Permissions.Risks.Where(vs.Contains));
+        _bar.Add("filter.kind", _offKinds, p => [p.Kind], KindName, vs => Permissions.Kinds.Where(vs.Contains));
+        _bar.Add("filter.risk", _offRisks, p => [p.Risk], RiskName, vs => Permissions.Risks.Where(vs.Contains));
         return _bar;
     }
 
@@ -57,15 +57,15 @@ internal partial class PermissionsView(Ctx x)
     {
         var all = x.S.Permissions;
         var head = Head();
-        var health = Btn("Open in Health", () => x.Go("Health"), icon: "stethoscope");
+        var health = Btn(T.Get("permissions.openHealth"), () => x.Go("Health"), icon: "stethoscope");
         DockPanel.SetDock(health, Dock.Right);
         head.Children.Add(health);
-        head.Children.Add(PageIntro.Titled("Permissions", "About permissions",
-            ("What", "What agents do without asking. Rows open files."),
-            ("Sources", "Each agent's settings at every level: modes, allow, ask and deny rules, sandbox settings."),
-            ("Hooks", "Hooks that run before a tool and can block it."),
-            ("Best effort", "Gemini CLI, Qwen Code, OpenCode and Zed are read best effort.")));
-        _box ??= SearchBox("Search rule, app, note or file").With(b => b.Text = _query).OnPause(t =>
+        head.Children.Add(PageIntro.Titled(T.Get("permissions.title"), T.Get("permissions.about.title"),
+            (T.Get("permissions.about.what"), T.Get("permissions.about.what.text")),
+            (T.Get("permissions.about.sources"), T.Get("permissions.about.sources.text")),
+            (T.Get("permissions.about.hooks"), T.Get("permissions.about.hooks.text")),
+            (T.Get("permissions.about.bestEffort"), T.Get("permissions.about.bestEffort.text"))));
+        _box ??= SearchBox(T.Get("permissions.search")).With(b => b.Text = _query).OnPause(t =>
         {
             _query = t.Trim();
             Fill();
@@ -81,7 +81,7 @@ internal partial class PermissionsView(Ctx x)
 
         var tabs = new TabControl
         {
-            ItemsSource = new[] { new TabItem { Header = "Rules", Content = rules }, new TabItem { Header = "Keys and sign-in", Content = keys } },
+            ItemsSource = new[] { new TabItem { Header = T.Get("permissions.tab.rules"), Content = rules }, new TabItem { Header = T.Get("permissions.tab.keys"), Content = keys } },
             SelectedIndex = _tab == Keys ? 1 : 0,
             Padding = new Thickness(0, Space.L, 0, 0)   // the panes share the page's left and right edges
         };
@@ -105,11 +105,11 @@ internal partial class PermissionsView(Ctx x)
     {
         var tiles = new WrapPanel();
         void Tile(string label, string value) => tiles.Children.Add(UsageCard.Stat(label, value).With(s => s.Margin = new Thickness(0, 0, Space.L, 0)));
-        Tile("Apps that skip asking", all.Where(p => p.Risk == Permissions.Warning).SelectMany(p => p.Apps).Distinct().Count().ToString("N0"));
-        ToolTip.SetTip(tiles.Children[0], "Apps that run something without asking");
-        Tile("Allow rules", all.Count(p => p.Kind == "Allow").ToString("N0"));
-        Tile("Deny rules", all.Count(p => p.Kind == "Deny").ToString("N0"));
-        Tile("Guarding hooks", all.Count(p => p.Kind == "Hook").ToString("N0"));
+        Tile(T.Get("permissions.total.skip"), all.Where(p => p.Risk == Permissions.Warning).SelectMany(p => p.Apps).Distinct().Count().ToString("N0"));
+        ToolTip.SetTip(tiles.Children[0], T.Get("permissions.total.skip.tip"));
+        Tile(T.Get("permissions.total.allow"), all.Count(p => p.Kind == "Allow").ToString("N0"));
+        Tile(T.Get("permissions.total.deny"), all.Count(p => p.Kind == "Deny").ToString("N0"));
+        Tile(T.Get("permissions.total.hooks"), all.Count(p => p.Kind == "Hook").ToString("N0"));
         return tiles;
     }
 
@@ -121,7 +121,7 @@ internal partial class PermissionsView(Ctx x)
         if (shown.Count == 0)
         {
             _body.Content = TableSurface(Table.Build(Columns(), [], x.S.Permissions.Count == 0
-                ? "No permission settings or guard hooks." : "Nothing matches. Clear the search or filters."));
+                ? T.Get("permissions.empty") : T.Get("common.noMatch")));
             return;
         }
 
@@ -135,21 +135,40 @@ internal partial class PermissionsView(Ctx x)
                     RuleCell(p),
                     Level(p.Level, p.Project != null ? $"{Levels.Name(p.Level)} · {Ctx.ProjectName(p.Project)}" : null, p.LevelLabel),
                     SourceCell.For(x, null, g.Key, p.File),
-                    IconBtn("open", "Open file", () => PathUtil.OpenFile(p.File))
+                    IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(p.File))
                 ])).ToList();
-            var title = $"{x.AppName(g.Key)} · {ReadableLog.Plural(rows.Count, "rule")}";
+            var title = x.AppName(g.Key) + " · " + T.Get("permissions.rules", ("count", rows.Count));
             cards.Children.Add(Section("shield", title, Table.Build(Columns(), rows, "")));
         }
 
         _body.Content = cards;
     }
 
-    private static Col[] Columns() => [Cols.Type("Kind"), new("Rule", "3*", Min: 160), Cols.Level(), new("File", "2*"), Cols.Action()];
+    private static Col[] Columns() => [Cols.Type(T.Get("filter.kind")), new(T.Get("permissions.column.rule"), "3*", Min: 160), Cols.Level(), new(T.Get("column.file"), "2*"), Cols.Action()];
+
+    /// <summary>A kind on screen; the value stays as <see cref="Permissions.Kinds"/> has it.</summary>
+    private static string KindName(string kind) => kind switch
+    {
+        "Mode" => T.Get("permissions.kind.mode"),
+        "Allow" => T.Get("permissions.kind.allow"),
+        "Ask" => T.Get("permissions.kind.ask"),
+        "Deny" => T.Get("permissions.kind.deny"),
+        "Sandbox" => T.Get("permissions.kind.sandbox"),
+        "Hook" => T.Get("permissions.kind.hook"),
+        _ => kind
+    };
+
+    private static string RiskName(string risk) => risk switch
+    {
+        Permissions.Warning => T.Get("status.warning"),
+        Permissions.Information => T.Get("permissions.risk.information"),
+        _ => T.Get("permissions.risk.none")
+    };
 
     /// <summary>The kind, and after it the mark of a risky rule: a column of its own left a blank strip in front of every other row.</summary>
     private static Control KindCell(Permission p)
     {
-        var kind = Txt(p.Kind, TextSize.Badge, true, p.Kind switch
+        var kind = Txt(KindName(p.Kind), TextSize.Badge, true, p.Kind switch
         {
             "Allow" when p.Risk == Permissions.Warning => WarningKey,   // a risky allow is not good news: green next to the warning mark read as "fine"
             "Allow" => SuccessKey,
@@ -161,8 +180,8 @@ internal partial class PermissionsView(Ctx x)
 
     private static Control? RiskMark(string risk) => risk switch
     {
-        Permissions.Warning => Icon("warning", IconSize.S).Themed(TextElement.ForegroundProperty, WarningMark).With(i => ToolTip.SetTip(i, "Runs something without asking")),
-        Permissions.Information => Icon("info", IconSize.S).Themed(TextElement.ForegroundProperty, Muted).With(i => ToolTip.SetTip(i, "Runs some things without asking")),
+        Permissions.Warning => Icon("warning", IconSize.S).Themed(TextElement.ForegroundProperty, WarningMark).With(i => ToolTip.SetTip(i, T.Get("permissions.risk.warning.tip"))),
+        Permissions.Information => Icon("info", IconSize.S).Themed(TextElement.ForegroundProperty, Muted).With(i => ToolTip.SetTip(i, T.Get("permissions.risk.information.tip"))),
         _ => null
     };
 

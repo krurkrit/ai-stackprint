@@ -53,12 +53,12 @@ internal partial class PermissionsView
     private Control KeysPage()
     {
         _keyRows = KeysTable.Read(x);
-        _keyBox ??= SearchBox("Search app, variable or file").With(b => b.Text = _keyQuery).OnPause(t =>
+        _keyBox ??= SearchBox(T.Get("permissions.keys.search")).With(b => b.Text = _keyQuery).OnPause(t =>
         {
             _keyQuery = t.Trim();
             FillKeys();
         });
-        var intro = Txt("Where each app gets its credentials. Values are never read, shown or saved; a keychain is named, not opened.", TextSize.Description, false, Muted);
+        var intro = Txt(T.Get("permissions.keys.intro"), TextSize.Description, false, Muted);
         var bar = KeyBar().Build(_keyBox);
         FillKeys();
         return new StackPanel { Spacing = Space.L, Children = { intro, bar, _keyBody.Free() } };
@@ -70,9 +70,9 @@ internal partial class PermissionsView
         var searched = _keyRows.Where(r => words.All(w => KeysTable.Text(x, r).Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
         var shown = KeyBar().Apply(searched, _keyRows);
         var rows = shown.OrderBy(r => x.AppName(r.App), StringComparer.OrdinalIgnoreCase).Select(r => KeysTable.Row(x, r, true)).ToList();
-        var empty = _keyRows.Count == 0 ? "No installed app lists where it keeps credentials." : "Nothing matches. Clear the search or filters.";
+        var empty = _keyRows.Count == 0 ? T.Get("permissions.keys.empty") : T.Get("common.noMatch");
         var warn = shown.Count(r => r.Warn);
-        var title = $"Keys and sign-in · {ReadableLog.Plural(shown.Select(r => r.App).Distinct().Count(), "app")}" + (warn > 0 ? $" · {warn} to look at" : "");
+        var title = T.Get("permissions.tab.keys") + " · " + T.Get("common.apps", ("count", shown.Select(r => r.App).Distinct().Count())) + (warn > 0 ? " · " + T.Get("permissions.keys.lookAt", ("count", warn)) : "");
         _keyBody.Content = Section("key", title, Table.Build(KeysTable.Columns(true), rows, empty));
     }
 }

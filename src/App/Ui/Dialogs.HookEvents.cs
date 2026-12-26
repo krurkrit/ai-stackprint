@@ -14,7 +14,7 @@ internal static partial class Dialogs
     internal static Window HookEventsWindow(IReadOnlyList<Hook> hooks)
     {
         var w = new Window();
-        Chrome(w, "Hook events", new HookFlow(hooks), Widths.DialogXL);   // no button: the × and Esc close it
+        Chrome(w, T.Get("hooks.events.title"), new HookFlow(hooks), Widths.DialogXL);   // no button: the × and Esc close it
         return w;
     }
 }
