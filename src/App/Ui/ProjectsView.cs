@@ -37,20 +37,20 @@ internal sealed class ProjectsView(Ctx x)
     public Control Build()
     {
         var head = Head();
-        var add = Btn("Add project folder", x.AddProject, true, "add");
-        var actions = Row(Btn("Find projects", x.FindProjects, false, "search"), add);
+        var add = Btn(T.Get("projects.add"), x.AddProject, true, "add");
+        var actions = Row(Btn(T.Get("projects.find"), x.FindProjects, false, "search"), add);
         DockPanel.SetDock(actions, Dock.Right);
         head.Children.Add(actions);
-        head.Children.Add(H1("Projects"));
-        var intro = Txt("Every project in the list, by estimated cost. Click one to open its page.", TextSize.Description, false, Muted);
+        head.Children.Add(H1(T.Get("projects.title")));
+        var intro = Txt(T.Get("projects.description"), TextSize.Description, false, Muted);
         if (x.S.Projects.Count == 0)
         {
-            return Page(head, intro, Card(Txt("No project yet. Find projects lists the folders your AI apps already ran in; or add a folder yourself.", TextSize.Body)));
+            return Page(head, intro, Card(Txt(T.Get("projects.empty"), TextSize.Body)));
         }
 
         var body = new ContentControl();
         var rows = Rows();
-        Busy.Into(body, "Reading the projects' logs…", _ => rows.Value, all => Show(body, all));
+        Busy.Into(body, T.Get("projects.reading"), _ => rows.Value, all => Show(body, all));
         return Page(head, intro, body);
     }
 
@@ -78,7 +78,7 @@ internal sealed class ProjectsView(Ctx x)
     private StackPanel Show(ContentControl body, List<Entry> all)
     {
         var table = new ContentControl();
-        var search = SearchBox("Search projects");
+        var search = SearchBox(T.Get("projects.search"));
         search.MinWidth = Widths.Search;
         search.Text = _search;
         var tags = all.SelectMany(r => Tagged(r.Path)).GroupBy(t => t).ToDictionary(g => g.Key, g => g.Count());
@@ -93,11 +93,11 @@ internal sealed class ProjectsView(Ctx x)
         var right = new WrapPanel { ItemSpacing = Space.M, LineSpacing = Space.M, HorizontalAlignment = HorizontalAlignment.Right };
         if (tags.Count > 1)
         {
-            menu = new FilterMenu("Tag", () => [.. Tags.FilterOrder(tags.Keys).Select(t => (t, t, tags[t]))], _offTags, Fill);
+            menu = new FilterMenu(T.Get("common.tag"), () => [.. Tags.FilterOrder(tags.Keys).Select(t => (t, t, tags[t]))], _offTags, Fill);
             right.Children.Add(menu);
         }
 
-        right.Children.Add(Segmented([("90 days", "90"), ("30 days", "30"), ("7 days", "7")], _days.ToString(), v =>
+        right.Children.Add(Segmented([.. new[] { 90, 30, 7 }.Select(d => (T.Get("common.days", ("count", d)), d.ToString()))], _days.ToString(), v =>
         {
             _days = int.Parse(v);
             body.Content = Show(body, all);
@@ -119,13 +119,13 @@ internal sealed class ProjectsView(Ctx x)
             .Select(r => (r.Row, r.Use, Bars: Bars(r.Buckets, first), Tokens: ProjectUse.TokensOf(r.Buckets), Cost: AppUsage.CostOf(r.Buckets)))
             .OrderByDescending(r => r.Cost ?? 0).ThenByDescending(r => r.Tokens).ThenBy(r => Ctx.ProjectName(r.Row.Path), StringComparer.OrdinalIgnoreCase).ToList();
         var top = shown.SelectMany(r => r.Bars).DefaultIfEmpty().Max();   // one scale for every project, so the rows compare
-        Col[] cols = [Cols.Name("Project"), new("Branch", "1.4*", Min: 90), Cols.Fixed("Last used", Widths.ColRestore), Cols.Fixed("Activity", Widths.ColRestore), Cols.Count("Sessions"), Cols.Count("Tokens"), Cols.Count("Est. cost"), Cols.Fixed("", Space.S), Cols.Fixed("Health", Widths.ColRestore)];
+        Col[] cols = [Cols.Name(T.Get("projects.column.project")), new(T.Get("projects.column.branch"), "1.4*", Min: 90), Cols.Fixed(T.Get("projects.column.lastUsed"), Widths.ColRestore), Cols.Fixed(T.Get("projects.column.activity"), Widths.ColRestore), Cols.Count(T.Get("projects.column.sessions")), Cols.Count(T.Get("projects.column.tokens")), Cols.Count(T.Get("projects.column.cost")), Cols.Fixed("", Space.S), Cols.Fixed(T.Get("projects.column.health"), Widths.ColRestore)];
         var rows = shown.Select(r => new TableRow(
         [
             Name(r.Row), Branch(r.Row), Last(r.Row), r.Tokens > 0 ? Activity(r.Bars, top) : Txt("–", TextSize.TableCell, false, Muted), Txt(r.Use.Sessions.Count > 0 ? r.Use.Sessions.Count.ToString("N0") : "–", TextSize.TableCell),
             Txt(r.Tokens > 0 ? UsageCard.Fmt(r.Tokens) : "–", TextSize.TableCell), Txt(r.Cost is { } c ? UsageCard.Money(c) : "–", TextSize.TableCell), new Panel(), Health(r.Row)
         ], () => x.Go("Project:" + r.Row.Path)));
-        return Card(Table.Scrollable(Table.Build(cols, rows, "No project matches."), Table.MinWidth(cols)));
+        return Card(Table.Scrollable(Table.Build(cols, rows, T.Get("projects.noMatch")), Table.MinWidth(cols)));
     }
 
     private Control Name(Entry r)
@@ -136,9 +136,9 @@ internal sealed class ProjectsView(Ctx x)
     }
 
     private static TextBlock Branch(Entry r) =>
-        !r.Exists ? Txt("folder not found", TextSize.TableCell, false, WarningKey)
-        : r.Git == null ? Txt("no git", TextSize.TableCell, false, Muted)
-        : r.Git.Repo.Branch is { } branch ? Txt(branch, TextSize.TableCell) : Txt("detached HEAD", TextSize.TableCell, false, Muted);
+        !r.Exists ? Txt(T.Get("projects.folderNotFound"), TextSize.TableCell, false, WarningKey)
+        : r.Git == null ? Txt(T.Get("projects.noGit"), TextSize.TableCell, false, Muted)
+        : r.Git.Repo.Branch is { } branch ? Txt(branch, TextSize.TableCell) : Txt(T.Get("projects.detachedHead"), TextSize.TableCell, false, Muted);
 
     /// <summary>When its last session ended, whatever the period shown; "–" when none did in the 90 days read.</summary>
     private static TextBlock Last(Entry r) => r.Use.Sessions.Count > 0 ? Txt(TimeText.Of(r.Use.Sessions.Max(s => s.End)), TextSize.TableCell) : Txt("–", TextSize.TableCell, false, Muted);
@@ -165,7 +165,7 @@ internal sealed class ProjectsView(Ctx x)
         }
 
         var step = Math.Max(1, _days / MostBars);
-        ToolTip.SetTip(row, $"Tokens per {(step == 1 ? "day" : $"{step} days")}, the last {_days} days; every project on the same scale");
+        ToolTip.SetTip(row, step == 1 ? T.Get("projects.activity.perDay", ("days", _days)) : T.Get("projects.activity.perDays", ("step", step), ("days", _days)));
         return row;
     }
 
@@ -179,11 +179,11 @@ internal sealed class ProjectsView(Ctx x)
 
         if (x.S.ProjectHealth is not { } found)
         {
-            return Txt("Checking…", TextSize.TableCell, false, Muted);
+            return Txt(T.Get("common.checking"), TextSize.TableCell, false, Muted);
         }
 
         var chosen = ProjectApps.For(x.S, r.Path);
         var n = found.Count(i => i.Project == r.Path && i.Finding.Warning && ProjectApps.Uses(chosen, i.App, x.S));
-        return n == 0 ? DotText("No warnings", SuccessMark) : Row(Icon("warning", IconSize.S).Themed(TextElement.ForegroundProperty, WarningMark), Txt(n == 1 ? "1 warning" : $"{n} warnings", TextSize.TableCell));
+        return n == 0 ? DotText(T.Get("health.none"), SuccessMark) : Row(Icon("warning", IconSize.S).Themed(TextElement.ForegroundProperty, WarningMark), Txt(T.Get("health.warnings", ("count", n)), TextSize.TableCell));
     }
 }

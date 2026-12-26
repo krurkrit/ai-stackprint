@@ -38,6 +38,13 @@ Step lists for the common changes, so an agent does them without exploring. Each
 4. Renaming a key or changing its type or meaning needs a new format version and an upgrade step (`VersionedJson`); adding or removing a key does not.
 5. Test in `SettingsStoreTests`.
 
+## Add a text, or move a page's texts out of the code
+
+1. `default/strings.json`: an id (`page.what`, `common.` when several pages use it) and the English text; a `note` when a translator could misread it, `safety: true` in a dialog that asks before something is sent, changed or deleted. A text with a number that changes its words has plural forms (`one`, `other`).
+2. `T.Get("page.what", ("count", n))` where the control is built, never in a static field. A whole sentence is one text: do not join pieces, word order differs between languages.
+3. Moving a page: when all its texts are out, add its file to `HardCodedTextTests._moved`. Files not in that list still have their texts in the code.
+4. Rewording keeps the id; a new meaning or other placeholders get a new id.
+
 ## Add a service in Core
 
 `src/Core/Services/<Name>.cs`: no Avalonia, `ConfigureAwait(false)` on awaits, catch only expected IO/JSON exceptions, never swallow broadly, read-only unless it is one of the writers named in `AGENTS.md` and gated by a confirm dialog. Add tests in `tests/AiStackprint.Core.Tests` (run alone with `dotnet test tests/AiStackprint.Core.Tests -v q --nologo`). Keep a file under about 250 lines; split as `Class.Topic.cs`.

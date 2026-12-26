@@ -16,5 +16,6 @@
     <EmbeddedResource Include="..\..\default\models.json" LogicalName="default/models.json" Link="default\models.json" />   <!-- model sizes and prices (weekly from LiteLLM) -->
     <EmbeddedResource Include="..\..\default\credits.json" LogicalName="default/credits.json" Link="default\credits.json" />   <!-- free and open-source projects used (Settings › Credits) -->
     <EmbeddedResource Include="..\..\default\settings.json" LogicalName="default/settings.json" Link="default\settings.json" />   <!-- every setting and its default -->
+    <EmbeddedResource Include="..\..\default\strings.json" LogicalName="default/strings.json" Link="default\strings.json" />   <!-- every text the app shows, in English -->
   </ItemGroup>
 </Project>

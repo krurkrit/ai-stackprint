@@ -7,7 +7,7 @@ How text is chosen, sized and weighted. The size and weight tables are also in `
 1. Never write a font size, family or weight in a view. Pass a `TextSize.*` token to a `W` helper; `DesignTokenTests` fails on a literal size.
 2. Sizes are written for a 14 px base. `W.Size(px)` multiplies by `W.Scale` (Settings › Appearance › size, 12 to 18 px, divided by 14), so everything scales together.
 3. Weights are never fixed: `W.Body` (default 400) for text, `W.Emphasis` (500) for emphasis, `W.Heading` (SemiBold, or Bold when Emphasis is SemiBold or more, or the user's heading weight) for titles. The user sets them in Appearance (300 to 700 each; the side menu has its own setting).
-4. Fonts are not bundled or downloaded. Stack: the chosen family (default Inter), then Noto Sans, then the platform default (`Theme.Font`). Code, logs, paths and config values use `Theme.Mono` (default JetBrains Mono, then Cascadia Mono, Consolas, Menlo, monospace) at `Theme.MonoSize` (10 to 18, default 12.5 at the base size).
+4. Fonts are not bundled or downloaded. Stack: the chosen family (default Inter), then Noto Sans, then the platform default (`Theme.Font`); a language Inter has no letters for puts its own font before the default one (`LanguageFonts`). Code, logs, paths and config values use `Theme.Mono` (default JetBrains Mono, then Cascadia Mono, Consolas, Menlo, monospace) at `Theme.MonoSize` (10 to 18, default 12.5 at the base size).
 5. Text colour is a resource key through `W.Themed` (`Text`, `Muted`, `WarningKey`, `ErrorKey`, `Accent` …). No hex in views.
 
 ## Which helper

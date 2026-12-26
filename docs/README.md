@@ -19,7 +19,7 @@ Find the doc for the task here, then read only the section you need: search its 
 | `font-color-comparison.md` | font and color per place, side by side with Fluent UI 2 and Material 3 |
 | `plan-setup-sync.md` | plan, phases 1 and 2 done (the grid; copying a skill or the instruction file to an app without it; replacing a whole skill, with Restore); MCP servers (phase 3) not started |
 | `plan-charts.md` | plan, phases 1–4 done (work by hour and weekday, cost heatmap, models price against score, every session); the shared-items network and code written per project and session are ideas only |
-| `plan-languages.md` | plan, phase 1 tried on Windows, nothing built: a UI in more than one language, downloaded from this repository, and your own copies (mockup `mockups/language-packs.png`) |
+| `plan-languages.md` | plan, phases 1–2 done (texts by id, plurals, file checks; the Projects page moved), moving the other pages next: a UI in more than one language, downloaded from this repository, and your own copies (mockup `mockups/language-packs.png`) |
 | `plan-updates.md` | plan, phases 1–4 done (interface, core, apps from npm, Claude Code plugins), skills (plugins, git clones, a skills tool) and the Dashboard's Updates card done: VS Code-style extensions next |
 | `plan-alert-rules.md` | plan, phases 1–4 done (rules with AND / OR groups, active hours, Settings › Alerts and the rule editor, "Alert me…" on the limits card, the sign-in event, rules per account): only Copilot's monthly window as a known length is left |
 | `plan-team-limits.md` | plan, not started: a team shares limit readings (not quota or tokens) and hands tasks over |

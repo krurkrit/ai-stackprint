@@ -1,0 +1,38 @@
+// Every text the app shows, in English: the source of all languages (docs/plan-languages.md) and what shows where a language has no text.
+// An entry is a text, its plural forms ("one", "other", picked by {count}), or { "text": …, "note": "for translators", "safety": true }.
+// safety: the text is in a dialog that asks before something is sent, changed or deleted.
+// Rewording a text keeps its id; a new meaning or other {placeholders} gets a new id.
+{
+  "version": 1,
+  "strings": {
+    // Used on more than one page
+    "common.checking": "Checking…",
+    "common.days": { "one": "{count} day", "other": "{count} days" },
+    "common.tag": { "text": "Tag", "note": "A label the user puts on a project, skill, plugin or server" },
+    "health.none": "No warnings",
+    "health.warnings": { "one": "1 warning", "other": "{count} warnings" },
+
+    // Projects page
+    "projects.activity.perDay": "Tokens per day, the last {days} days; every project on the same scale",
+    "projects.activity.perDays": { "text": "Tokens per {step} days, the last {days} days; every project on the same scale", "note": "step is 2 or more" },
+    "projects.add": "Add project folder",
+    "projects.column.activity": "Activity",
+    "projects.column.branch": { "text": "Branch", "note": "A git branch" },
+    "projects.column.cost": { "text": "Est. cost", "note": "Estimated cost; the column is narrow" },
+    "projects.column.health": "Health",
+    "projects.column.lastUsed": "Last used",
+    "projects.column.project": "Project",
+    "projects.column.sessions": "Sessions",
+    "projects.column.tokens": { "text": "Tokens", "note": "The units AI models count text in" },
+    "projects.description": "Every project in the list, by estimated cost. Click one to open its page.",
+    "projects.detachedHead": { "text": "detached HEAD", "note": "Git's own term: no branch is checked out" },
+    "projects.empty": "No project yet. Find projects lists the folders your AI apps already ran in; or add a folder yourself.",
+    "projects.find": "Find projects",
+    "projects.folderNotFound": "folder not found",
+    "projects.noGit": "no git",
+    "projects.noMatch": "No project matches.",
+    "projects.reading": "Reading the projects' logs…",
+    "projects.search": "Search projects",
+    "projects.title": "Projects"
+  }
+}

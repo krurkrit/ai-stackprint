@@ -16,6 +16,7 @@ AI Stackprint: cross-platform desktop app (Avalonia 12, .NET 10, C# only, no XAM
 Start at `docs/README.md` (which doc answers what). `docs/feature-map.md`: where each feature lives; `docs/recipes.md`: steps for common changes; `docs/architecture.md`: file map (one line per class: search the class name) and one section per area. Read the section you need, never a whole doc: `decisions.md` (agreed product and UI choices) and `design-system.md` (tokens, components) have a heading per page and component.
 - `src/Core` (models and services, no Avalonia; services must not depend on UI code, the build enforces it) ← `src/App` (`Ui`, `Program.cs`, `Assets`; builds `AiStackprint.exe`). Tests: `tests/AiStackprint.Core.Tests`, `tests/AiStackprint.App.Tests` (headless).
 - Data, embedded in Core: `default/apps.json` (built-in apps; the user's `~/.ai-stackprint/apps.json` holds only `custom.` apps), `default/settings.json` (every setting, default and meaning; the user's file holds only changes), `default/models.json` (generated weekly by `tools/ModelData`: never edit by hand; read through `ModelCatalog`).
+- Texts on screen: `default/strings.json` by id, read with `T.Get` (steps in `docs/recipes.md`). Pages move there one at a time; new text in a moved page fails `HardCodedTextTests`.
 - Large files: search, never read whole: `src/App/Assets/logos.json` (57 KB) and `icons.json` (21 KB) (path data, by name), `default/apps.json` (by app id), `default/models.json` (85 KB, by model name), `.editorconfig` (by rule id).
 
 ## Rules

@@ -92,7 +92,9 @@ internal static partial class Theme
             CustomAccentColor = C(_light.Primary)
         };
 
-    private static FontFamily Stack(string family) => new(family == "Inter" ? "Inter, Noto Sans, $Default" : $"{family}, Inter, Noto Sans, $Default");
+    /// <summary>The default font gives way to the one the language needs (<see cref="LanguageFonts"/>); a family the user chose stays first.</summary>
+    private static FontFamily Stack(string family) =>
+        new(family != "Inter" ? $"{family}, Inter, Noto Sans, $Default" : LanguageFonts.For(T.Locale) is { Length: > 0 } own ? $"{own}, Inter, Noto Sans, $Default" : "Inter, Noto Sans, $Default");
     private static FontFamily MonoStack(string family) => new($"{family}, JetBrains Mono, Cascadia Mono, Consolas, Menlo, monospace");
 
     /// <summary>The two text colors an accent button can use; the app picks whichever reads better.</summary>
