@@ -3,6 +3,8 @@
 
 using AiStackprint.Services;
 
+using Avalonia.Controls;
+
 namespace AiStackprint.Ui;
 
 /// <summary>Update on the Skills page for a skill cloned with git: a fast-forward pull, after a copy of the folder and a confirm that shows the command.</summary>
@@ -28,17 +30,27 @@ internal static partial class UpdateView
             return;
         }
 
+        await RunSkillUpdate(x, skill, folder, command, "git pull --ff-only", () => (GitRepo.Short(item.Installed), GitRepo.Short(item.Latest)));
+    }
+
+    /// <summary>Copies the folder to the backups, runs the confirmed command, records the change for History, then scans and checks again.</summary>
+    /// <param name="did">The command as History names it.</param>
+    /// <param name="versions">The installed id before and after, read once the command is done.</param>
+    private static async Task RunSkillUpdate(Ctx x, Models.Item skill, string folder, List<string> command, string did, Func<(string Old, string New)> versions)
+    {
         Toast.Show($"Updating {skill.Name}…", "arrow_sync", 6);
         string title, output;
         var when = DateTime.Now;
         string? change = null;
-        var what = "git pull --ff-only did not run";
+        var what = did + " did not run";
         try
         {
             change = await Task.Run(() => UpdateManager.Backup(folder, DataFolder.Backups, when));
             var (code, said) = await UpdateManager.Run(command);
-            what = code == 0 ? $"git pull --ff-only: {GitRepo.Short(item.Installed)} → {GitRepo.Short(item.Latest)}" : $"git pull --ff-only failed (exit {code})";
-            title = code == 0 ? $"{skill.Name} updated" : $"Update of {skill.Name} failed" + (code > 0 ? $" (exit {code})" : "");
+            var (old, now) = versions();
+            var same = code == 0 && old == now;   // the command can end well without doing anything
+            what = code != 0 ? $"{did} failed (exit {code})" : same ? $"{did}: not changed" : $"{did}: {old} → {now}";
+            title = same ? $"{skill.Name} was not changed" : code == 0 ? $"{skill.Name} updated" : $"Update of {skill.Name} failed" + (code > 0 ? $" (exit {code})" : "");
             output = said + $"\n\nThe folder as it was: {change}\nSettings › History can put it back.";
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.ComponentModel.Win32Exception or InvalidOperationException)
@@ -50,7 +62,7 @@ internal static partial class UpdateView
             if (change != null)
             {
                 var (backup, note) = (change, new ChangeNote(x.AppName(skill.App), skill.Name, what));
-                await Task.Run(() => UpdateManager.Record(backup, folder, note, command, when));   // whatever git did: History shows what is there now
+                await Task.Run(() => UpdateManager.Record(backup, folder, note, command, when));   // whatever the command did: History shows what is there now
             }
         }
 
@@ -59,15 +71,39 @@ internal static partial class UpdateView
         await CheckItems(x, x.S.Updates);
     }
 
+    /// <summary>Update for a cloned skill or one a skills tool installed; off, with the reason, while its files have your own changes.</summary>
+    internal static Button SkillButton(Ctx x, Models.Item skill, UpdateItem u)
+    {
+        var tool = u.Via == ToolSkillUpdates.Tool;
+        var why = tool
+            ? u.Changes switch { null => "Cannot update: your own changes cannot be told apart.", 0 => null, _ => "Cannot update: changed on this computer since it was installed." }
+            : u.Changes switch { null => "Cannot update: its git index cannot be read.", 0 => null, 1 => "Cannot update: 1 file has your own changes.", var n => $"Cannot update: {n} files have your own changes." };
+        var b = W.Btn("Update", () =>
+        {
+            if (tool)
+            {
+                UpdateToolSkill(x, skill, u);
+            }
+            else
+            {
+                UpdateSkill(x, skill, u);
+            }
+        }, false, "arrow_sync");
+        b.IsEnabled = why == null;
+        ToolTip.SetTip(b, why ?? (tool ? "Update it with the skills tool that installed it" : $"Pull {GitRepo.Short(u.Latest)} into this skill's folder"));
+        ToolTip.SetShowOnDisabled(b, true);
+        return b;
+    }
+
     /// <summary>What the consent dialog for <paramref name="host"/> says is asked, and how often.</summary>
     private static string Asked(Ctx x, string host)
     {
         if (host == GitSkillUpdates.ApiHost)
         {
-            var repos = GitSkillUpdates.Asked(x.S.Items);
-            return $"Once a day, AI Stackprint will ask {host} for the latest commit of the branch each cloned skill follows, one request per repository, without signing in:\n\n" +
-                (repos.Count == 0 ? "(no skill here is a clone of a GitHub repository yet)" : string.Join("\n", repos)) +
-                "\n\nand the repository of any skill you clone from GitHub later.\n\nEach request names a repository and a branch. Nothing about you or this computer is sent. You can turn it off here at any time.";
+            static string List(IReadOnlyList<string> repos) => repos.Count == 0 ? "(none here yet)" : string.Join("\n", repos);
+            return $"Once a day, AI Stackprint will ask {host}, one request per repository, without signing in.\n\nThe latest commit of the branch each cloned skill follows:\n" + List(GitSkillUpdates.Asked(x.S.Items)) +
+                "\n\nThe list of files of each repository a skills tool installed skills from:\n" + List(ToolSkillUpdates.Asked(x.S.Items, SkillsLock.Read())) +
+                "\n\nand the repository of any skill you clone or install from GitHub later.\n\nEach request names a repository and a branch. Nothing about you or this computer is sent. You can turn it off here at any time.";
         }
 
         var packages = string.Join(", ", x.S.Defs.Select(d => d.Update?.Npm).OfType<string>().Order());

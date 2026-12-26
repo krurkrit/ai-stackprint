@@ -77,6 +77,10 @@ public sealed class GitSkillUpdates : IUpdateSource
         return res;
     }
 
+    internal static HttpRequestException Refused(System.Net.HttpStatusCode code) =>
+        new(code is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests
+            ? $"{ApiHost} limits how often it is asked ({(int)code}); try again in an hour." : $"{ApiHost} answered {(int)code}.", null, code);
+
     /// <summary>The commit id at the head of a branch (GitHub sends only the id for this media type), or null when there is no such public branch.</summary>
     private static async Task<string?> Head(HttpClient http, string owner, string repo, string branch, CancellationToken ct)
     {
@@ -91,8 +95,7 @@ public sealed class GitSkillUpdates : IUpdateSource
 
         if (!res.IsSuccessStatusCode)
         {
-            throw new HttpRequestException(res.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests
-                ? $"{ApiHost} limits how often it is asked ({(int)res.StatusCode}); try again in an hour." : $"{ApiHost} answered {(int)res.StatusCode}.", null, res.StatusCode);
+            throw Refused(res.StatusCode);
         }
 
         if (res.Content.Headers.ContentLength > MaxReply)

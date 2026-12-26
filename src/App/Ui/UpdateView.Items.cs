@@ -42,7 +42,7 @@ internal static partial class UpdateView
             return;
         }
 
-        var hosts = x.S.Settings.UpdateHosts.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var hosts = UpdateSources.Hosts.Where(h => UpdateSources.Allowed(x.S.Settings, h)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var (defs, items) = (x.S.Defs, x.S.Items);
         x.S.CheckingUpdates = true;
         x.RedrawUpdates();
@@ -99,7 +99,7 @@ internal static partial class UpdateView
             {
                 Title("Apps, plugins and skills", TextSize.Body),
                 Txt("AI Stackprint asks each source below, once a day, for the latest version of the apps it finds here. Claude Code plugins are checked against the marketplace copy on this computer: no network, and only as new as Claude Code's last marketplace refresh. " +
-                    "A skill from a plugin follows its plugin; a skill cloned from GitHub is compared with its branch on GitHub. " +
+                    "A skill from a plugin follows its plugin; a skill cloned from GitHub, or installed by a skills tool from there, is compared with its repository on GitHub. " +
                     "It reads installed versions from files and never runs an app to ask. " +
                     "Apps, plugins and skills are never updated by themselves: Update asks first and shows the command.", TextSize.Description, false, Muted),
                 TraySettings.Labeled(daily, "Check apps, plugins and skills for newer versions once a day"),
@@ -113,17 +113,23 @@ internal static partial class UpdateView
     private static Control HostRow(Ctx x, string host)
     {
         var st = x.S.Settings;
-        var on = new ToggleSwitch { IsChecked = st.UpdateHosts.Contains(host, StringComparer.OrdinalIgnoreCase), OnContent = "", OffContent = "" };
+        var on = new ToggleSwitch { IsChecked = UpdateSources.Allowed(st, host), OnContent = "", OffContent = "" };
         on.IsCheckedChanged += (_, _) => Fire.Forget(AllowHost(x, host, on));
-        var used = string.Join(", ", UpdateSources.All.Where(s => s.Host == host).Select(s => s.UsedFor));
-        return Row(on, Mono(host), Txt(used, TextSize.Description, false, Muted));
+        var used = string.Join("; ", UpdateSources.All.Where(s => s.Host == host).Select(s => s.UsedFor));
+        var row = (StackPanel)Row(on, Mono(host), Txt(used, TextSize.Description, false, Muted));
+        if (UpdateSources.AsksAgain(st, host))
+        {
+            row.Children.Add(Txt("asks again", TextSize.Description, false, WarningKey).With(c => ToolTip.SetTip(c, "You allowed this host before it was asked about more. Until you allow it again, it is not asked.")));
+        }
+
+        return row;
     }
 
     /// <summary>Turning a host on explains what is asked first; Cancel puts the switch back. Turning it off drops it at once.</summary>
     private static async Task AllowHost(Ctx x, string host, ToggleSwitch on)
     {
         var st = x.S.Settings;
-        var allowed = st.UpdateHosts.Contains(host, StringComparer.OrdinalIgnoreCase);
+        var allowed = UpdateSources.Allowed(st, host);
         if (on.IsChecked == true && !allowed)
         {
             var ok = await Dialogs.Confirm(x.Owner, $"Check {host}?", Asked(x, host), "Allow");
@@ -133,11 +139,11 @@ internal static partial class UpdateView
                 return;
             }
 
-            st.UpdateHosts.Add(host);
+            UpdateSources.Allow(st, host, true);
         }
         else if (on.IsChecked != true && allowed)
         {
-            st.UpdateHosts.RemoveAll(h => string.Equals(h, host, StringComparison.OrdinalIgnoreCase));
+            UpdateSources.Allow(st, host, false);
         }
         else
         {

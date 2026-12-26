@@ -128,6 +128,8 @@ internal partial class ItemBrowser
     {
         _page = page;
         _items = items;
+        _lock = null;
+        _tools.Clear();
         _repos.Clear();   // a rescan: an update may have moved a clone
         if (_x.Item is { } key)
         {

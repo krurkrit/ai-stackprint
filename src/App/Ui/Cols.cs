@@ -24,6 +24,8 @@ internal static class Cols
     public static Col Source() => new("Source", "2*", Min: 120);
     public static Col Action() => new("", Px(Widths.ColAction), true);
     public static Col Actions() => new("", Px(Widths.ColActions), true);
+    /// <summary>The buttons of a list where a row can also have an Update button.</summary>
+    public static Col ActionsUpdate() => new("", Px(Widths.ColActionsUpdate), true);
     public static Col Button() => new("", Px(Widths.ColButton), true);
 
     /// <summary>A column of a fixed width from <see cref="Widths"/> (History's When and Change).</summary>

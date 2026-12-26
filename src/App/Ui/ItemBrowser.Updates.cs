@@ -12,7 +12,7 @@ namespace AiStackprint.Ui;
 
 /// <summary>
 /// The Version column and Update button of the Plugins and Skills pages: what the daily check (<see cref="UpdateChecker"/>) found. A skill from a plugin follows
-/// its plugin; a skill whose folder is a git clone has its own result (<see cref="GitSkillUpdates"/>), and the Skills page's Source column says which.
+/// its plugin; a skill whose folder is a git clone (<see cref="GitSkillUpdates"/>) or that a skills tool installed (<see cref="ToolSkillUpdates"/>) has its own result, and the Skills page's Source column says which.
 /// </summary>
 internal partial class ItemBrowser
 {
@@ -39,6 +39,26 @@ internal partial class ItemBrowser
         return repo;
     }
 
+    private SkillsLock? _lock;   // the skills tool's lock file, read once per scan
+    private readonly Dictionary<string, ToolSkill?> _tools = [];   // per skill folder, as finding one can follow a link
+
+    /// <summary>What a skills tool recorded about a skill, or null. A clone goes by its git files.</summary>
+    private ToolSkill? ToolOf(Item skill)
+    {
+        if (skill.Kind != "Skill" || skill.Plugin != null || !Path.GetFileName(skill.Path).Equals("SKILL.md", StringComparison.OrdinalIgnoreCase) || RepoOf(skill) != null)
+        {
+            return null;
+        }
+
+        var folder = Path.GetDirectoryName(skill.Path)!;
+        if (!_tools.TryGetValue(folder, out var tool))
+        {
+            _tools[folder] = tool = (_lock ??= SkillsLock.Read()).Find(folder);
+        }
+
+        return tool;
+    }
+
     /// <summary>What the check found for a plugin, or for a skill (its plugin's result when it ships in one); null while the check is off or has not seen it.</summary>
     private UpdateItem? UpdateOf(Item i)
     {
@@ -57,7 +77,7 @@ internal partial class ItemBrowser
             return _x.S.Updates.Find("Plugin", p.App, MarketplaceUpdates.KeyOf(p.Name, p.Scope, p.Project));
         }
 
-        return i.Kind == "Skill" && RepoOf(i) is { } repo ? _x.S.Updates.Find("Skill", i.App, repo.Folder) : null;
+        return i.Kind == "Skill" && (RepoOf(i)?.Folder ?? ToolOf(i)?.Folder) is { } folder ? _x.S.Updates.Find("Skill", i.App, folder) : null;
     }
 
     /// <summary>Shows only the rows with a newer version (the Dashboard's Updates card); the search and the other filters are cleared.</summary>
@@ -70,7 +90,7 @@ internal partial class ItemBrowser
     /// <summary>The filter value: its status, or Not checked.</summary>
     private string UpdateStatusOf(Item i) => UpdateOf(i)?.Status ?? NotChecked;
 
-    /// <summary>Where a skill came from: its plugin, its git clone, or nothing recorded.</summary>
+    /// <summary>Where a skill came from: its plugin, its git clone, a skills tool, or nothing recorded.</summary>
     private Control SourceCell(Item i)
     {
         if (i.Plugin != null)
@@ -78,9 +98,25 @@ internal partial class ItemBrowser
             return Txt($"plugin {i.Plugin}" + (PluginOf(i)?.Version is { Length: > 0 } v ? " " + v : ""), TextSize.Description).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
         }
 
-        return RepoOf(i) is { } repo
-            ? Txt(GitSkillUpdates.SourceOf(repo), TextSize.Description).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap)
+        return (RepoOf(i) is { } repo ? GitSkillUpdates.SourceOf(repo) : ToolOf(i)?.Shown) is { } source
+            ? SourceLines(source, UpdateOf(i))
             : Txt("none recorded", TextSize.Description, false, Muted);
+    }
+
+    /// <summary>The source, and below it why there is no update to press: your own changes, or a source that is not asked.</summary>
+    private static StackPanel SourceLines(string source, UpdateItem? u)
+    {
+        var lines = new StackPanel { Children = { Txt(source, TextSize.Description).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap) } };
+        if (u is { Available: true, Changes: > 0 })
+        {
+            lines.Children.Add(Txt("Changed on this computer since it was installed", TextSize.Description, false, WarningKey).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
+        }
+        else if (u is { Status: UpdateStatus.Unknown })
+        {
+            lines.Children.Add(Txt("Cannot check: " + u.Why, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap));
+        }
+
+        return lines;
     }
 
     /// <summary>The installed version; when a newer one is listed, "2.5.0 → 2.5.1" in the success color; one that cannot be checked says why in a tip.</summary>
@@ -94,8 +130,8 @@ internal partial class ItemBrowser
             return Txt($"{Short(u.Installed)} → {Short(u.Latest)}", TextSize.Description, false, SuccessKey).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
         }
 
-        var shown = i.Kind == "Plugin" ? i.Version : u?.Installed ?? (i.Kind == "Skill" ? PluginOf(i)?.Version ?? RepoOf(i)?.Commit : null);
-        return (shown is { Length: > 0 } s ? Txt(git || RepoOf(i) != null ? GitRepo.Short(s) : s, TextSize.Description) : Txt("–", TextSize.Description, false, Muted)).With(t =>   // "–" like every empty value
+        var shown = i.Kind == "Plugin" ? i.Version : u?.Installed ?? (i.Kind == "Skill" ? PluginOf(i)?.Version ?? RepoOf(i)?.Commit ?? ToolOf(i)?.Hash : null);
+        return (shown is { Length: > 0 } s ? Txt(git || RepoOf(i) != null || ToolOf(i) != null ? GitRepo.Short(s) : s, TextSize.Description) : Txt("–", TextSize.Description, false, Muted)).With(t =>   // "–" like every empty value
         {
             if (u is { Status: UpdateStatus.Unknown })
             {
@@ -117,12 +153,7 @@ internal partial class ItemBrowser
 
         if (u.Kind == "Skill")
         {
-            var why = u.Changes switch { null => "Cannot update: its git index cannot be read.", 0 => null, 1 => "Cannot update: 1 file has your own changes.", var n => $"Cannot update: {n} files have your own changes." };
-            var b = Btn("Update", () => UpdateView.UpdateSkill(_x, i, u), false, "arrow_sync");
-            b.IsEnabled = why == null;
-            ToolTip.SetTip(b, why ?? $"Pull {GitRepo.Short(u.Latest)} into this skill's folder");
-            ToolTip.SetShowOnDisabled(b, true);
-            return b;
+            return UpdateView.SkillButton(_x, i, u);
         }
 
         var plugin = i.Kind == "Plugin" ? i : PluginOf(i);

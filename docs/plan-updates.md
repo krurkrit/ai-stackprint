@@ -1,6 +1,6 @@
 # Plan: update checks and updates for apps, plugins and skills (later)
 
-Phases 1–4 built (interface, core, apps from npm, Claude Code plugins); phase 5 built for skills from plugins and git clones (2026-12-19), skills tools still to verify; the Dashboard's Updates card built (2026-12-19); phase 6 not started. Replaces the plugin-only plan. The interface is designed first (mockups in `docs/mockups/`, then `decisions.md`), then each source is built on its own. Delete this file when the last phase is merged.
+Phases 1–4 built (interface, core, apps from npm, Claude Code plugins); phase 5 built (skills from plugins and git clones 2026-12-19, from a skills tool 2026-12-26); the Dashboard's Updates card built (2026-12-19); phase 6 not started. Replaces the plugin-only plan. The interface is designed first (mockups in `docs/mockups/`, then `decisions.md`), then each source is built on its own. Delete this file when the last phase is merged.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 
@@ -23,21 +23,21 @@ Show which installed apps, plugins and skills have a newer version, and update t
 | VS Code-style extensions | the extension manifest | Open VSX or the VS Code marketplace (per app) | the app's CLI where it can install an extension by id |
 | Skills from a plugin | the plugin's version | as the plugin | updating the plugin |
 | Skills from a git clone | the folder's commit (read `.git` files) | the branch head from `api.github.com` (decided 2026-12-19; other hosts cannot be checked) | `git pull` in that folder, after a backup |
-| Skills installed by a skills tool (lock file with a source) | the lock file | its source | that tool's own update command |
+| Skills installed by a skills tool (lock file with a source) | the lock file | its source | `npx -y skills update <name> -g -y` (done) |
 | Skills with no recorded source, plugins from a local folder | — | cannot be checked: say so | — |
 
 ## To verify before building
 - Each npm app: its package name, where the global install lives on each OS, and its own update command.
 - Claude Code: `claude plugin update`, the marketplace layout and refresh command.
 - Each VS Code-style app: its registry, and whether its CLI can install or update an extension by id.
-- Skills: which skills tools record a source, where their lock file lives and their update command (the mockup's skills-tool row is a placeholder). The git remote is checked through the host's API (decided 2026-12-19).
+- Skills: the `skills` npm tool is verified (`architecture.md`, Tool skill source); no other skills tool is known here. The git remote is checked through the host's API (decided 2026-12-19).
 
 ## Phases (order to be confirmed)
 1. **Interface (done: `docs/mockups/updates.png`, `decisions.md` › Updates).** Mockups: the row mark, the Updates filter, the Dashboard tile, the confirm dialog with the command, Settings › Updates with the consent dialog and last check.
 2. **Core (done).** `IUpdateSource`, version comparison (semver where possible, else "different"), `cache/updates.json`, the daily schedule beside `ModelDataUpdate`.
 3. **Apps from npm (done)**, with the update command per app in `apps.json`. Found on a real install: Claude Code (native) keeps its versions in `~/.local/share/claude/versions`; Codex CLI's own installer records no version, so it says "Cannot check" unless it is an npm package; Gemini CLI is a global npm package.
 4. **Claude Code plugins (done, offline against the marketplace copy)**; VS Code-style extensions next, one app at a time, each verified on a real install. Found on a real install: a marketplace entry gives a `version`, or points at a plugin inside the marketplace (its own manifest has the version), or pins a git commit (`sha`, compared as a hash); an entry that pins nothing cannot be checked offline. Refreshing the marketplaces (`claude plugin marketplace update`) is left to Claude Code, which does it itself.
-5. **Skills** (interface agreed: `docs/mockups/updates-skills.png`): from plugins and from git clones done (`GitSkillUpdates`, `ItemBrowser.Updates`); from skills tools next, once a tool's lock file and update command are verified on a real install.
+5. **Skills** (interface agreed: `docs/mockups/updates-skills.png`): from plugins and from git clones done (`GitSkillUpdates`, `ItemBrowser.Updates`); from the `skills` tool done (`ToolSkillUpdates`, mockup `docs/mockups/updates-skills-tool.png`).
 6. **The rest**: show the installed version and where it came from only.
 
 ## Tests

@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Updates for skills installed by a skills tool</title><script src="kit.js"></script><script src="kit-tables.js"></script></head><body><script>
+// Mock only, sample data. Not decided.
+page(t => `${head(t, "Updates for skills installed by a skills tool")}
+  ${step(1, "Skills page: these rows say \"none recorded\" today", "Source and update come from the tool's lock file", t)}
+  ${card(t, "sparkle", "Skills", muted(t, "Checked today 09:12") + btn(t, "Check now", false, "refresh"), table(t, [["Skill"], ["Source"], ["Version"], ["Update"], ["", 1]], [
+    ["<b>computer-use</b>", `skills tool · ${mono("acme/agent-skills")}`, `${mono("b59f273")} → <b class="mono" style="color:${t.okT}">e4f5a6b</b>`, "Update available", btn(t, "Update", false, "up")],
+    ["<b>pdf</b>", `skills tool · ${mono("acme/agent-skills")}`, mono("77c0e1f"), muted(t, "Up to date"), ""],
+    ["<b>notes</b>", `skills tool · ${mono("me/notes")}`, mono("9f3e2d1"), `<span style="color:${t.warnT};font-size:12px">Changed on this computer since it was installed</span>`, `<span style="opacity:.4">${btn(t, "Update", false, "up")}</span>`],
+    ["<b>house-rules</b>", `skills tool · ${mono("git.example.org/team")}`, mono("1c2d3e4"), muted(t, "Cannot check: only GitHub is asked"), ""]]))}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">
+  <div style="display:grid;gap:12px">${step(2, "The skill's detail", "", t)}
+  ${card(t, "sparkle", "computer-use", btn(t, "Update", false, "up"), table(t, [["&nbsp;"], [""]], [["Source", mono("github.com/acme/agent-skills")], ["Folder there", mono("skills/computer-use")], ["Installed", "Sep 22, updated Oct 19"], ["Your changes", "none"], ["Recorded in", mono("~/.agents/.skill-lock.json")]]))}</div>
+  <div style="display:grid;gap:12px">${step(3, "Update asks first and shows the command", "", t)}
+  ${dialog(t, "Update skill computer-use", `<div style="font-size:13px;margin-bottom:10px">Gets the newest copy from github.com/acme/agent-skills with the tool that installed it:</div>${code(t, "npx skills update computer-use")}
+    <div style="margin-top:10px">${muted(t, "The folder is copied to the backups folder first. npx may download the skills tool from npm. A skill can contain scripts: update only from a source you trust.")}</div>`, btn(t, "Cancel") + btn(t, "Update", true, "up"), 480)}</div></div>
+  ${step(4, "Settings › Updates: the same GitHub switch, and its consent names these repositories too", "", t)}
+  ${box2(t, table(t, [["Source"], ["Used for"], ["On", 1]], [[mono("registry.npmjs.org"), "Apps installed from npm", sw(t, true)], [mono("api.github.com"), `Skills cloned from GitHub; <b>skills installed by a skills tool</b> ${tag(t, "asks again", "warn")}`, sw(t, false)]]))}
+  ${cap(t, "The lock file was found on a real install: it has the source, the folder in it, a hash of the installed folder and both dates. Still to check: that the hash can be compared with GitHub's own, and the exact update command. If you allowed api.github.com before, you are asked again, since more repositories are named.")}`, 1100);
+</script></body></html>

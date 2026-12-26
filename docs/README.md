@@ -20,7 +20,7 @@ Find the doc for the task here, then read only the section you need: search its 
 | `plan-setup-sync.md` | plan, phases 1 and 2 done (the grid; copying a skill or the instruction file to an app without it; replacing a whole skill, with Restore); MCP servers (phase 3) not started |
 | `plan-charts.md` | plan, phases 1–4 done (work by hour and weekday, cost heatmap, models price against score, every session); the shared-items network and code written per project and session are ideas only |
 | `plan-languages.md` | plan, not started: a UI in more than one language |
-| `plan-updates.md` | plan, phases 1–4 done (interface, core, apps from npm, Claude Code plugins), skills from plugins and git clones and the Dashboard's Updates card done: skills tools (lock files to verify) and VS Code-style extensions next |
+| `plan-updates.md` | plan, phases 1–4 done (interface, core, apps from npm, Claude Code plugins), skills (plugins, git clones, a skills tool) and the Dashboard's Updates card done: VS Code-style extensions next |
 | `plan-alert-rules.md` | plan, phases 1–4 done (rules with AND / OR groups, active hours, Settings › Alerts and the rule editor, "Alert me…" on the limits card, the sign-in event, rules per account): only Copilot's monthly window as a known length is left |
 | `plan-team-limits.md` | plan, not started: a team shares limit readings (not quota or tokens) and hands tasks over |
 | `history/` | finished plans (settings and models; tray, widget and alerts, with what is left to verify by hand; the usage archive, with the idea it left). Reference only: the docs above hold what is true now |

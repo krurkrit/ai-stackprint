@@ -35,6 +35,18 @@ public static class UpdateManager
     /// <summary>The command that updates a skill cloned with git: a fast-forward pull in its own folder (refused by git when it is not one).</summary>
     public static List<string> GitCommand(string folder) => ["git", "-C", folder, "pull", "--ff-only"];
 
+    /// <summary>The command that updates a skill with the skills tool that installed it, for this user, without its questions; null for a name that is not a plain word.</summary>
+    public static List<string>? ToolCommand(ToolSkill skill) => skill.SafeName ? ["npx", "-y", "skills", "update", skill.Name, "-g", "-y"] : null;
+
+    /// <summary>Why a skill from the skills tool cannot be updated now, or null when it can. Read fresh, not from the saved check.</summary>
+    public static string? CannotUpdate(ToolSkill skill) => skill.Copies ? "The skills tool keeps a copy of it in each app's folder and would rewrite them all: update it with the tool itself." : GitTree.Changes(skill) switch
+    {
+        null => "Its files cannot be compared with what was installed, so your own changes cannot be told apart.",
+        0 => null,
+        1 => "1 file was changed on this computer since it was installed.",
+        var n => $"{n} files were changed on this computer since it was installed."
+    };
+
     /// <summary>Why a cloned skill cannot be updated now (your own changes, an unreadable index), or null when it can. Read fresh, not from the saved check.</summary>
     public static string? CannotUpdate(string folder) => GitRepo.Read(folder) is not { } repo ? "The folder is no longer a git clone."
         : GitIndex.Changes(repo) switch

@@ -47,6 +47,7 @@ internal static class Widths
     internal const double ColCount = 80;
     internal const double ColAction = 32;    // one icon button (16 icon + 2 × 8 padding), right-aligned: the row's right padding equals its left
     internal const double ColActions = 96;   // three icon buttons, no gap
+    internal const double ColActionsUpdate = 200;   // the same, with an Update button between them
     internal const double ColButton = 132;   // one text button ("Set to 90 days" on a Health row), right-aligned
     internal const double ColRestore = 150;  // "Restore…" and an icon button (History), right-aligned
     internal const double Widget = 300;      // the usage widget, its settings pop-up and the alert pop-up

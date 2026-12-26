@@ -132,6 +132,11 @@ internal partial class ItemDetail(Ctx x)
                 Btn("Copy path", () => Toast.Copy(x.Owner, It.Path), false, "copy")
             }
         };
+        if (SkillUpdate() is { } update)
+        {
+            actions.Children.Insert(0, update);
+        }
+
         if (RemoveAction() is { } remove)
         {
             actions.Children.Add(DangerBtn("Remove", remove, "delete").With(b => ToolTip.SetTip(b, It.Kind == "Plugin" ? "Remove plugin" : "Remove skill")));

@@ -22,11 +22,13 @@ internal partial class ItemBrowser
         _query = SearchQuery.Parse(_q);
         var shown = _filter.Apply([.. _index.Find(_query)], _items);   // best matches first
 
+        var buttons = _kind is "Skill" or "Plugin" && shown.Any(i => UpdateOf(i) is { Available: true }) ? Cols.ActionsUpdate() : Cols.Actions();
+
         // minimums fit the narrowest window (900 px): Path gives way first
         var cols = _kind switch
         {
-            "Plugin" => new[] { Cols.Name("Plugin"), Cols.App(), Cols.Level(), Cols.Version(), Cols.Path(), Cols.Actions() },
-            "Skill" => [Cols.Name("Skill"), Cols.App(), Cols.Level(), Cols.Type("Invoked by", HeaderHelp.InvokedBy), Cols.Source(), .. ShowVersions ? [Cols.Version()] : Array.Empty<Col>(), Cols.Path(), Cols.Actions()],
+            "Plugin" => new[] { Cols.Name("Plugin"), Cols.App(), Cols.Level(), Cols.Version(), Cols.Path(), buttons },
+            "Skill" => [Cols.Name("Skill"), Cols.App(), Cols.Level(), Cols.Type("Invoked by", HeaderHelp.InvokedBy), Cols.Source(), .. ShowVersions ? [Cols.Version()] : Array.Empty<Col>(), Cols.Path(), buttons],
             _ => [Cols.Name(_kind), Cols.App(), Cols.Level(), Cols.Path(), Cols.Actions()]   // Command, Agent
         };
         if (HideApp)
