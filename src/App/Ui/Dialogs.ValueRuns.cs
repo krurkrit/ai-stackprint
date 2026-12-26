@@ -62,7 +62,7 @@ internal static partial class Dialogs
             yield return new TableRow(
                 [
                     Row(arrow, RunBox(model.Key, on == 0 ? false : on == all.Count ? true : null, 0, Check)),
-                    Txt(Providers.Name(runs[0].Provider), TextSize.TableCell),
+                    Txt(ModelNames.Provider(runs[0].Provider), TextSize.TableCell),
                     Txt(T.Get("models.pickRuns.of", ("number", on), ("total", all.Count)), TextSize.TableCell)
                 ],
                 many ? Toggle : Check);

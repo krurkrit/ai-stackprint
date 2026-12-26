@@ -63,10 +63,10 @@ public sealed class RouteFilesTests : IDisposable
     {
         Write(".codex/config.toml", "model_provider = \"corp\"\nopenai_base_url = \"https://eu.example.com/v1\"\n[model_providers.corp]\nbase_url = \"https://me:s3cret@llm.corp.example:8443/v1/secret?k=1\"\nenv_key = \"CORP_KEY\"\n");
         var route = Scan().Of(App("codex-cli"));
-        Assert.Equal(new ProviderRoute("through llm.corp.example:8443", false), route);
+        Assert.Equal(new ProviderRoute(Phrase.Of("provider.through", ("name", "llm.corp.example:8443")), false), route);
 
         Write(".codex/config.toml", "openai_base_url = \"https://eu.example.com/v1\"\n");
-        Assert.Equal("through eu.example.com", Scan().Of(App("codex-cli"))!.Label);
+        Assert.Equal("through eu.example.com", Scan().Of(App("codex-cli"))!.Label.English);
         Write(".codex/config.toml", "model = \"gpt-5\"\n");
         Assert.Equal(RouteScan.Direct, Scan().Of(App("codex-cli"))!.Label);
         _env["OPENAI_BASE_URL"] = "https://nobody.documented.this";   // not a documented Codex setting: not read
@@ -78,11 +78,11 @@ public sealed class RouteFilesTests : IDisposable
     {
         Assert.Equal(RouteScan.Direct, Scan().Of(App("gemini-cli"))!.Label);
         _env["GOOGLE_GENAI_USE_VERTEXAI"] = "true";
-        Assert.Equal("through Vertex", Scan().Of(App("gemini-cli"))!.Label);
+        Assert.Equal("through Vertex", Scan().Of(App("gemini-cli"))!.Label.English);
         _env["GOOGLE_GENAI_USE_VERTEXAI"] = "false";
         Assert.Equal(RouteScan.Direct, Scan().Of(App("gemini-cli"))!.Label);
         _env["GOOGLE_GEMINI_BASE_URL"] = "https://ai.example.com/google-ai-studio";
-        Assert.Equal("through ai.example.com", Scan().Of(App("gemini-cli"))!.Label);
+        Assert.Equal("through ai.example.com", Scan().Of(App("gemini-cli"))!.Label.English);
     }
 
     [Fact]
@@ -97,8 +97,8 @@ public sealed class RouteFilesTests : IDisposable
             """);
         var each = Scan().PerProvider(App("opencode"));
         Assert.Equal(["corp", "local", "openrouter"], each.Select(e => e.Id));
-        Assert.Equal(["through gateway.corp.example", "localhost:11434 (Ollama)", "through openrouter.ai"], each.Select(e => e.Route.Label));
-        Assert.Equal("through openrouter.ai", Scan().Of(App("opencode"))!.Label);   // the first found in file order
+        Assert.Equal(["through gateway.corp.example", "localhost:11434 (Ollama)", "through openrouter.ai"], each.Select(e => e.Route.Label.English));
+        Assert.Equal("through openrouter.ai", Scan().Of(App("opencode"))!.Label.English);   // the first found in file order
         Assert.Empty(Scan().PerProvider(App("claude-code")));
     }
 
@@ -106,11 +106,11 @@ public sealed class RouteFilesTests : IDisposable
     public void Goose_reads_its_host_from_the_variable_or_the_config_in_any_case()
     {
         Write(".config/goose/config.yaml", "GOOSE_PROVIDER: openai\nOPENAI_HOST: http://localhost:3000\n");
-        Assert.Equal("localhost:3000 (local)", Scan().Of(App("goose"))!.Label);
+        Assert.Equal("localhost:3000 (local)", Scan().Of(App("goose"))!.Label.English);
         Write(".config/goose/config.yaml", "goose_provider: openai\nopenai_host: https://api.together.xyz\n");
-        Assert.Equal("through api.together.xyz", Scan().Of(App("goose"))!.Label);
+        Assert.Equal("through api.together.xyz", Scan().Of(App("goose"))!.Label.English);
         _env["OPENAI_HOST"] = "https://env.example.com";
-        Assert.Equal("through env.example.com", Scan().Of(App("goose"))!.Label);   // a variable wins, as Goose does
+        Assert.Equal("through env.example.com", Scan().Of(App("goose"))!.Label.English);   // a variable wins, as Goose does
     }
 
     [Fact]
@@ -118,11 +118,11 @@ public sealed class RouteFilesTests : IDisposable
     {
         Assert.Equal(RouteScan.Direct, Scan().Of(App("aider"))!.Label);
         Write(".aider.conf.yml", "openai-api-base: https://yaml.example.com/v1\nmodel: openai/x\n");
-        Assert.Equal("through yaml.example.com", Scan().Of(App("aider"))!.Label);
+        Assert.Equal("through yaml.example.com", Scan().Of(App("aider"))!.Label.English);
         Write(".env", "OPENAI_API_BASE=https://dotenv.example.com/v1\n");
-        Assert.Equal("through dotenv.example.com", Scan().Of(App("aider"))!.Label);
+        Assert.Equal("through dotenv.example.com", Scan().Of(App("aider"))!.Label.English);
         _env["OPENAI_API_BASE"] = "https://env.example.com/v1";
-        Assert.Equal("through env.example.com", Scan().Of(App("aider"))!.Label);
+        Assert.Equal("through env.example.com", Scan().Of(App("aider"))!.Label.English);
     }
 
     [Fact]

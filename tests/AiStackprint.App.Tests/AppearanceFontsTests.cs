@@ -25,15 +25,15 @@ public class AppearanceFontsTests
         w.Show();
         Ui.WaitUntil(() => Ui.Texts(w).Contains("Chart label"));
         var texts = Ui.Texts(w);
-        Assert.All(FontRoles.All, role => Assert.Contains(role.Note, texts));
+        Assert.All(FontRoles.All, role => Assert.Contains(role.Note.English, texts));
         foreach (var role in FontRoles.All)
         {
-            var note = w.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == role.Note);
-            Assert.True(note.Bounds.Width <= Widths.Label, $"{role.Label}: \"{role.Note}\" is {note.Bounds.Width:0} px wide, the label column {Widths.Label}");   // one line
-            Assert.True(note.Bounds.Height < note.FontSize * 2, $"{role.Label}'s definition wraps");
+            var note = w.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == role.Note.English);
+            Assert.True(note.Bounds.Width <= Widths.Label, $"{role.Label.English}: \"{role.Note.English}\" is {note.Bounds.Width:0} px wide, the label column {Widths.Label}");   // one line
+            Assert.True(note.Bounds.Height < note.FontSize * 2, $"{role.Label.English}'s definition wraps");
         }
 
-        Assert.DoesNotContain(w.GetVisualDescendants().OfType<Button>(), b => ToolTip.GetTip(b) is string tip && tip.StartsWith("About ", StringComparison.Ordinal) && FontRoles.All.Any(r => tip == $"About {r.Label.ToLowerInvariant()}"));   // no ⓘ on a font row
+        Assert.DoesNotContain(w.GetVisualDescendants().OfType<Button>(), b => ToolTip.GetTip(b) is string tip && tip.StartsWith("About ", StringComparison.Ordinal) && FontRoles.All.Any(r => tip == $"About {r.Label.English.ToLowerInvariant()}"));   // no ⓘ on a font row
         w.Close();
     }
 }

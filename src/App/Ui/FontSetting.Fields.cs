@@ -65,8 +65,8 @@ internal sealed partial class FontSetting
         }
 
         var weights = _set.Weights(_key);
-        var items = weights.Select(w => FontWeights.Label(w)).ToList();
-        var current = FontWeights.Label(_set.Resolve(_key).Weight);
+        var items = weights.Select(w => T.Get(FontWeights.Label(w))).ToList();
+        var current = T.Get(FontWeights.Label(_set.Resolve(_key).Weight));
         var combo = new ComboBox
         {
             ItemsSource = items,
@@ -112,5 +112,5 @@ internal sealed partial class FontSetting
     }
 
     /// <summary>The tooltip of an adjusted field: the parent's value, the offset, the sum and the allowed value it came to.</summary>
-    private void Tip(Control c, FontProp prop) => ToolTip.SetTip(c, _set.Describe(_key, prop) is { Length: > 0 } t ? t : null);
+    private void Tip(Control c, FontProp prop) => ToolTip.SetTip(c, _set.Describe(_key, prop) is { } said ? T.Get(said) : null);
 }

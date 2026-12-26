@@ -70,23 +70,23 @@ public static class FontRoles
 
     public static IReadOnlyList<FontRole> All { get; } =
     [
-        new(Body, "Body", _text, _weights, false, "Inter", "Text, buttons and inputs", "Text"),
-        new(Name, "Name", _text, _weights, false, "Inter", "Names in lists and tables", "Text"),
-        new(Description, "Description", _notes, _weights, false, "Inter", "Hints, captions, legends", "Text"),
-        new(Path, "Path", _path, _weights, false, "Inter", "Paths, commands, keys", "Text"),
-        new(Code, "Log and code", _code, _weights, true, "JetBrains Mono", "Logs and the editor", "Text"),
-        new(PageTitle, "Page title", _page, _weights, false, "Inter", "Title of each page", "Titles"),
-        new(CardTitle, "Card title", _title, _weights, false, "Inter", "Card and dialog titles", "Titles"),
-        new(Figure, "Figure", _numbers, _weights, false, "Inter", "Big numbers on cards", "Titles"),
-        new(TableHeader, "Table header", _notes, _weights, false, "Inter", "Column headers", "Tables and labels"),
-        new(TableCell, "Table cell", _notes, _weights, false, "Inter", "Text in table cells", "Tables and labels"),
-        new(Badge, "Badge", _notes, _weights, false, "Inter", "Chips, statuses, counts", "Tables and labels"),
-        new(ChartLabel, "Chart label", _fine, _weights, false, "Inter", "Axis ticks and graph times", "Tables and labels"),
-        new(MenuItem, "Menu item", _text, _weights, false, "Inter", "Side menu items", "Menu"),
-        new(MenuSection, "Menu section", _fine, _weights, false, "Inter", "Side menu section labels", "Menu"),
+        new(Body, Phrase.Of("fonts.body"), _text, _weights, false, "Inter", Phrase.Of("fonts.body.note"), "Text"),
+        new(Name, Phrase.Of("fonts.name"), _text, _weights, false, "Inter", Phrase.Of("fonts.name.note"), "Text"),
+        new(Description, Phrase.Of("fonts.description"), _notes, _weights, false, "Inter", Phrase.Of("fonts.description.note"), "Text"),
+        new(Path, Phrase.Of("fonts.path"), _path, _weights, false, "Inter", Phrase.Of("fonts.path.note"), "Text"),
+        new(Code, Phrase.Of("fonts.code"), _code, _weights, true, "JetBrains Mono", Phrase.Of("fonts.code.note"), "Text"),
+        new(PageTitle, Phrase.Of("fonts.pageTitle"), _page, _weights, false, "Inter", Phrase.Of("fonts.pageTitle.note"), "Titles"),
+        new(CardTitle, Phrase.Of("fonts.cardTitle"), _title, _weights, false, "Inter", Phrase.Of("fonts.cardTitle.note"), "Titles"),
+        new(Figure, Phrase.Of("fonts.figure"), _numbers, _weights, false, "Inter", Phrase.Of("fonts.figure.note"), "Titles"),
+        new(TableHeader, Phrase.Of("fonts.tableHeader"), _notes, _weights, false, "Inter", Phrase.Of("fonts.tableHeader.note"), "Tables and labels"),
+        new(TableCell, Phrase.Of("fonts.tableCell"), _notes, _weights, false, "Inter", Phrase.Of("fonts.tableCell.note"), "Tables and labels"),
+        new(Badge, Phrase.Of("fonts.badge"), _notes, _weights, false, "Inter", Phrase.Of("fonts.badge.note"), "Tables and labels"),
+        new(ChartLabel, Phrase.Of("fonts.chartLabel"), _fine, _weights, false, "Inter", Phrase.Of("fonts.chartLabel.note"), "Tables and labels"),
+        new(MenuItem, Phrase.Of("fonts.menuItem"), _text, _weights, false, "Inter", Phrase.Of("fonts.menuItem.note"), "Menu"),
+        new(MenuSection, Phrase.Of("fonts.menuSection"), _fine, _weights, false, "Inter", Phrase.Of("fonts.menuSection.note"), "Menu"),
     ];
 
     public static FontRole? Find(string key) => All.FirstOrDefault(r => r.Key == key);
 
-    public static string Label(string key) => Find(key)?.Label ?? key;
+    public static Phrase Label(string key) => Find(key)?.Label ?? Phrase.Raw(key);
 }

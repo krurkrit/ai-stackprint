@@ -111,7 +111,7 @@ internal static partial class Dialogs
         var error = Txt("", TextSize.Description, false, ErrorKey).With(t => t.IsVisible = false);
         var intro = row == null
             ? T.Get("models.add.text")
-            : T.Get("models.edit.text", ("model", row.Key), ("provider", Providers.Name(row.Provider)));
+            : T.Get("models.edit.text", ("model", row.Key), ("provider", ModelNames.Provider(row.Provider)));
         var save = Btn(T.Get("common.save"), () =>
         {
             var why = edits.Save(row?.Key ?? key.Text ?? "", boxes.ToDictionary(b => b.Key, b => b.Value()));

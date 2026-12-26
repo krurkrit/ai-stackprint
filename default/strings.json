@@ -749,6 +749,12 @@
     "apps.update.busy": "Updating to {version}…",
     "apps.checklist.none": "No AI app is installed. Install one, then rescan.",
     "apps.checklist.notFound": "Not found on this computer",
+    "apps.provider.itself": { "text": "the app itself", "note": "How a provider is known: the app runs the models" },
+    "apps.provider.notMatched": "model names not matched",
+    "apps.provider.noNames": "no model names in its files",
+    "apps.provider.both": { "text": "sessions and config", "note": "Where the model names were read" },
+    "apps.provider.sessions": "sessions, 30 days",
+    "apps.provider.config": "config",
 
     // Adding an app
     "addApp.found": { "one": "Found 1 item: filled in below.", "other": "Found {count} items: filled in below." },
@@ -879,6 +885,10 @@
     "provider.notMatched.text": "No provider in the model data for these names. Add one on Catalog to give it a provider and a price.",
     "provider.route.unknown": "Where this app sends requests is not known to AI Stackprint.",
     "provider.route.direct": { "text": "direct", "note": "Requests go straight to the provider" },
+    "provider.local": { "text": "Local", "note": "Models that run on this computer" },
+    "provider.custom": { "text": "Added by you", "note": "A provider that is not in the model data" },
+    "provider.through": { "text": "through {name}", "note": "Requests go through a service or gateway: through Bedrock" },
+    "provider.route.local": { "text": "{host} (local)", "note": "A server on this computer" },
 
     // Usage page
     "usage.title": "Usage",
@@ -967,6 +977,7 @@
     "usage.byProject": "By project",
     "usage.tokensNoReads": "Tokens (no cache reads)",
     "usage.readingLogs": "Reading logs…",
+    "usage.heat.other": { "text": "Other", "note": "The projects without a row of their own, together" },
 
     // Keys and sign-in
     "keys.openFile": "Open {file}",
@@ -2099,6 +2110,8 @@
     "steps.showLater": "Show the later part of the file",
     "steps.reading": "Reading…",
     "steps.none": "No readable steps in this file.",
+    "steps.agent.main": { "text": "Main", "note": "The main session, beside its sub-agents" },
+    "steps.agent.number": "Agent {number}",
 
     // Settings › Appearance: fonts
     "fonts.body": { "text": "Body", "note": "The name of a font setting" },
@@ -2139,6 +2152,18 @@
     "fonts.use": "Use {name}",
     "fonts.adjust": "Adjust {name}",
     "fonts.set": { "text": "Set", "note": "The font setting has its own value" },
+    "fonts.weight.thin": "Thin",
+    "fonts.weight.extraLight": "ExtraLight",
+    "fonts.weight.light": "Light",
+    "fonts.weight.normal": "Normal",
+    "fonts.weight.medium": "Medium",
+    "fonts.weight.semiBold": "SemiBold",
+    "fonts.weight.bold": "Bold",
+    "fonts.weight.extraBold": "ExtraBold",
+    "fonts.weight.black": "Black",
+    "fonts.weight.other": { "text": "Weight", "note": "A font weight without a name" },
+    "fonts.weight": { "text": "{name} ({weight})", "note": "Bold (700)" },
+    "fonts.nearest": { "text": "{sum} → nearest allowed {value}", "note": "{sum}: Body 14px +1 = 15px" },
 
     // Settings: the pages and Appearance
     "settings.page.alerts": "Alerts",
@@ -2656,6 +2681,12 @@
     "credits.group": "Group",
     "credits.license": "License",
     "credits.title": "Credits",
+    "credits.group.framework": "Framework",
+    "credits.group.editor": "Editor",
+    "credits.group.icons": "Icons",
+    "credits.group.data": "Data",
+    "credits.group.fonts": "Fonts",
+    "credits.group.build": "Build",
 
     // Settings › Updates: model data
     "modelData.downloaded": { "one": "In use: data from {date} (downloaded), {count} model.", "other": "In use: data from {date} (downloaded), {count} models." },

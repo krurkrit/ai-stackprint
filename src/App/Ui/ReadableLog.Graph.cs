@@ -49,7 +49,7 @@ internal partial class ReadableLog
         var key = AgentKey(agent);
         if (i == 0 || _graph.Rows[i - 1].Owner.Agent != agent)
         {
-            step = new StackPanel { Spacing = Space.XS, Children = { Txt(_graph.Agents[agent].Split(" · ")[0], TextSize.Badge, true, key), step } };
+            step = new StackPanel { Spacing = Space.XS, Children = { Txt(T.Get(_graph.Agents[agent]).Split(" · ")[0], TextSize.Badge, true, key), step } };
         }
 
         return new Border
@@ -87,7 +87,7 @@ internal partial class ReadableLog
         {
             var agent = i;
             var key = AgentKey(i);
-            var chip = new FilterChip(WithDot(Dot(key), graph.Agents[i], TextSize.Badge, true), T.Get("steps.agent.tip"), on =>
+            var chip = new FilterChip(WithDot(Dot(key), T.Get(graph.Agents[i]), TextSize.Badge, true), T.Get("steps.agent.tip"), on =>
             {
                 if (on)
                 {

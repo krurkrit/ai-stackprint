@@ -8,6 +8,9 @@ namespace AiStackprint.Ui;
 /// <summary>The fields of a model (<see cref="ModelCatalog.Fields"/>) and the axes of the radar charts as shown.</summary>
 internal static class ModelNames
 {
+    /// <summary>A provider as shown: its own name, or Local and Added by you in the language on screen.</summary>
+    public static string Provider(string id) => T.Get(Providers.Name(id));
+
     public static string Field(string field) => T.Get(ModelCatalog.Label(field));
 
     /// <summary>An axis of a radar chart, where further out is better: a price reads "Cheap input".</summary>

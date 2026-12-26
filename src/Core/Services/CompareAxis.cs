@@ -4,4 +4,4 @@
 namespace AiStackprint.Services;
 
 /// <summary>One axis of the Models comparison: the model field it reads and whether a bigger value is better (sizes) or a smaller one (prices).</summary>
-public sealed record CompareAxis(string Label, string Field, bool HigherIsBetter);
+public sealed record CompareAxis(string Field, bool HigherIsBetter);

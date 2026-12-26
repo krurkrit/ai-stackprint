@@ -197,7 +197,7 @@ internal partial class ModelsView
                 Height = Sizes.Dot,
                 CornerRadius = new CornerRadius(Radius.Pill)
             }.Themed(Border.BackgroundProperty, ChartKey(i + 1));
-            legend.Children.Add(Row(dot, Txt(models[i].Key, TextSize.Body, true), Txt(Providers.Name(models[i].Provider), TextSize.Description, false, Muted)));
+            legend.Children.Add(Row(dot, Txt(models[i].Key, TextSize.Body, true), Txt(ModelNames.Provider(models[i].Provider), TextSize.Description, false, Muted)));
         }
 
         legend.Children.Add(Txt(T.Get("models.compare.legend"), TextSize.Description, false, Muted)

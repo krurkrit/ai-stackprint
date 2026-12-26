@@ -38,7 +38,7 @@ internal static class ProviderCards
         var models = Table.Build([new Col(T.Get("provider.model"), "3*", Min: 140), new Col(T.Get("provider.whereSeen"), "4*"), new Col(T.Get("provider.tokens", ("count", Days)), "2*"), new Col("", "*", true)],
             [.. g.Models.Select(m => new TableRow([Mono(m.Name), Txt(string.Join(", ", m.Where.Select(ItemBrowser.Breakable)), TextSize.TableCell, false, Muted), Meter(m.Tokens, max, color),
                 Txt(m.Tokens > 0 ? UsageCard.Fmt(m.Tokens) : "—", TextSize.TableCell).With(t => t.HorizontalAlignment = HorizontalAlignment.Right)]))], "");
-        return Section("cloud", g.Name, new StackPanel { Spacing = Space.L, Children = { apps, models } },
+        return Section("cloud", T.Get(g.Name), new StackPanel { Spacing = Space.L, Children = { apps, models } },
             Row(Dot(color), Txt(T.Get("provider.period", ("period", T.Get("common.days", ("count", Days))), ("cost", cost)), TextSize.Description, false, Muted)));
     }
 
@@ -55,10 +55,10 @@ internal static class ProviderCards
         });
 
     /// <summary>"direct" muted, a route as an outlined label, an unknown route as —.</summary>
-    public static Control Route(string? route) =>
+    public static Control Route(Phrase? route) =>
         route == null ? Txt("—", TextSize.Description, false, Muted).With(t => ToolTip.SetTip(t, T.Get("provider.route.unknown")))
-        : route == RouteScan.Direct ? Txt(T.Get("provider.route.direct"), TextSize.Description, false, Muted)
-        : TagUi.Labels([route])!;
+        : RouteScan.Direct.Equals(route) ? Txt(T.Get(route), TextSize.Description, false, Muted)
+        : TagUi.Labels([T.Get(route)])!;
 
     private static Control Meter(long n, long max, string color)
     {

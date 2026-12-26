@@ -97,7 +97,7 @@ internal partial class ModelsView
         legend.Children.Add(Row(LineMark(true), Txt(T.Get("models.value.pareto"), TextSize.Description, false, Muted)).With(r => r.Margin = new Thickness(0, 0, Space.L, 0)));
         // Every maker outside the catalog shares one color, so they are one "Other" entry, not a name each
         bool Named(string p) => Slot(p) <= Math.Min(all.Count, ChartSlots);
-        foreach (var (p, name) in order.Where(Named).Select(p => (p, Providers.Name(p))).Concat(order.Where(p => !Named(p)).Take(1).Select(p => (p, T.Get("models.otherMakers")))))
+        foreach (var (p, name) in order.Where(Named).Select(p => (p, ModelNames.Provider(p))).Concat(order.Where(p => !Named(p)).Take(1).Select(p => (p, T.Get("models.otherMakers")))))
         {
             legend.Children.Add(Row(Dot(ChartKey(Slot(p))), Txt(name, TextSize.Description, false, Muted)).With(r => r.Margin = new Thickness(0, 0, Space.L, 0)));
         }

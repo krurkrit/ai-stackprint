@@ -35,6 +35,9 @@ internal partial class UsageView
     /// <summary>The step's opacity: the darkest step is fully opaque.</summary>
     private static double StepOf(int level) => 1 - ((HeatSteps - level) * StepOpacity);
 
+    /// <summary>The row's name as shown: a project's folder, No project, or Other for the projects without a row of their own.</summary>
+    private static string NameOf(HeatRow row) => row.Project == null ? T.Get("usage.heat.other") : string.IsNullOrWhiteSpace(row.Project) ? T.Get("filter.noProject") : row.Name;
+
     private Grid HeatGrid(HeatMap map, DateOnly first)
     {
         var days = map.Rows[0].Values.Length;
@@ -49,7 +52,7 @@ internal partial class UsageView
         {
             var row = map.Rows[r];
             grid.RowDefinitions.Add(new RowDefinition(CellHeight, GridUnitType.Pixel));
-            var name = Txt(row.Name, TextSize.Description, false, Muted).With(t =>
+            var name = Txt(NameOf(row), TextSize.Description, false, Muted).With(t =>
             {
                 t.MaxWidth = LabelMax;
                 t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
@@ -126,8 +129,8 @@ internal partial class UsageView
         }
 
         var shown = v > 0 ? (map.Money ? UsageCard.Money((decimal)v) : T.Get("common.tokens", ("tokens", UsageCard.Fmt((long)v)))) : T.Get("usage.noUse");
-        ToolTip.SetTip(cell, T.Get("usage.heat.tokensIn", ("project", row.Name), ("date", T.Date(day.ToDateTime(TimeOnly.MinValue), "date.weekday")), ("value", shown)));
-        Avalonia.Automation.AutomationProperties.SetName(cell, $"{row.Name}, {day:yyyy-MM-dd}: {shown}");
+        ToolTip.SetTip(cell, T.Get("usage.heat.tokensIn", ("project", NameOf(row)), ("date", T.Date(day.ToDateTime(TimeOnly.MinValue), "date.weekday")), ("value", shown)));
+        Avalonia.Automation.AutomationProperties.SetName(cell, $"{NameOf(row)}, {day:yyyy-MM-dd}: {shown}");
         if (v > 0)
         {
             cell.PointerReleased += (_, e) =>
@@ -166,7 +169,7 @@ internal partial class UsageView
 
         var shown = map.Rows.Where(r => r.Project != null).Select(r => r.Project!).ToHashSet();
         var list = apps.SelectMany(a => UsageMap.SessionsOn(a.Result.Spans ?? [], c.Day, row.Project, shown).Select(s => (a.App, Session: s))).OrderBy(p => p.Session.Start).ToList();
-        var title = Txt($"{row.Name} · {c.Day.ToString("dddd d MMMM", CultureInfo.CurrentCulture)}", TextSize.Body, true);
+        var title = Txt($"{NameOf(row)} · {c.Day.ToString("dddd d MMMM", CultureInfo.CurrentCulture)}", TextSize.Body, true);
         if (list.Count == 0)
         {
             return new StackPanel { Spacing = Space.M, Children = { title, Txt(T.Get("usage.heat.noSessions"), TextSize.Description, false, Muted) } };

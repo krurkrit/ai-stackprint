@@ -15,7 +15,7 @@ public sealed class ProviderUse(ModelTable? table, IReadOnlySet<string> localApp
     public static ProviderUse For(IEnumerable<AppUsage> apps, RouteScan routes, ModelTable? table) =>
         new(table, apps.Where(a => routes.Of(a.App)?.Local == true).Select(a => a.App.Id).ToHashSet());
 
-    public static string Name(string id) => id == NotMatched ? "Not matched" : Providers.Name(id);
+    public static Phrase Name(string id) => id == NotMatched ? Phrase.Of("provider.notMatched") : Providers.Name(id);
 
     private string Of(AppUsage app, string model)
     {

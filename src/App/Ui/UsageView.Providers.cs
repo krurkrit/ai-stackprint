@@ -22,7 +22,7 @@ internal partial class UsageView
     {
         _providers?.Release();
         var costs = () => _last?.Costs ?? [];
-        return _providers = new FilterMenu(T.Get("filter.provider"), () => [.. costs().Select(c => (ProviderUse.Name(c.Id), c.Id, -1))], _offProviders, () =>
+        return _providers = new FilterMenu(T.Get("filter.provider"), () => [.. costs().Select(c => (T.Get(ProviderUse.Name(c.Id)), c.Id, -1))], _offProviders, () =>
         {
             if (_last is { } use)
             {
@@ -47,7 +47,7 @@ internal partial class UsageView
             return Show(use.Apps, use.Readings);
         }
 
-        var names = string.Join(", ", offered.Where(id => !off.Contains(id)).Select(ProviderUse.Name));
+        var names = string.Join(", ", offered.Where(id => !off.Contains(id)).Select(id => T.Get(ProviderUse.Name(id))));
         var note = Txt(T.Get("usage.onlyProviders", ("providers", names)), TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
         return new StackPanel { Spacing = Space.L, Children = { note, Show(use.Providers.Without(use.Apps, off), []) } };   // limit readings name no model, so their cards are left out
     }

@@ -46,7 +46,7 @@ public class FontRolesTests
     [Fact]
     public void Every_role_has_its_definition()
     {
-        Assert.All(FontRoles.All, r => Assert.False(string.IsNullOrWhiteSpace(r.Note)));
+        Assert.All(FontRoles.All, r => Assert.False(string.IsNullOrWhiteSpace(r.Note.English)));
     }
 
     [Fact]

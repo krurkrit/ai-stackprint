@@ -1,4 +1,4 @@
-# Plan: languages (phase 1 tried on Windows, phase 2 done, phase 3 started)
+# Plan: languages (phase 1 tried on Windows, phases 2 and 3 done)
 
 Mockup: `docs/mockups/language-packs.png`. What is agreed is in `decisions.md` › Languages. Delete this file when the last phase is merged.
 
@@ -87,10 +87,10 @@ Anyone can add any left-to-right locale. Thai is the first, to test the whole pa
    - **Speed:** a lookup among 2,000 texts takes about 15 ns.
    - **Not tried:** the tray menu and widget, macOS and Linux (their language call and Thai font), Chinese and Japanese.
 2. **Mechanism (done):** `default/strings.json`, the lookup (`Texts`, `T`), plurals (`PluralRules`), the font per language (`LanguageFonts`, Thai so far; on macOS and Linux not tried), the file checks (`LanguageFile`, `LanguageChecks`), and a test that fails on hard-coded text in pages already moved (`HardCodedTextTests`). The Projects page is moved as the first one. No visible change; nothing loads a language file yet.
-3. **Move the texts** (steps in `recipes.md`), a page at a time, shared widgets first; Core texts become ids. The largest phase.
-   - **Done:** the shared controls (filter bars and their labels, levels, columns, categories, header and search help, tags, dialogs, toasts, dates), the Projects, Servers, Hooks, Permissions, History, Health, Plugins, Skills, Commands, Agents, Apps, Dashboard, Agents sync, Usage, Models and Logs pages, the log viewer, the limits cards, every Settings page, the side menu, the title bar, search, the tray, the widget, notifications, a project's page, with the page of one item and the dialogs that add, remove and update a plugin or skill (without what Core makes: the notes on servers, hooks and rules, the findings on Health and a skill's page, why an update cannot be checked, the rows of Keys and sign-in, and why a change cannot be put back). `OtherLanguageTests` shows them in a made-up language.
-   - **Done in Core** (as `Phrase`): findings and checks, notes on instruction files, permissions, hooks, servers, keys, Claude Code settings and effort, how each app reads its files, live limits, alerts, the widget and tray lines, and Settings › Network.
-   - **Next in Core:** updates, managers, sync and import; the names of fixed sets. What apps.json says about a key (`KeySource.Missing`, `.Overrides`) is data and stays English.
+3. **Move the texts (done)** (steps in `recipes.md`), a page at a time, shared widgets first; Core texts become ids. The largest phase.
+   - **Done:** the shared controls (filter bars and their labels, levels, columns, categories, header and search help, tags, dialogs, toasts, dates), the Projects, Servers, Hooks, Permissions, History, Health, Plugins, Skills, Commands, Agents, Apps, Dashboard, Agents sync, Usage, Models and Logs pages, the log viewer, the limits cards, every Settings page, the side menu, the title bar, search, the tray, the widget, notifications, a project's page, with the page of one item and the dialogs that add, remove and update a plugin or skill. `OtherLanguageTests` shows them in a made-up language.
+   - **Done in Core** (as `Phrase`): findings and checks, notes on instruction files, permissions, hooks, servers, keys, Claude Code settings and effort, how each app reads its files, live limits, alerts, the widget and tray lines, Settings › Network, updates, the plugin and skill managers, sync, restore, import, the config editor, what a rescan found, and the names of fixed sets (providers, routes, font settings, session agents).
+   - **Stays English:** what `apps.json` says (an app's notes, a key's label, `KeySource.Missing`, `.Overrides`), what `credits.json` says a project is used for, logs, exports, crash reports and what History records.
 4. **Settings › Language** with your own copies (Save a copy…, the editor, Export…, Add from file…), tried with a Thai copy.
 5. **GitHub side:** `languages/`, the guide, the check and the Action, then the first real pull request.
 6. **Download:** Download, Update, the daily check with its marks, the Network row.

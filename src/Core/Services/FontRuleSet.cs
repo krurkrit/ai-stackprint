@@ -136,18 +136,18 @@ public sealed partial class FontRuleSet(Dictionary<string, FontRule> rules)
         _ => f.Value ?? fallback
     };
 
-    /// <summary>For the tooltip of an adjusted field: <c>Body Normal (400) +200 = 600 → nearest allowed Bold (700)</c>. Empty when the field is not adjusted.</summary>
-    public string Describe(string key, FontProp prop)
+    /// <summary>For the tooltip of an adjusted field: <c>Body Normal (400) +200 = 600 → nearest allowed Bold (700)</c>. Null when the field is not adjusted.</summary>
+    public Phrase? Describe(string key, FontProp prop)
     {
         if (prop == FontProp.Family || !rules.TryGetValue(key, out var r) || r.Parent.Length == 0 || !rules.ContainsKey(r.Parent))
         {
-            return "";
+            return null;
         }
 
         var f = prop == FontProp.Size ? r.Size : r.Weight;
         if (r.Of(f) != FontMode.Adjust)
         {
-            return "";
+            return null;
         }
 
         var p = Resolve(r.Parent);
@@ -159,10 +159,14 @@ public sealed partial class FontRuleSet(Dictionary<string, FontRule> rules)
         if (prop == FontProp.Size)
         {
             var raw = p.Size + offset;
-            return $"{label} {p.Size:0.##}px {sign}{o:0.##} = {raw:0.##}px" + (Math.Abs(raw - me.Size) > 1e-6 ? $" → nearest allowed {me.Size:0.##}px" : "");
+            var size = Phrase.Sentences(label, Phrase.Raw($"{p.Size:0.##}px {sign}{o:0.##} = {raw:0.##}px"));
+            return Nearest(size, Math.Abs(raw - me.Size) > 1e-6 ? Phrase.Raw($"{me.Size:0.##}px") : null);
         }
 
         var rawW = p.Weight + offset;
-        return $"{label} {FontWeights.Label(p.Weight)} {sign}{o:0.##} = {rawW:0.##}" + (Math.Abs(rawW - me.Weight) > 1e-6 ? $" → nearest allowed {FontWeights.Label(me.Weight)}" : "");
+        var sum = Phrase.Sentences(label, FontWeights.Label(p.Weight), Phrase.Raw($"{sign}{o:0.##} = {rawW:0.##}"));
+        return Nearest(sum, Math.Abs(rawW - me.Weight) > 1e-6 ? FontWeights.Label(me.Weight) : null);
     }
+
+    private static Phrase Nearest(Phrase sum, Phrase? allowed) => allowed == null ? sum : Phrase.Of("fonts.nearest", ("sum", sum), ("value", allowed));
 }

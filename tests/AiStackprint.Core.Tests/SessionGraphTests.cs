@@ -59,7 +59,7 @@ public sealed class SessionGraphTests
     public void Steps_without_agent_ids_make_one_agent_per_unbroken_run()
     {
         var g = SessionGraph.Layout([Step(), Sub(null), Sub(null), Step(), Sub(null), Step()])!;
-        Assert.Equal(["Main", "Agent 1", "Agent 2"], g.Agents);
+        Assert.Equal(["Main", "Agent 1", "Agent 2"], g.Agents.Select(a => a.English));
         Assert.Equal(1, g.Lanes - 1);
     }
 
@@ -68,6 +68,6 @@ public sealed class SessionGraphTests
     {
         var g = SessionGraph.Layout([Step(), Sub("abcdef123456")])!;
         Assert.Empty(g.Rows.SelectMany(r => r.Joins));
-        Assert.Equal("Agent 1 · abcdef1", g.Agents[1]);
+        Assert.Equal("Agent 1 · abcdef1", g.Agents[1].English);
     }
 }

@@ -49,7 +49,7 @@ internal partial class AppDetailView
             return Txt(T.Get("app.provider.none", ("days", ProviderCards.Days)), TextSize.Description, false, Muted);
         }
 
-        var rows = map.Groups.Select(g => new TableRow([DotText(g.Name, ProviderCards.Color(g.Id)), Txt(string.Join(" · ", g.Models.Select(m => m.Name)), TextSize.TableCell),
+        var rows = map.Groups.Select(g => new TableRow([DotText(T.Get(g.Name), ProviderCards.Color(g.Id)), Txt(string.Join(" · ", g.Models.Select(m => m.Name)), TextSize.TableCell),
             ProviderCards.Route(g.Apps.FirstOrDefault()?.Route)])).ToList();
         rows.AddRange(map.NotMatched.Select(m => new TableRow([Txt(T.Get("provider.notMatched"), TextSize.TableCell, false, Muted), Txt(m.Name, TextSize.TableCell), new Control()])));
         return Table.Build([new Col(T.Get("filter.provider"), "2*", Min: 110), new Col(T.Get("provider.models"), "4*"), new Col(T.Get("provider.route"), "3*")], rows, "");

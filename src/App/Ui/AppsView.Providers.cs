@@ -49,7 +49,7 @@ internal partial class AppsView
 
     private static string ProviderName(string value) => value == NotKnown ? T.Get("apps.provider.notKnown") : value;
 
-    private IEnumerable<string> ProviderNames(AppInfo a) => ProvidersOf(a) is { Ids.Count: > 0 } p ? p.Ids.Select(Providers.Name) : [NotKnown];
+    private IEnumerable<string> ProviderNames(AppInfo a) => ProvidersOf(a) is { Ids.Count: > 0 } p ? p.Ids.Select(ModelNames.Provider) : [NotKnown];
 
     /// <summary>The app's providers and under them how that is known; quiet while not known.</summary>
     private Control ProviderCell(AppInfo a)
@@ -64,7 +64,7 @@ internal partial class AppsView
         return new StackPanel
         {
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-            Children = { Txt(names, TextSize.TableCell, false, known ? Text : Muted), Txt(ProvidersOf(a)?.From ?? "", TextSize.Description, false, Muted) }
+            Children = { Txt(names, TextSize.TableCell, false, known ? Text : Muted), Txt(T.Said(ProvidersOf(a)?.From), TextSize.Description, false, Muted) }
         };
     }
 }

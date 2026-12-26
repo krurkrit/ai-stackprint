@@ -18,16 +18,16 @@ public static class Providers
     public const string Logs = "logs";
 
     /// <summary>A provider id as shown: OpenAI, xAI, Google, Local, Added by you.</summary>
-    public static string Name(string id) => id.ToLowerInvariant() switch
+    public static Phrase Name(string id) => id.ToLowerInvariant() switch
     {
-        "openai" => "OpenAI",
-        "xai" => "xAI",
-        "deepseek" => "DeepSeek",
-        "gemini" => "Google",
-        Local => "Local",
-        Custom => "Added by you",
-        "" => id,
-        _ => char.ToUpperInvariant(id[0]) + id[1..]
+        "openai" => Phrase.Raw("OpenAI"),
+        "xai" => Phrase.Raw("xAI"),
+        "deepseek" => Phrase.Raw("DeepSeek"),
+        "gemini" => Phrase.Raw("Google"),
+        Local => Phrase.Of("provider.local"),
+        Custom => Phrase.Of("provider.custom"),
+        "" => Phrase.Raw(id),
+        _ => Phrase.Raw(char.ToUpperInvariant(id[0]) + id[1..])
     };
 
     /// <summary>
@@ -44,15 +44,15 @@ public static class Providers
         var m = model.ToLowerInvariant();
         if (m.StartsWith("ollama/") || m.StartsWith("ollama_chat/"))
         {
-            return new("Ollama", true);
+            return new(Phrase.Raw("Ollama"), true);
         }
 
         if (m.StartsWith("bedrock/") || System.Text.RegularExpressions.Regex.IsMatch(m, @"^((us|eu|apac|global)\.)?anthropic\."))
         {
-            return new("through Bedrock", false);
+            return new(Phrase.Of("provider.through", ("name", "Bedrock")), false);
         }
 
-        return m.StartsWith("vertex_ai/") ? new("through Vertex", false) : m.StartsWith("openrouter/") ? new("through openrouter.ai", false) : null;
+        return m.StartsWith("vertex_ai/") ? new(Phrase.Of("provider.through", ("name", "Vertex")), false) : m.StartsWith("openrouter/") ? new(Phrase.Of("provider.through", ("name", "openrouter.ai")), false) : null;
     }
 
     /// <summary>The provider id of a model name as an app logs or names it; null when the model data has none for it (Not matched).</summary>
@@ -100,15 +100,15 @@ public static class Providers
 
                 Add(g.Models, key ?? Bare(raw), s);
                 var label = route?.Label ?? appRoute?.Label;
-                g.Apps[app.Id] = g.Apps.TryGetValue(app.Id, out var had) && had.Route != null && had.Route != label
-                    ? had with { Route = had.Route == RouteScan.Direct ? label : had.Route }
+                g.Apps[app.Id] = g.Apps.TryGetValue(app.Id, out var had) && had.Route != null && !had.Route.Equals(label)
+                    ? had with { Route = RouteScan.Direct.Equals(had.Route) ? label : had.Route }
                     : new(app.Id, app.Name, hows, label);
             }
         }
 
         var list = groups.Select(kv => new ProviderGroup(kv.Key, Name(kv.Key), [.. kv.Value.Apps.Values.OrderBy(a => a.AppName, StringComparer.CurrentCultureIgnoreCase)],
                 Models(kv.Value.Models)))
-            .OrderByDescending(g => g.Tokens).ThenByDescending(g => g.Models.Count).ThenBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+            .OrderByDescending(g => g.Tokens).ThenByDescending(g => g.Models.Count).ThenBy(g => g.Name.English, StringComparer.CurrentCultureIgnoreCase).ToList();
         return new(list, Models(unmatched));
     }
 

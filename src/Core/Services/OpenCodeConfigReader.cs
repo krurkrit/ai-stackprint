@@ -49,7 +49,7 @@ internal sealed class OpenCodeConfigReader : IPluginReader
 
                     var at = spec.LastIndexOf('@');   // "@scope/name@1.2.0": the version follows the last @, never the first
                     var (name, version) = at > 0 ? (spec[..at], spec[(at + 1)..]) : (spec, null);
-                    rows.Add(new Item("Plugin", name, "npm package named in " + Path.GetFileName(path), ctx.App.Name, ctx.Level, path)
+                    rows.Add(new Item("Plugin", name, "npm · " + Path.GetFileName(path), ctx.App.Name, ctx.Level, path)
                     {
                         App = ctx.App.Id,
                         Project = ctx.Project,

@@ -43,7 +43,8 @@ public sealed class EffortTests : IDisposable
     public void Use_is_per_level_lowest_first_with_an_unknown_level_after_the_known_and_none_last()
     {
         var use = Effort.Use(UsageStats.Bucket([Event(null), Event("ultra"), Event("max"), Event("low"), Event("low")]));
-        Assert.Equal(["Low", "Max", "Ultra", "Not recorded"], use.Select(u => Effort.Name(u.Level)));
+        Assert.Equal(["low", "max", "ultra", null], use.Select(u => u.Level));
+        Assert.Equal("Ultra", Effort.Name("ultra"));
         Assert.Equal((2, 220L, 20L), (use[0].Replies, use[0].Tokens, use[0].Output));
         Assert.Equal(use[0].Cost / 2, use[0].CostPerReply);
     }

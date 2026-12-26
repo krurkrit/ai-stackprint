@@ -5,7 +5,7 @@ namespace AiStackprint.Services;
 
 /// <param name="Lanes">Lanes drawn, the main one included.</param>
 /// <param name="Agents">A label per agent number (index 0 = main): "Agent 2", with the agent's id when the log has one.</param>
-public sealed record SessionGraph(GraphRow[] Rows, int Lanes, string[] Agents)
+public sealed record SessionGraph(GraphRow[] Rows, int Lanes, Phrase[] Agents)
 {
     /// <summary>
     /// Lays the steps out like <c>git log --graph</c>: the main session is a line; each sub-agent branches off the main step before its first step and
@@ -116,11 +116,11 @@ public sealed record SessionGraph(GraphRow[] Rows, int Lanes, string[] Agents)
             rows[i] = new GraphRow(owner, [.. open], [.. forks], [.. joins]);
         }
 
-        var names = new string[groups.Count + 1];
-        names[0] = "Main";
+        var names = new Phrase[groups.Count + 1];
+        names[0] = Phrase.Of("steps.agent.main");
         for (var g = 0; g < groups.Count; g++)
         {
-            names[g + 1] = $"Agent {g + 1}" + (groups[g].Key.StartsWith("id:", StringComparison.Ordinal) ? " · " + groups[g].Key[3..Math.Min(groups[g].Key.Length, 10)] : "");
+            names[g + 1] = Phrase.Dots(Phrase.Of("steps.agent.number", ("number", g + 1)), groups[g].Key.StartsWith("id:", StringComparison.Ordinal) ? Phrase.Raw(groups[g].Key[3..Math.Min(groups[g].Key.Length, 10)]) : null);
         }
 
         return new SessionGraph(rows, freeAt.Count + 1, names);

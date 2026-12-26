@@ -56,9 +56,9 @@ public partial class FontRuleSetTests
     public void An_adjusted_field_explains_itself()
     {
         var set = new FontRuleSet(Sample());
-        Assert.Equal("Body Normal (400) +200 = 600 → nearest allowed Bold (700)", set.Describe("header", FontProp.Weight));
-        Assert.Equal("", set.Describe("body", FontProp.Weight));
-        Assert.Equal("", set.Describe("header", FontProp.Family));
+        Assert.Equal("Body Normal (400) +200 = 600 → nearest allowed Bold (700)", set.Describe("header", FontProp.Weight)!.English);
+        Assert.Null(set.Describe("body", FontProp.Weight));
+        Assert.Null(set.Describe("header", FontProp.Family));
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public partial class FontRuleSetTests
     [InlineData(800, "ExtraBold (800)")]
     [InlineData(900, "Black (900)")]
     [InlineData(450.4, "Weight (450)")]
-    public void Weights_have_their_names(double weight, string label) => Assert.Equal(label, FontWeights.Label(weight));
+    public void Weights_have_their_names(double weight, string label) => Assert.Equal(label, FontWeights.Label(weight).English);
 
     [Fact]
     public void Wrong_settings_are_named()

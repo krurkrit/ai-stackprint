@@ -17,7 +17,7 @@ internal static class CreditsSection
         var rows = Credits.All().Select(c => new TableRow(
         [
             Beside(LogoOr(c.Logo, GroupIcon(c.Group), Sizes.LogoM), Txt(c.Name, TextSize.Body, true).With(t => t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center)),
-            Txt(c.Group, TextSize.TableCell, false, Muted),
+            Txt(GroupName(c.Group), TextSize.TableCell, false, Muted),
             Txt(c.License, TextSize.TableCell),
             Txt(c.Use, TextSize.TableCell, false, Muted),
             IconBtn("open", T.Get("credits.open", ("url", c.Url)), () => Open(x, c.Url))
@@ -35,6 +35,17 @@ internal static class CreditsSection
             }
         });
     }
+
+    private static string GroupName(string group) => group switch
+    {
+        "Framework" => T.Get("credits.group.framework"),
+        "Editor" => T.Get("credits.group.editor"),
+        "Icons" => T.Get("credits.group.icons"),
+        "Data" => T.Get("credits.group.data"),
+        "Fonts" => T.Get("credits.group.fonts"),
+        "Build" => T.Get("credits.group.build"),
+        _ => group
+    };
 
     /// <summary>Icon of a row without a logo.</summary>
     private static string GroupIcon(string group) => group switch

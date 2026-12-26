@@ -55,7 +55,7 @@ public sealed class ProvidersTests : IDisposable
 
         Assert.Equal(["openai", "anthropic"], map.Groups.Select(g => g.Id));
         var openai = map.Groups[0];
-        Assert.Equal("OpenAI", openai.Name);
+        Assert.Equal("OpenAI", openai.Name.English);
         Assert.Equal(["gpt-5-codex", "gpt-5"], openai.Models.Select(m => m.Name));
         Assert.Equal([Providers.Logs], openai.Models[0].Where);
         Assert.Equal(["~/.codex/config.toml"], openai.Models[1].Where.Select(w => w.Replace('\\', '/')));
@@ -72,7 +72,7 @@ public sealed class ProvidersTests : IDisposable
 
         var g = Assert.Single(map.Groups);
         Assert.Equal("anthropic", g.Id);
-        Assert.Equal("through Bedrock", Assert.Single(g.Apps).Route);
+        Assert.Equal("through Bedrock", Assert.Single(g.Apps).Route!.English);
     }
 
     [Fact]
@@ -82,25 +82,25 @@ public sealed class ProvidersTests : IDisposable
         Assert.Null(Routes().Of(new AppDefinition { Id = "x" }));   // lists no routes: not known
 
         _env["CLAUDE_CODE_USE_BEDROCK"] = "1";
-        Assert.Equal("through Bedrock", Routes().Of(Claude())!.Label);
+        Assert.Equal("through Bedrock", Routes().Of(Claude())!.Label.English);
 
         _env["CLAUDE_CODE_USE_BEDROCK"] = "0";
         File.WriteAllText(Path.Combine(Directory.CreateDirectory(Path.Combine(_home, ".claude")).FullName, "settings.json"),
             """{ "env": { "ANTHROPIC_BASE_URL": "https://gateway.example.com/v1" } }""");
-        Assert.Equal("through gateway.example.com", Routes().Of(Claude())!.Label);
+        Assert.Equal("through gateway.example.com", Routes().Of(Claude())!.Label.English);
     }
 
     [Fact]
     public void A_base_url_keeps_only_its_host_and_port()
     {
         var r = RouteScan.Host("https://user:s3cret@proxy.example.com:8443/path/x?key=abc123");
-        Assert.Equal("through proxy.example.com:8443", r!.Label);
-        Assert.DoesNotContain("s3cret", r.Label);
-        Assert.DoesNotContain("abc123", r.Label);
-        Assert.DoesNotContain("path", r.Label);
+        Assert.Equal("through proxy.example.com:8443", r!.Label.English);
+        Assert.DoesNotContain("s3cret", r.Label.English);
+        Assert.DoesNotContain("abc123", r.Label.English);
+        Assert.DoesNotContain("path", r.Label.English);
 
         var local = RouteScan.Host("http://localhost:11434");
-        Assert.Equal("localhost:11434 (Ollama)", local!.Label);
+        Assert.Equal("localhost:11434 (Ollama)", local!.Label.English);
         Assert.True(local.Local);
         Assert.Null(RouteScan.Host("not a url"));
     }
@@ -114,7 +114,7 @@ public sealed class ProvidersTests : IDisposable
         var local = Assert.Single(map.Groups);
         Assert.Equal(Providers.Local, local.Id);
         Assert.Equal("qwen3-coder:30b", Assert.Single(local.Models).Name);
-        Assert.Equal("Ollama", Assert.Single(local.Apps).Route);
+        Assert.Equal("Ollama", Assert.Single(local.Apps).Route!.English);
         Assert.Equal("my-finetune-v2", Assert.Single(map.NotMatched).Name);
     }
 
@@ -125,7 +125,7 @@ public sealed class ProvidersTests : IDisposable
         var map = Build([Claude()], [Used(Claude(), ("claude-sonnet-4-5", 1), ("some-local-7b", 1))]);
 
         Assert.Equal(["anthropic", "local"], map.Groups.Select(g => g.Id).Order(StringComparer.Ordinal));
-        Assert.Equal("127.0.0.1:4000 (local)", map.Groups.Single(g => g.Id == "anthropic").Apps.Single().Route);
+        Assert.Equal("127.0.0.1:4000 (local)", map.Groups.Single(g => g.Id == "anthropic").Apps.Single().Route!.English);
         Assert.Empty(map.NotMatched);
     }
 
@@ -133,10 +133,10 @@ public sealed class ProvidersTests : IDisposable
     public void Your_own_models_have_their_own_group_and_the_color_order_is_shared()
     {
         var map = Build([Claude()], [Used(Claude(), ("my-model-1", 1))]);
-        Assert.Equal("Added by you", Assert.Single(map.Groups).Name);
+        Assert.Equal("Added by you", Assert.Single(map.Groups).Name.English);
 
         Assert.Equal(["openai", "anthropic", Providers.Local, Providers.Custom], Providers.Order(Table));
-        Assert.Equal("Google", Providers.Name("gemini"));
+        Assert.Equal("Google", Providers.Name("gemini").English);
     }
 
     [Theory]

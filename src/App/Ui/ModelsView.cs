@@ -64,7 +64,7 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
             _query = "";
             _box?.Text = "";
         });
-        _bar.Add("filter.provider", _offProviders, r => [r.Provider], Providers.Name, order: vs => vs.OrderByDescending(v => _rows.Count(r => r.Provider == v)).ThenBy(v => v, StringComparer.Ordinal));
+        _bar.Add("filter.provider", _offProviders, r => [r.Provider], ModelNames.Provider, order: vs => vs.OrderByDescending(v => _rows.Count(r => r.Provider == v)).ThenBy(v => v, StringComparer.Ordinal));
         _bar.Add("filter.changes", _offChanges, r => [r.Added ? "Added by you" : r.Changed.Count > 0 ? "Changed by you" : "Model data"], ChangeName,
             order: vs => vs.OrderBy(v => v switch { "Model data" => 0, "Changed by you" => 1, _ => 2 }));
         return _bar;
@@ -164,7 +164,7 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
         var rows = shown.Select(r => (Func<TableRow>)(() => new TableRow(
         [
             r.Added ? Row(Txt(r.Key, TextSize.Body, true), Chip(T.Get("models.yours"))) : Txt(r.Key, TextSize.Body, true),
-            Txt(Providers.Name(r.Provider), TextSize.TableCell, false, Muted),
+            Txt(ModelNames.Provider(r.Provider), TextSize.TableCell, false, Muted),
             .. ModelCatalog.Fields.Where(f => f != "price.cacheWrite1h").Select(f => Value(r, f)),
             Row(IconBtn("data_pie", T.Get("models.compareWith"), () => Compare(r)), IconBtn("edit", T.Get("models.edit"), () => Edit(r, null)), r.Added || r.Changed.Count > 0
                 ? IconBtn(r.Added ? "delete" : "arrow_reset", r.Added ? T.Get("models.remove.tip") : T.Get("models.reset.tip"), () => Reset(r))

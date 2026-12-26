@@ -203,6 +203,17 @@ public sealed class OtherLanguageTests : IDisposable
     }
 
     [Fact]
+    public void Providers_routes_and_font_weights_are_named_in_the_language()
+    {
+        T.Use(Language());
+        Assert.Equal("OpenAI", ModelNames.Provider("openai"));
+        Assert.Equal(Marked("Local"), ModelNames.Provider(Providers.Local));
+        Assert.Equal(Marked("through Bedrock"), T.Get(Providers.RouteOf("bedrock/x")!.Label));
+        Assert.Equal(Marked($"{Marked("Bold")} (700)"), T.Get(FontWeights.Label(700)));
+        Assert.Equal(Marked("Body"), FontNames.Label(FontRoles.Body));
+    }
+
+    [Fact]
     public void Dates_use_the_names_of_the_language_and_a_list_of_the_wrong_length_is_left_out()
     {
         var at = new DateTime(2026, 3, 4, 5, 6, 0, DateTimeKind.Local);

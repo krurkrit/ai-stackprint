@@ -51,7 +51,7 @@ internal partial class ModelsView
             [
                 Row(Dot(ChartKey(slot(p.Provider))), Txt(p.Model, TextSize.TableCell, true)),
                 Txt(p.Effort.ToLowerInvariant(), TextSize.TableCell),
-                Txt(Providers.Name(p.Provider), TextSize.TableCell),
+                Txt(ModelNames.Provider(p.Provider), TextSize.TableCell),
                 Txt(ValueChart.Money(p.Cost), TextSize.TableCell),
                 Txt(p.Score.ToString("0", CultureInfo.InvariantCulture), TextSize.TableCell)
             ],

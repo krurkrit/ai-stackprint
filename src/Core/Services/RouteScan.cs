@@ -14,7 +14,7 @@ namespace AiStackprint.Services;
 /// </summary>
 public sealed class RouteScan(string home, Func<string, string?> env)
 {
-    public const string Direct = "direct";
+    public static readonly Phrase Direct = Phrase.Of("provider.route.direct");
 
     /// <summary>This computer: Windows user and system variables, then the environment this app started with; the real home folder.</summary>
     public static RouteScan ForThisComputer() => new(PathUtil.Home, name =>
@@ -43,7 +43,7 @@ public sealed class RouteScan(string home, Func<string, string?> env)
                 }
                 else if (On(value) && r.Label is { Length: > 0 } label)
                 {
-                    return new("through " + label, false);
+                    return new(Phrase.Of("provider.through", ("name", label)), false);
                 }
             }
         }
@@ -61,9 +61,9 @@ public sealed class RouteScan(string home, Func<string, string?> env)
         var host = uri.IsDefaultPort ? uri.Host : $"{uri.Host}:{uri.Port}";
         if (uri.IsLoopback)
         {
-            return new(host + (uri.Port == 11434 ? " (Ollama)" : " (local)"), true);
+            return new(uri.Port == 11434 ? Phrase.Raw(host + " (Ollama)") : Phrase.Of("provider.route.local", ("host", host)), true);
         }
-        return new("through " + host, false);
+        return new(Phrase.Of("provider.through", ("name", host)), false);
     }
 
     private static bool On(string value) => value.Trim().ToLowerInvariant() is { Length: > 0 } v && v is not ("0" or "false" or "no" or "off");

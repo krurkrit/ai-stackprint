@@ -13,14 +13,14 @@ public static class BenchmarkCompare
 
     public static readonly CompareAxis[] Axes =
     [
-        new("Intelligence", "intelligence", true),
-        new("Engineering", "engineering", true),
-        new("Finance", "finance", true),
-        new("Legal", "legal", true),
-        new("Strategy and ops", "strategy", true),
-        new("Speed", "speed", true),
-        new("Fast first token", "firstToken", false),
-        new("Cheap per task", "costPerTask", false),
+        new("intelligence", true),
+        new("engineering", true),
+        new("finance", true),
+        new("legal", true),
+        new("strategy", true),
+        new("speed", true),
+        new("firstToken", false),
+        new("costPerTask", false),
     ];
 
     private static bool Log(string field) => field is "speed" or "firstToken" or "costPerTask";

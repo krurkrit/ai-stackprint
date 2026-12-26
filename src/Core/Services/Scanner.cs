@@ -39,7 +39,7 @@ public static partial class Scanner
         var app = new AppInfo(d.Id, d.Name, d.Category, d.Logo, folder != null, folder);
         if (folder != null)
         {
-            rows.Add(new Item("App", d.Name, d.Notes ?? "Config folder: " + folder, d.Name, "User", folder) { App = d.Id });
+            rows.Add(new Item("App", d.Name, d.Notes ?? folder, d.Name, "User", folder) { App = d.Id });
         }
 
         // Bundled roots first, so a skill found again by a broader root keeps its bundled flag after de-duplication

@@ -9,8 +9,6 @@ namespace AiStackprint.Services;
 /// </summary>
 public static class Effort
 {
-    public const string NotRecorded = "Not recorded";
-
     /// <summary>The known levels, lowest first.</summary>
     public static readonly IReadOnlyList<string> Levels = ["low", "medium", "high", "xhigh", "max"];
 
@@ -20,13 +18,8 @@ public static class Effort
     /// <summary>0 for the lowest; the number of levels for one not known; one more for none, so it sorts last.</summary>
     public static int Rank(string? level) => level == null ? Levels.Count + 1 : Levels.ToList().IndexOf(level) is >= 0 and var i ? i : Levels.Count;
 
-    /// <summary>"Extra high" for <c>xhigh</c>, "Not recorded" for none.</summary>
-    public static string Name(string? level) => level switch
-    {
-        null => NotRecorded,
-        "xhigh" => "Extra high",
-        _ => char.ToUpperInvariant(level[0]) + level[1..]
-    };
+    /// <summary>A level this app has no name for, as written with a capital letter.</summary>
+    public static string Name(string level) => char.ToUpperInvariant(level[0]) + level[1..];
 
     /// <summary>The levels of a session's own replies in the order used, the same one after another once: one entry when it never changed. Sub-agents are left out: they can have a level of their own.</summary>
     internal static List<string> Steps(IEnumerable<UsageEvent> events)

@@ -274,7 +274,7 @@ public sealed partial class ScreenshotTests : IDisposable
             {
                 var c = new FontSetting(set, role.Key, ["Inter", "Roboto", "Noto Sans", "JetBrains Mono", "Fira Code"], edited => controls.Where(o => o != edited).ToList().ForEach(o => o.Refresh()));
                 controls.Add(c);
-                rows.Children.Add(W.Row(W.Txt(role.Label, TextSize.Body, false, W.Muted).With(t => t.Width = Widths.Label), c.View));
+                rows.Children.Add(W.Row(W.Txt(role.Label.English, TextSize.Body, false, W.Muted).With(t => t.Width = Widths.Label), c.View));
             }
 
             var w = Open(rows, 900, 420);

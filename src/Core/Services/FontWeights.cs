@@ -6,22 +6,22 @@ namespace AiStackprint.Services;
 /// <summary>Names of the standard weights, as shown in the lists: <c>Normal (400)</c>, <c>Bold (700)</c>.</summary>
 public static class FontWeights
 {
-    public static string Label(double weight)
+    public static Phrase Label(double weight)
     {
         var w = (int)Math.Round(weight);
         var name = w switch
         {
-            100 => "Thin",
-            200 => "ExtraLight",
-            300 => "Light",
-            400 => "Normal",
-            500 => "Medium",
-            600 => "SemiBold",
-            700 => "Bold",
-            800 => "ExtraBold",
-            900 => "Black",
-            _ => "Weight"
+            100 => Phrase.Of("fonts.weight.thin"),
+            200 => Phrase.Of("fonts.weight.extraLight"),
+            300 => Phrase.Of("fonts.weight.light"),
+            400 => Phrase.Of("fonts.weight.normal"),
+            500 => Phrase.Of("fonts.weight.medium"),
+            600 => Phrase.Of("fonts.weight.semiBold"),
+            700 => Phrase.Of("fonts.weight.bold"),
+            800 => Phrase.Of("fonts.weight.extraBold"),
+            900 => Phrase.Of("fonts.weight.black"),
+            _ => Phrase.Of("fonts.weight.other")
         };
-        return $"{name} ({w})";
+        return Phrase.Of("fonts.weight", ("name", name), ("weight", w));
     }
 }

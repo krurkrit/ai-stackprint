@@ -21,12 +21,12 @@ public static class ModelCompare
 
     public static readonly CompareAxis[] Axes =
     [
-        new("Context", "contextWindow", true),
-        new("Max output", "maxOutput", true),
-        new("Cheap input", "price.input", false),
-        new("Cheap output", "price.output", false),
-        new("Cheap cache read", "price.cacheRead", false),
-        new("Cheap cache write", "price.cacheWrite", false),
+        new("contextWindow", true),
+        new("maxOutput", true),
+        new("price.input", false),
+        new("price.output", false),
+        new("price.cacheRead", false),
+        new("price.cacheWrite", false),
     ];
 
     private static readonly string[] _defaultFamilies = [@"^claude-opus-(\d+(?:-\d{1,2})?)$", @"^gpt-(\d+(?:\.\d+)?)-sol$"];

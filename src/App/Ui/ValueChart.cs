@@ -110,7 +110,7 @@ internal sealed partial class ValueChart : Control
         Visible.Select(p => (P: p, D: (At(p) - at).X * (At(p) - at).X + (At(p) - at).Y * (At(p) - at).Y)).Where(t => t.D <= Reach * Reach).OrderBy(t => t.D).Select(t => t.P).FirstOrDefault();
 
     internal static string Tip(ValuePoint p) =>
-        $"{p.Name} · {Providers.Name(p.Provider)}\n" + T.Get("models.tip.score", ("cost", Money(p.Cost)), ("score", p.Score.ToString("0.#", CultureInfo.InvariantCulture))) + "\n" +
+        $"{p.Name} · {ModelNames.Provider(p.Provider)}\n" + T.Get("models.tip.score", ("cost", Money(p.Cost)), ("score", p.Score.ToString("0.#", CultureInfo.InvariantCulture))) + "\n" +
         (p.Gap <= 0 ? T.Get("models.tip.onLine") : T.Get("models.tip.underLine", ("count", (int)Math.Round(p.Gap)))) +
         (p.Used ? "\n" + T.Get("models.tip.used") : "");
 
