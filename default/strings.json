@@ -3102,6 +3102,7 @@
     "language.all": "All {number}",
     "language.changed": "Changed {number}",
     "language.missing": "Missing {number}",
+    "language.english": { "text": "English", "note": "Heads the column with the English texts" },
     "language.where": { "text": "Where", "note": "Heads the column with a text's id" },
     "language.safety": { "text": "Safety", "note": "Marks a text that asks before something is sent, changed or deleted" },
     "language.safety.about": "Safety: asks before something is sent, changed or deleted. Keep its meaning.",

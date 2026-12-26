@@ -43,7 +43,7 @@ internal static partial class Dialogs
             body.Children.Add(new ScrollViewer
             {
                 MaxHeight = Heights.ViewerS,
-                Content = Table.Virtual([new Col("English", "1*"), new Col(head, "1*")],
+                Content = Table.Virtual([new Col(T.Get("language.english"), "1*"), new Col(head, "1*")],
                     [.. rows.Select(x => (Func<TableRow>)(() => new TableRow([Txt(Lines(EnglishTexts.All[x.Id].Text), TextSize.TableCell, false, Muted), Txt(x.Text, TextSize.TableCell)])))])
             });
         }

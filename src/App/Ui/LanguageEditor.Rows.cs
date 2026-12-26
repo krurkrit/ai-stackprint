@@ -19,7 +19,7 @@ internal sealed partial class LanguageEditor
         var own = _own!;
         var q = (_search.Text ?? "").Trim();
         var ids = EnglishTexts.All.Keys.Where(id => _show switch { Changed => own.Changed(id), Missing => own.Missing(id), _ => true }).Where(id => q == "" || Matches(id, q)).ToList();
-        _rows.Content = Table.Virtual([new Col(T.Get("language.where"), "1.1*", Min: 160), new Col("English", "1.2*", Min: 160), new Col(T.Get("language.yours"), "1.6*", Min: 200), Cols.Action()],
+        _rows.Content = Table.Virtual([new Col(T.Get("language.where"), "1.1*", Min: 160), new Col(T.Get("language.english"), "1.2*", Min: 160), new Col(T.Get("language.yours"), "1.6*", Min: 200), Cols.Action()],
             [.. ids.Select(id => (Func<TableRow>)(() => MakeRow(own, id)))], T.Get("common.noMatch"));
     }
 

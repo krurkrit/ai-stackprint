@@ -177,6 +177,50 @@ public sealed class LanguagePageTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void The_window_closes_while_the_language_on_screen_is_typed()
+    {
+        OwnLanguages.Mine.Copy(EnglishTexts.File, "My Eng");
+        var w = Open(LanguageSection.Page);
+        Pick("My Eng").IsChecked = true;
+        Settle();
+        Go(LanguageSection.Page + ":my-eng");
+        Search("window.search");
+        Box("window.search").Text = "typed";
+        w.CloseByUser();
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(w.IsVisible);
+        _w = null;
+        Assert.Equal("typed", OwnLanguages.Mine.Find("my-eng")!.Text("window.search")!.Form("other"));
+    }
+
+    [AvaloniaFact]
+    public void An_emptied_plural_form_is_saved_and_marked()
+    {
+        OwnLanguages.Mine.Copy(EnglishTexts.File, "My Eng");
+        var w = Open(LanguageSection.Page + ":my-eng");
+        Search("common.days");
+        Box("common.days").Text = "";
+        Assert.Contains("The text is empty. The English text shows.", Ui.Texts(w));
+        Go(LanguageSection.Page);
+        var back = OwnLanguages.Mine.Find("my-eng")!;
+        Assert.Equal(("{count} day", ""), (back.Text("common.days")!.Form("one"), back.Text("common.days")!.Form("other")));
+        Assert.Equal("2 days", new Texts(back.File).Get("common.days", ("count", 2)));
+    }
+
+    [AvaloniaFact]
+    public void Search_opens_in_the_new_language()
+    {
+        OwnLanguages.Mine.Add(OtherLanguageTests.Language());
+        var w = Open(LanguageSection.Page);
+        Pick("Test").IsChecked = true;
+        Settle();
+        Ui.Click(w.GetVisualDescendants().OfType<Button>().First(b => Ui.Texts(b).Contains(OtherLanguageTests.Marked("Search · Ctrl+K"))));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Contains(w.GetVisualDescendants().OfType<TextBox>(), b => b.PlaceholderText == T.Get("palette.hint"));
+        Assert.Contains(OtherLanguageTests.Marked("Dashboard"), Ui.Texts(w));
+    }
+
+    [AvaloniaFact]
     public void The_language_on_screen_can_be_removed_and_a_broken_file_says_why()
     {
         OwnLanguages.Mine.Copy(EnglishTexts.File, "My Eng");
@@ -231,7 +275,7 @@ public sealed class LanguagePageTests : IDisposable
         Pick("Test").IsChecked = true;
         Settle();
         var english = EnglishTexts.All.Where(t => !t.Key.StartsWith("date.", StringComparison.Ordinal)).SelectMany(t => t.Value.Text.Forms.Values).Where(t => t.Any(char.IsLetter) && !t.Contains('{', StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
-        english.ExceptWith(["Search"]);   // a tool call's description in the made-up session
+        english.ExceptWith(["Search", "English"]);   // a tool call's description in the made-up session; a language's own name
         var left = new List<string>();
         foreach (var page in pages)
         {
