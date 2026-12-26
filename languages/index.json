@@ -1,4 +1,201 @@
 {
   "version": 1,
-  "languages": []
+  "languages": [
+    {
+      "file": "zh-Hans.json",
+      "locale": "zh-Hans",
+      "name": "简体中文",
+      "englishName": "Chinese (Simplified)",
+      "authors": [
+        "krurkrit"
+      ],
+      "texts": 2957,
+      "size": 194183,
+      "date": "2026-12-26",
+      "commit": "567a21e360759211781ad333ea6c72d0e8644d52",
+      "sha256": "c77edbddceacc6f324dd8d79e44394dd102c02e14f43d0c545224225edebfc23"
+    },
+    {
+      "file": "zh-Hant.json",
+      "locale": "zh-Hant",
+      "name": "繁體中文",
+      "englishName": "Chinese (Traditional)",
+      "authors": [
+        "krurkrit"
+      ],
+      "texts": 2957,
+      "size": 197859,
+      "date": "2026-12-26",
+      "commit": "8d58bb9231c763ae32b6226dfacf602f38e78149",
+      "sha256": "39a47ea254552dfa3fb8ad3c3ce85d4d07f270d4db00e908b45acdfa5cab97ad"
+    },
+    {
+      "file": "nl.json",
+      "locale": "nl",
+      "name": "Nederlands",
+      "englishName": "Dutch",
+      "authors": [
+        "krurkrit"
+      ],
+      "texts": 2957,
+      "size": 217000,
+      "date": "2026-12-26",
+      "commit": "d77ba6d510e55eb199b5952fea92942a62ea3433",
+      "sha256": "ff615ace3685588f2cbdc5d81c301c37092a188ac3e26b56a4740c4e224a2988"
+    },
+    {
+      "file": "fr.json",
+      "locale": "fr",
+      "name": "Français",
+      "englishName": "French",
+      "authors": [
+        "krurkrit"
+      ],
+      "texts": 2957,
+      "size": 230255,
+      "date": "2026-12-26",
+      "commit": "99f487a734d7326541bac66c52b1460a948f97bb",
+      "sha256": "17d8566a7d4ade70aaf95ae8029ad80a94de3e208ee3d0144bf761461a5ae398"
+    },
+    {
+      "file": "de.json",
+      "locale": "de",
+      "name": "Deutsch",
+      "englishName": "German",
+      "authors": [
+        "krurkrit"
+      ],
+      "texts": 2957,
+      "size": 222897,
+      "date": "2026-12-26",
+      "commit": "43b936956c6eb00715d92586fb7665583a860936",
+      "sha256": "da74d36a2586083f2f4f1447d2217b0774a914447bdb37f0e578d178b04c847c"
+    },
+    {
+      "file": "hi.json",
+      "locale": "hi",
+      "name": "हिन्दी",
+      "englishName": "Hindi",
+      "authors": [
+        "krurkrit"
+      ],
+      "texts": 2957,
+      "size": 351766,
+      "date": "2026-12-26",
+      "commit": "3d976a3317b56889524c95ae4430a79b31921aa6",
+      "sha256": "3bba8b576a96dfcbecfe0e71d19016f2ab4dd8ff88c48d836ad5881d0e70bb55"
+    },
+    {
+      "file": "it.json",
+      "locale": "it",
+      "name": "Italiano",
+      "englishName": "Italian",
+      "authors": [
+        "krurkrit"
+      ],
+      "texts": 2957,
+      "size": 217393,
+      "date": "2026-12-26",
+      "commit": "2423ef7ae16ee109b21f0083341f1ce0b90f1a80",
+      "sha256": "26d9ae7943d3230e6d079ad7def7db50847981bd7ba39fee0c0db89ab6edff35"
+    },
+    {
+      "file": "ja.json",
+      "locale": "ja",
+      "name": "日本語",
+      "englishName": "Japanese",
+      "authors": [
+        "krurkrit"
+      ],
+      "texts": 2957,
+      "size": 243465,
+      "date": "2026-12-26",
+      "commit": "0f4a2f84b50b375e5e448566e8fb58edbea95987",
+      "sha256": "c892e90af28e2d823b80eb3544d22b1626f78cce21462b07b7c6bc221f140b1b"
+    },
+    {
+      "file": "ko.json",
+      "locale": "ko",
+      "name": "한국어",
+      "englishName": "Korean",
+      "authors": [
+        "krurkrit"
+      ],
+      "texts": 2957,
+      "size": 217398,
+      "date": "2026-12-26",
+      "commit": "2487939b791cb409a4688f3253d91e04d76772e6",
+      "sha256": "d0d8bbf6599b20765b58b94be85fc4ab5b5dad2666c7534bcaae3ad5f8852bec"
+    },
+    {
+      "file": "ru.json",
+      "locale": "ru",
+      "name": "Русский",
+      "englishName": "Russian",
+      "authors": [
+        "krurkrit"
+      ],
+      "texts": 2957,
+      "size": 325087,
+      "date": "2026-12-26",
+      "commit": "555b8c8980f070b0b3f7508264dc5fc0a06b221f",
+      "sha256": "a61b694fe38e8b5711cedb289ec146935c2409c8de215d7e8b35223f65c20a55"
+    },
+    {
+      "file": "es.json",
+      "locale": "es",
+      "name": "Español",
+      "englishName": "Spanish",
+      "authors": [
+        "krurkrit"
+      ],
+      "texts": 2957,
+      "size": 225250,
+      "date": "2026-12-26",
+      "commit": "fd5c81e64a8082dbf3e20d25ec7d9e4bd5d0aa16",
+      "sha256": "3fe2bc853ace56c83d23dad477c809ee67d9455b827b1b16a9dfa9d2641ea5d2"
+    },
+    {
+      "file": "th.json",
+      "locale": "th",
+      "name": "ภาษาไทย",
+      "englishName": "Thai",
+      "authors": [
+        "krurkrit"
+      ],
+      "texts": 2957,
+      "size": 364610,
+      "date": "2026-12-26",
+      "commit": "7ea1bca0ee9863d7265b4055c97ece864ceed11c",
+      "sha256": "73ce68644f3905029826d402a72dfa7ba117dd0955dec1997cbc09ede23710df"
+    },
+    {
+      "file": "uk.json",
+      "locale": "uk",
+      "name": "Українська",
+      "englishName": "Ukrainian",
+      "authors": [
+        "krurkrit"
+      ],
+      "texts": 2957,
+      "size": 321857,
+      "date": "2026-12-26",
+      "commit": "f30841b72d609fab81b85cec175837ce0f22a53c",
+      "sha256": "3996a7a4ad5dd2e9b10548978d0c2d73a025f1ed3b3db001d924ec899857cdba"
+    },
+    {
+      "file": "vi.json",
+      "locale": "vi",
+      "name": "Tiếng Việt",
+      "englishName": "Vietnamese",
+      "authors": [
+        "krurkrit"
+      ],
+      "texts": 2957,
+      "size": 224851,
+      "date": "2026-12-26",
+      "commit": "94958bd17b3b6bb236e0717147dfd693908d5c30",
+      "sha256": "fe7017c098ecfbd1301df437dc2be7de9fa8569a6d81c00b5b03a32295dd4bb0"
+    }
+  ]
 }
