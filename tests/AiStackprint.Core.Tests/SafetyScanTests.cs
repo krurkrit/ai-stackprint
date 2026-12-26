@@ -56,9 +56,9 @@ public sealed class SafetyScanTests : IDisposable
             Assert.Equal("Safety", i.Area);
             Assert.True(i.Finding.Warning);
         });
-        Assert.Contains(issues, i => i.Finding.Text.StartsWith("SKILL.md has hidden Unicode", StringComparison.Ordinal));
-        Assert.Contains(issues, i => i.Finding.Text.Contains("SKILL.md has text that tells the agent"));
-        Assert.Contains(issues, i => i.Finding.Text.StartsWith("scripts/install.sh downloads and runs", StringComparison.Ordinal));
+        Assert.Contains(issues, i => i.Finding.Text.English.StartsWith("SKILL.md has hidden Unicode", StringComparison.Ordinal));
+        Assert.Contains(issues, i => i.Finding.Text.English.Contains("SKILL.md has text that tells the agent"));
+        Assert.Contains(issues, i => i.Finding.Text.English.StartsWith("scripts/install.sh downloads and runs", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -90,8 +90,8 @@ public sealed class SafetyScanTests : IDisposable
         var ext = new Item("Plugin", "ext", "d", "App", "User", dir) { App = "app" };   // nothing it provides: an editor extension
         var issue = Assert.Single(Check(plugin, ext));
         Assert.True(issue.Finding.Warning);
-        Assert.Contains("hooks.json runs", issue.Finding.Text);
-        Assert.Contains("gone.sh", issue.Finding.Text);
+        Assert.Contains("hooks.json runs", issue.Finding.Text.English);
+        Assert.Contains("gone.sh", issue.Finding.Text.English);
     }
 
     [Fact]
@@ -124,10 +124,10 @@ public sealed class SafetyScanTests : IDisposable
         };
         var res = ConfigChecks.ForHealth(items, _tmp);
         Assert.All(res, r => Assert.Equal("Config files", r.Area));
-        Assert.Contains(res, r => r.Finding.Text.Contains("bypassPermissions") && r.Finding.Warning);
-        Assert.Contains(res, r => r.Finding.Text.Contains("holds what looks like a secret") && !r.Finding.Warning);
-        Assert.Contains(res, r => r.Finding.Text.Contains("not valid JSON"));
-        Assert.DoesNotContain(res, r => r.Finding.Text.Contains("sk-abc"));
+        Assert.Contains(res, r => r.Finding.Text.English.Contains("bypassPermissions") && r.Finding.Warning);
+        Assert.Contains(res, r => r.Finding.Text.English.Contains("holds what looks like a secret") && !r.Finding.Warning);
+        Assert.Contains(res, r => r.Finding.Text.English.Contains("not valid JSON"));
+        Assert.DoesNotContain(res, r => r.Finding.Text.English.Contains("sk-abc"));
         Assert.DoesNotContain(res, r => r.Subject is "state.json" or "p.json");   // app-written and project files are not checked here
     }
 }

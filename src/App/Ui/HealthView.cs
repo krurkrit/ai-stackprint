@@ -110,12 +110,14 @@ internal partial class HealthView(Ctx x)
         Control[] cells =
         [
             Icon(i.Finding.Warning ? "warning" : "info", IconSize.S).Themed(TextElement.ForegroundProperty, i.Finding.Warning ? WarningMark : Muted),
-            Txt(i.Subject, TextSize.Body, true), i.App == NoApp ? new Panel() : ItemDetail.AppLink(x, i.App, i.App), Txt(i.Finding.Text, TextSize.Description)
+            Txt(Subject(i), TextSize.Body, true), i.App == NoApp ? new Panel() : ItemDetail.AppLink(x, i.App, i.App), Txt(T.Get(i.Finding.Text), TextSize.Description)
         ];
         return new TableRow(fixes ? [.. cells, FixButton(i)] : cells, i.Item is { } it ? () => x.Open(it) : i.Project is { } p ? () => x.Go("Project:" + p) : null);
     }
 
-    private string Text(HealthIssue i) => $"{i.Subject} {x.AppName(i.App)} {AreaName(i.Area)} {i.Finding.Text}";
+    private static string Subject(HealthIssue i) => i.Subject == Health.SkillList ? T.Get("health.skillList") : i.Subject;
+
+    private string Text(HealthIssue i) => $"{Subject(i)} {x.AppName(i.App)} {AreaName(i.Area)} {T.Get(i.Finding.Text)}";
 
     private static string SeverityName(string severity) => severity == Warning ? T.Get("status.warning") : T.Get("health.guideline");
 

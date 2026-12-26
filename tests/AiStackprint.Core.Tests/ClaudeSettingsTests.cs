@@ -97,9 +97,9 @@ public sealed class ClaudeSettingsTests : IDisposable
     public void A_project_hook_calling_a_missing_script_is_a_warning()
     {
         Write(Path.Combine(Project, ".claude", "settings.json"), "{\"hooks\":{\"PostToolUse\":[{\"matcher\":\"Edit\",\"hooks\":[{\"type\":\"command\",\"command\":\"bash scripts/lint.sh\"}]}]}}");
-        var issue = Assert.Single(ProjectChecks.Run(Project, Project, [_claude], Home).Issues, i => i.Finding.Text.Contains("does not exist"));
+        var issue = Assert.Single(ProjectChecks.Run(Project, Project, [_claude], Home).Issues, i => i.Finding.Text.English.Contains("does not exist"));
         Assert.True(issue.Finding.Warning);
-        Assert.Contains("PostToolUse · Edit", issue.Finding.Text);
-        Assert.Contains("scripts/lint.sh", issue.Finding.Text);
+        Assert.Contains("PostToolUse · Edit", issue.Finding.Text.English);
+        Assert.Contains("scripts/lint.sh", issue.Finding.Text.English);
     }
 }

@@ -60,8 +60,8 @@ public sealed class ContextRuleFilesTests : IDisposable
         Assert.Contains(r.Files, f => f.Note == "Global · Claude Code's file (no opencode AGENTS.md)");
         Assert.Contains(r.Files, f => f.Note == "Claude Code's file (no AGENTS.md)");
         Assert.Equal("instructions in opencode.json", Note(r, "style.md"));
-        Assert.Contains(r.Findings, f => f.Text.Contains("\"missing.md\" in instructions, but no file matches it", StringComparison.Ordinal));
-        Assert.Contains(r.Findings, f => f.Text.Contains("from the web at launch", StringComparison.Ordinal));
+        Assert.Contains(r.Findings, f => f.Text.English.Contains("\"missing.md\" in instructions, but no file matches it", StringComparison.Ordinal));
+        Assert.Contains(r.Findings, f => f.Text.English.Contains("from the web at launch", StringComparison.Ordinal));
 
         Write(_home, ".config/opencode/AGENTS.md", "own");
         Write(_project, "AGENTS.md", "own");
@@ -133,8 +133,8 @@ public sealed class ContextRuleFilesTests : IDisposable
         Write(_project, ".cursorrules", "old");
         Write(_project, "AGENTS.md", "agents");
         var r = Read("cursor");
-        Assert.Contains(r.Findings, f => f.Text.StartsWith("long.mdc has", StringComparison.Ordinal));
-        Assert.Contains(r.Findings, f => f.Text.StartsWith(".cursorrules is deprecated", StringComparison.Ordinal));
+        Assert.Contains(r.Findings, f => f.Text.English.StartsWith("long.mdc has", StringComparison.Ordinal));
+        Assert.Contains(r.Findings, f => f.Text.English.StartsWith(".cursorrules is deprecated", StringComparison.Ordinal));
         Assert.Equal(LoadWhen.Always, r.Files.Single(f => Path.GetFileName(f.Path) == "AGENTS.md").Load);
     }
 }

@@ -62,7 +62,7 @@ public sealed class ProjectFilesChecksTests : IDisposable
         var ig = Assert.Single(check.Ignores);
         Assert.Equal(1, ig.Hidden);
         Assert.Equal(3, ig.Total);   // a.ts, app.log, .cursorignore
-        Assert.Contains(check.Issues, i => i.Finding.Text.Contains("match no file") && i.Finding.Text.Contains("nothing/") && !i.Finding.Warning);
+        Assert.Contains(check.Issues, i => i.Finding.Text.English.Contains("match no file") && i.Finding.Text.English.Contains("nothing/") && !i.Finding.Warning);
     }
 
     [Fact]
@@ -84,13 +84,13 @@ public sealed class ProjectFilesChecksTests : IDisposable
                 Level = "Project"
             } }
         } };
-        var issue = Assert.Single(ProjectChecks.Run(Project, Project, defs, Home).Issues, i => i.Finding.Text.Contains("paths that do not exist"));
-        Assert.Contains("src/gone.ts", issue.Finding.Text);
-        Assert.Contains("docs/old/plan.md:12", issue.Finding.Text);
-        Assert.DoesNotContain("real.ts", issue.Finding.Text);
-        Assert.DoesNotContain("in-fence", issue.Finding.Text);
-        Assert.DoesNotContain("example.com", issue.Finding.Text);
-        Assert.DoesNotContain("Debug", issue.Finding.Text);
+        var issue = Assert.Single(ProjectChecks.Run(Project, Project, defs, Home).Issues, i => i.Finding.Text.English.Contains("paths that do not exist"));
+        Assert.Contains("src/gone.ts", issue.Finding.Text.English);
+        Assert.Contains("docs/old/plan.md:12", issue.Finding.Text.English);
+        Assert.DoesNotContain("real.ts", issue.Finding.Text.English);
+        Assert.DoesNotContain("in-fence", issue.Finding.Text.English);
+        Assert.DoesNotContain("example.com", issue.Finding.Text.English);
+        Assert.DoesNotContain("Debug", issue.Finding.Text.English);
         Assert.False(issue.Finding.Warning);
     }
 }

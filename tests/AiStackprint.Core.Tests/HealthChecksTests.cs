@@ -23,7 +23,7 @@ public sealed class HealthChecksTests : IDisposable
         return path;
     }
 
-    private static List<string> Findings(string path) => [.. SkillCheck.Check(path, SkillDoc.Read(path)).Select(f => f.Text)];
+    private static List<string> Findings(string path) => [.. SkillCheck.Check(path, SkillDoc.Read(path)).Select(f => f.Text.English)];
 
     [Fact]
     public void A_skill_without_front_matter_or_with_it_left_open_is_told_so()
@@ -103,7 +103,7 @@ public sealed class HealthChecksTests : IDisposable
             Scope = "project"
         });
 
-        var all = Health.Compute(items).Select(h => h.Finding.Text).ToList();
+        var all = Health.Compute(items).Select(h => h.Finding.Text.English).ToList();
         Assert.Contains(all, t => t.StartsWith("Cannot read:", StringComparison.Ordinal));
         Assert.Contains(all, t => t.StartsWith("The same name is at", StringComparison.Ordinal));
         Assert.Contains(all, t => t.Contains("of names and descriptions", StringComparison.Ordinal));
@@ -112,6 +112,6 @@ public sealed class HealthChecksTests : IDisposable
         Assert.Contains(all, t => t.StartsWith("Listed as installed, but its folder is missing: " + Path.Combine(_tmp, "nope"), StringComparison.Ordinal));
         Assert.Contains(all, t => t.EndsWith("(no path)", StringComparison.Ordinal));
         Assert.Contains(all, t => t.StartsWith("Installed in 2 scopes: user, project", StringComparison.Ordinal));
-        Assert.Contains(Health.Compute(items, "claude-opus-5-5").Select(h => h.Finding.Text), t => t.Contains("window", StringComparison.Ordinal) || t.Contains("of names and descriptions", StringComparison.Ordinal) || t.StartsWith("Cannot", StringComparison.Ordinal));
+        Assert.Contains(Health.Compute(items, "claude-opus-5-5").Select(h => h.Finding.Text.English), t => t.Contains("window", StringComparison.Ordinal) || t.Contains("of names and descriptions", StringComparison.Ordinal) || t.StartsWith("Cannot", StringComparison.Ordinal));
     }
 }

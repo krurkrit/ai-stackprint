@@ -22,7 +22,7 @@ public sealed class HealthCleanupTests
     private static readonly Item _settings = new("Config", "settings.json", "Settings", "", "User", Path.Combine("home", ".claude", "settings.json")) { App = "claude-code" };
 
     private static HealthIssue Keep() =>
-        new("Config files", "settings.json", "claude-code", new Finding("Claude Code deletes its session files after 30 days (cleanupPeriodDays is not set), so Usage keeps only the counts of older days.", false), _settings)
+        new("Config files", "settings.json", "claude-code", new Finding(Phrase.Raw("Claude Code deletes its session files after 30 days (cleanupPeriodDays is not set), so Usage keeps only the counts of older days."), false), _settings)
         {
             Fix = CleanupPeriod.Fix
         };
@@ -34,8 +34,8 @@ public sealed class HealthCleanupTests
             Health =
             [
                 Keep(),
-                new HealthIssue("Config files", "settings.json", "claude-code", new Finding("Hooks run a script that is missing.", true), _settings),
-                new HealthIssue("Skills", "review", "claude-code", new Finding("No description.", true))
+                new HealthIssue("Config files", "settings.json", "claude-code", new Finding(Phrase.Raw("Hooks run a script that is missing."), true), _settings),
+                new HealthIssue("Skills", "review", "claude-code", new Finding(Phrase.Raw("No description."), true))
             ],
             ProjectHealth = []
         };

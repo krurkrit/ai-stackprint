@@ -18,10 +18,10 @@ public sealed class HealthPendingTests
 {
     private static AppState State(bool projectsDone)
     {
-        var s = new AppState { Health = [new HealthIssue("Safety", "skill-a", "claude-code", new Finding("downloads and runs code.", true))] };
+        var s = new AppState { Health = [new HealthIssue("Safety", "skill-a", "claude-code", new Finding(Phrase.Raw("downloads and runs code."), true))] };
         if (projectsDone)
         {
-            s.ProjectHealth = [new HealthIssue("Projects", "dx1", "claude-code", new Finding("CLAUDE.md is over the limit.", true)), new HealthIssue("Projects", "dx1", "", new Finding("Rule never loads.", false))];
+            s.ProjectHealth = [new HealthIssue("Projects", "dx1", "claude-code", new Finding(Phrase.Raw("CLAUDE.md is over the limit."), true)), new HealthIssue("Projects", "dx1", "", new Finding(Phrase.Raw("Rule never loads."), false))];
         }
 
         return s;

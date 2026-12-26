@@ -77,7 +77,7 @@ internal partial class ItemDetail
                 Children =
             {
                 Icon(x.Warning ? "warning" : "info", IconSize.S).Themed(TextElement.ForegroundProperty, x.Warning ? WarningMark : Muted).With(i => i.VerticalAlignment = VerticalAlignment.Top),
-                Txt(x.Text, TextSize.Description).With(t => Grid.SetColumn(t, 1))
+                Txt(T.Get(x.Text), TextSize.Description).With(t => Grid.SetColumn(t, 1))
             }
             });
         }

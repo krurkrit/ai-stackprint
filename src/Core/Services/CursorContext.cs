@@ -30,13 +30,13 @@ internal class CursorContext : IContextRule
             files.Add(Measure(f, load, null, note) with { Patterns = load == LoadWhen.Conditional ? Glob.Split(globs) : null });
             if (doc.Lines > RuleLines)
             {
-                findings.Add(new($"{Path.GetFileName(f)} has {doc.Lines:N0} lines; Cursor suggests under {RuleLines}.", false));
+                findings.Add(new(Phrase.Of("finding.context.cursor.long", ("file", Path.GetFileName(f)), ("lines", doc.Lines), ("limit", RuleLines)), false));
             }
         }
         foreach (var f in FilesIn(rules, "*.md"))
         {
             files.Add(Measure(f, LoadWhen.Ignored, null, "Ignored: rules need the .mdc extension"));
-            findings.Add(new($"{Path.GetFileName(f)} in .cursor/rules is ignored: rules need the .mdc extension (or move it to AGENTS.md)."));
+            findings.Add(new(Phrase.Of("finding.context.cursor.ignored", ("file", Path.GetFileName(f)))));
         }
         var agents = Path.Combine(project, "AGENTS.md");
         if (File.Exists(agents))
@@ -48,7 +48,7 @@ internal class CursorContext : IContextRule
         if (File.Exists(legacy))
         {
             files.Add(Measure(legacy, LoadWhen.Always, null, "Deprecated: move to .cursor/rules"));
-            findings.Add(new(".cursorrules is deprecated; move it into .cursor/rules as .mdc files.", false));
+            findings.Add(new(Phrase.Of("finding.context.cursor.old"), false));
         }
         return new ContextReport(Id, "characters", null, null, files, findings);
     }

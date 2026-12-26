@@ -56,17 +56,17 @@ public sealed class CleanupPeriodTests : IDisposable
         Assert.False(row.Finding.Warning);
         Assert.Equal(CleanupPeriod.Fix, row.Fix);
         Assert.Same(item, row.Item);   // a click opens Claude Code's page, like the other config rows
-        Assert.Equal("Claude Code deletes its session files after 30 days (cleanupPeriodDays is not set), so Usage keeps only the counts of older days.", row.Finding.Text);
-        Assert.EndsWith("so Usage has nothing older (the usage archive is off).", Row(archive: 0)!.Finding.Text, StringComparison.Ordinal);
-        Assert.EndsWith("so Usage has nothing older (the usage archive keeps 30 days).", Row(archive: 30)!.Finding.Text, StringComparison.Ordinal);   // it keeps no day the logs do not have
-        Assert.EndsWith("so Usage keeps only the counts of older days.", Row(archive: 60)!.Finding.Text, StringComparison.Ordinal);
+        Assert.Equal("Claude Code deletes its session files after 30 days (cleanupPeriodDays is not set). Usage keeps only the counts of older days.", row.Finding.Text.English);
+        Assert.EndsWith("Usage has nothing older (the usage archive is off).", Row(archive: 0)!.Finding.Text.English, StringComparison.Ordinal);
+        Assert.EndsWith("Usage has nothing older (the usage archive keeps 30 days).", Row(archive: 30)!.Finding.Text.English, StringComparison.Ordinal);   // it keeps no day the logs do not have
+        Assert.EndsWith("Usage keeps only the counts of older days.", Row(archive: 60)!.Finding.Text.English, StringComparison.Ordinal);
     }
 
     [Fact]
     public void No_settings_file_yet_is_the_same_as_not_set()
     {
         var row = Row()!;
-        Assert.Contains("after 30 days (cleanupPeriodDays is not set)", row.Finding.Text, StringComparison.Ordinal);
+        Assert.Contains("after 30 days (cleanupPeriodDays is not set)", row.Finding.Text.English, StringComparison.Ordinal);
         Assert.Equal(CleanupPeriod.Fix, row.Fix);
         Assert.Null(row.Item);
     }
@@ -78,7 +78,7 @@ public sealed class CleanupPeriodTests : IDisposable
     public void A_value_under_90_is_named(string json, string said)
     {
         Write(User, json);
-        Assert.Contains(said, Row()!.Finding.Text, StringComparison.Ordinal);
+        Assert.Contains(said, Row()!.Finding.Text.English, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -110,7 +110,7 @@ public sealed class CleanupPeriodTests : IDisposable
         var row = Row()!;
         Assert.Null(row.Fix);
         Assert.Equal("managed-settings.json", row.Subject);
-        Assert.StartsWith("Your organization's managed settings make Claude Code delete its session files after 30 days", row.Finding.Text, StringComparison.Ordinal);
+        Assert.StartsWith("Your organization's managed settings make Claude Code delete its session files after 30 days", row.Finding.Text.English, StringComparison.Ordinal);
         Assert.Null(CleanupPeriod.Prepare([_claude], _home));   // nothing to set in your own file
 
         Write(Managed, "{\"cleanupPeriodDays\": 120}");

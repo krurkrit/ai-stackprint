@@ -27,7 +27,7 @@ public sealed class ScanSnapshotTests : IDisposable
     private static ScanSnapshot Scan(string skill = "review")
     {
         var item = new Item("Skill", skill, "Reviews code", "Demo", "User", "/skills/" + skill + "/SKILL.md") { App = "demo", Keywords = ["code"] };
-        return new([item], [new AppInfo("demo", "Demo", "agent", null, true, "/demo")], [new HealthIssue("Skills", skill, "demo", new Finding("No description"), item)],
+        return new([item], [new AppInfo("demo", "Demo", "agent", null, true, "/demo")], [new HealthIssue("Skills", skill, "demo", new Finding(Phrase.Raw("No description")), item)],
             [new McpServer("files", "npx files", "/demo/mcp.json", null, false)], [new Hook("Stop", null, "say done", "command", "/demo/settings.json")], [new Permission("Allow", "Bash(git *)", "/demo/settings.json")]);
     }
 

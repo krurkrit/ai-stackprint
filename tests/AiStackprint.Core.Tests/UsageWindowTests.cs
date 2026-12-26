@@ -75,7 +75,7 @@ public sealed class UsageWindowTests : IDisposable
         File.WriteAllText(Path.Combine(project, "AGENTS.md"), "");
         var home = Directory.CreateDirectory(Path.Combine(_dir, "home")).FullName;
         var issues = ProjectChecks.ForHealth(AppCatalog.Load(), [project, Path.Combine(_dir, "gone")], home);
-        var empty = Assert.Single(issues, i => i.Finding.Text == "AGENTS.md is empty.");
+        var empty = Assert.Single(issues, i => i.Finding.Text.English == "AGENTS.md is empty.");
         Assert.Equal(("Projects", "myrepo", project), (empty.Area, empty.Subject, empty.Project));
     }
 }

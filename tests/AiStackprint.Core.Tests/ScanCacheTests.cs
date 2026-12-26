@@ -60,7 +60,7 @@ public sealed class ScanCacheTests : IDisposable
         } }));
         ScanCache.Clear();
         ScanCache.Load(CacheFile);
-        Assert.Contains(SafetyScan.Check([s], _tmp), i => i.Finding.Text.Contains("downloads and runs"));   // the file was not read: the saved result was used
+        Assert.Contains(SafetyScan.Check([s], _tmp), i => i.Finding.Text.English.Contains("downloads and runs"));   // the file was not read: the saved result was used
 
         File.WriteAllText(s.Path, "---\nname: clean\ndescription: d\n---\nNothing to see here either.\n");
         Assert.Empty(SafetyScan.Check([s], _tmp));   // changed: read again
@@ -119,14 +119,14 @@ public sealed class ScanCacheTests : IDisposable
     public void A_skills_findings_are_kept_until_the_skill_or_its_folder_changes()
     {
         var s = Skill("linked", "See [ref](ref.md).\n");
-        Assert.Contains(Health.Compute([s]), i => i.Finding.Text == "Broken link: ref.md");
+        Assert.Contains(Health.Compute([s]), i => i.Finding.Text.English == "Broken link: ref.md");
 
         File.WriteAllText(Path.Combine(_tmp, "linked", "ref.md"), "Reference.");   // the link target appears: the folder changed
-        Assert.DoesNotContain(Health.Compute([s]), i => i.Finding.Text.StartsWith("Broken link", StringComparison.Ordinal));
+        Assert.DoesNotContain(Health.Compute([s]), i => i.Finding.Text.English.StartsWith("Broken link", StringComparison.Ordinal));
 
         var key = ScanCache.Skills.Keys.Single(k => k.Path == s.Path);
-        ScanCache.Skills[key] = (ScanCache.Skills[key].Folder, [new Finding("From the cache.")]);
-        Assert.Contains(Health.Compute([s]), i => i.Finding.Text == "From the cache.");   // nothing changed: not read again
+        ScanCache.Skills[key] = (ScanCache.Skills[key].Folder, [new Finding(Phrase.Raw("From the cache."))]);
+        Assert.Contains(Health.Compute([s]), i => i.Finding.Text.English == "From the cache.");   // nothing changed: not read again
     }
 
     [Fact]

@@ -55,7 +55,7 @@ public sealed partial class PagesTests : IDisposable
             Hooks = [new Hook("Stop", null, "echo done", "command", "/u/.claude/settings.json") { Apps = ["claude-code"] }],
             Permissions = [new Permission("Allow", "Bash(*)", "/u/.claude/settings.json") { Apps = ["claude-code"], Note = "Any shell command runs without asking.", Risk = Permissions.Warning }, new Permission("Deny", "Read(~/.ssh/**)", "/u/.claude/settings.json") { Apps = ["claude-code"] }],
         };
-        s.Health = [new HealthIssue("Skills", "review", "claude-code", new Finding("No description.", true), s.Items[1])];
+        s.Health = [new HealthIssue("Skills", "review", "claude-code", new Finding(Phrase.Raw("No description."), true), s.Items[1])];
         s.ProjectHealth = [];   // the projects' checks are done (they run after the dashboard shows)
         s.Projects.Add(project);
         s.ContextProjects.UnionWith(s.Projects);
@@ -202,8 +202,8 @@ public sealed partial class PagesTests : IDisposable
     public void Health_shows_warnings_and_guidelines_and_the_Severity_menu_narrows_them()
     {
         var s = State();
-        s.Health = [new HealthIssue("Skills", "review", "claude-code", new Finding("No description.", true), s.Items[1]),
-            new HealthIssue("Plugins", "git-helper", "claude-code", new Finding("Runs programs.", false))];
+        s.Health = [new HealthIssue("Skills", "review", "claude-code", new Finding(Phrase.Raw("No description."), true), s.Items[1]),
+            new HealthIssue("Plugins", "git-helper", "claude-code", new Finding(Phrase.Raw("Runs programs."), false))];
         var (w, x) = Host(s);
         var view = new HealthView(x);
         w.Content = view.Build();

@@ -65,29 +65,60 @@ public partial class HardCodedTextTests
         ("MainWindow.Route.cs", "Dashboard"), ("MainWindow.Route.cs", "Apps"), ("MainWindow.Route.cs", "App"), ("MainWindow.Route.cs", "Plugin"), ("MainWindow.Route.cs", "Skill"), ("MainWindow.Route.cs", "Command"), ("MainWindow.Route.cs", "Agent"), ("MainWindow.Route.cs", "Settings"), ("MainWindow.Route.cs", "Projects"), ("MainWindow.Route.cs", "Usage"), ("MainWindow.Route.cs", "Models"), ("MainWindow.Route.cs", "Logs"), ("MainWindow.Route.cs", "Health"), ("MainWindow.Route.cs", "Hooks"), ("MainWindow.Route.cs", "Permissions"), ("MainWindow.Route.cs", "Mcp"), ("MainWindow.Route.cs", "Setup"), ("MainWindow.Route.cs", "About"), ("MainWindow.Settings.cs", "Appearance"), ("MainWindow.Settings.cs", "Dashboard"), ("MainWindow.Settings.cs", "Settings"), ("MainWindow.Settings.cs", "About"), ("MainWindow.Actions.cs", "Dashboard"), ("MainWindow.Actions.cs", "Apps"), ("MainWindow.Actions.cs", "Plugin"), ("MainWindow.Actions.cs", "Skill"), ("MainWindow.Actions.cs", "Command"), ("MainWindow.Actions.cs", "Agent"), ("MainWindow.Actions.cs", "Health"), ("MainWindow.Actions.cs", "Mcp"), ("MainWindow.Actions.cs", "Setup"), ("MainWindow.Actions.cs", "Hooks"), ("MainWindow.Actions.cs", "Permissions"), ("MainWindow.Actions.cs", "Usage"), ("MainWindow.Actions.cs", "Models"), ("MainWindow.Actions.cs", "Logs"), ("MainWindow.Actions.cs", "Projects"), ("MainWindow.Nav.cs", "Logs"), ("MainWindow.Scan.cs", "cache load"), ("MainWindow.Scan.cs", "cache save"), ("MainWindow.Scan.cs", "Skill"), ("MainWindow.Scan.cs", "Plugin"), ("MainWindow.TitleBar.cs", "System"), ("MainWindow.TitleBar.cs", "Light"), ("MainWindow.TitleBar.cs", "Dark"), ("MainWindow.TitleBar.cs", "AI Stackprint"), ("MainWindow.cs", "Dashboard"), ("MainWindow.cs", "AI Stackprint"), ("MainWindow.cs", "Permissions"), ("MainWindow.cs", "Providers"), ("MainWindow.cs", "Models"), ("MainWindow.cs", "Skill"), ("MainWindow.cs", "Plugin"), ("MainWindow.cs", "Command"), ("MainWindow.cs", "Agent"), ("CommandPalette.cs", "Dashboard"), ("CommandPalette.cs", "Apps"), ("CommandPalette.cs", "App"), ("CommandPalette.cs", "Plugin"), ("CommandPalette.cs", "Skill"), ("CommandPalette.cs", "Command"), ("CommandPalette.cs", "Agent"), ("CommandPalette.cs", "Settings"), ("CommandPalette.cs", "Projects"), ("CommandPalette.cs", "Usage"), ("CommandPalette.cs", "Models"), ("CommandPalette.cs", "Logs"), ("CommandPalette.cs", "Health"), ("CommandPalette.cs", "Hooks"), ("CommandPalette.cs", "Permissions"), ("CommandPalette.cs", "Mcp"), ("CommandPalette.cs", "Setup"), ("CommandPalette.cs", "About"), ("AlertPopup.cs", "AI Stackprint"), ("UsageWidget.Rows.cs", "Settings:Usage limits")
     ];
 
+    /// <summary>Files of Core whose texts are phrases (<see cref="Phrase"/>).</summary>
+    private static readonly string[] _movedCore =
+    [
+        "Health.cs", "SafetyScan.cs", "SkillCheck.cs", "ProjectChecks.cs", "ProjectChecks.Config.cs", "ProjectChecks.Files.cs", "ProjectChecks.Nested.cs", "ProjectChecks.Shared.cs", "ModelRetirement.cs", "CleanupPeriod.cs"
+    ];
+
+    /// <summary>As <see cref="_data"/>, for <see cref="_movedCore"/>: item kinds, levels and areas are values there; also what History records.</summary>
+    private static readonly HashSet<(string File, string Value)> _dataCore =
+    [
+        ("Health.cs", "Claude Code skill list"),
+        ("ProjectChecks.Config.cs", "Bash"),
+        ("ProjectChecks.Shared.cs", "Claude Code"), ("ProjectChecks.Shared.cs", "Gemini CLI"), ("ProjectChecks.Shared.cs", "Qwen Code"),
+        ("CleanupPeriod.cs", "Claude Code"), ("CleanupPeriod.cs", "{Key} set to {target} (Health › Set to 90 days)")
+    ];
+
+    /// <summary>One word that is a value everywhere in Core: levels, kinds of items, areas of findings.</summary>
+    private static readonly HashSet<string> _words =
+    [
+        "System", "Local", "Project", "User", "Skill", "Skills", "Plugin", "Plugins", "Agent", "Command", "Config", "Hook", "Hooks", "Models", "Projects", "Safety", "Config files"
+    ];
+
+    /// <summary>A name with one of these endings is a file, a host or a command, not an id.</summary>
+    private static readonly HashSet<string> _files = ["json", "jsonc", "toml", "yaml", "yml", "md", "log", "lock", "sh", "exe", "cmd", "ps1", "db", "py", "js", "com", "seen", "subcommand"];
+
     [Fact]
     public void Moved_views_have_no_text_of_their_own()
     {
         var bad = new List<string>();
         foreach (var name in _moved)
         {
-            var lines = File.ReadAllLines(Path.Combine(Root(), "src", "App", "Ui", name));
-            bad.AddRange(lines.SelectMany((l, i) => Literals(l).Where(IsText).Where(s => !_data.Contains((name, s))).Select(s => $"{name}:{i + 1}: \"{s}\"")));
+            Look(Path.Combine(Root(), "src", "App", "Ui", name), s => _data.Contains((name, s)));
         }
 
-        Assert.True(bad.Count == 0, "Text in the code; give it an id in default/strings.json and use T.Get:\n" + string.Join("\n", bad));
+        foreach (var name in _movedCore)
+        {
+            Look(Path.Combine(Root(), "src", "Core", "Services", name), s => _words.Contains(s) || _dataCore.Contains((name, s)));
+        }
+
+        void Look(string file, Func<string, bool> known) =>
+            bad.AddRange(File.ReadAllLines(file).SelectMany((l, i) => Literals(l).Where(IsText).Where(s => !known(s)).Select(s => $"{Path.GetFileName(file)}:{i + 1}: \"{s}\"")));
+
+        Assert.True(bad.Count == 0, "Text in the code; give it an id in default/strings.json and use T.Get (Phrase.Of in Core):\n" + string.Join("\n", bad));
     }
 
     [Fact]
     public void Every_id_in_the_code_exists_and_every_text_is_used()
     {
-        var code = Directory.GetFiles(Path.Combine(Root(), "src", "App", "Ui"), "*.cs").SelectMany(File.ReadAllLines).ToList();
+        var code = Directory.GetFiles(Path.Combine(Root(), "src", "App", "Ui"), "*.cs").Concat(Directory.GetFiles(Path.Combine(Root(), "src", "Core", "Services"), "*.cs")).SelectMany(File.ReadAllLines).ToList();
         var unknown = code.SelectMany(l => Ids().Matches(Uncommented(l)).Select(m => m.Groups[1].Value)).Where(id => !EnglishTexts.All.ContainsKey(id)).Distinct();
         Assert.Empty(unknown);
         // An id handed on (a filter's label, a choice between two ids) is a literal too: one of a known section must exist
         var sections = EnglishTexts.All.Keys.Select(id => id.Split('.')[0]).ToHashSet(StringComparer.Ordinal);
         var data = _data.Select(d => d.Value).ToHashSet(StringComparer.Ordinal);   // a file name such as app.lock looks like an id
-        Assert.Empty(code.SelectMany(Literals).Where(l => !data.Contains(l) && IdForm().IsMatch(l) && sections.Contains(l.Split('.')[0]) && !EnglishTexts.All.ContainsKey(l)).Distinct());
+        Assert.Empty(code.SelectMany(Literals).Where(l => !data.Contains(l) && !_files.Contains(l.Split('.')[^1]) && IdForm().IsMatch(l) && sections.Contains(l.Split('.')[0]) && !EnglishTexts.All.ContainsKey(l)).Distinct());
         var literals = code.SelectMany(Literals).ToHashSet(StringComparer.Ordinal);
         Assert.All(EnglishTexts.All.Keys, id => Assert.Contains(id, literals));
     }
@@ -137,6 +168,6 @@ public partial class HardCodedTextTests
     [GeneratedRegex(@"^[a-z]\w*(\.\w+)+$")]
     private static partial Regex IdForm();
 
-    [GeneratedRegex("\\bT\\.Get\\(\"([^\"]+)\"")]
+    [GeneratedRegex("\\b(?:T\\.Get|Phrase\\.Of)\\(\"([^\"]+)\"")]
     private static partial Regex Ids();
 }

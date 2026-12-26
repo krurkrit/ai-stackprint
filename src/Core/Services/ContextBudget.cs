@@ -155,17 +155,17 @@ public static partial class ContextBudget
             var name = Path.GetFileName(file);
             if (!File.Exists(target))
             {
-                findings.Add(new($"{name} imports @{imp}, which does not exist."));
+                findings.Add(new(Phrase.Of("finding.context.importMissing", ("file", name), ("import", imp))));
                 continue;
             }
             if (hop > maxHops)
             {
-                findings.Add(new($"{name} imports @{imp} more than {maxHops} hops deep; it is not loaded."));
+                findings.Add(new(Phrase.Of("finding.context.importDeep", ("file", name), ("import", imp), ("limit", maxHops))));
                 continue;
             }
             if (!seen.Add(Path.GetFullPath(target)))
             {
-                findings.Add(new($"@{imp} is imported more than once (or in a loop); it loads once.", false));
+                findings.Add(new(Phrase.Of("finding.context.importTwice", ("import", imp)), false));
                 continue;
             }
             var note = project != null && Inside(file, project) && !Inside(target, project) ? "Outside the project: asks before loading the first time" : null;

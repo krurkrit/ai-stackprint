@@ -46,7 +46,7 @@ public static partial class ProjectChecks
                 var r = reads[i][a];
                 foreach (var f in r.Findings.Where(f => seen.Add((app.Id, f.Text))))
                 {
-                    issues.Add(new([app.Id], folder, new($"When {app.Name} starts in {rel}: {f.Text}", f.Warning)));
+                    issues.Add(new([app.Id], folder, new(Phrase.Of("finding.project.nested", ("app", app.Name), ("folder", rel), ("finding", f.Text)), f.Warning)));
                 }
             }
         }

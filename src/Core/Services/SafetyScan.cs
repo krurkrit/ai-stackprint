@@ -25,12 +25,12 @@ public static partial class SafetyScan
 
     private static readonly Rule[] _rules =
     [
-        new("unicode", HiddenUnicode(), false, true, "has hidden Unicode (zero-width or direction-control characters): they can hide text from a reader", false),
-        new("override", Override(), true, true, "has text that tells the agent to ignore earlier instructions or to hide things from you"),
-        new("download-run", DownloadRun(), false, true, "downloads and runs code in one step (curl or wget into a shell, iwr into iex, encoded commands)"),
-        new("blob", Blob(), false, false, "has a long encoded block (200+ base64 characters)", false),
-        new("link", RiskyLink(), false, false, "links to a bare IP address or a paste site"),
-        new("credentials", Credentials(), false, false, "mentions credential files (.ssh keys, .aws/credentials, .netrc …)")
+        new("unicode", HiddenUnicode(), false, true, "finding.safety.unicode", false),
+        new("override", Override(), true, true, "finding.safety.override"),
+        new("download-run", DownloadRun(), false, true, "finding.safety.downloadRun"),
+        new("blob", Blob(), false, false, "finding.safety.blob", false),
+        new("link", RiskyLink(), false, false, "finding.safety.link"),
+        new("credentials", Credentials(), false, false, "finding.safety.credentials")
     ];
 
     /// <summary>
@@ -111,7 +111,7 @@ public static partial class SafetyScan
         foreach (var r in _rules.Where(r => hits.ContainsKey(r.Id)))
         {
             var list = hits[r.Id];
-            res.Add(new($"{Names(list)} {r.Text}.", r.Warning));
+            res.Add(new(Phrase.Of(r.Text, ("files", Phrase.List(list, MaxFilesListed))), r.Warning));
         }
 
         if (!single)
@@ -124,8 +124,6 @@ public static partial class SafetyScan
 
     /// <summary>The command downloads and runs code in one step (the "download-run" rule).</summary>
     internal static bool DownloadsAndRuns(string command) => DownloadRun().IsMatch(command);
-
-    private static string Names(List<string> files) => string.Join(", ", files.Take(MaxFilesListed)) + (files.Count > MaxFilesListed ? $" and {files.Count - MaxFilesListed} more" : "");
 
     private static bool IsText(string rel) => _textEndings.Any(e => rel.EndsWith(e, StringComparison.OrdinalIgnoreCase));
 
@@ -176,7 +174,7 @@ public static partial class SafetyScan
             });
             if (missing.Count > 0)
             {
-                res.Add(new($"hooks/hooks.json runs {string.Join(", ", missing.Distinct().Take(MaxFilesListed))}, which does not exist in the plugin.", true));
+                res.Add(new(Phrase.Of("finding.safety.hookMissing", ("files", Phrase.List(missing.Distinct(), MaxFilesListed))), true));
             }
         }
         catch (JsonException) { }

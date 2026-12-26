@@ -46,10 +46,13 @@ public static partial class ModelRetirement
 
     internal static Finding Finding(string key, ModelInfo info, DateOnly day, DateOnly today)
     {
-        var when = day <= today ? $"was retired on {day:yyyy-MM-dd}" : $"retires {day:yyyy-MM-dd}";
-        var use = info.Successor is { Length: > 0 } s ? $"; use {s}" : "";
-        var source = info.RetiresSource is { Length: > 0 } src ? $" Source: {src}" : "";
-        return new($"Pins {key}, which {when}{use}.{source}", day <= today.AddDays(SoonDays));
+        var date = ("date", (object)day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        var gone = day <= today;
+        var text = info.Successor is { Length: > 0 } s
+            ? Phrase.Of(gone ? "finding.model.retired.use" : "finding.model.retires.use", ("model", key), date, ("successor", s))
+            : Phrase.Of(gone ? "finding.model.retired" : "finding.model.retires", ("model", key), date);
+        var source = info.RetiresSource is { Length: > 0 } src ? Phrase.Of("finding.model.source", ("url", src)) : null;
+        return new(Phrase.Sentences(text, source), day <= today.AddDays(SoonDays));
     }
 
     /// <summary>The string values of keys whose name contains "model", in a JSON (comments allowed) or TOML file.</summary>

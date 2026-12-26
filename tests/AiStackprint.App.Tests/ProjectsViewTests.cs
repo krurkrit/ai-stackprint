@@ -52,7 +52,7 @@ public sealed class ProjectsViewTests : IDisposable
         {
             Defs = [new AppDefinition { Id = "demo", Name = "Demo App", Logs = { new LogSource { Path = Path.Combine(_dir, "logs"), Pattern = "*.jsonl", Format = "claude-session" } } }],
             Apps = [new AppInfo("demo", "Demo App", "agent", null, true, null)],
-            ProjectHealth = [new("Projects", "shop", "demo", new Finding("broken link", true)) { Project = shop }, new("Projects", "shop", "other", new Finding("not its app", true)) { Project = shop }]
+            ProjectHealth = [new("Projects", "shop", "demo", new Finding(Phrase.Raw("broken link"), true)) { Project = shop }, new("Projects", "shop", "other", new Finding(Phrase.Raw("not its app"), true)) { Project = shop }]
         };
         foreach (var p in new[] { gone, notes, old, shop })
         {

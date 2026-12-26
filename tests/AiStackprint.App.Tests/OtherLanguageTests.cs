@@ -75,8 +75,8 @@ public sealed class OtherLanguageTests : IDisposable
         {
             Health =
             [
-                new HealthIssue("Skills", "review", "claude-code", new Finding("No description.", true)),
-                new HealthIssue("Config files", "settings.json", "claude-code", new Finding("Kept 30 days.", false))
+                new HealthIssue("Skills", "review", "claude-code", new Finding(Phrase.Of("finding.skill.noDescription"), true)),
+                new HealthIssue("Config files", "settings.json", "claude-code", new Finding(Phrase.Of("finding.cleanup.counts"), false))
             ],
             ProjectHealth = []
         };
@@ -93,8 +93,8 @@ public sealed class OtherLanguageTests : IDisposable
         var texts = Ui.Texts(w);
         Assert.Contains(Marked("Health"), texts);
         Assert.Contains(Marked("Skills") + " · 1", texts);
-        Assert.Contains("No description.", texts);
-        Assert.DoesNotContain("Kept 30 days.", texts);
+        Assert.Contains(Marked("No description: the agent cannot tell when to use it."), texts);
+        Assert.DoesNotContain(Marked("Usage keeps only the counts of older days."), texts);
         Assert.Contains($"{Marked("Severity")}: {Marked("Warning")}", Ui.Texts(w).First(t => t.Contains(Marked("1 of 2"), StringComparison.Ordinal)), StringComparison.Ordinal);
         Ui.FilterOnly(w, Marked("Severity"), Marked("Guideline"));
         Assert.Contains(Marked("Config files") + " · 1", Ui.Texts(w));

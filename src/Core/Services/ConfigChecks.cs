@@ -33,7 +33,7 @@ public static class ConfigChecks
                     ProjectChecks.Permissions(doc.RootElement, rel, i.Path, apps, issues);
                 }
             }
-            catch (JsonException e) { issues.Add(new([i.App], i.Path, new($"{rel} is not valid JSON (line {e.LineNumber + 1}): the app may ignore it."))); }
+            catch (JsonException e) { issues.Add(new([i.App], i.Path, new(Phrase.Of("finding.project.badJson", ("file", rel), ("line", (e.LineNumber ?? 0) + 1))))); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; }
 
             res.AddRange(issues.Select(x => new HealthIssue("Config files", i.Name, i.App, x.Finding, i)));

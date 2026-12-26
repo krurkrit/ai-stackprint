@@ -42,7 +42,7 @@ public static partial class ProjectChecks
             try { doc = JsonDocument.Parse(ContextBudget.ReadText(path), Jsonc); }
             catch (JsonException e)
             {
-                issues.Add(new([.. g.Select(x => x.App.Id).Distinct()], path, new($"{g.Key} is not valid JSON (line {e.LineNumber + 1}): the app may ignore it.")));
+                issues.Add(new([.. g.Select(x => x.App.Id).Distinct()], path, new(Phrase.Of("finding.project.badJson", ("file", g.Key), ("line", (e.LineNumber ?? 0) + 1)))));
                 continue;
             }
 
@@ -62,7 +62,7 @@ public static partial class ProjectChecks
 
         foreach (var p in programs.Where(p => p.Note?.StartsWith(McpServers.NotPinned, StringComparison.Ordinal) == true))
         {
-            issues.Add(new([], p.File, new($"MCP server \"{p.Name}\" in {Rel(project, p.File)} runs a package without a fixed version: each start can fetch a newer, unreviewed release.", false)));
+            issues.Add(new([], p.File, new(Phrase.Of("finding.project.notPinned", ("server", p.Name), ("file", Rel(project, p.File))), false)));
         }
     }
 
@@ -76,9 +76,8 @@ public static partial class ProjectChecks
                 {
                     if (p.Value.ValueKind == JsonValueKind.String && LooksSecret(p.Name, p.Value.GetString()!))
                     {
-                        issues.Add(new(apps, path, new($"{rel}: \"{at}{p.Name}\" holds what looks like a secret (value hidden). " + (local
-                            ? "This personal file is usually not committed, but the key is stored in plain text."
-                            : "Files in a project are often committed: read it from an environment variable instead."), !local)));
+                        issues.Add(new(apps, path, new(Phrase.Sentences(Phrase.Of("finding.project.secret", ("file", rel), ("key", at + p.Name)),
+                            Phrase.Of(local ? "finding.project.secret.local" : "finding.project.secret.shared")), !local)));
                     }
                     else
                     {
@@ -93,7 +92,7 @@ public static partial class ProjectChecks
                 {
                     if (v.ValueKind == JsonValueKind.String && TokenShape().IsMatch(v.GetString()!))
                     {
-                        issues.Add(new(apps, path, new($"{rel}: \"{at.TrimEnd('.')}[{i}]\" holds what looks like a secret (value hidden).", !local)));
+                        issues.Add(new(apps, path, new(Phrase.Of("finding.project.secret", ("file", rel), ("key", $"{at.TrimEnd('.')}[{i}]")), !local)));
                     }
                     else
                     {
@@ -120,7 +119,7 @@ public static partial class ProjectChecks
             programs.Add(new("Hook", h.Name, h.What, path, h.Type != "command" ? h.Type : null));
             if (h.Missing != null)
             {
-                issues.Add(new(apps, path, new($"Hook {h.Name} in {Rel(project, path)} runs {h.Missing}, which does not exist.")));
+                issues.Add(new(apps, path, new(Phrase.Of("finding.project.hookMissing", ("hook", h.Name), ("file", Rel(project, path)), ("script", h.Missing)))));
             }
         }
     }
@@ -135,12 +134,12 @@ public static partial class ProjectChecks
 
         if (Str(perm, "defaultMode") == "bypassPermissions")
         {
-            issues.Add(new(apps, path, new($"{rel} sets defaultMode to bypassPermissions: every action runs without asking.")));
+            issues.Add(new(apps, path, new(Phrase.Of("finding.project.bypass", ("file", rel)))));
         }
 
         foreach (var rule in Strings(perm, "allow").Where(r => r.Replace(" ", "", StringComparison.Ordinal) is "Bash" or "Bash(*)" or "Bash(*:*)" or "Bash(:*)"))
         {
-            issues.Add(new(apps, path, new($"{rel} allows \"{rule}\": every shell command runs without asking.")));
+            issues.Add(new(apps, path, new(Phrase.Of("finding.project.anyCommand", ("file", rel), ("rule", rule)))));
         }
     }
 
@@ -169,7 +168,7 @@ public static partial class ProjectChecks
         foreach (var g in files.Where(g => !git.Ignored(Path.GetRelativePath(repo, g.Key).Replace('\\', '/'))))
         {
             issues.Add(new([.. g.Select(x => x.Id).Distinct()], g.Key,
-                new($"{Rel(project, g.Key)} is a personal file, but git does not ignore it: add it to .gitignore so it is not committed with the project.")));
+                new(Phrase.Of("finding.project.personal", ("file", Rel(project, g.Key))))));
         }
     }
 }

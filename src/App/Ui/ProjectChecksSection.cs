@@ -65,7 +65,7 @@ internal class ProjectChecksSection(Ctx x)
             var rows = issues.Select(i => new TableRow(
             [
                 Icon(i.Finding.Warning ? "warning" : "info", IconSize.S).Themed(TextElement.ForegroundProperty, i.Finding.Warning ? WarningMark : Muted),
-                Txt(i.Finding.Text, TextSize.TableCell), Txt(string.Join(", ", i.Apps.Select(a => x.S.Def(a)?.Name ?? a)), TextSize.TableCell, false, Muted),
+                Txt(T.Get(i.Finding.Text), TextSize.TableCell), Txt(string.Join(", ", i.Apps.Select(a => x.S.Def(a)?.Name ?? a)), TextSize.TableCell, false, Muted),
                 i.File is { } f ? IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(f)) : new Panel()
             ]));
             sp.Children.Add(Table.Build([new Col("", "24"), new Col(T.Get("health.column.finding"), "5*"), Cols.App(T.Get("apps.title")), Cols.Action()], rows));

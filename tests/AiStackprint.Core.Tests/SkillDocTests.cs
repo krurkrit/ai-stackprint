@@ -78,7 +78,7 @@ public sealed class SkillDocTests : IDisposable
         var md = Write("Bad_Skill/SKILL.md", "---\nname: Bad_Skill\n---\n[ok](ref/a.md) [gone](ref/missing.md) [out](../x.md) [web](https://x.y)\n" + string.Join("\n", Enumerable.Repeat("l", 520)));
         Write("Bad_Skill/ref/a.md", "see [b](b.md)");
         Write("Bad_Skill/ref/b.md", "b");
-        var f = SkillCheck.Check(md, SkillDoc.Read(md)).Select(x => x.Text).ToList();
+        var f = SkillCheck.Check(md, SkillDoc.Read(md)).Select(x => x.Text.English).ToList();
         Assert.Contains(f, t => t.StartsWith("Name should use only lowercase"));
         Assert.Contains(f, t => t.StartsWith("No description"));
         Assert.Contains(f, t => t == "Broken link: ref/missing.md");
@@ -90,7 +90,7 @@ public sealed class SkillDocTests : IDisposable
         var good = Write("good-skill/SKILL.md", "---\nname: good-skill\ndescription: Does a thing. Use when asked.\n---\nbody\n");
         Assert.Empty(SkillCheck.Check(good, SkillDoc.Read(good)));
         var other = Write("folder/SKILL.md", "---\nname: other-name\ndescription: d\n---\n");
-        Assert.Single(SkillCheck.Check(other, SkillDoc.Read(other)), x => !x.Warning && x.Text.Contains("differs from its folder"));
+        Assert.Single(SkillCheck.Check(other, SkillDoc.Read(other)), x => !x.Warning && x.Text.English.Contains("differs from its folder"));
     }
 
     [Fact]

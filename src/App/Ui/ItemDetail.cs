@@ -272,7 +272,7 @@ internal partial class ItemDetail(Ctx x)
         var findings = doc != null && It.Kind == "Skill" ? SkillCheck.Check(It.Path, doc) : [];
         if (dup.Count > 0)
         {
-            findings.Insert(0, new Finding(T.Get("item.sameName", ("places", string.Join(", ", dup))), false));
+            findings.Insert(0, new Finding(Phrase.Of("item.sameName", ("places", string.Join(", ", dup))), false));
         }
 
         if (findings.Count > 0)

@@ -44,7 +44,7 @@ public sealed class ModelRetirementTests : IDisposable
         var issue = Assert.Single(ModelRetirement.ForHealth([item], _today, Table()));
         Assert.Equal("Models", issue.Area);
         Assert.True(issue.Finding.Warning);
-        Assert.Equal("Pins claude-sonnet-4-5, which retires 2026-11-30; use claude-sonnet-5-5. Source: https://example.com/deprecations", issue.Finding.Text);
+        Assert.Equal("Pins claude-sonnet-4-5, which retires 2026-11-30; use claude-sonnet-5-5. Source: https://example.com/deprecations", issue.Finding.Text.English);
         Assert.Same(item, issue.Item);
     }
 
@@ -54,16 +54,16 @@ public sealed class ModelRetirementTests : IDisposable
         var item = Config("opencode.json", """{ "agent": { "a": { "model": "openai/o3" }, "b": { "small_model": "gpt-4.1" } }, "provider": { "model": "claude-opus-5-5" } }""");
         var issues = ModelRetirement.ForHealth([item], _today, Table());
         Assert.Equal(2, issues.Count);
-        Assert.Contains(issues, i => i.Finding.Warning && i.Finding.Text.StartsWith("Pins o3, which was retired on 2026-01-01.", StringComparison.Ordinal));
-        Assert.Contains(issues, i => !i.Finding.Warning && i.Finding.Text.StartsWith("Pins gpt-4.1", StringComparison.Ordinal));
-        Assert.DoesNotContain(ModelRetirement.ForHealth([item], new DateOnly(2025, 1, 1), Table()), i => i.Finding.Text.Contains("gpt-4.1", StringComparison.Ordinal));   // over a year away
+        Assert.Contains(issues, i => i.Finding.Warning && i.Finding.Text.English.StartsWith("Pins o3, which was retired on 2026-01-01.", StringComparison.Ordinal));
+        Assert.Contains(issues, i => !i.Finding.Warning && i.Finding.Text.English.StartsWith("Pins gpt-4.1", StringComparison.Ordinal));
+        Assert.DoesNotContain(ModelRetirement.ForHealth([item], new DateOnly(2025, 1, 1), Table()), i => i.Finding.Text.English.Contains("gpt-4.1", StringComparison.Ordinal));   // over a year away
     }
 
     [Fact]
     public void Toml_values_of_model_keys_are_read_and_other_keys_are_not()
     {
         var item = Config("config.toml", "model = \"o3\"  # pinned\nreview_model = \"gpt-4.1\"\nnote = \"claude-sonnet-4-5\"\n[profiles.x]\nmodel=\"claude-opus-5-5\"\n");
-        var found = ModelRetirement.ForHealth([item], _today, Table()).Select(i => i.Finding.Text.Split(',')[0]).Order().ToList();
+        var found = ModelRetirement.ForHealth([item], _today, Table()).Select(i => i.Finding.Text.English.Split(',')[0]).Order().ToList();
         Assert.Equal(["Pins gpt-4.1", "Pins o3"], found);
     }
 

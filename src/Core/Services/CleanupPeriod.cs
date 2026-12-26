@@ -78,15 +78,15 @@ public static class CleanupPeriod
             return null;
         }
 
-        var tail = archiveDays == 0 ? ", so Usage has nothing older (the usage archive is off)."
-            : archiveDays <= s.Days ? $", so Usage has nothing older (the usage archive keeps {DaysText(archiveDays)})."
-            : ", so Usage keeps only the counts of older days.";
-        var text = s.Managed is { } m ? $"Your organization's managed settings make Claude Code delete its session files after {DaysText(m)}{tail}"
-            : s.User is { } u ? $"Claude Code deletes its session files after {DaysText(u)} ({Key}: {u}){tail}"
-            : $"Claude Code deletes its session files after {DaysText(Default)} ({Key} is not set){tail}";
+        var tail = archiveDays == 0 ? Phrase.Of("finding.cleanup.archiveOff")
+            : archiveDays <= s.Days ? Phrase.Of("finding.cleanup.archiveShort", ("days", DaysText(archiveDays)))
+            : Phrase.Of("finding.cleanup.counts");
+        var text = s.Managed is { } m ? Phrase.Of("finding.cleanup.managed", ("days", DaysText(m)))
+            : s.User is { } u ? Phrase.Of("finding.cleanup.set", ("days", DaysText(u)), ("key", Key), ("value", u))
+            : Phrase.Of("finding.cleanup.default", ("days", DaysText(Default)), ("key", Key));
         var path = s.ManagedPath ?? s.UserPath;
         var item = items.FirstOrDefault(i => i.Kind == "Config" && i.App == App && SamePath(i.Path, path));
-        return new HealthIssue("Config files", Path.GetFileName(path), App, new Finding(text, false), item) { Fix = s.Managed == null ? Fix : null };
+        return new HealthIssue("Config files", Path.GetFileName(path), App, new Finding(Phrase.Sentences(text, tail), false), item) { Fix = s.Managed == null ? Fix : null };
     }
 
     /// <summary>Reads the user's file again for the confirm, and what the session logs take now (a walk of their folder: call it off the UI thread). Null when there is nothing to change any more.</summary>
@@ -105,7 +105,7 @@ public static class CleanupPeriod
 
         if (!ConfigEditor.CanEdit(s.UserPath))
         {
-            throw new IOException($"{Path.GetFileName(s.UserPath)} is larger than 2 MB: open it on Claude Code's page to change it.");
+            throw new SaidException(Phrase.Of("health.fix.tooLarge", ("file", Path.GetFileName(s.UserPath))));
         }
 
         var (text, stamp) = ConfigEditor.Read(s.UserPath);
@@ -128,7 +128,7 @@ public static class CleanupPeriod
     }
 
     /// <summary>"1 day", "30 days".</summary>
-    public static string DaysText(int n) => n == 1 ? "1 day" : $"{n} days";
+    private static Phrase DaysText(int n) => Phrase.Of("common.days", ("count", n));
 
     /// <summary>The key in a settings file's text: (false, null) when it is not there; (true, days) for a whole number of at least 1; (true, null) for any other value, or text that is not a JSON object.</summary>
     internal static (bool Set, int? Days) ValueIn(string text)

@@ -34,11 +34,11 @@ public static partial class SkillCheck
         {
             if (!doc.HasFront)
             {
-                f.Add(new("No front matter (--- … ---): name and description are missing."));
+                f.Add(new(Phrase.Of("finding.skill.noFront")));
             }
             else if (!doc.FrontClosed)
             {
-                f.Add(new("The front matter is not closed with a --- line."));
+                f.Add(new(Phrase.Of("finding.skill.frontOpen")));
             }
             else
             {
@@ -46,43 +46,43 @@ public static partial class SkillCheck
                 var folder = Path.GetFileName(root);
                 if (name == "")
                 {
-                    f.Add(new("No name in the front matter."));
+                    f.Add(new(Phrase.Of("finding.skill.noName")));
                 }
                 else
                 {
                     if (name.Length > NameMax)
                     {
-                        f.Add(new($"Name is {name.Length} characters (limit {NameMax})."));
+                        f.Add(new(Phrase.Of("finding.skill.longName", ("length", name.Length), ("limit", NameMax))));
                     }
 
                     if (!NameRule().IsMatch(name))
                     {
-                        f.Add(new("Name should use only lowercase letters, numbers and single hyphens, not at the start or end."));
+                        f.Add(new(Phrase.Of("finding.skill.nameForm")));
                     }
 
                     if (!name.Equals(folder, StringComparison.Ordinal))
                     {
-                        f.Add(new($"Name \"{name}\" differs from its folder \"{folder}\".", false));
+                        f.Add(new(Phrase.Of("finding.skill.nameFolder", ("name", name), ("folder", folder)), false));
                     }
                 }
                 var desc = doc.Get("description");
                 if (desc == "")
                 {
-                    f.Add(new("No description: the agent cannot tell when to use it."));
+                    f.Add(new(Phrase.Of("finding.skill.noDescription")));
                 }
                 else if (desc.Length > DescriptionMax)
                 {
-                    f.Add(new($"Description is {desc.Length:N0} characters (limit {DescriptionMax:N0})."));
+                    f.Add(new(Phrase.Of("finding.skill.longDescription", ("length", desc.Length), ("limit", DescriptionMax))));
                 }
 
                 if (doc.Get("compatibility").Length > CompatibilityMax)
                 {
-                    f.Add(new($"Compatibility is over {CompatibilityMax} characters."));
+                    f.Add(new(Phrase.Of("finding.skill.compatibility", ("limit", CompatibilityMax))));
                 }
             }
             if (doc.Lines > BodyLines)
             {
-                f.Add(new($"SKILL.md has {doc.Lines:N0} lines; keep it under {BodyLines} and move detail into reference files.", false));
+                f.Add(new(Phrase.Of("finding.skill.longBody", ("lines", doc.Lines), ("limit", BodyLines)), false));
             }
         }
         f.AddRange(LinkFindings(root, path, doc.Body, nested: skillMd));
@@ -102,12 +102,12 @@ public static partial class SkillCheck
             var full = SkillDoc.Resolve(root, file, link);
             if (full == null)
             {
-                yield return new($"Link leaves the skill folder: {link}");
+                yield return new(Phrase.Of("finding.skill.linkOutside", ("link", link)));
                 continue;
             }
             if (!File.Exists(full) && !Directory.Exists(full))
             {
-                yield return new($"Broken link: {link}");
+                yield return new(Phrase.Of("finding.skill.brokenLink", ("link", link)));
                 continue;
             }
             if (!nested || !full.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
@@ -120,7 +120,7 @@ public static partial class SkillCheck
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; }
             if (further.Count > 0)
             {
-                yield return new($"{link} links on to {string.Join(", ", further.Take(3))}; keep references one level deep from SKILL.md.", false);
+                yield return new(Phrase.Of("finding.skill.nested", ("link", link), ("files", Phrase.List(further, 3))), false);
             }
         }
     }

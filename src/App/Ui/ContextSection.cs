@@ -107,7 +107,7 @@ internal partial class ContextSection(Ctx x)
 
         foreach (var f in r.Findings)
         {
-            sp.Children.Add(Row(Icon(f.Warning ? "warning" : "info", IconSize.S).Themed(TextElement.ForegroundProperty, f.Warning ? WarningMark : Muted), Txt(f.Text, TextSize.Description)));
+            sp.Children.Add(Row(Icon(f.Warning ? "warning" : "info", IconSize.S).Themed(TextElement.ForegroundProperty, f.Warning ? WarningMark : Muted), Txt(T.Get(f.Text), TextSize.Description)));
         }
 
         if (r.Files.Count == 0)

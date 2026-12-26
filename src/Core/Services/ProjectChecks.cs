@@ -99,7 +99,7 @@ public static partial class ProjectChecks
             if (!Glob.AnyMatch(f.Patterns!, files))
             {
                 issues.Add(new([.. g.Select(r => r.App.Id).Distinct()], f.Path,
-                    new($"{Rel(project, f.Path)} never loads: {string.Join(", ", f.Patterns!)} matches no file in this project.")));
+                    new(Phrase.Of("finding.project.neverLoads", ("file", Rel(project, f.Path)), ("patterns", Phrase.List(f.Patterns!))))));
             }
         }
     }
@@ -146,8 +146,8 @@ public static partial class ProjectChecks
 
         foreach (var ((a, b), (shared, apps)) in pairs)
         {
-            issues.Add(new([.. apps.Select(x => x.Id)], a, new($"{Path.GetFileName(a)} and {Path.GetFileName(b)} share {shared} lines; {string.Join(", ", apps.Select(x => x.Name))} load{(apps.Count == 1 ? "s" : "")} both " +
-                "at launch, so that text is in context twice. Keep it in one file and import or link it from the other.", false)));
+            issues.Add(new([.. apps.Select(x => x.Id)], a, new(Phrase.Of("finding.project.twice", ("first", Path.GetFileName(a)), ("second", Path.GetFileName(b)), ("lines", Phrase.Of("common.lines", ("count", shared))),
+                ("apps", Phrase.List(apps.Select(x => x.Name)))), false)));
         }
     }
 
@@ -156,7 +156,7 @@ public static partial class ProjectChecks
         foreach (var g in context.SelectMany(c => c.Report.Files.Where(f => ContextBudget.Inside(f.Path, project) && f.Chars < 200 && ContextBudget.ReadText(f.Path).Trim() == "")
             .Select(f => (c.App, f.Path))).GroupBy(x => x.Path, StringComparer.OrdinalIgnoreCase))
         {
-            issues.Add(new([.. g.Select(x => x.App.Id).Distinct()], g.Key, new($"{Rel(project, g.Key)} is empty.", false)));
+            issues.Add(new([.. g.Select(x => x.App.Id).Distinct()], g.Key, new(Phrase.Of("finding.project.empty", ("file", Rel(project, g.Key))), false)));
         }
     }
 
@@ -170,7 +170,7 @@ public static partial class ProjectChecks
                 .Where(l => SkillDoc.Resolve(project, path, l) is { } t && !File.Exists(t) && !Directory.Exists(t)).ToList();
             if (missing.Count > 0)
             {
-                issues.Add(new([], path, new($"{Rel(project, path)} links to {Plural(missing.Count, "file")} that {(missing.Count == 1 ? "does" : "do")} not exist: {string.Join(", ", missing.Take(5))}{(missing.Count > 5 ? ", …" : "")}.")));
+                issues.Add(new([], path, new(Phrase.Of("finding.project.links", ("file", Rel(project, path)), ("count", missing.Count), ("links", Phrase.List(missing, 5))))));
             }
         }
     }
@@ -178,6 +178,4 @@ public static partial class ProjectChecks
     /// <summary>The path relative to the project, with /; paths outside it in full.</summary>
     public static string Rel(string project, string path) =>
         ContextBudget.Inside(path, project) ? Path.GetRelativePath(project, path).Replace('\\', '/') : path;
-
-    private static string Plural(int n, string what) => n == 1 ? $"1 {what}" : $"{n} {what}s";
 }

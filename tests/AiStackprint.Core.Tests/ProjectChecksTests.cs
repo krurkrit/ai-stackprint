@@ -61,7 +61,7 @@ public sealed class ProjectChecksTests : IDisposable
         Write(".claude/rules/py.md", "---\npaths: \"**/*.py\"\n---\nUse black.");
         Write(".github/instructions/go.instructions.md", "---\napplyTo: \"**/*.go\"\n---\nGo rules.");
         Write(".kiro/steering/api.md", "---\ninclusion: fileMatch\nfileMatchPattern: \"api/**\"\n---\nAPI rules.");
-        var issues = Run().Issues.Where(i => i.Finding.Text.Contains("never loads")).Select(i => Path.GetFileName(i.File)).Order().ToList();
+        var issues = Run().Issues.Where(i => i.Finding.Text.English.Contains("never loads")).Select(i => Path.GetFileName(i.File)).Order().ToList();
         Assert.Equal(["api.md", "go.instructions.md", "py.md"], issues);
     }
 
@@ -75,13 +75,13 @@ public sealed class ProjectChecksTests : IDisposable
         Write("AGENTS.md", "   \n");
         var issues = Run().Issues;
 
-        var twice = Assert.Single(issues, i => i.Finding.Text.Contains(" share "));
+        var twice = Assert.Single(issues, i => i.Finding.Text.English.Contains(" share "));
         Assert.Contains("claude-code", twice.Apps);
-        Assert.Contains("share 10 lines", twice.Finding.Text);
-        Assert.Contains(issues, i => i.Finding.Text == "AGENTS.md is empty.");
-        var links = Assert.Single(issues, i => i.Finding.Text.Contains("links to"));
-        Assert.Contains("docs/api.md#x", links.Finding.Text);
-        Assert.DoesNotContain("nope.md", links.Finding.Text);
+        Assert.Contains("share 10 lines", twice.Finding.Text.English);
+        Assert.Contains(issues, i => i.Finding.Text.English == "AGENTS.md is empty.");
+        var links = Assert.Single(issues, i => i.Finding.Text.English.Contains("links to"));
+        Assert.Contains("docs/api.md#x", links.Finding.Text.English);
+        Assert.DoesNotContain("nope.md", links.Finding.Text.English);
     }
 
     [Fact]
@@ -103,18 +103,18 @@ public sealed class ProjectChecksTests : IDisposable
               "hooks": { "PostToolUse": [ { "matcher": "Edit", "hooks": [ { "type": "command", "command": "dotnet format --token=hunter2hunter2" } ] } ] } }
             """);
         var r = Run();
-        var text = string.Join("\n", r.Issues.Select(i => i.Finding.Text)) + string.Join("\n", r.Programs.Select(p => p.What + p.Note));
+        var text = string.Join("\n", r.Issues.Select(i => i.Finding.Text.English)) + string.Join("\n", r.Programs.Select(p => p.What + p.Note));
         Assert.DoesNotContain("ghp_abc", text);
         Assert.DoesNotContain("sk-proj", text);
         Assert.DoesNotContain("supersecret", text);
         Assert.DoesNotContain("abc123", text);
         Assert.DoesNotContain("hunter2", text);
 
-        Assert.Contains(r.Issues, i => i.Finding.Warning && i.Finding.Text.Contains("\"mcpServers.github.env.GITHUB_TOKEN\""));
-        Assert.Contains(r.Issues, i => i.Finding.Text.Contains("\"env.API_TOKEN\""));
-        Assert.DoesNotContain(r.Issues, i => i.Finding.Text.Contains("OPENAI_API_KEY"));   // a reference, not a value
-        Assert.Contains(r.Issues, i => i.Finding.Text.Contains("bypassPermissions"));
-        Assert.Contains(r.Issues, i => i.Finding.Text.Contains("\"Bash(*)\""));
+        Assert.Contains(r.Issues, i => i.Finding.Warning && i.Finding.Text.English.Contains("\"mcpServers.github.env.GITHUB_TOKEN\""));
+        Assert.Contains(r.Issues, i => i.Finding.Text.English.Contains("\"env.API_TOKEN\""));
+        Assert.DoesNotContain(r.Issues, i => i.Finding.Text.English.Contains("OPENAI_API_KEY"));   // a reference, not a value
+        Assert.Contains(r.Issues, i => i.Finding.Text.English.Contains("bypassPermissions"));
+        Assert.Contains(r.Issues, i => i.Finding.Text.English.Contains("\"Bash(*)\""));
 
         var servers = r.Programs.Where(p => p.Kind == "MCP server").ToDictionary(p => p.Name);
         Assert.Equal("Not pinned: @modelcontextprotocol/server-github · Key in plain text · env: GITHUB_TOKEN", servers["github"].Note);
@@ -152,7 +152,7 @@ public sealed class ProjectChecksTests : IDisposable
         Assert.Equal(["**/*.test.ts"], windsurf["tests.md"].Patterns);
         Assert.Equal(["QWEN.md", "AGENTS.md"], ctx["qwen-code"].Files.Select(f => Path.GetFileName(f.Path)));
         Assert.Equal(["AGENTS.md", "style.md"], ctx["opencode"].Files.Select(f => Path.GetFileName(f.Path)));
-        Assert.Contains(ctx["opencode"].Findings, f => f.Text.Contains("https://x.org/rules.md"));
+        Assert.Contains(ctx["opencode"].Findings, f => f.Text.English.Contains("https://x.org/rules.md"));
         Assert.Equal(["AGENTS.md"], ctx["kiro"].Files.Select(f => Path.GetFileName(f.Path)));
     }
 
@@ -165,13 +165,13 @@ public sealed class ProjectChecksTests : IDisposable
         Write(".gitignore", "AGENTS.local.md\n");
         Write(".gitconfig", "[core]\n\texcludesFile = ~/my-ignore\n", _home);   // the global excludes file
         Write("my-ignore", "*.local.json\n", _home);
-        var personal = Run().Issues.Where(i => i.Finding.Text.Contains("personal file")).ToList();
+        var personal = Run().Issues.Where(i => i.Finding.Text.English.Contains("personal file")).ToList();
         var one = Assert.Single(personal);
         Assert.Equal("CLAUDE.local.md", Path.GetFileName(one.File));
         Assert.Contains("claude-code", one.Apps);
 
         Directory.Delete(Path.Combine(_project, ".git"));   // not a git repository: nothing to commit
-        Assert.DoesNotContain(Run().Issues, i => i.Finding.Text.Contains("personal file"));
+        Assert.DoesNotContain(Run().Issues, i => i.Finding.Text.English.Contains("personal file"));
     }
 
     [Fact]
@@ -180,18 +180,18 @@ public sealed class ProjectChecksTests : IDisposable
         Write("AGENTS.md", "Shared rules for every agent here.");
         Write("CLAUDE.md", "Claude only rules.");
         Write("GEMINI.md", "See @AGENTS.md for the rules.");
-        var shared = Run().Issues.Where(i => !i.Finding.Warning && i.Finding.Text.Contains("does not point to AGENTS.md")).ToList();
+        var shared = Run().Issues.Where(i => !i.Finding.Warning && i.Finding.Text.English.Contains("does not point to AGENTS.md")).ToList();
         var one = Assert.Single(shared);
-        Assert.Contains("CLAUDE.md", one.Finding.Text);
-        Assert.Contains("@AGENTS.md", one.Finding.Text);
+        Assert.Contains("CLAUDE.md", one.Finding.Text.English);
+        Assert.Contains("@AGENTS.md", one.Finding.Text.English);
     }
 
     [Fact]
     public void Apps_that_read_no_file_here_are_listed_once_when_others_do()
     {
         Write("CLAUDE.md", "Rules only Claude Code reads here.");
-        var idle = Assert.Single(Run().Issues, i => i.Finding.Text.StartsWith("No instruction file here for", StringComparison.Ordinal));
-        Assert.Contains("Codex", idle.Finding.Text);
-        Assert.DoesNotContain("Claude Code", idle.Finding.Text);
+        var idle = Assert.Single(Run().Issues, i => i.Finding.Text.English.StartsWith("No instruction file here for", StringComparison.Ordinal));
+        Assert.Contains("Codex", idle.Finding.Text.English);
+        Assert.DoesNotContain("Claude Code", idle.Finding.Text.English);
     }
 }

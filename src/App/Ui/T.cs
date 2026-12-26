@@ -21,6 +21,12 @@ internal static class T
 
     public static string Get(string id, params ReadOnlySpan<(string Name, object Value)> values) => _texts.Get(id, values);
 
+    /// <summary>A text made in Core.</summary>
+    public static string Get(Phrase said) => said.In(_texts);
+
+    /// <summary>Why something failed: the app's own reason in the language on screen, else what the system says.</summary>
+    public static string Error(Exception e) => e is SaidException s ? Get(s.Said) : e.Message;
+
     /// <summary>A date in the pattern with this id (<c>date.day</c>), with the language's month and day names. A pattern .NET cannot read gives the English one.</summary>
     public static string Date(DateTime at, string patternId)
     {

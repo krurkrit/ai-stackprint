@@ -65,7 +65,7 @@ internal partial class HealthView
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException or JsonException)
         {
-            await Dialogs.Message(x.Owner, T.Get("health.keep.failed"), e.Message);
+            await Dialogs.Message(x.Owner, T.Get("health.keep.failed"), T.Error(e));
         }
         finally
         {

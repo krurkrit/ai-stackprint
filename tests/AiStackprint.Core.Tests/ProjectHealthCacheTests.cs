@@ -14,7 +14,7 @@ public sealed class ProjectHealthCacheTests : IDisposable
 
     public void Dispose() => Directory.Delete(_tmp, true);
 
-    private static HealthIssue Issue(string project, string text, bool warning) => new("Projects", Path.GetFileName(project), "claude-code", new Finding(text, warning)) { Project = project };
+    private static HealthIssue Issue(string project, string text, bool warning) => new("Projects", Path.GetFileName(project), "claude-code", new Finding(Phrase.Raw(text), warning)) { Project = project };
 
     [Fact]
     public void The_last_findings_come_back_for_the_same_projects()
@@ -27,7 +27,7 @@ public sealed class ProjectHealthCacheTests : IDisposable
         Assert.NotNull(back);
         Assert.Equal(2, back.Count);
         var a = back.Single(i => i.Project == "/p/a");
-        Assert.Equal(("Projects", "a", "claude-code", "CLAUDE.md is over the limit.", true), (a.Area, a.Subject, a.App, a.Finding.Text, a.Finding.Warning));
+        Assert.Equal(("Projects", "a", "claude-code", "CLAUDE.md is over the limit.", true), (a.Area, a.Subject, a.App, a.Finding.Text.English, a.Finding.Warning));
     }
 
     [Fact]

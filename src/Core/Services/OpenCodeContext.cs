@@ -95,7 +95,7 @@ internal sealed class OpenCodeContext : IContextRule
         {
             if (SkillDoc.IsExternal(entry))
             {
-                findings.Add(new($"{name} also loads {entry} from the web at launch (not measured here).", false));
+                findings.Add(new(Phrase.Of("finding.context.opencode.web", ("file", name), ("address", entry)), false));
                 continue;
             }
             var rx = Glob.ToRegex(entry);
@@ -113,7 +113,7 @@ internal sealed class OpenCodeContext : IContextRule
 
             if (matched.Count == 0 || (matched.Count == 1 && !File.Exists(Path.Combine(root, matched[0]))))
             {
-                findings.Add(new($"{name} lists \"{entry}\" in instructions, but no file matches it."));
+                findings.Add(new(Phrase.Of("finding.context.opencode.noMatch", ("file", name), ("entry", entry))));
             }
         }
     }

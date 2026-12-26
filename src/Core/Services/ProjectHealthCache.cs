@@ -15,7 +15,7 @@ public static class ProjectHealthCache
 
     private sealed record Saved(List<string> Projects, List<Issue> Issues);
 
-    private sealed record Issue(string Project, string Subject, string App, string Text, bool Warning);
+    private sealed record Issue(string Project, string Subject, string App, Phrase Text, bool Warning);
 
     /// <summary>
     /// The saved findings of <paramref name="projects"/>, or null when one of them was not checked last time (the count would be too low).
@@ -36,7 +36,7 @@ public static class ProjectHealthCache
         }
 
         var wanted = projects.ToHashSet(StringComparer.Ordinal);
-        return [.. saved.Issues.Where(i => i.Project != null && wanted.Contains(i.Project)).Select(i => new HealthIssue("Projects", i.Subject ?? "", i.App ?? "", new(i.Text ?? "", i.Warning)) { Project = i.Project })];
+        return [.. saved.Issues.Where(i => i.Project != null && wanted.Contains(i.Project)).Select(i => new HealthIssue("Projects", i.Subject ?? "", i.App ?? "", new(i.Text ?? Phrase.Raw(""), i.Warning)) { Project = i.Project })];
     }
 
     public static List<HealthIssue>? Load(IReadOnlyCollection<string> projects) => Load(File, projects);

@@ -32,7 +32,7 @@ public static partial class ProjectChecks
             ignores.Add(new(path, apps, r.Hidden, files.Count));
             if (r.Dead.Count > 0)
             {
-                issues.Add(new(apps, path, new($"{g.Key} has patterns that match no file or folder in this project: {string.Join(", ", r.Dead.Take(5))}{(r.Dead.Count > 5 ? $" and {r.Dead.Count - 5} more" : "")}.", false)));
+                issues.Add(new(apps, path, new(Phrase.Of("finding.project.deadPatterns", ("file", g.Key), ("patterns", Phrase.List(r.Dead, 5))), false)));
             }
         }
     }
@@ -50,7 +50,7 @@ public static partial class ProjectChecks
             if (stale.Count > 0)
             {
                 issues.Add(new([.. g.Select(x => x.Id).Distinct()], g.Key,
-                    new($"{Rel(project, g.Key)} mentions paths that do not exist: {string.Join(", ", stale.Take(MaxPathsPerFile))}{(stale.Count > MaxPathsPerFile ? $" and {stale.Count - MaxPathsPerFile} more" : "")}.", false)));
+                    new(Phrase.Of("finding.project.stalePaths", ("file", Rel(project, g.Key)), ("paths", Phrase.List(stale, MaxPathsPerFile))), false)));
             }
         }
     }

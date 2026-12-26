@@ -4,4 +4,4 @@
 namespace AiStackprint.Services;
 
 /// <param name="Warning">false = a guideline (information), true = likely broken or cut off.</param>
-public record Finding(string Text, bool Warning = true);
+public record Finding(Phrase Text, bool Warning = true);

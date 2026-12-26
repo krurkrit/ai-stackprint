@@ -14,6 +14,9 @@ namespace AiStackprint.Services;
 /// </summary>
 public static class Health
 {
+    /// <summary>The subject of the row about the whole skill list; the page has its name as a text.</summary>
+    public const string SkillList = "Claude Code skill list";
+
     /// <param name="claudeModel">The model Claude Code used last (its window sets the skill-list budget); null: the documented fallback.</param>
     public static List<HealthIssue> Compute(IReadOnlyList<Item> items, string? claudeModel)
     {
@@ -25,7 +28,7 @@ public static class Health
             try { found = Checked(s.Path, listings); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                res.Add(new("Skills", s.Name, s.App, new("Cannot read: " + e.Message), s));
+                res.Add(new("Skills", s.Name, s.App, new(Phrase.Of("finding.cannotRead", ("error", e.Message))), s));
                 continue;
             }
             res.AddRange(found.Select(f => new HealthIssue("Skills", s.Name, s.App, f, s)));
@@ -33,7 +36,7 @@ public static class Health
         foreach (var g in items.Where(i => i.Kind == "Skill").GroupBy(i => (i.App, i.Name)).Where(g => g.Select(i => i.Level).Distinct().Count() > 1))
         {
             var levels = g.Select(i => i.Level).Distinct().OrderBy(Rank).ToList();
-            res.Add(new("Skills", g.Key.Name, g.Key.App, new($"The same name is at {string.Join(", ", levels)} level; {levels[0]} is listed first.", false), g.OrderBy(i => Rank(i.Level)).First()));
+            res.Add(new("Skills", g.Key.Name, g.Key.App, new(Phrase.Of("finding.skill.sameName", ("levels", Phrase.List(levels.Select(Phrase.Level))), ("first", Phrase.Level(levels[0]))), false), g.OrderBy(i => Rank(i.Level)).First()));
         }
 
         // Claude Code keeps names and descriptions of the skills the agent may load in context, within a budget (1% of the window, 8,000 characters when it cannot tell)
@@ -43,32 +46,32 @@ public static class Health
         var budget = SkillCheck.ClaudeListingBudget(window);
         if (chars > budget)
         {
-            var of = window is > 0 ? $"about {budget:N0} characters, 1% of {claudeModel}'s {window:N0}-token window" : $"about 1% of the context window ({SkillCheck.ClaudeListingFallback:N0} characters when it cannot tell)";
-            res.Add(new("Skills", "Claude Code skill list", "claude-code", new($"{listed.Count} skills the agent can load use about {chars:N0} characters of names and descriptions. " +
-                $"Claude Code keeps {of} for this list and drops descriptions of the least-used skills first. " +
-                "Set rarely used skills to name-only (skillOverrides) or raise skillListingBudgetFraction.")));
+            var text = window is > 0
+                ? Phrase.Of("finding.skill.listing", ("count", listed.Count), ("characters", chars), ("budget", budget), ("model", claudeModel!), ("window", window.Value))
+                : Phrase.Of("finding.skill.listing.unknown", ("count", listed.Count), ("characters", chars), ("budget", SkillCheck.ClaudeListingFallback));
+            res.Add(new("Skills", SkillList, "claude-code", new(text)));
         }
 
         foreach (var p in items.Where(i => i.Kind == "Plugin"))
         {
             if (p.Path == "" || !Directory.Exists(p.Path))
             {
-                res.Add(new("Plugins", p.Name, p.App, new("Listed as installed, but its folder is missing: " + (p.Path == "" ? "(no path)" : p.Path)), p));
+                res.Add(new("Plugins", p.Name, p.App, new(Phrase.Of("finding.plugin.missing", ("path", p.Path == "" ? Phrase.Of("finding.plugin.noPath") : p.Path))), p));
                 continue;
             }
             if (File.Exists(Path.Combine(p.Path, "hooks", "hooks.json")))
             {
-                res.Add(new("Plugins", p.Name, p.App, new("Has hooks: runs commands on this computer when the app does certain things.", false), p));
+                res.Add(new("Plugins", p.Name, p.App, new(Phrase.Of("finding.plugin.hooks"), false), p));
             }
 
             if (File.Exists(Path.Combine(p.Path, ".mcp.json")))
             {
-                res.Add(new("Plugins", p.Name, p.App, new("Starts MCP servers: programs that run on this computer.", false), p));
+                res.Add(new("Plugins", p.Name, p.App, new(Phrase.Of("finding.plugin.servers"), false), p));
             }
         }
         foreach (var g in items.Where(i => i.Kind == "Plugin").GroupBy(i => (i.App, i.Name)).Where(g => g.Count() > 1))
         {
-            res.Add(new("Plugins", g.Key.Name, g.Key.App, new($"Installed in {g.Count()} scopes: {string.Join(", ", g.Select(i => i.Scope ?? i.Level))}.", false), g.First()));
+            res.Add(new("Plugins", g.Key.Name, g.Key.App, new(Phrase.Of("finding.plugin.scopes", ("count", g.Count()), ("scopes", Phrase.List(g.Select(i => i.Scope ?? (object)Phrase.Level(i.Level))))), false), g.First()));
         }
 
         return res;

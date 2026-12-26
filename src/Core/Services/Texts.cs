@@ -32,6 +32,11 @@ public sealed class Texts
             return id;
         }
 
+        if (Said(values) is { } said)
+        {
+            return Get(id, said);
+        }
+
         if (values.IsEmpty)
         {
             return e.Text.Form(PluralRules.Other);
@@ -50,5 +55,21 @@ public sealed class Texts
         }
 
         return LanguageText.Fill(e.Text.Form(form), values);
+    }
+
+    /// <summary>The values with each phrase among them as words in this language; null when there is none.</summary>
+    private (string, object)[]? Said(ReadOnlySpan<(string Name, object Value)> values)
+    {
+        (string Name, object Value)[]? said = null;
+        for (var i = 0; i < values.Length; i++)
+        {
+            if (values[i].Value is Phrase p)
+            {
+                said ??= values.ToArray();
+                said[i].Value = p.In(this);
+            }
+        }
+
+        return said;
     }
 }

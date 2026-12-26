@@ -43,6 +43,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `DataFolder` (`~/.ai-stackprint`: settings and lists, `cache/`, `logs/`, `backups/`; moves an older version's files on start)
   - `FontRoles` (each font setting: label, its definition, which of family, size and weight it uses, its limits, its group; Body, Name, Description, Page title, Card title, Figure, Table header, Table cell, Badge, Chart label, Menu item, Menu section, Log and code, Path) + `FontRoleMigration` (renames the font keys of earlier versions, in settings.json and in an import) + `FontRuleSet` (how each field gets its value: own or from a parent; `.Edit`: loops; `.Json`: the saved form) + `FontRule` (in Models)
   - `GitIgnore` (+ `IgnoreResult`; does git ignore a file: .gitignore, info/exclude, global excludes; no git process)
+  - `Phrase` (a text made in Core: its id and values, words only when shown; `PhraseJson`: in cache files) + `SaidException` (something that cannot be done, with the reason as a phrase)
   - `Texts` (the text of an id: the language's where it has a usable one, else English; plural forms and `{placeholders}`) + `LanguageText` (one text and its forms), `EnglishTexts` (+ `EnglishText`; `default/strings.json`), `LanguageFile` (reads a language file, refuses a broken one), `LanguageChecks` (+ `LanguageProblem`; the texts that do not fit the English), `PluralRules` (which form a number takes, per language)
   - `Glob` (rule-file patterns) + `ProjectFiles` (a project's file list)
   - `Hooks.Antigravity` (Antigravity CLI's hooks.json)

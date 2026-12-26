@@ -47,7 +47,11 @@ Step lists for the common changes, so an agent does them without exploring. Each
    - A text in a static field, a constant or a default parameter stays in the language of the start: use a method or property, or `string? x = null` and `x ?? T.Get(…)`.
    - Dates: `T.Date(at, "date.day")`, a pattern by id. `Toast.Copy` takes the whole sentence it says.
    - Write ids in full (never joined from parts), so the tests can find them. Logs, exports and crash reports stay English.
-4. Rewording keeps the id; a new meaning or other placeholders get a new id.
+4. A text made in Core is a `Phrase`: `Phrase.Of("finding.project.empty", ("file", name))` (id and values), and the page shows it with `T.Get(phrase)`, so it follows the language without a rescan, also from a cache file.
+   - `Phrase.List` ("a, b and 3 more"), `Phrase.Sentences`, `Phrase.Dots` ("a · b"), `Phrase.Level`; `Phrase.Raw` for words that are not the app's (an error of the system, a name from a file). `phrase.English` for logs, exports and `ChangeNote`.
+   - Never `$"{phrase}"` or `"…" + phrase` in the UI: that is English. Something that cannot be done throws `SaidException(phrase)`; the page shows `T.Error(e)`.
+   - A fixed set that is compared or saved (a state, a kind) stays a value in Core; the words are in a `…Names` class in the UI. When a Core file is done, add it to `HardCodedTextTests._movedCore`.
+5. Rewording keeps the id; a new meaning or other placeholders get a new id.
 
 ## Add a service in Core
 

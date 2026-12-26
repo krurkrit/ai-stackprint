@@ -51,10 +51,10 @@ public class ConversationTests
         s.Use(new Catalog([def], []));
         Assert.Same(def, s.Def("a"));
         Assert.Null(s.Def("b"));
-        s.Health = [new HealthIssue("Skills", "x", "a", new Finding("one"))];
+        s.Health = [new HealthIssue("Skills", "x", "a", new Finding(Phrase.Raw("one")))];
         Assert.False(s.HealthReady);
         Assert.Single(s.AllHealth);
-        s.ProjectHealth = [new HealthIssue("Projects", "p", "a", new Finding("two"))];
+        s.ProjectHealth = [new HealthIssue("Projects", "p", "a", new Finding(Phrase.Raw("two")))];
         Assert.True(s.HealthReady);
         Assert.Equal(2, s.AllHealth.Count());
         Assert.Empty(s.Changes.Changes);

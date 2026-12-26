@@ -56,12 +56,12 @@ public sealed class ContextTests : IDisposable
         Write(_project, "svc/b/AGENTS.md", "b rules");
         Write(_project, "node_modules/x/AGENTS.md", "skipped");
 
-        var issues = ProjectChecks.Run(_project, _project, [_codex], _home).Issues.Where(i => i.Finding.Text.StartsWith("When ", StringComparison.Ordinal)).ToList();
+        var issues = ProjectChecks.Run(_project, _project, [_codex], _home).Issues.Where(i => i.Finding.Text.English.StartsWith("When ", StringComparison.Ordinal)).ToList();
 
-        Assert.Equal(["When Codex starts in svc/a: ", "When Codex starts in svc/b: "], issues.Select(i => i.Finding.Text[..(i.Finding.Text.IndexOf(": ", StringComparison.Ordinal) + 2)]));
-        Assert.All(issues, i => Assert.Contains("is not loaded", i.Finding.Text, StringComparison.Ordinal));
+        Assert.Equal(["When Codex starts in svc/a: ", "When Codex starts in svc/b: "], issues.Select(i => i.Finding.Text.English[..(i.Finding.Text.English.IndexOf(": ", StringComparison.Ordinal) + 2)]));
+        Assert.All(issues, i => Assert.Contains("is not loaded", i.Finding.Text.English, StringComparison.Ordinal));
         Assert.Equal(Path.Combine(_project, "svc", "a"), issues[0].File);
-        Assert.DoesNotContain(ProjectChecks.Run(_project, Path.Combine(_project, "svc", "a"), [_codex], _home).Issues, i => i.Finding.Text.StartsWith("When ", StringComparison.Ordinal));   // a chosen start folder: only that one
+        Assert.DoesNotContain(ProjectChecks.Run(_project, Path.Combine(_project, "svc", "a"), [_codex], _home).Issues, i => i.Finding.Text.English.StartsWith("When ", StringComparison.Ordinal));   // a chosen start folder: only that one
     }
 
     [Fact]
@@ -133,12 +133,12 @@ public sealed class ContextTests : IDisposable
         Assert.Equal(LoadWhen.Always, Load(".claude/rules/all.md"));
         Assert.Equal(LoadWhen.OnDemand, Load("pkg/CLAUDE.md"));
         Assert.Contains(r.Files, f => f.Path == Path.Combine(_home, ".claude", "CLAUDE.md"));
-        Assert.Contains(r.Findings, f => f.Text.Contains("@missing.md"));
+        Assert.Contains(r.Findings, f => f.Text.English.Contains("@missing.md"));
         Assert.Equal("characters", r.Unit);
 
         Write(_project, "CLAUDE.md", new string('x', 40_001));
         var big = ContextBudget.Find("claude")!.Read(_project, _project, _home);
-        Assert.Contains(big.Findings, f => f.Warning && f.Text.Contains("40,001"));
+        Assert.Contains(big.Findings, f => f.Warning && f.Text.English.Contains("40,001"));
     }
 
     [Fact]
@@ -190,6 +190,6 @@ public sealed class ContextTests : IDisposable
         Assert.Equal(LoadWhen.AgentDecides, by["rpc.mdc"]);
         Assert.Equal(LoadWhen.Manual, by["manual.mdc"]);
         Assert.Equal(LoadWhen.Ignored, by["notes.md"]);
-        Assert.Contains(r.Findings, f => f.Warning && f.Text.Contains("notes.md"));
+        Assert.Contains(r.Findings, f => f.Warning && f.Text.English.Contains("notes.md"));
     }
 }

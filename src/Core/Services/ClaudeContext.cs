@@ -71,13 +71,13 @@ internal partial class ClaudeContext : IContextRule
 
         foreach (var f in files.Where(f => f.Chars > WarnChars))
         {
-            findings.Add(new($"{Path.GetFileName(f.Path)} is {f.Chars:N0} characters; Claude Code warns above {WarnChars:N0} (\"Large CLAUDE.md will impact performance\")."));
+            findings.Add(new(Phrase.Of("finding.context.claude.large", ("file", Path.GetFileName(f.Path)), ("characters", f.Chars), ("limit", WarnChars))));
         }
 
         var report = new ContextReport(Id, "characters", WarnChars, "Claude Code warns when its instruction files pass 40,000 characters. Imports still load at launch.", files, findings);
         if (report.AlwaysTotal > WarnChars && !files.Any(f => f.Chars > WarnChars))
         {
-            findings.Add(new($"Instructions loaded at launch total {report.AlwaysTotal:N0} characters, over the {WarnChars:N0} Claude Code warns about.", false));
+            findings.Add(new(Phrase.Of("finding.context.claude.total", ("characters", report.AlwaysTotal), ("limit", WarnChars)), false));
         }
 
         return report;

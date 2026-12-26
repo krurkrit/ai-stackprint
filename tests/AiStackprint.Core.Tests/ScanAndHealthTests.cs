@@ -79,7 +79,7 @@ public sealed class ScanAndHealthTests : IDisposable
             Invokers = ["Agent", "User"]
         }).ToList();
         var issues = Health.Compute([.. skills, plugin]);
-        Assert.Contains(issues, h => h.Area == "Plugins" && h.Finding.Warning && h.Finding.Text.Contains("folder is missing"));
+        Assert.Contains(issues, h => h.Area == "Plugins" && h.Finding.Warning && h.Finding.Text.English.Contains("folder is missing"));
         Assert.Contains(issues, h => h.Subject == "Claude Code skill list" && h.Finding.Warning);
     }
 }
