@@ -1,0 +1,76 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Language packs</title><script src="kit.js"></script><script src="kit-tables.js"></script></head><body><script>
+// Mock only, sample data. Not decided. Plan: docs/plan-languages.md. Thai is sample text, not checked by a second speaker.
+const two = (t, a, b) => `<div>${a}<div>${muted(t, b)}</div></div>`;
+const cols = (a, b, w = "1fr 1fr") => `<div style="display:grid;grid-template-columns:${w};gap:16px;align-items:start"><div style="display:grid;gap:12px">${a}</div><div style="display:grid;gap:12px">${b}</div></div>`;
+const sub = s => `<div style="font-weight:600;font-size:14px;margin:16px 0 6px">${s}</div>`;
+const upd = t => `<i style="width:8px;height:8px;border-radius:4px;background:${t.acc};display:inline-block;flex:none"></i>`;
+const spin = t => `<i style="width:14px;height:14px;border-radius:7px;border:2px solid ${t.acc};border-right-color:transparent;box-sizing:border-box;flex:none"></i>`;
+const lang = (t, on, a, b, extra = "") => `<span style="display:inline-flex;gap:12px;align-items:center">${on === null ? '<span style="width:16px"></span>' : radio(t, on)}${two(t, `<b>${a}</b> ${extra}`, b)}</span>`;
+const acts = (...a) => `<span style="display:inline-flex;gap:8px">${a.join("")}</span>`;
+const flow = (t, a) => `<div style="display:grid;grid-template-columns:repeat(${a.length},1fr);gap:10px">${a.map(([who, h, s], i) => `<div style="border:1px solid ${t.line};border-top:3px solid ${[t.muted, col(t, 0), col(t, 3)][who]};background:${t.card};border-radius:8px;padding:10px 12px;font-size:12px"><div style="color:${t.muted}">${i + 1} · ${["GitHub", "Translator", "You"][who]}</div><div style="font-weight:600;font-size:13px;margin:3px 0">${h}</div>${s}</div>`).join("")}</div>`;
+const input = (t, s, on) => `<span style="display:block;border:1px solid ${on ? t.acc : t.line};border-radius:6px;padding:5px 10px;background:${t.bg}">${s}</span>`;
+
+page(t => `${head(t, "Languages: one list, pick one; copy any of them and make it yours")}
+  ${step(1, "Settings › Language", "a new page; picking one shows at once, no restart", t)}
+  <div style="display:grid;grid-template-columns:170px 1fr;gap:16px;align-items:start">
+  <div style="font-size:13px;display:grid;gap:4px">${[["History"], ["Language", 1], ["Network"], ["Projects"]].map(([s, on]) => `<div style="height:36px;display:flex;align-items:center;padding:0 12px;border-radius:6px;${on ? `background:${t.tile};color:${t.acc}` : ""}">${s}${on ? `<span style="margin-left:auto">${upd(t)}</span>` : ""}</div>`).join("")}<div style="padding:4px 12px">${muted(t, "The dot: an update is waiting. The Dashboard's Updates card says so too.")}</div></div>
+  ${card(t, "globe", "Language", btn(t, "Add from file…", false, "folder"), `
+    ${table(t, [["Language"], ["Translated"], ["Updated"], ["", 1]], [
+      [lang(t, 0, "System", "ภาษาไทย, as this computer"), "", "", ""],
+      [lang(t, 0, "English", "Built in"), "100 %", muted(t, "with the app"), btn(t, "Save a copy…", false, "copy")],
+      [lang(t, null, "Français (Canada)", "Canadian French"), "88 %", "Dec 2", btn(t, "Download")],
+      [lang(t, null, "Français", "French"), "100 %", "Dec 18", inl(spin(t) + muted(t, "Downloading…"))],
+      [lang(t, 1, "ภาษาไทย", "Thai", inl(upd(t) + `<span style="color:${t.acc};font-size:12px">Update available</span>`, 5)), "96 %", "Dec 12", acts(btn(t, "Update", true, "refresh"), btn(t, "Save a copy…", false, "copy"))],
+      [lang(t, null, "ภาษาไทย (ทางการ)", "Thai, formal"), "71 %", "Nov 30", btn(t, "Download")],
+      [lang(t, 0, "My Eng", "Copied from English, 14 texts changed", tag(t, "Yours")), "100 %", "Today", acts(btn(t, "Edit", false, "pen"), btn(t, "Export…", false, "send"))]])}
+    <div style="border-top:1px solid ${t.line};margin-top:10px;padding-top:12px;display:flex;align-items:center;gap:16px;font-size:13px">${two(t, "Check for language updates once a day", "Asks api.github.com and shows the dot. It never installs an update by itself, and never checks the ones marked Yours.")}<span style="margin-left:auto;display:inline-flex;gap:12px;align-items:center">${btn(t, "Check now")}${sw(t, 1)}</span></div>
+    <div style="margin-top:12px">${muted(t, "A text with no translation shows in English. App and tool names, commands, file paths and log contents are never translated.")} <span style="font-size:12px">${link(t, "Help translate on GitHub")}</span></div>`)}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+    ${box2(t, inl(spin(t) + "Checking for updates…"))}
+    ${box2(t, `<div style="display:flex;align-items:center;gap:8px"><span style="color:${t.errT}">Could not reach GitHub.</span><span style="margin-left:auto">${btn(t, "Retry")}</span></div>`)}
+    ${box2(t, `<span style="color:${t.errT}">Thai was not updated: the file is damaged.</span> The copy you have is kept.`)}</div>
+  ${cols(`${step(2, "Save a copy…", "from English or any language you have", t)}
+    ${dialog(t, "Save a copy of English", `<div class="field" style="font-size:13px"><span>Name</span>${input(t, "My Eng", 1)}</div><div>${muted(t, "The copy is yours: it stays on this computer, is never checked against GitHub, and updates to English do not change it.")}</div>`, btn(t, "Cancel") + btn(t, "Save and edit", true), 440)}`,
+  `${step(3, "Pick it like any other language", "your texts show at once", t)}
+    ${box2(t, `<div style="font-size:20px;font-weight:600">My projects</div><div style="margin:4px 0 12px">${muted(t, "What each project costs me, the most expensive on top.")}</div><div style="display:flex;gap:8px;margin-bottom:12px">${btn(t, "Find projects", false, "search")}${btn(t, "Add folder", true, "plus")}</div>${table(t, [["Project"], ["Last used"], ["Est. cost", 1]], [["shop-api", "24 min ago", "$40.54"], ["landing-page", "Yesterday 16:15", "$12.80"]])}`)}`)}
+  ${step(4, "Edit My Eng", "saved as you type; ↺ puts one text back", t)}
+  ${card(t, "pen", `${crumb(t, "Language", "My Eng")}`, btn(t, "Open file") + btn(t, "Remove"), `<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">${search(t, "Search texts", 300)}${seg(t, ["All 1,900", "Changed 14", "Missing 0"], "Changed 14")}</div>
+    ${table(t, [["Where"], ["English"], ["Yours"], [""]], [
+      [two(t, "Projects, title", mono("projects.title")), "Projects", input(t, "My projects"), "↺"],
+      [two(t, "Projects, description", mono("projects.description")), "Every project in the list, by estimated cost.", input(t, "What each project costs me, the most expensive on top.", 1), "↺"],
+      [two(t, "Projects, button", mono("projects.add")), "Add project folder", input(t, "Add folder"), "↺"],
+      [two(t, "Health, count", mono("health.warnings")), "{count} warnings", `${input(t, "things to look at")}<span style="color:${t.warnT};font-size:12px">{count} is missing, so the English text shows</span>`, "↺"],
+      [two(t, `Skills, question ${tag(t, "Safety", "warn")}`, mono("skills.remove.confirm")), "Move this skill to the backups folder?", input(t, "Move this skill to backups?"), "↺"]])}
+    <div style="margin-top:10px">${muted(t, "Safety: asks before something is sent, changed or deleted. Keep its meaning.")}</div>`)}
+  ${step(5, "Settings › Network gets one row", "", t)}
+  ${box2(t, table(t, [["Used for"], ["Host"], ["What is sent"], ["Last check"], ["On", 1]], [[two(t, "Languages", "once a day; else only when you press Check now, Download or Update"), mono("api.github.com"), "Which language to download. Nothing about you", "today 09:12", sw(t, 1)]]))}
+  ${step(6, "How a translation reaches everyone", "", t)}
+  ${flow(t, [[1, "Copy and edit", "In the app: Save a copy…, then Edit"], [1, "Export", "One file, for example <b>th.json</b>"], [1, "Pull request", "Only files in <b>languages/</b>"], [0, "Check", "Runs by itself and writes the report below"], [2, "Approve", "Read the report, merge by hand"], [0, "Publish", "Rebuilds the list. Users see the dot; no app release"]])}
+  ${cols(`<div>${muted(t, "In the repository: one file per locale")}</div>${code(t, `default/strings.json    English, the source
+languages/
+  index.json            made by the Action, never by hand
+  fr.json               Français
+  fr-CA.json            Français (Canada)
+  th.json               ภาษาไทย
+  th.formal.json        ภาษาไทย (ทางการ)`)}
+    <div>${muted(t, "languages/th.json")}</div>${code(t, `{
+  "version": 1,
+  "locale": "th",
+  "name": "ภาษาไทย",
+  "englishName": "Thai",
+  "authors": ["thai-translators"],
+  "strings": {
+    "projects.title": "โปรเจกต์",
+    "projects.add": "เพิ่มโฟลเดอร์โปรเจกต์",
+    "health.warnings": { "other": "คำเตือน {count} รายการ" }
+  }
+}`)}`,
+  `<div>${muted(t, "The check's report, opened from the pull request's Checks tab")}</div>${box2(t, `<div style="font-size:15px;font-weight:600;margin-bottom:8px">Language check</div>
+    <div style="display:grid;gap:7px">${[["okc", t.okI, "Only language files changed: <b>th.json</b>"], ["okc", t.okI, "Form, size, ids and placeholders"], ["warn", t.warnI, "76 texts not translated: they show in English"], ["warn", t.warnI, "Changed by someone who is not an author of this file"]].map(([i, c, s]) => `<div style="display:flex;gap:8px;align-items:center">${ic(i, 15, c)}<span>${s}</span></div>`).join("")}</div>
+    ${sub("Read these first: 1 safety text changed")}
+    ${table(t, [["Id"], ["English"], ["Before"], ["Now"]], [[mono("skills.remove.confirm"), "Move this skill to the backups folder?", "ย้ายสกิลนี้ไปที่โฟลเดอร์สำรองไหม", "ย้ายสกิลนี้ไปโฟลเดอร์สำรองหรือไม่"]])}
+    ${sub("Other changes: 2 changed, 31 new")}
+    ${table(t, [["Id"], ["English"], ["Now"]], [[mono("projects.title"), "Projects", "โปรเจกต์"], [mono("projects.add"), "Add project folder", "เพิ่มโฟลเดอร์โปรเจกต์"]])}`)}`)}
+  ${cap(t, "Sample Thai and French names, sample numbers. Languages are listed by their English name; the ones you made come last. Plan: docs/plan-languages.md.")}`, 1100);
+</script></body></html>

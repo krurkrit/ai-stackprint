@@ -282,6 +282,13 @@ Decisions agreed with the owner. Read before UI work. Rules in `AGENTS.md` win o
 - Small updates (2026-12-20): the release workflow builds a delta package (`vpk pack --delta BestSize`, from the previous release's package it downloads first): 3.2 MB (BestSpeed) or 2.0 MB (BestSize) instead of 69.4 MB from 0.7.4 to 0.8.0. No app change: Velopack picks the delta.
 - Settings › Benchmarks: the saved key shows only as its last 4 characters, "Key saved: ••••3f9a" (2026-12-17; a key under 12 characters shows only dots), never in the box (paste a new one to replace it). "Remove key" is a danger button that asks first (2026-12-16): the key cannot be shown to copy it back, and the Models page stops showing benchmark scores until a key is saved again.
 
+## Languages (agreed 2026-12-26, not built: `docs/plan-languages.md`, mockup `docs/mockups/language-packs.png`)
+- Settings › Language is a page of its own: one list by locale (Français (Canada), Français, ภาษาไทย), not grouped by language, and one is picked. No full packs, add-ons or stacking (considered and dropped): to change some texts, save a copy of any language, English too, under your own name ("My Eng") and edit it.
+- Your own copies are never checked against GitHub.
+- Languages come from `languages/` in this repository; the owner approves pull requests that change only those files.
+- An update is only shown; the user presses Update. The daily check has its own switch, off by default.
+- Texts have ids (`projects.description`); the English text is not the key.
+
 ## Models
 - `default/models.json`: context window, max output, prices (USD per 1M tokens), long-context price tiers (`above`), price multipliers the logs can show (`fast`), retirement date and successor, source links. A missing value is unknown, not free.
 - Generated from LiteLLM's `model_prices_and_context_window.json` (BerriAI/litellm, MIT) by a GitHub Action: every chat model with text output from the direct providers in the schema (Anthropic, OpenAI, Gemini, xAI, …); dated duplicates with the same numbers dropped; the `gemini/` prefix removed. No list of model families to keep: new models arrive by themselves.
