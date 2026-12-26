@@ -45,7 +45,7 @@ internal static partial class LanguageSection
     private static TableRow Own(Ctx x, OwnLanguageFile f, OwnLanguage own, string current)
     {
         var changed = own.ChangedCount;
-        var about = own.Source.Name == own.Name ? T.Get("language.added", ("count", changed)) : T.Get("language.copied", ("name", own.Source.Name), ("count", changed));
+        var about = own.Started ? T.Get("language.started", ("count", changed)) : own.Source.Name == own.Name ? T.Get("language.added", ("count", changed)) : T.Get("language.copied", ("name", own.Source.Name), ("count", changed));
         return new([Pick(x, Value(own.Id), current, own.Name, about, yours: true), Percent((double)own.UsableCount / EnglishTexts.All.Count), Txt(TimeText.Of(f.Changed), TextSize.TableCell),
             Row(Btn(T.Get("language.edit"), () => x.Go($"{Page}:{own.Id}"), false, "edit"), Btn(T.Get("language.export"), () => Fire.Forget(ExportAsync(x, own)), false, "export"))]);
     }

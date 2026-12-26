@@ -221,6 +221,43 @@ public sealed class LanguagePageTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void Save_a_copy_starts_a_translation_or_keeps_english()
+    {
+        var w = Open(LanguageSection.Page);
+        var (d, name, into) = Dialog();
+        Assert.Equal("My English", name.Text);
+        into.SelectedIndex = LanguageLocale.All.Select(l => l.Locale).ToList().IndexOf("th") + 1;
+        Assert.Equal("ภาษาไทย", name.Text);
+        Assert.Contains("Starts empty, to translate into Thai. A text shows in English until you write it.", Ui.Texts(d));
+        Ui.Click(Ui.Button(d, "Save and edit"));
+        Settle();
+        Assert.Contains("Changed 0", Ui.ButtonTexts(w));
+        Assert.Contains($"Missing {EnglishTexts.All.Count:N0}", Ui.ButtonTexts(w));
+        var own = Assert.Single(OwnLanguages.Mine.List()).Language!;
+        Assert.Equal(("th", "ภาษาไทย", 0), (own.Locale, own.Name, own.UsableCount));
+        Go(LanguageSection.Page);
+        Assert.Contains("Started here, 0 texts translated", Ui.Texts(w));
+
+        (d, name, into) = Dialog();
+        name.Text = "Mine";
+        into.SelectedIndex = 3;
+        Assert.Equal("Mine", name.Text);   // a typed name stays
+        into.SelectedIndex = 0;
+        Ui.Click(Ui.Button(d, "Save and edit"));
+        Settle();
+        Assert.Contains("Missing 0", Ui.ButtonTexts(w));
+        Assert.Equal("en", OwnLanguages.Mine.Find("mine")!.Locale);
+
+        (Window, TextBox, ComboBox) Dialog()
+        {
+            Ui.Click(Ui.Button(w, "Save a copy…"));
+            Ui.WaitUntil(() => w.OwnedWindows.Count == 1);
+            var o = w.OwnedWindows[0];
+            return (o, o.GetVisualDescendants().OfType<TextBox>().First(b => Avalonia.Automation.AutomationProperties.GetName(b) == "Name"), o.GetVisualDescendants().OfType<ComboBox>().First());
+        }
+    }
+
+    [AvaloniaFact]
     public void The_language_on_screen_can_be_removed_and_a_broken_file_says_why()
     {
         OwnLanguages.Mine.Copy(EnglishTexts.File, "My Eng");

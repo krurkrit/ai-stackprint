@@ -72,6 +72,9 @@ public sealed class OwnLanguage
     /// <summary>Why the text cannot be used, so English shows; null when it can, or when there is none.</summary>
     public Phrase? Problem(string id) => Text(id) is { } t ? LanguageChecks.Problem(Locale, t, EnglishTexts.All[id].Text) : null;
 
+    /// <summary>Made empty here, to translate (<see cref="OwnLanguages.Start"/>).</summary>
+    public bool Started => Source.Strings.Count == 0;
+
     public int ChangedCount => EnglishTexts.All.Keys.Count(Changed);
     /// <summary>Texts that show; the others show in English.</summary>
     public int UsableCount => EnglishTexts.All.Keys.Count(id => !Missing(id) && Problem(id) == null);

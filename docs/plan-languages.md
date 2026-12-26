@@ -1,4 +1,4 @@
-# Plan: languages (phase 1 tried on Windows, phases 2 and 3 done)
+# Plan: languages (phase 1 tried on Windows, phases 2 to 5 built)
 
 Mockup: `docs/mockups/language-packs.png`. What is agreed is in `decisions.md` › Languages. Delete this file when the last phase is merged.
 
@@ -51,9 +51,9 @@ Follows `ModelDataUpdate`: `api.github.com`, this repository only, size limit, v
 ## From translator to user
 1. **Copy, edit and export** in the app, or edit the file itself. `languages/README.md` is the guide (placeholders, plurals, tone, what is never translated).
 2. **Pull request** with only `languages/<locale>.json`. Contributors never edit `index.json`, so two pull requests do not conflict there.
-3. **Check** (`languages.yml`, `pull_request` on `languages/**`, read-only token, no secrets). Fails on: any other file changed, wrong form or size, control or hidden direction characters, and, in texts this pull request adds or changes, an unknown id or wrong placeholders or plural forms. The same problems in texts already in the file are warnings: the English moved on, not the translator. Reports in the run summary: changed safety texts first (English, before, now), then other changes, texts not translated, and whether the author of the pull request is in the file's `authors`. GitHub asks the owner to allow the run for a first-time contributor.
+3. **Check** (`language-check.yml`, `pull_request` on `languages/*.json`, the check's code from `main`, read-only token, no secrets). Fails on: any other file changed, wrong form or size, control or hidden direction characters, and, in texts this pull request adds or changes, an unknown id or wrong placeholders or plural forms. The same problems in texts already in the file are warnings: the English moved on, not the translator. Reports in the run summary: changed safety texts first (English, before, now), then other changes, texts not translated, and whether the author of the pull request is in the file's `authors`. GitHub asks the owner to allow the run for a first-time contributor.
 4. **Approve:** the owner reads the report and merges by hand, never automatically. For a language the owner does not read, a second speaker approves the pull request first. Squash title `chore(lang): …`, so it stays out of the release notes.
-5. **Publish:** after the merge an Action on `main` checks every file again with the code on `main` (a pull request could have changed its own check) and rebuilds `index.json` (locale, names, authors, count, size, date, commit, SHA-256). Only a broken file (not JSON, wrong form, too large, forbidden characters) is left out. Ids no longer in English and texts that no longer fit it are warnings, so removing an English text never takes languages away.
+5. **Publish:** after the merge an Action on `main` (`language-list.yml`) checks every file again with the code on `main` (a pull request could have changed its own check) and rebuilds `index.json` (locale, names, authors, count, size, date, commit, SHA-256). Only a broken file (not JSON, wrong form, too large, forbidden characters) is left out. Ids no longer in English and texts that no longer fit it are warnings, so removing an English text never takes languages away.
 
 To take a language back, revert its commit: it leaves the list, and people who have it keep their copy until they remove it.
 
@@ -81,7 +81,7 @@ Anyone can add any left-to-right locale. Thai is the first, to test the whole pa
 
 ## Phases
 1. **Try the risky parts** (tried 2026-12-26 on Windows, headless with the app's theme; throwaway code, not kept):
-   - **Thai line breaks need work.** Avalonia does not know Thai words: a line ends at a space or in the middle of a word. A zero-width space (U+200B) between words is not enough with the app's font: Inter has no Thai, each word becomes its own run in a fallback font, and 58 of 74 line ends were still inside a word. With the breaks and a font that has Thai set directly (Leelawadee UI, Tahoma) none of 83 and 93 was. So a language needs its own font per OS, and Thai files need word breaks. Proposed: the Action adds them with ICU, so translators do not have to; the checks allow U+200B.
+   - **Thai line breaks need work.** Avalonia does not know Thai words: a line ends at a space or in the middle of a word. A zero-width space (U+200B) between words is not enough with the app's font: Inter has no Thai, each word becomes its own run in a fallback font, and 58 of 74 line ends were still inside a word. With the breaks and a font that has Thai set directly (Leelawadee UI, Tahoma) none of 83 and 93 was. So a language needs its own font per OS, and Thai files need word breaks. The translator adds them (the check warns where a long run has none); an Action that adds them would rewrite the translators' files.
    - **Marks above and below** are not cut at 12 and 14 px, in buttons, text boxes and titles, and a line is as tall as in English.
    - **The computer's language:** `CultureInfo` is empty, as expected; Windows' `GetUserPreferredUILanguages` gives it.
    - **Speed:** a lookup among 2,000 texts takes about 15 ns.
@@ -92,8 +92,9 @@ Anyone can add any left-to-right locale. Thai is the first, to test the whole pa
    - **Done in Core** (as `Phrase`): findings and checks, notes on instruction files, permissions, hooks, servers, keys, Claude Code settings and effort, how each app reads its files, live limits, alerts, the widget and tray lines, Settings › Network, updates, the plugin and skill managers, sync, restore, import, the config editor, what a rescan found, and the names of fixed sets (providers, routes, font settings, session agents).
    - **Stays English:** what `apps.json` says (an app's notes, a key's label, `KeySource.Missing`, `.Overrides`), what `credits.json` says a project is used for, logs, exports, crash reports and what History records.
 4. **Settings › Language (done)** with your own copies (Save a copy…, the editor, Export…, Add from file…).
-   - **Left for later:** System shows English until languages can be downloaded (phase 6). Save a copy of English keeps the locale `en`, so a translation into a new language starts from a file with the right `locale` (Add from file…); phase 5 needs a way to choose it in the app.
-5. **GitHub side:** `languages/`, the guide, the check and the Action, then the first real pull request.
+   - **Left for later:** System shows English until languages can be downloaded (phase 6). A language is chosen in Save a copy… since phase 5.
+5. **GitHub side (built):** `languages/`, the guide (`languages/README.md`), the check (`language-check.yml`) and the list (`language-list.yml`), both with `tools/Languages`; a language chosen in Save a copy….
+   - **Not tried yet:** the first real pull request, and one from a fork by a first-time contributor.
 6. **Download:** Download, Update, the daily check with its marks, the Network row.
 
 Right-to-left languages (Arabic, Hebrew) need layout work (`FlowDirection`) and are refused by the check until then.

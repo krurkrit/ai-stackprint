@@ -107,6 +107,10 @@ Rules that shape every change: the scanner is read-only; only `SkillManager`, `P
 
 `.github/workflows/models.yml` (Sundays 12:00 UTC, or Run workflow) downloads LiteLLM's `model_prices_and_context_window.json` at one commit, runs `tools/ModelData` to write **`default/models.json`** (this path; there is no `data/` folder), opens or updates the pull request `bot/models-update`, and merges it once the generator and Core tests pass. The repository must allow Actions to create pull requests (Settings › Actions › General). The app reads the file through `ModelCatalog`; never edit it by hand, change `tools/ModelData` instead.
 
+## Languages on GitHub
+
+A pull request that changes `languages/*.json` runs `.github/workflows/language-check.yml` (`tools/Languages check`, report in the run summary); the owner merges by hand. After the merge `language-list.yml` writes `languages/index.json` and pushes it to `main`. Guide for translators: `languages/README.md`.
+
 ## Where each kind of change goes
 
 See `recipes.md` for step lists. Quick index: a new app → `default/apps.json`; a new plugin format → `IPluginReader`; a new page → `Ui/*View.cs` + `MainWindow` route and nav + palette + `PagesTests`; a new setting → `default/settings.json` + `Settings`; a new size or color → `Tokens.cs` / `Theme.cs`; list columns → `Cols` in `Table.cs` (`conventions.md`).

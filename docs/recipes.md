@@ -67,6 +67,10 @@ Step lists for the common changes, so an agent does them without exploring. Each
 
 Colours: `Theme.cs` only (color tokens, light and dark palettes, user overrides); views use `W` resource keys through `W.Themed`. Sizes: `Tokens.cs` and `design-system.md`. Fonts and weights: `typography.md`. `DesignTokenTests` fails on a literal size.
 
+## Change an English text
+
+Rewording keeps the id. A text that gets another meaning, or other `{placeholders}`, gets a **new id**: the languages in `languages/` have the old text under the old id, and it would show with the wrong meaning (or not at all). A new language needs its plural rule in `PluralRules` and its names in `LanguageLocale`.
+
 ## Model data
 
 Never edit `default/models.json`. Change `tools/ModelData` (`Generator`, `Checks`, `Writer`) and its tests in `tests/ModelData.Tests`. The weekly `models.yml` workflow regenerates the file and opens the `bot/models-update` PR, merged on its own when the tests pass (see `feature-map.md`). The user's own changes live in `~/.ai-stackprint/models.json`.

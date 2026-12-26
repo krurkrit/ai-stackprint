@@ -145,7 +145,7 @@ public sealed partial record LanguageFile(string Locale, string Name, string Eng
         return file.ToJsonString(_write) + "\n";
     }
 
-    private static readonly JsonSerializerOptions _write = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    private static readonly JsonSerializerOptions _write = new() { WriteIndented = true, NewLine = "\n", Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     private static string Line(JsonElement root, string key)
     {

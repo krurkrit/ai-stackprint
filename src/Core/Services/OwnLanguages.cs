@@ -69,6 +69,13 @@ public sealed class OwnLanguages(string folder, string backups)
         return Make(source with { Name = own, EnglishName = own, Authors = [] }, source);
     }
 
+    /// <summary>A translation into another language: it has no text yet, so all show in English until they are written.</summary>
+    public OwnLanguage Start(LanguageLocale language, string name)
+    {
+        var file = new LanguageFile(language.Locale, Free(name), language.EnglishName, [], new Dictionary<string, LanguageText>());
+        return Make(file, file);
+    }
+
     /// <summary>Takes in a file (<see cref="ReadFile"/>) as the user's own; texts this app has no place for are left out.</summary>
     public OwnLanguage Add(LanguageFile file)
     {
@@ -101,8 +108,14 @@ public sealed class OwnLanguages(string folder, string backups)
         own.Stamp = ChangeBackups.Stamp(own.Path);
     }
 
-    /// <summary>Writes the language as one file, to share or for a pull request.</summary>
-    public static void Export(OwnLanguage own, string path) => Write(path, own.File);
+    /// <summary>Writes the language as one file, to share or for a pull request: in the order of the English, so a change shows as only that, and without texts left empty.</summary>
+    public static void Export(OwnLanguage own, string path) => Write(path, own.File with
+    {
+        Strings = EnglishTexts.All.Keys.Where(id => own.Text(id) is { } t && !t.Forms.Values.Any(string.IsNullOrWhiteSpace)).ToDictionary(id => id, id => own.Text(id)!, StringComparer.Ordinal)
+    });
+
+    /// <summary>The file name to offer: what a pull request needs (<c>th.json</c>), or the copy's own for another wording of English.</summary>
+    public static string ExportName(OwnLanguage own) => (own.Locale == English ? own.Id : own.Locale) + Ending;
 
     /// <summary>Moves the language to the backups folder; the path it has there.</summary>
     public string Remove(string id, DateTime now)

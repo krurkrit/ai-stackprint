@@ -50,6 +50,9 @@ public static class PluralRules
         }
     }
 
+    /// <summary>Every language with a rule, as in a file's locale.</summary>
+    internal static IEnumerable<string> Known => _rules.Keys;
+
     /// <summary>The forms a language needs, or null when the app has no rule for it. <paramref name="locale"/> is "fr" or "fr-CA".</summary>
     public static IReadOnlyList<string>? Forms(string locale) => Find(locale)?.All;
 

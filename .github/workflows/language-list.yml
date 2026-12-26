@@ -1,0 +1,51 @@
+# After a language is merged: checks every language again and writes languages/index.json (tools/Languages), the list the app reads.
+# A file that cannot be read is left out of the list, with a warning on the run. Pushes one commit to main, and only when the list changed.
+name: Language list
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'languages/*.json'
+      - '!languages/index.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write   # push languages/index.json
+
+concurrency:
+  group: language-list
+  cancel-in-progress: false
+
+jobs:
+  list:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0   # the last commit of each language
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Write and push the list
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for try in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main   # someone pushed meanwhile: start again from there
+            dotnet run --project tools/Languages -c Release -- list
+            git add languages/index.json
+            if git diff --cached --quiet; then
+              echo "The list is the same."
+              exit 0
+            fi
+            git commit -m "chore(lang): list of languages"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          echo "::error::The list could not be pushed after 3 tries"
+          exit 1

@@ -39,6 +39,11 @@ public sealed partial class ScreenshotTests
                 WaitLoaded(w);
                 Open("Projects", "language-projects");
                 Open(LanguageSection.Page, "language-list");
+                Ui.Click(Ui.Button(w, "Save a copy…"));
+                Ui.WaitUntil(() => w.OwnedWindows.Count == 1);
+                w.OwnedWindows[0].GetVisualDescendants().OfType<ComboBox>().First().SelectedIndex = LanguageLocale.All.Select(l => l.Locale).ToList().IndexOf("th") + 1;
+                Shot(w.OwnedWindows[0], $"language-copy-{t}");
+                w.OwnedWindows[0].Close();
                 Open(LanguageSection.Page + ":my-eng", "language-editor");
                 Ui.Click(w.GetVisualDescendants().OfType<Button>().First(b => b.Content as string == "Changed 4"));
                 Take("language-editor-changed");

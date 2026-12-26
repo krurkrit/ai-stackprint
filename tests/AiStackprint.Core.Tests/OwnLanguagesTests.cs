@@ -122,4 +122,43 @@ public sealed class OwnLanguagesTests : IDisposable
         Assert.Empty(Directory.GetFiles(Path.Combine(_tmp, "yours")));
         Assert.Equal("ภาษาไทย", OwnLanguages.ReadFile(backup).File!.Name);
     }
+
+    [Fact]
+    public void A_translation_starts_empty_with_the_forms_of_its_language()
+    {
+        var russian = LanguageLocale.All.First(l => l.Locale == "ru");
+        var own = Mine.Start(russian, "Русский");
+        Assert.True(Mine.Find(own.Id)!.Started);
+        Assert.Equal(("ru", 0, EnglishTexts.All.Count, 0), (own.Locale, own.ChangedCount, own.MissingCount, own.UsableCount));
+        Assert.Equal(["one", "few", "many", "other"], own.Forms("common.days"));
+        Assert.False(Mine.Copy(EnglishTexts.File, "a").Started);
+    }
+
+    [Fact]
+    public void An_exported_file_has_the_order_of_the_english_and_no_empty_text()
+    {
+        var own = Mine.Start(LanguageLocale.All.First(l => l.Locale == "th"), "ไทย");
+        own.Set("projects.title", "other", "โปรเจกต์");
+        own.Set("common.cancel", "other", "ยกเลิก");
+        var path = Path.Combine(_tmp, OwnLanguages.ExportName(own));
+        OwnLanguages.Export(own, path);
+        Assert.Equal("th.json", Path.GetFileName(path));
+        Assert.DoesNotContain('\r', File.ReadAllText(path));
+        Assert.Equal(["common.cancel", "projects.title"], OwnLanguages.ReadFile(path).File!.Strings.Keys);
+
+        var en = Mine.Copy(EnglishTexts.File, "My Eng");
+        en.Set("common.days", "one", "");   // one form left empty
+        OwnLanguages.Export(en, Path.Combine(_tmp, OwnLanguages.ExportName(en)));
+        var file = OwnLanguages.ReadFile(Path.Combine(_tmp, "my-eng.json")).File!;
+        Assert.False(file.Strings.ContainsKey("common.days"));
+        Assert.Empty(LanguageChecks.Run(file, EnglishTexts.All));
+    }
+
+    [Fact]
+    public void Every_language_with_a_plural_rule_can_be_started()
+    {
+        Assert.All(LanguageLocale.All, l => Assert.Null(LanguageFile.Read(new LanguageFile(l.Locale, l.Name, l.EnglishName, [], new Dictionary<string, LanguageText>()).ToJson()).Error));
+        Assert.Equal(LanguageLocale.All.Count, LanguageLocale.All.Select(l => l.EnglishName).Distinct().Count());
+        Assert.All(PluralRules.Known.Where(k => k != "en"), k => Assert.Contains(LanguageLocale.All, l => l.Locale == k || l.Locale.StartsWith(k + "-", StringComparison.Ordinal)));
+    }
 }

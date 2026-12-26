@@ -46,7 +46,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `LimitWords` (a limit's windows, spans and reset days as phrases: "Weekly", "weekly" in a sentence, "2 d 4 h", "Sat 21:00")
   - `Phrase` (a text made in Core: its id and values, words only when shown; `PhraseJson`: in cache files; `KeptPhraseJson`: in state.json, where one that cannot be read is dropped alone) + `SaidException` (something that cannot be done, with the reason as a phrase)
   - `Texts` (`.Dates`: dates with the language's month and day names; the text of an id: the language's where it has a usable one, else English; plural forms and `{placeholders}`) + `LanguageText` (one text and its forms), `EnglishTexts` (+ `EnglishText`; `default/strings.json`), `LanguageFile` (reads a language file, refuses a broken one), `LanguageChecks` (+ `LanguageProblem`; the texts that do not fit the English), `PluralRules` (which form a number takes, per language)
-  - `OwnLanguages` (the user's own languages in `languages/yours`: list, copy, add, save, export, remove; which one the `language` setting names) + `OwnLanguageFile` (one file, or why it cannot be read), `OwnLanguage` (its texts, what changed since the copy, what is missing), `LanguageReview` (what a file has, before it is added)
+  - `OwnLanguages` (the user's own languages in `languages/yours`: list, copy, add, save, export, remove; which one the `language` setting names) + `OwnLanguageFile` (one file, or why it cannot be read), `OwnLanguage` (its texts, what changed since the copy, what is missing), `LanguageReview` (what a file has, before it is added), `LanguageLocale` (the languages a translation can be started in, with their names)
   - `Glob` (rule-file patterns) + `ProjectFiles` (a project's file list)
   - `Hooks.Antigravity` (Antigravity CLI's hooks.json)
   - `Hooks` (every hook in settings and hook files and plugins: one JSON parser for Claude Code, Gemini, Cursor and Copilot; `.Kiro`: Kiro hook files, best effort)
@@ -284,7 +284,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `Toast`
   - `Tokens` (sizes, spacing, radii, type, motion durations: see `docs/design-system.md`)
   - `TransferSection` (Settings › Export and import)
-  - `LanguageSection` (Settings › Language: the list, `.Files`: copy, add, export, remove), `LanguageEditor` (`Settings:Language:<id>`: every text beside its English, saved as you type; `.Rows`), `Dialogs.Language` (what a file has, before it is added), `MainWindow.Language` (the views, made again in another language), `AppHost.Language` (tray and widget)
+  - `LanguageSection` (Settings › Language: the list, `.Files`: copy, add, export, remove), `LanguageEditor` (`Settings:Language:<id>`: every text beside its English, saved as you type; `.Rows`), `Dialogs.Language` (what a file has, before it is added), `Dialogs.LanguageCopy` (Save a copy…: its name and language), `MainWindow.Language` (the views, made again in another language), `AppHost.Language` (tray and widget)
   - `TrayHost` (tray icon, tooltip, menu)
   - `TrayMenuStyle` (a tighter tray menu: Avalonia draws it on Windows, rows of `Sizes.TrayRow`, small text)
   - `TrayIconArt` (the ring bitmap, menu icons, the taskbar's theme)
@@ -305,6 +305,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `UsageWidget` (+ `.Rows`: blocks, rows and `WidgetBar`; `.Settings`: the gear's pop-up), `WidgetLook` (the widget's own theme, background and text colors, set as resources on its window, and their settings)
   - `W.Inputs` (text boxes, buttons, the destructive button) + `W.Stepper` ([− value +] number box)
   - `W` (widget helpers; `.Cards`: cards, tiles, dots, icons; `.Choices`: pause box, check boxes, radios; `.Hover`: a row's hover color; `.Keys`: a clickable row, card, chip or link as a tab stop (Enter or Space clicks, a focus ring); `.Filters`: `Segmented` and `FilterMenu`, a filter drop-down of check boxes)
+- `tools/Languages`: checks the languages a pull request changes and writes `languages/index.json`; the rules are the app's own (`LanguageFile`, `LanguageChecks`). `Program` (arguments), `Repository` (reads from git, never from disk: `ChangedFile`, `PublishedFile`), `LanguagePath` (file names), `LanguageReader`, `PullRequestCheck` (+ `CheckResult`, `FileResult`, `TextChange`), `Report` (the run summary; everything encoded), `LanguageIndex`; tests in `tests/Languages.Tests`.
 - `tools/ModelData`: builds `default/models.json` from LiteLLM (`Generator`, `Checks`, `Writer`: stable layout; `Program`: arguments, report); tests in `tests/ModelData.Tests`.
 
 ## Data folder
@@ -410,6 +411,8 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
 ## Languages (`OwnLanguages`, `LanguageSection`, `LanguageEditor`)
 - The `language` setting is `system`, `en` or `yours/<file name>`. `T.Choose` looks it up among the files that are there (never as a path); anything else shows English. System is English until languages can be downloaded.
 - `languages/yours/<name>.json` is a language file like any other; `<name>.source` beside it has the texts as they were when it was made, for "changed" and ↺. A save goes through a temporary file, is read back before it counts, and is refused when another program changed the file. `LanguageFile.Clean` takes out what would make the whole file unreadable (hidden and control characters).
+- Save a copy… keeps English to change its wording (every text there), or starts another language with no texts (`OwnLanguages.Start`), so what is not translated counts as missing. Export… writes the texts in the order of the English and leaves out empty ones.
+- GitHub: `language-check.yml` checks a pull request with the code of `main` (its files are read from git, never checked out or run) and never merges; `language-list.yml` writes `languages/index.json` after a merge: per file its names, authors, usable texts, size, date, commit and SHA-256.
 - A change shows at once: `x.Relanguage(false)` makes the views and the title bar again, then the tray menu and the widget (`AppHost.Relanguage`). Views keep controls, so a view never outlives a language. While the texts of the language on screen are typed (`Relanguage(true)`), the editor's page stays and everything around it changes.
 - `LanguagePageTests.Every_page_is_in_the_new_language_after_a_change` opens every page in English, then in a made-up language, and fails on an English text that is left: add a new page to its list.
 

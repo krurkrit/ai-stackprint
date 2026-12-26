@@ -1,0 +1,46 @@
+# Checks a pull request that changes a language (tools/Languages, rules in docs/plan-languages.md). The report is in the run summary and, in full, under Artifacts.
+# The check itself always comes from the target branch: the pull request's files are only read from git, never checked out, built or run, so it cannot change its own check.
+# Never merges: the owner reads the report and merges by hand.
+name: Language check
+
+on:
+  pull_request:   # not pull_request_target: a fork gets a read-only token and no secrets
+    paths:
+      - 'languages/*.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: language-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # The pull request as it would be merged, against the target branch it was merged with
+      - name: Check the language files
+        env:
+          MERGED: ${{ github.sha }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          git fetch --no-tags --depth=2 origin "$MERGED"
+          dotnet run --project tools/Languages -c Release -- check "$MERGED^1" "$MERGED" \
+            --author "$AUTHOR" --report "$RUNNER_TEMP/language-report.md" --summary "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: language-report
+          path: ${{ runner.temp }}/language-report.md
+          if-no-files-found: ignore

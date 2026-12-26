@@ -12,14 +12,14 @@ internal static partial class LanguageSection
 {
     private static async Task CopyAsync(Ctx x)
     {
-        if (await Dialogs.Text(x.Owner, T.Get("language.copy.title", ("name", "English")), T.Get("language.copy.text", ("name", "English")), T.Get("language.copy.name"), T.Get("language.copy.go")) is not { } name)
+        if (await Dialogs.LanguageCopyAsync(x.Owner) is not { } made)
         {
             return;
         }
 
         try
         {
-            x.Go($"{Page}:{OwnLanguages.Mine.Copy(EnglishTexts.File, name).Id}");
+            x.Go($"{Page}:{(made.Into is { } into ? OwnLanguages.Mine.Start(into, made.Name) : OwnLanguages.Mine.Copy(EnglishTexts.File, made.Name)).Id}");
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { await Dialogs.Message(x.Owner, T.Get("language.copy.failed"), T.Error(e), warn: true); }
     }
@@ -63,7 +63,7 @@ internal static partial class LanguageSection
         var file = await x.Owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = T.Get("language.export.title", ("name", own.Name)),
-            SuggestedFileName = own.Id + ".json",
+            SuggestedFileName = OwnLanguages.ExportName(own),
             DefaultExtension = "json",
             FileTypeChoices = [new FilePickerFileType("JSON") { Patterns = ["*.json"] }],
         });

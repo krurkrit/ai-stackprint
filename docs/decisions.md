@@ -287,7 +287,9 @@ Decisions agreed with the owner. Read before UI work. Rules in `AGENTS.md` win o
 - Your own copies are never checked against GitHub.
 - A file added from disk is one of your own, after a dialog that lists its texts that ask before something is sent, changed or deleted. Removing a language moves its file to the backups folder.
 - A copy keeps the locale of what it was copied from (plural forms, font): a copy of English stays `en`.
-- Languages come from `languages/` in this repository; the owner approves pull requests that change only those files.
+- Languages come from `languages/` in this repository; the owner approves pull requests that change only those files. A check reports on them and never merges; a language is not deleted or renamed in a pull request.
+- Save a copy… asks for a language: English in your own words (every text there), or another one, which starts empty.
+- Word breaks (U+200B in Thai, Lao, Khmer, Burmese) are the translator's: the check warns where a long run has none. An Action does not add them, since it would rewrite the translators' files.
 - An update is only shown; the user presses Update. The daily check has its own switch, off by default.
 - Texts have ids (`projects.description`); the English text is not the key.
 

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Checks the language files of a pull request and writes languages/index.json (run by .github/workflows/language-check.yml and language-list.yml). Not part of the app. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>AiStackprint.Languages</AssemblyName>
+    <RootNamespace>AiStackprint.Languages</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Languages.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Core\AiStackprint.Core.csproj" />   <!-- the same checks as the app -->
+  </ItemGroup>
+</Project>
