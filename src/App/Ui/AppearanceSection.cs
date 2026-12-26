@@ -107,7 +107,7 @@ internal static partial class AppearanceSection
             }));
         }
 
-        Group("Fonts");
+        Group(T.Get("appearance.fonts"));
         var lastGroup = "";
         var set = new FontRuleSet(st.Fonts);
         var controls = new List<FontSetting>();
@@ -116,7 +116,7 @@ internal static partial class AppearanceSection
             if (role.Group != lastGroup)
             {
                 lastGroup = role.Group;
-                Group(lastGroup, true);
+                Group(FontNames.Group(lastGroup), true);
             }
 
             var fs = new FontSetting(set, role.Key, installed, edited =>
@@ -125,32 +125,32 @@ internal static partial class AppearanceSection
                 foreach (var other in controls.Where(c => c != edited)) { other.Refresh(); }   // what links to the changed setting moved too
             });
             controls.Add(fs);
-            Add(role.Label, fs.View, preview: RoleSample(role.Key), note: role.Note);   // what the setting is for, under its name
+            Add(FontNames.Label(role.Key), fs.View, preview: RoleSample(role.Key), note: FontNames.Note(role.Key));   // what the setting is for, under its name
         }
 
-        Group("Logs");
-        Wide(TraySettings.Switch("Line numbers in logs", st.LogLineNumbers, on => Change(() => st.LogLineNumbers = on), "The config editor always shows them."));
-        Add("New log lines", SizeBox(Math.Max(1, st.FadeSeconds), 1, 60, n =>
+        Group(T.Get("appearance.logs"));
+        Wide(TraySettings.Switch(T.Get("appearance.lineNumbers"), st.LogLineNumbers, on => Change(() => st.LogLineNumbers = on), T.Get("appearance.lineNumbers.note")));
+        Add(T.Get("appearance.newLines"), SizeBox(Math.Max(1, st.FadeSeconds), 1, 60, n =>
         {
             st.FadeSeconds = (int)n;
             SettingsStore.Save(st);
-        }), "How long new items stay highlighted (1–60 seconds).");
+        }), T.Get("appearance.newLines.note"));
 
-        Group("Previews");
-        Wide(TraySettings.Switch("Load web images", st.LoadWebImages, on =>
+        Group(T.Get("appearance.previews"));
+        Wide(TraySettings.Switch(T.Get("appearance.webImages"), st.LoadWebImages, on =>
         {
             st.LoadWebImages = on;
             SettingsStore.Save(st);
-        }, "A previewed Markdown file fetches its web images from the addresses written in it (HTTPS only, no cookies), so those sites see your IP address."));
+        }, T.Get("appearance.webImages.note")));
 
-        Group("Motion");
-        Wide(TraySettings.Switch("Animations", st.Animations, on =>
+        Group(T.Get("appearance.motion"));
+        Wide(TraySettings.Switch(T.Get("appearance.animations"), st.Animations, on =>
         {
             st.Animations = Motion.Enabled = on;
             SettingsStore.Save(st);
-        }, "Smooth transitions. Off shows changes at once."));
+        }, T.Get("appearance.animations.note")));
 
-        var reset = Btn("Reset to defaults", () => Change(() =>
+        var reset = Btn(T.Get("appearance.reset"), () => Change(() =>
         {
             var d = SettingsStore.Defaults();
             st.Fonts.Clear();
@@ -162,27 +162,27 @@ internal static partial class AppearanceSection
             st.Dark = new();
             st.ChartColors = d.ChartColors;
         }), false, "arrow_reset");
-        var resetColors = Btn("Reset colors", () => Change(() =>
+        var resetColors = Btn(T.Get("appearance.resetColors"), () => Change(() =>
         {
             st.Light.ClearColors();
             st.Dark.ClearColors();
         }), false, "arrow_reset").With(b => b.HorizontalAlignment = HorizontalAlignment.Left);   // every color above it; the chart colors keep theirs
-        var resetChart = Btn("Reset chart colors", () => Change(() =>
+        var resetChart = Btn(T.Get("appearance.resetChart"), () => Change(() =>
         {
             st.Light.Chart = null;
             st.Dark.Chart = null;
             st.ChartColors = SettingsStore.Defaults().ChartColors;
         }), false, "arrow_reset").With(b => b.HorizontalAlignment = HorizontalAlignment.Left);   // both palettes and the generator
-        var colors = new StackPanel { Spacing = Space.M, Children = { Titled("Colors", ColorSettings.Help), ColorSettings.Build(st, Change), resetColors } };
-        var chart = new StackPanel { Spacing = Space.M, Children = { Titled("Chart colors", ChartPaletteSettings.Help), ChartPaletteSettings.Build(st, Change), resetChart } };
-        return Section("text_font", "Appearance", Tabs(x, ("General", new StackPanel { Spacing = Space.XL, Children = { grid } }),
+        var colors = new StackPanel { Spacing = Space.M, Children = { Titled(T.Get("appearance.colors"), ColorSettings.Help), ColorSettings.Build(st, Change), resetColors } };
+        var chart = new StackPanel { Spacing = Space.M, Children = { Titled(T.Get("appearance.chartColors"), ChartPaletteSettings.Help), ChartPaletteSettings.Build(st, Change), resetChart } };
+        return Section("text_font", T.Get("settings.page.appearance"), Tabs(x, ("General", new StackPanel { Spacing = Space.XL, Children = { grid } }),
             ("Colors", new StackPanel { Spacing = Space.XL, Children = { colors, chart } })), reset);
     }
 
     /// <summary>A group's title with an ⓘ after it that opens <paramref name="help"/> (what each row is for, kept off the page).</summary>
     private static Control Titled(string title, Func<Control> help)
     {
-        var info = IconBtn("info", $"About {title.ToLowerInvariant()}", () => { });
+        var info = IconBtn("info", T.Get("appearance.help"), () => { });
         info.Flyout = InfoFlyout.Make(help(), PlacementMode.BottomEdgeAlignedLeft);
         info.VerticalAlignment = VerticalAlignment.Center;
         return Row(Title(title, TextSize.Body).With(t => t.VerticalAlignment = VerticalAlignment.Center), info);
@@ -196,7 +196,7 @@ internal static partial class AppearanceSection
     {
         var tabs = new TabControl
         {
-            ItemsSource = panes.Select(p => new TabItem { Header = p.Name, Content = p.Pane }).ToArray(),
+            ItemsSource = panes.Select(p => new TabItem { Header = p.Name == "Colors" ? T.Get("appearance.colors") : T.Get("appearance.tab.general"), Content = p.Pane }).ToArray(),
             SelectedIndex = Math.Max(0, Array.FindIndex(panes, p => p.Name == x.S.State.AppearanceTab)),
             Padding = new Thickness(0, Space.L, 0, 0)
         };
@@ -210,7 +210,7 @@ internal static partial class AppearanceSection
         return tabs;
     }
 
-    private const string NotInstalled = " (not installed)";
+    private static string NotInstalled => " " + T.Get("appearance.fontMissing");
 
     /// <summary>Font list; the chosen font and any listed font that is not installed are marked "(not installed)".</summary>
     internal static ComboBox FontCombo(List<string> fonts, string fallback, string current, Action<string> pick, string? first = null, List<string>? installedOnly = null, double width = Widths.Field)

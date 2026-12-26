@@ -16,7 +16,7 @@ internal partial class LogViewer
 
     /// <summary>The toolbar button; null unless a session (not a text log) is shown as a conversation.</summary>
     private Avalonia.Controls.Button? ExportButton() =>
-        ShowReadable && !IsLines ? IconBtn("export", "Export this session as Markdown or HTML", () => Fire.Forget(ExportAsync())) : null;
+        ShowReadable && !IsLines ? IconBtn("export", T.Get("viewer.export.tip"), () => Fire.Forget(ExportAsync())) : null;
 
     private async Task ExportAsync()
     {
@@ -28,7 +28,7 @@ internal partial class LogViewer
         var name = Path.GetFileNameWithoutExtension(_file.Path);
         var picked = await _x.Owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Export session",
+            Title = T.Get("viewer.export"),
             SuggestedFileName = name + ".md",
             DefaultExtension = "md",
             FileTypeChoices = [new FilePickerFileType("Markdown") { Patterns = ["*.md"] }, new FilePickerFileType("HTML") { Patterns = ["*.html"] }]
@@ -42,8 +42,8 @@ internal partial class LogViewer
         {
             var html = path.EndsWith(".html", StringComparison.OrdinalIgnoreCase) || path.EndsWith(".htm", StringComparison.OrdinalIgnoreCase);
             await File.WriteAllTextAsync(path, html ? SessionExport.Html(session, name) : SessionExport.Markdown(session, name), _utf8, CancellationToken.None);
-            Toast.Show("Exported to " + path, "export", 4);
+            Toast.Show(T.Get("viewer.export.done", ("path", path)), "export", 4);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Toast.Show("Could not write the export: " + e.Message, "warning", 8); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Toast.Show(T.Get("viewer.export.failed", ("error", e.Message)), "warning", 8); }
     }
 }

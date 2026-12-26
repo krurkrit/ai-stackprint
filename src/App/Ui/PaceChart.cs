@@ -70,7 +70,7 @@ internal sealed partial class PaceChart : Control
         _weeklyReset = weeklyReset;
         ClipToBounds = false;
         ActualThemeVariantChanged += (_, _) => InvalidateVisual();
-        Avalonia.Automation.AutomationProperties.SetName(this, $"{pace.Name} use: {pace.Used:0}% used, even pace {pace.PaceNow:0}%, resets {pace.End:ddd HH:mm}");
+        Avalonia.Automation.AutomationProperties.SetName(this, T.Get("limits.chart.name", ("window", LimitNames.Window(pace.Name)), ("used", pace.Used.ToString("0")), ("pace", pace.PaceNow.ToString("0")), ("time", T.Date(pace.End, "date.weekdayTimeOnly"))));
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -97,10 +97,10 @@ internal sealed partial class PaceChart : Control
     private IBrush Brush(string key) => this.TryFindResource(key, ActualThemeVariant, out var b) && b is IBrush brush ? brush : Brushes.Gray;
 
     /// <summary>A time on the chart: with the day in a window of days, the time alone in a window of hours.</summary>
-    private string When(DateTime t) => t.ToString((_p.End - _p.Start).TotalDays >= 2 ? "ddd HH:mm" : "HH:mm", CultureInfo.CurrentCulture);
+    private string When(DateTime t) => (_p.End - _p.Start).TotalDays >= 2 ? T.Date(t, "date.weekdayTimeOnly") : t.ToString("HH:mm", CultureInfo.CurrentCulture);
 
     private double X(DateTime t) => Left + (t - _p.Start) / (_p.End - _p.Start) * (Bounds.Width - Left - Right);
-    private DateTime T(double x) => _p.Start + (x - Left) / (Bounds.Width - Left - Right) * (_p.End - _p.Start);
+    private DateTime TimeAt(double x) => _p.Start + (x - Left) / (Bounds.Width - Left - Right) * (_p.End - _p.Start);
     private double Y(double pct) => Unclamped(Math.Clamp(pct, 0, Top100));
 
     /// <summary>The height of a percent past the plot too, for a line that keeps its slope and is clipped at the edges.</summary>
@@ -141,7 +141,7 @@ internal sealed partial class PaceChart : Control
         if (_p.FullAt is { } full && full < _p.End)
         {
             c.DrawEllipse(Brush(W.WarningMark), new Pen(Brush(W.Surface), Stroke.Medium), new Point(X(full), Y(100)), FullDot, FullDot);
-            var t = Text($"Limit {When(full)}", W.WarningKey, true);
+            var t = Text(T.Get("limits.pace.fullAt", ("time", When(full))), W.WarningKey, true);
             var at100 = new Point(Math.Clamp(X(full) - t.Width / 2, Left, right - t.Width), Y(100) - t.Height - LabelGap);
             c.DrawText(t, at100);
             limit = new Rect(at100, new Size(t.Width, t.Height));
@@ -201,7 +201,7 @@ internal sealed partial class PaceChart : Control
     /// </summary>
     private void ResetLabel(DrawingContext c, params Rect?[] others)
     {
-        var t = Text("Reset", W.Muted);
+        var t = Text(T.Get("limits.chart.resetLine"), W.Muted);
         var y = Y(100);
         var above = new Rect(Bounds.Width - Right - t.Width, y - t.Height - LabelGap / 2, t.Width, t.Height);
         var spot = above.Top < 0 || others.Any(o => o is { } r && r.Intersects(above)) ? above.WithY(y + LabelGap / 2) : above;

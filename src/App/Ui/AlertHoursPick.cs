@@ -14,9 +14,9 @@ namespace AiStackprint.Ui;
 /// <summary>Active hours (<see cref="AlertHours"/>): any time, only between or not between two times, on every day, weekdays or weekends. Settings › Alerts and the rule dialog.</summary>
 internal static class AlertHoursPick
 {
-    private static readonly string[] _modes = ["Any time", "Only between", "Not between"];
+    private static string[] Modes => [T.Get("hours.any"), T.Get("hours.only"), T.Get("hours.not")];
     private static readonly string[] _modeIds = ["always", "only", "not"];
-    private static readonly string[] _dayChoices = ["Every day", "Weekdays", "Weekends"];
+    private static string[] DayChoices => [T.Get("hours.everyDay"), T.Get("hours.weekdays"), T.Get("hours.weekends")];
     private static readonly int[][] _dayLists = [[], [1, 2, 3, 4, 5], [0, 6]];
 
     /// <summary>The mode, the two times and the days, on one line; <paramref name="changed"/> after each change.</summary>
@@ -25,7 +25,7 @@ internal static class AlertHoursPick
         var from = Time(h.From, v => h.From = v, changed);
         var to = Time(h.To, v => h.To = v, changed);
         var days = Array.FindIndex(_dayLists, d => d.Order().SequenceEqual(h.Days.Order()));
-        var dayPick = Pick([.. days < 0 ? _dayChoices.Append("Chosen days") : _dayChoices], days < 0 ? _dayChoices.Length : days, i =>
+        var dayPick = Pick([.. days < 0 ? DayChoices.Append(T.Get("hours.chosen")) : DayChoices], days < 0 ? DayChoices.Length : days, i =>
         {
             if (i < _dayLists.Length)
             {
@@ -33,10 +33,10 @@ internal static class AlertHoursPick
                 changed();
             }
         });
-        var times = Row(from, Txt("and", TextSize.Description, false, Muted), to, dayPick);
+        var times = Row(from, Txt(T.Get("hours.and"), TextSize.Description, false, Muted), to, dayPick);
         var mode = Math.Max(0, Array.IndexOf(_modeIds, h.Mode));
         TraySettings.Dim(times, mode > 0);
-        var modePick = Pick(_modes, mode, i =>
+        var modePick = Pick(Modes, mode, i =>
         {
             h.Mode = _modeIds[i];
             TraySettings.Dim(times, i > 0);

@@ -18,7 +18,7 @@ namespace AiStackprint.Ui;
 internal partial class ReadableLog
 {
     /// <summary>Text the app injected around the message (instructions, environment, reminders, marker blocks): its own collapsed area.</summary>
-    private static Control Injected(ContextBlocks.Part part) => Fold($"Injected · {part.Label} · ", part.Text, null, new Thickness(0), markdown: true);
+    private static Control Injected(ContextBlocks.Part part) => Fold(T.Get("step.injected", ("name", part.Label ?? "")), part.Text, null, new Thickness(0), markdown: true);
 
     internal static Control Code(string text, string ext) =>
         new Border
@@ -154,7 +154,7 @@ internal partial class ReadableLog
         var formatted = true;
         var toggle = new Button
         {
-            Content = "Show original",
+            Content = T.Get("step.showOriginal"),
             Padding = new Thickness(Space.M, Space.XXS),
             MinHeight = 0,
             HorizontalAlignment = HorizontalAlignment.Left
@@ -163,7 +163,7 @@ internal partial class ReadableLog
         {
             formatted = !formatted;
             view.Content = Show(formatted);
-            toggle.Content = formatted ? "Show original" : "Show formatted";
+            toggle.Content = formatted ? T.Get("step.showOriginal") : T.Get("step.showFormatted");
         };
         return new StackPanel
         {
@@ -179,7 +179,7 @@ internal partial class ReadableLog
         var source = false;
         var toggle = new Button
         {
-            Content = "Source",
+            Content = T.Get("step.source"),
             Padding = new Thickness(Space.M, Space.XXS),
             MinHeight = 0,
             HorizontalAlignment = HorizontalAlignment.Left
@@ -188,7 +188,7 @@ internal partial class ReadableLog
         {
             source = !source;
             view.Content = source ? Code(md, ".md") : MarkdownView.Document(md);
-            toggle.Content = source ? "Rendered" : "Source";
+            toggle.Content = source ? T.Get("step.rendered") : T.Get("step.source");
         };
         return new StackPanel
         {

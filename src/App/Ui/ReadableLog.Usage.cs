@@ -16,7 +16,8 @@ internal partial class ReadableLog
 {
     private static Control WithUsage(Control step, UsageEvent u)
     {
-        var parts = new List<string> { $"{UsageCard.Fmt(u.RequestInput)} in" + (u.CacheRead > 0 ? $" ({UsageCard.Fmt(u.CacheRead)} cached)" : ""), $"{UsageCard.Fmt(u.Output)} out" };
+        var parts = new List<string> { u.CacheRead > 0 ? T.Get("steps.inCached", ("tokens", UsageCard.Fmt(u.RequestInput)), ("cached", UsageCard.Fmt(u.CacheRead))) : T.Get("steps.in", ("tokens", UsageCard.Fmt(u.RequestInput))),
+            T.Get("steps.out", ("tokens", UsageCard.Fmt(u.Output))) };
         if (ModelCatalog.Cost(u) is { } cost)
         {
             parts.Add(StepMoney(cost));
@@ -27,7 +28,7 @@ internal partial class ReadableLog
             t.HorizontalAlignment = HorizontalAlignment.Right;
             t.Margin = new Thickness(0, Space.XXS, 0, 0);
         });
-        ToolTip.SetTip(caption, "Tokens of this reply's request and output, and its estimated cost at the model's list price (the Usage page's figures).");
+        ToolTip.SetTip(caption, T.Get("steps.usage.tip"));
         return new StackPanel { Children = { step, caption } };
     }
 

@@ -20,18 +20,18 @@ internal partial class ModelsView
     {
         if (!BenchmarksSection.Ready(x))
         {
-            return Section("data_pie", "Benchmarks", Hint("Needs a free Artificial Analysis key.",
-                Btn("Open Settings", () => x.Go("Settings:Benchmarks"), false, "settings")));
+            return Section("data_pie", T.Get("models.benchmarks"), Hint(T.Get("models.benchmarks.needsKey"),
+                Btn(T.Get("models.benchmarks.settings"), () => x.Go("Settings:Benchmarks"), false, "settings")));
         }
 
         var rows = BenchmarkStore.Load();
         if (rows.Count == 0)
         {
             var again = new ContentControl();
-            return Section("data_pie", "Benchmarks", Hint(x.S.State.BenchmarkResult is { Length: > 0 } why ? "No benchmark scores yet. " + why : "No benchmark scores yet.",
-                Btn("Download now", async () =>
+            return Section("data_pie", T.Get("models.benchmarks"), Hint(x.S.State.BenchmarkResult is { Length: > 0 } why ? T.Get("models.noScores") + " " + why : T.Get("models.noScores"),
+                Btn(T.Get("models.downloadNow"), async () =>
                 {
-                    again.Content = Busy.Loading($"Asking {BenchmarkUpdate.Host}…");
+                    again.Content = Busy.Loading(T.Get("limits.asking", ("host", BenchmarkUpdate.Host)));
                     await BenchmarksSection.Fetch(x);
                     x.Refresh();
                 }, true, "arrow_sync"), again));
@@ -40,7 +40,7 @@ internal partial class ModelsView
         var r = BenchmarkCompare.Score([.. models.Select(m => m.Key)], [.. _rows.Select(m => m.Key)], rows);
         if (r.Scores.Count == 0)
         {
-            return Section("data_pie", "Benchmarks", Hint("Artificial Analysis has no scores for these models: " + string.Join(", ", r.Missing) + ".", null));
+            return Section("data_pie", T.Get("models.benchmarks"), Hint(T.Get("models.noScoresFor", ("models", string.Join(", ", r.Missing))), null));
         }
 
         var legend = new StackPanel
@@ -63,19 +63,19 @@ internal partial class ModelsView
 
         if (r.Missing.Count > 0)
         {
-            legend.Children.Add(Txt("No scores for " + string.Join(", ", r.Missing) + ".", TextSize.Description, false, Muted));
+            legend.Children.Add(Txt(T.Get("models.noScoresForSome", ("models", string.Join(", ", r.Missing))), TextSize.Description, false, Muted));
         }
 
-        legend.Children.Add(Txt("0% = worst, 100% = best. Shows each model's best run. Hover for values.",
+        legend.Children.Add(Txt(T.Get("models.benchmarks.legend"),
             TextSize.Description, false, Muted).With(t => t.MaxWidth = Widths.LabelL * 1.5));
-        legend.Children.Add(Btn("Data: Artificial Analysis", () => BenchmarksSection.Open(x, BenchmarkUpdate.Site), false, "open"));
+        legend.Children.Add(Btn(T.Get("models.benchmarks.data"), () => BenchmarksSection.Open(x, BenchmarkUpdate.Site), false, "open"));
         var body = new StackPanel
         {
             Orientation = Avalonia.Layout.Orientation.Horizontal,
             Spacing = Space.XXL,
             Children = { RadarChart.Build(BenchmarkCompare.Axes, r.Scores, [.. r.Scores.Select(s => ChartKey(_picked.IndexOf(s.Key) + 1))], BenchmarkText), legend }
         };
-        return Section("data_pie", "Benchmarks", body);
+        return Section("data_pie", T.Get("models.benchmarks"), body);
     }
 
     private static Control Hint(string text, Control? button, Control? extra = null)
@@ -110,15 +110,15 @@ internal partial class ModelsView
     {
         if (v == null)
         {
-            return "unknown";
+            return T.Get("models.unknown");
         }
 
         var n = v.Value;
         return BenchmarkCompare.Axes[axis].Field switch
         {
-            "speed" => n.ToString("0.#", CultureInfo.InvariantCulture) + " tokens/s",
-            "firstToken" => n.ToString("0.##", CultureInfo.InvariantCulture) + " s",
-            "costPerTask" => "$" + n.ToString("0.00##", CultureInfo.InvariantCulture) + " per task",
+            "speed" => T.Get("models.tokensPerSecond", ("number", n.ToString("0.#", CultureInfo.InvariantCulture))),
+            "firstToken" => T.Get("models.seconds", ("number", n.ToString("0.##", CultureInfo.InvariantCulture))),
+            "costPerTask" => T.Get("models.perTask", ("cost", "$" + n.ToString("0.00##", CultureInfo.InvariantCulture))),
             _ => n.ToString("0.#", CultureInfo.InvariantCulture)
         };
     }

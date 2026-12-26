@@ -28,9 +28,9 @@ internal static partial class Dialogs
         var names = map.Points.Select(p => p.Name).Where(picked.ToHashSet().Contains).ToHashSet();   // a run a later download dropped is left out
         var open = new HashSet<string>();   // the models whose effort levels show
         var list = new ContentControl();
-        var search = SearchBox("Search models");
+        var search = SearchBox(T.Get("models.pickRuns.search"));
         var count = Txt("", TextSize.Description, false, Muted);
-        Col[] cols = [new("Model", "3*"), new("Provider", "2*"), new("Selected", "*", true)];
+        Col[] cols = [new(T.Get("usage.model"), "3*"), new(T.Get("filter.provider"), "2*"), new(T.Get("models.pickRuns.selected"), "*", true)];
 
         void Pick(IEnumerable<string> next)
         {
@@ -63,7 +63,7 @@ internal static partial class Dialogs
                 [
                     Row(arrow, RunBox(model.Key, on == 0 ? false : on == all.Count ? true : null, 0, Check)),
                     Txt(Providers.Name(runs[0].Provider), TextSize.TableCell),
-                    Txt($"{on} of {all.Count}", TextSize.TableCell)
+                    Txt(T.Get("models.pickRuns.of", ("number", on), ("total", all.Count)), TextSize.TableCell)
                 ],
                 many ? Toggle : Check);
             if (!many || !shown)
@@ -85,10 +85,10 @@ internal static partial class Dialogs
 
         void Fill()
         {
-            count.Text = $"{names.Count} of {map.Points.Count} runs";
+            count.Text = T.Get("models.runs", ("number", names.Count), ("total", map.Points.Count));
             var find = search.Text?.Trim() ?? "";
             var models = map.Points.GroupBy(p => p.Model).Where(g => g.Key.Contains(find, StringComparison.OrdinalIgnoreCase)).OrderBy(g => g.Key, StringComparer.OrdinalIgnoreCase);
-            list.Content = Table.Build(cols, models.SelectMany(Rows), "No model matches.");
+            list.Content = Table.Build(cols, models.SelectMany(Rows), T.Get("models.pickRuns.noMatch"));
         }
 
         search.TextChanged += (_, _) => Fill();
@@ -98,14 +98,14 @@ internal static partial class Dialogs
             Children =
             {
                 search,
-                Row(Btn("All", () => Pick(map.Points.Select(p => p.Name))), Btn("Best of each", () => Pick(map.BestRuns())), Btn("None", () => Pick([])), count),
+                Row(Btn(T.Get("common.all"), () => Pick(map.Points.Select(p => p.Name))), Btn(T.Get("models.pickRuns.best"), () => Pick(map.BestRuns())), Btn(T.Get("models.pickRuns.none"), () => Pick([])), count),
                 new ScrollViewer { Content = list, Height = Heights.Viewer }
             }
         };
         // The best run of each model is the default, not a list of names: saved as such, so new models show
         Window? w = null;
-        w = Shell("Models on the chart", body, Btn("Cancel", () => w!.Close(null)).With(b => b.IsCancel = true),
-            Btn("Apply", () => w!.Close(new RunPick(names.SetEquals(map.BestRuns()) ? null : [.. names])), true));
+        w = Shell(T.Get("models.pickRuns.title"), body, Btn(T.Get("common.cancel"), () => w!.Close(null)).With(b => b.IsCancel = true),
+            Btn(T.Get("models.pickRuns.apply"), () => w!.Close(new RunPick(names.SetEquals(map.BestRuns()) ? null : [.. names])), true));
         Fill();
         return w;
     }

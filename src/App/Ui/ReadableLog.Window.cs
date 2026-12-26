@@ -33,7 +33,7 @@ internal partial class ReadableLog
         Control? above = null;
         if (_lines && i > 0 && !string.Equals(Steps[i - 1].Source, e.Source, StringComparison.OrdinalIgnoreCase))
         {
-            above = Txt($"{FileName(Steps[i - 1].Source)} ends · {FileName(e.Source)} starts", TextSize.Description, false, Muted).With(t =>
+            above = Txt(T.Get("steps.fileEnds", ("file", FileName(Steps[i - 1].Source)), ("next", FileName(e.Source))), TextSize.Description, false, Muted).With(t =>
             {
                 t.HorizontalAlignment = HorizontalAlignment.Center;
                 t.Margin = new Thickness(0, Space.M);
@@ -147,7 +147,7 @@ internal partial class ReadableLog
         }
         else if (_paging?.Earlier is { } earlier && Steps.Count > 0)
         {
-            _pageUp = PageButton(_paging.EarlierLabel ?? "Show the earlier part of the file", "chevron_up", earlier);
+            _pageUp = PageButton(_paging.EarlierLabel ?? T.Get("steps.showEarlier"), "chevron_up", earlier);
             _list.Children.Insert(_headerCount, _pageUp);
         }
 
@@ -157,7 +157,7 @@ internal partial class ReadableLog
         }
         else if (_paging?.Later is { } later && Steps.Count > 0)
         {
-            _pageDown = PageButton(_paging.LaterLabel ?? "Show the later part of the file", "chevron_down", later);
+            _pageDown = PageButton(_paging.LaterLabel ?? T.Get("steps.showLater"), "chevron_down", later);
             _list.Children.Add(_pageDown);
         }
     }
@@ -181,7 +181,7 @@ internal partial class ReadableLog
             if (b != null)
             {
                 b.IsEnabled = false;
-                b.Content = Row(Busy.Spinner(), L("Reading…"));
+                b.Content = Row(Busy.Spinner(), L(T.Get("steps.reading")));
             }
         }
 

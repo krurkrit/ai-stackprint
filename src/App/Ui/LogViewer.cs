@@ -18,7 +18,7 @@ namespace AiStackprint.Ui;
 internal partial class LogViewer
 {
     private readonly Ctx _x;
-    private readonly TextBox _query = SearchBox("Search this file").With(t => t.MinWidth = Widths.Field);
+    private readonly TextBox _query = SearchBox(T.Get("viewer.search")).With(t => t.MinWidth = Widths.Field);
     private readonly DispatcherTimer _wait = new() { Interval = TimeSpan.FromMilliseconds(250) };   // search after a short pause in typing: a raw search reads the whole file
     private readonly ToggleButton _case = new()
     {
@@ -30,7 +30,7 @@ internal partial class LogViewer
         Padding = new Thickness(Space.M, Space.XS)
     }, _only = new()
     {
-        Content = "Only matching",
+        Content = T.Get("viewer.onlyMatching"),
         Padding = new Thickness(Space.M, Space.XS)
     };
     private readonly ContentControl _view = new(), _results = new();
@@ -40,7 +40,7 @@ internal partial class LogViewer
     private readonly Border _jumping = new Border   // over the log while a search result is being shown: the loading icon, at once
     {
         IsVisible = false,
-        Child = Busy.Loading("Going to the result…").With(c =>
+        Child = Busy.Loading(T.Get("viewer.goingTo")).With(c =>
         {
             c.HorizontalAlignment = HorizontalAlignment.Center;
             c.VerticalAlignment = VerticalAlignment.Center;
@@ -63,16 +63,16 @@ internal partial class LogViewer
     public LogViewer(Ctx ctx)
     {
         _x = ctx;
-        ToolTip.SetTip(_case, "Match case");
-        ToolTip.SetTip(_regex, "Regular expression");
-        ToolTip.SetTip(_only, "Show only matching lines (Raw)");
-        ToolTip.SetTip(_all, "On: search all this app's logs. Off: this file only.");
+        ToolTip.SetTip(_case, T.Get("viewer.matchCase"));
+        ToolTip.SetTip(_regex, T.Get("viewer.regex"));
+        ToolTip.SetTip(_only, T.Get("viewer.onlyMatching.tip"));
+        ToolTip.SetTip(_all, T.Get("viewer.allFiles.tip"));
         foreach (var t in new[] { _case, _regex, _only, _all })
         {
             t.VerticalContentAlignment = VerticalAlignment.Center;
         }
 
-        ToolTip.SetTip(_query, "Words in any order; \"quotes\" for phrases.\nFilters: role:user, role:assistant, tool:bash, role:error, role:warn.\nEnter: next. Shift+Enter: previous.");
+        ToolTip.SetTip(_query, T.Get("viewer.search.tip"));
         _wait.Tick += (_, _) =>
         {
             _wait.Stop();
@@ -95,7 +95,7 @@ internal partial class LogViewer
                 e.Handled = true;
             }
         };
-        _newer = Btn("New lines", () =>
+        _newer = Btn(T.Get("viewer.newLines"), () =>
         {
             if (_window || _agentsWindow)
             {
@@ -112,7 +112,7 @@ internal partial class LogViewer
                 b.HorizontalAlignment = HorizontalAlignment.Right;
                 b.VerticalAlignment = VerticalAlignment.Bottom;
                 b.Margin = new Thickness(0, 0, Space.XXL, Space.XL);
-                ToolTip.SetTip(b, "The file grew: show the newest lines");
+                ToolTip.SetTip(b, T.Get("viewer.newLines.tip"));
             });
     }
 
@@ -146,7 +146,7 @@ internal partial class LogViewer
         ShowLinesChanged(f);
         if (f == null)
         {
-            return Card(Txt("Select a log file.", TextSize.Body, false, Muted));
+            return Card(Txt(T.Get("viewer.select"), TextSize.Body, false, Muted));
         }
 
         var mode = CanRead ? ModeSwitch(rebuild) : null;
@@ -170,7 +170,7 @@ internal partial class LogViewer
         var tools = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = Space.L };
         tools.Children.Add(Bar(_query.Free(), _case.Free(), _regex.Free(), Several ? _all.Free() : null, ShowReadable ? null : _only.Free()));
         tools.Children.Add(Bar(mode, ExportButton(), BookmarksButton(),
-            IconBtn("open", "Open file", () => PathUtil.OpenFile(f.Path)), IconBtn("folder_open", "Open folder", () => PathUtil.OpenFolder(f.Path))).With(b => Grid.SetColumn(b, 1)));
+            IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(f.Path)), IconBtn("folder_open", T.Get("common.openFolder"), () => PathUtil.OpenFolder(f.Path))).With(b => Grid.SetColumn(b, 1)));
 
         var head = new StackPanel
         {

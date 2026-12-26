@@ -20,10 +20,10 @@ internal partial class LogViewer
     /// <summary>Where a thing a step points at is shown in the app: a model on the Models page, a skill on the Skills page, a server on the Servers page; a file opens in its program.</summary>
     private (string Label, Action Go)? Link(StepRef r) => r.Kind switch
     {
-        "model" => ($"Model · {r.Value}", () => _x.Go("Models:" + (ModelCatalog.PricedAs(r.Value) ?? r.Value))),
-        "skill" => ($"Skill · {r.Value}", () => _x.Browse("Skill", null, r.Value)),
-        "mcp" => ($"Server · {r.Value}", () => _x.Go("Mcp")),
-        "file" when Path.IsPathRooted(r.Value) && File.Exists(r.Value) => ($"File · {Path.GetFileName(r.Value)}", () => PathUtil.OpenFile(r.Value)),
+        "model" => (T.Get("viewer.link.model", ("name", r.Value)), () => _x.Go("Models:" + (ModelCatalog.PricedAs(r.Value) ?? r.Value))),
+        "skill" => (T.Get("viewer.link.skill", ("name", r.Value)), () => _x.Browse("Skill", null, r.Value)),
+        "mcp" => (T.Get("viewer.link.server", ("name", r.Value)), () => _x.Go("Mcp")),
+        "file" when Path.IsPathRooted(r.Value) && File.Exists(r.Value) => (T.Get("viewer.link.file", ("name", Path.GetFileName(r.Value))), () => PathUtil.OpenFile(r.Value)),
         _ => null
     };
 
@@ -35,7 +35,7 @@ internal partial class LogViewer
             return null;
         }
 
-        var button = IconBtn("bookmark", "Errors, bookmarks and notes of this file", () => { });
+        var button = IconBtn("bookmark", T.Get("viewer.marks"), () => { });
         button.Click += (_, _) => ShowBookmarks(button);
         return button;
     }
@@ -54,7 +54,7 @@ internal partial class LogViewer
         var errors = _readable?.Steps.Where(e => e.IsError).ToList() ?? [];
         if (errors.Count > 0)
         {
-            list.Children.Add(Txt($"Errors ({errors.Count:N0})", TextSize.Badge, true, Muted));
+            list.Children.Add(Txt(T.Get("viewer.errors", ("number", errors.Count)), TextSize.Badge, true, Muted));
             foreach (var e in errors)
             {
                 var step = e;
@@ -66,28 +66,28 @@ internal partial class LogViewer
         {
             if (errors.Count == 0)
             {
-                list.Children.Add(Txt("No errors in this file.", TextSize.Description, false, Muted));
+                list.Children.Add(Txt(T.Get("viewer.noErrors"), TextSize.Description, false, Muted));
             }
 
             return list;
         }
 
         var marks = _marks?.All() ?? [];
-        list.Children.Add(Txt("Bookmarks and notes", TextSize.Badge, true, Muted).With(t => t.Margin = new Thickness(0, errors.Count > 0 ? Space.S : 0, 0, 0)));
+        list.Children.Add(Txt(T.Get("viewer.marks.title"), TextSize.Badge, true, Muted).With(t => t.Margin = new Thickness(0, errors.Count > 0 ? Space.S : 0, 0, 0)));
         if (_marks is not { CanMark: true })
         {
-            list.Children.Add(Txt("File too long to bookmark.", TextSize.Description, false, Muted));
+            list.Children.Add(Txt(T.Get("viewer.marks.tooLong"), TextSize.Description, false, Muted));
         }
         else if (marks.Count == 0)
         {
-            list.Children.Add(Txt("No bookmarks. Click a line, then Bookmark.", TextSize.Description, false, Muted));
+            list.Children.Add(Txt(T.Get("viewer.marks.none"), TextSize.Description, false, Muted));
         }
 
         foreach (var b in marks)
         {
             var row = new StackPanel
             {
-                Children = { Txt($"{(IsSession(b.File) ? "" : "Sub-agent · ")}Line {b.Line:N0} · {b.Preview}", TextSize.Description).With(t => t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis) }
+                Children = { Txt((IsSession(b.File) ? "" : T.Get("viewer.subAgent") + " · ") + T.Get("viewer.lineOf", ("number", b.Line), ("text", b.Preview)), TextSize.Description).With(t => t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis) }
             };
             if (b.Note != null)
             {
@@ -104,8 +104,8 @@ internal partial class LogViewer
     private static string Preview(LogEntry e)
     {
         var text = (e.Text ?? "").Split((char)10).FirstOrDefault(l => l.Trim().Length > 0)?.Trim() ?? "";
-        var from = e.Source == null ? "" : LineLogs.IsLevel(e.Role) ? Path.GetFileName(e.Source) + " · " : "Sub-agent · ";   // another part of a text log, or a sub-agent's file
-        var line = e.Line is > 0 ? $"{from}Line {e.Line:N0} · " : "";
+        var from = e.Source == null ? "" : LineLogs.IsLevel(e.Role) ? Path.GetFileName(e.Source) + " · " : T.Get("viewer.subAgent") + " · ";   // another part of a text log, or a sub-agent's file
+        var line = e.Line is > 0 ? from + T.Get("viewer.line", ("number", e.Line)) + " · " : "";
         return line + (e.Tool != null && e.Role != "tool" ? e.Tool + " · " : "") + (text.Length > 160 ? text[..160] : text);
     }
 
@@ -150,6 +150,6 @@ internal partial class LogViewer
             return;
         }
 
-        _status.Text = "That step is not in the part of the session shown";
+        _status.Text = T.Get("viewer.stepNotShown");
     }
 }

@@ -27,7 +27,7 @@ internal partial class LogViewer
             }
 
             var total = LinesChanged.Sum(t.Result.Edits);
-            string?[] parts = [t.Result.Edits.Count == 0 ? null : $"+{total.Added:N0} −{total.Removed:N0} · {total.Files:N0} files", t.Result.Efforts.Count == 0 ? null : "Effort: " + EffortCard.StepsText(t.Result.Efforts)];
+            string?[] parts = [t.Result.Edits.Count == 0 ? null : T.Get("viewer.changed", ("added", total.Added), ("removed", total.Removed), ("count", total.Files)), t.Result.Efforts.Count == 0 ? null : T.Get("viewer.effort", ("steps", EffortCard.StepsText(t.Result.Efforts)))];
             Dispatcher.UIThread.Post(() =>
             {
                 if (_file?.Path == f.Path)

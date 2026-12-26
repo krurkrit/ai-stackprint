@@ -67,7 +67,7 @@ internal partial class LogViewer
         var moving = anchor != null || rawTop != null;
         if (!moving)
         {
-            _view.Content = Busy.Loading("Reading the log…");
+            _view.Content = Busy.Loading(T.Get("viewer.reading"));
         }
 
         var ask = new ReadAsk(ShowReadable, want, _agentsFrom, _aroundLine, _aroundAgent, PartsOf(f));
@@ -86,7 +86,7 @@ internal partial class LogViewer
         _linesOk = r.Span != null || !r.Cut;
         ReadMarks();
         var window = (ask.AgentsBefore != null || ask.AtLine > 0 || ask.Agent != null) && r.Parsed != null && !r.Cut && r.Span == null;   // ReadAround returns a whole-file read; a null from it falls back to the cut end
-        _status.Text = r.Problem ?? (r.Span is { Cut: true } s ? Where(s) : r.Cut ? $"Showing the last {(ask.Steps ? "8 MB" : "256 KB")}" : window ? (ask.AtLine > 0 ? "Showing the part of the file around the result" : ask.Agent != null ? "Showing the part of the session around the sub-agent" : "Showing the part of the session around sub-agents") : "");
+        _status.Text = r.Problem ?? (r.Span is { Cut: true } s ? Where(s) : r.Cut ? T.Get("viewer.shown", ("size", ask.Steps ? "8 MB" : "256 KB")) : window ? (ask.AtLine > 0 ? T.Get("viewer.shown.result") : ask.Agent != null ? T.Get("viewer.shown.agent") : T.Get("viewer.shown.agents")) : "");
         if (r.Problem != null)
         {
             _raw = "";
@@ -162,7 +162,7 @@ internal partial class LogViewer
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return new FileRead(null, "", 1, 0, false, "Cannot read: " + e.Message);
+            return new FileRead(null, "", 1, 0, false, T.Get("viewer.unreadable", ("error", e.Message)));
         }
     }
 }

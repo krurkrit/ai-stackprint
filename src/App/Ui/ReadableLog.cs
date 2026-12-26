@@ -92,7 +92,7 @@ internal partial class ReadableLog
 
         if (s.Entries.Count > cap)
         {
-            _shownNote = Txt($"Showing the last {cap:N0} of {s.Entries.Count:N0} {(lines ? "lines" : "steps")}.", TextSize.Description, false, Muted);
+            _shownNote = Txt(lines ? T.Get("steps.shownLastLines", ("number", cap), ("total", s.Entries.Count)) : T.Get("steps.shownLast", ("number", cap), ("total", s.Entries.Count)), TextSize.Description, false, Muted);
             _list.Children.Add(_shownNote);
         }
 
@@ -107,7 +107,7 @@ internal partial class ReadableLog
         BuildEarlier(More);
         if (Steps.Count == 0)
         {
-            _list.Children.Add(Txt("No readable steps in this file.", TextSize.Body, false, Muted));
+            _list.Children.Add(Txt(T.Get("steps.none"), TextSize.Body, false, Muted));
         }
 
         _scroll.Content = _list;

@@ -119,7 +119,7 @@ internal static partial class ColorSettings
             swatches.Children.Add(sw);
         }
         Flyout? flyout = null;
-        var apply = Btn("Apply", () => flyout!.Hide(), true);
+        var apply = Btn(T.Get("colors.apply"), () => flyout!.Hide(), true);
         apply.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right;   // buttons sit at the right end of the pop-up
         apply.Margin = new Thickness(0, Space.M, 0, 0);
         flyout = InfoFlyout.Bare(new StackPanel { Children = { view, swatches, apply } }, PlacementMode.BottomEdgeAlignedLeft);
@@ -146,7 +146,7 @@ internal static partial class ColorSettings
             .Themed(Avalonia.Controls.Primitives.TemplatedControl.BorderBrushProperty, BorderKey).KeepFill();   // shows the color, hovered or not
         ToolTip.SetTip(preview, "Pick a color");
         box.InnerLeftContent = preview;   // [■ #RRGGBB]
-        var reset = IconBtn("arrow_reset", "Reset to default", () => set(null));
+        var reset = IconBtn("arrow_reset", T.Get("colors.resetOne"), () => set(null));
         reset.IsEnabled = value != null;
 
         var sp = new StackPanel

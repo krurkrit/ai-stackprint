@@ -51,17 +51,17 @@ internal static partial class ChartPaletteSettings
         var top = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Space.XL };
         if (before is { } b)
         {
-            top.Children.Add(Labeled("Before", Chip(b)));
+            top.Children.Add(Labeled(T.Get("chartColors.before"), Chip(b)));
         }
 
-        top.Children.Add(Labeled(before == null ? "New" : "Now", now));
+        top.Children.Add(Labeled(before == null ? T.Get("chartColors.new") : T.Get("chartColors.now"), now));
         var next = new WrapPanel { MaxWidth = HueWheel.Size };
         var wheel = new Border();
         var panel = new StackPanel
         {
             Spacing = Space.M,
             Width = HueWheel.Size,
-            Children = { top, Txt("Generated colors", TextSize.Description, false, Muted), next, wheel }
+            Children = { top, Txt(T.Get("chartColors.generated"), TextSize.Description, false, Muted), next, wheel }
         };
 
         void Draw()
@@ -76,13 +76,13 @@ internal static partial class ChartPaletteSettings
                 next.Children.Add(Chip(slots[i]).With(s =>
                 {
                     s.Margin = new Thickness(0, 0, Space.S, Space.S);
-                    ToolTip.SetTip(s, $"Slot {i + 1} · {Rgb(slots[i])}");
+                    ToolTip.SetTip(s, T.Get("chartColors.slot", ("number", i + 1), ("color", Rgb(slots[i]))));
                 }));
             }
 
             if (next.Children.Count == 0)
             {
-                next.Children.Add(Txt("Other, in gray", TextSize.Description, false, Muted));
+                next.Children.Add(Txt(T.Get("chartColors.inGray"), TextSize.Description, false, Muted));
             }
 
             wheel.Child = HueWheel.Build(slots, mine.Count, st.ChartColors, null, at);

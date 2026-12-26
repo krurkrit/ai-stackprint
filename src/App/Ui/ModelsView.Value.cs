@@ -22,21 +22,21 @@ internal partial class ModelsView
 
     private Control ValueCard()
     {
-        const string title = "Score against cost per task";
+        var title = T.Get("models.value.title");
         if (!BenchmarksSection.Ready(x))
         {
-            return Section("data_pie", title, Hint("Needs benchmark scores (free key). Nothing about you is sent.",
-                Btn("Turn on in Settings › Benchmarks", () => x.Go("Settings:Benchmarks"), true, "settings")));
+            return Section("data_pie", title, Hint(T.Get("models.value.needsScores"),
+                Btn(T.Get("models.value.turnOn"), () => x.Go("Settings:Benchmarks"), true, "settings")));
         }
 
         var scores = BenchmarkStore.Load();
         if (scores.Count == 0)
         {
             var again = new ContentControl();
-            return Section("data_pie", title, Hint(x.S.State.BenchmarkResult is { Length: > 0 } why ? "No benchmark scores yet. " + why : "No benchmark scores yet.",
-                Btn("Download now", async () =>
+            return Section("data_pie", title, Hint(x.S.State.BenchmarkResult is { Length: > 0 } why ? T.Get("models.noScores") + " " + why : T.Get("models.noScores"),
+                Btn(T.Get("models.downloadNow"), async () =>
                 {
-                    again.Content = Busy.Loading($"Asking {BenchmarkUpdate.Host}…");
+                    again.Content = Busy.Loading(T.Get("limits.asking", ("host", BenchmarkUpdate.Host)));
                     await BenchmarksSection.Fetch(x);
                     x.Refresh();
                 }, true, "arrow_sync"), again));
@@ -47,7 +47,7 @@ internal partial class ModelsView
         var projects = x.S.Projects.ToList();
         var rows = _rows;
         var archive = x.Archive;
-        Busy.Into(host, "Reading your logs…", ct => UsedModels(UsageReport.Compute(defs, projects, DateTime.Today.AddDays(1 - UsedDays), ct, archive)),
+        Busy.Into(host, T.Get("models.readingLogs"), ct => UsedModels(UsageReport.Compute(defs, projects, DateTime.Today.AddDays(1 - UsedDays), ct, archive)),
             used => Show(ModelValue.Build(rows, scores, used)));
         return Section("data_pie", title, host);
     }
@@ -60,7 +60,7 @@ internal partial class ModelsView
     {
         if (map.Points.Count == 0)
         {
-            return Hint("No model has both a score and a cost per task yet. Try Refresh now in Settings › Benchmarks.", null);
+            return Hint(T.Get("models.value.none"), null);
         }
 
         // One color order for Value and Providers (Providers.Order), so a provider keeps its color; the legend lists the ones in this chart
@@ -75,7 +75,7 @@ internal partial class ModelsView
         }
 
         var count = new TextBlock { VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center };
-        void Count() => count.Text = $"{map.Points.Count(p => chart.Picked.Contains(p.Name))} of {map.Points.Count} runs";
+        void Count() => count.Text = T.Get("models.runs", ("number", map.Points.Count(p => chart.Picked.Contains(p.Name))), ("total", map.Points.Count));
         Count();
         var picker = Btn("", async () =>
         {
@@ -92,19 +92,19 @@ internal partial class ModelsView
         var joinedName = Txt("", TextSize.Description);
         var joined = Row(LineMark(false), joinedName).With(r => (r.Margin, r.IsVisible) = (new Thickness(0, 0, Space.L, 0), false));
         chart.Joined = model => (joinedName.Text, joined.IsVisible) = (model, model != null);
-        legend.Children.Add(Row(ZoneMark(), Txt("Most attractive quadrant", TextSize.Description, false, Muted)).With(r => r.Margin = new Thickness(0, 0, Space.L, 0)));
+        legend.Children.Add(Row(ZoneMark(), Txt(T.Get("models.value.quadrant"), TextSize.Description, false, Muted)).With(r => r.Margin = new Thickness(0, 0, Space.L, 0)));
         legend.Children.Add(joined);
-        legend.Children.Add(Row(LineMark(true), Txt("Pareto line", TextSize.Description, false, Muted)).With(r => r.Margin = new Thickness(0, 0, Space.L, 0)));
+        legend.Children.Add(Row(LineMark(true), Txt(T.Get("models.value.pareto"), TextSize.Description, false, Muted)).With(r => r.Margin = new Thickness(0, 0, Space.L, 0)));
         // Every maker outside the catalog shares one color, so they are one "Other" entry, not a name each
         bool Named(string p) => Slot(p) <= Math.Min(all.Count, ChartSlots);
-        foreach (var (p, name) in order.Where(Named).Select(p => (p, Providers.Name(p))).Concat(order.Where(p => !Named(p)).Take(1).Select(p => (p, "Other"))))
+        foreach (var (p, name) in order.Where(Named).Select(p => (p, Providers.Name(p))).Concat(order.Where(p => !Named(p)).Take(1).Select(p => (p, T.Get("models.otherMakers")))))
         {
             legend.Children.Add(Row(Dot(ChartKey(Slot(p))), Txt(name, TextSize.Description, false, Muted)).With(r => r.Margin = new Thickness(0, 0, Space.L, 0)));
         }
 
         if (map.Points.Any(p => p.Used))
         {
-            legend.Children.Add(Row(UsedRing(), Txt($"in your logs, last {UsedDays} days", TextSize.Description, false, Muted)));
+            legend.Children.Add(Row(UsedRing(), Txt(T.Get("models.usedInLogs", ("count", UsedDays)), TextSize.Description, false, Muted)));
         }
 
         DockPanel.SetDock(picker, Dock.Right);
@@ -113,10 +113,10 @@ internal partial class ModelsView
             Children =
             {
                 picker,
-                Txt("Artificial Analysis Intelligence Index · weighted cost in USD per task. Click a dot to join a model's effort levels.", TextSize.Description, false, Muted)
+                Txt(T.Get("models.value.note"), TextSize.Description, false, Muted)
             }
         };
-        var data = Btn("Data: Artificial Analysis", () => BenchmarksSection.Open(x, BenchmarkUpdate.Site), false, "open");
+        var data = Btn(T.Get("models.benchmarks.data"), () => BenchmarksSection.Open(x, BenchmarkUpdate.Site), false, "open");
         data.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left;
         return new StackPanel { Spacing = Space.L, Children = { head, legend, chart, ValueTables(map, chart, Slot), data } };
     }

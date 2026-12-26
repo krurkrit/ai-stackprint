@@ -20,12 +20,12 @@ internal static partial class LimitsView
     {
         if (d.AccountOf != null)
         {
-            return Row(IconBtn("delete", "Remove this account", () => RemoveAccount(x, d)), refresh);
+            return Row(IconBtn("delete", T.Get("limits.account.remove"), () => RemoveAccount(x, d)), refresh);
         }
 
         return LimitProviders.Find(d.Limits)?.FolderVariable == null
             ? refresh
-            : Row(Btn("Add account", () => AddAccount(x, d), false, "add").With(b => b.MinHeight = Sizes.CompactControl), refresh);
+            : Row(Btn(T.Get("limits.account.add"), () => AddAccount(x, d), false, "add").With(b => b.MinHeight = Sizes.CompactControl), refresh);
     }
 
     public static bool CanAddAccount(AppDefinition d) => d.AccountOf == null && LimitProviders.Find(d.Limits)?.FolderVariable != null;
@@ -40,13 +40,13 @@ internal static partial class LimitsView
         var command = string.Join(' ', p.SignIn!);
         var example = Path.Combine(PathUtil.Home, $".{d.Id}-work");
         var set = OperatingSystem.IsWindows() ? $"$env:{p.FolderVariable} = \"{example}\"; {command}" : $"{p.FolderVariable}=\"{example}\" {command}";
-        if (!await Dialogs.Confirm(x.Owner, $"Another {d.Name} account",
-            $"Sign the other account into a folder of its own first, so it does not replace this one. In a terminal:\n\n{set}\n\nThen choose that folder.", "Choose folder"))
+        if (!await Dialogs.Confirm(x.Owner, T.Get("limits.account.another", ("app", d.Name)),
+            T.Get("limits.account.how", ("command", set)), T.Get("limits.account.choose")))
         {
             return;
         }
 
-        var picked = await x.Owner.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = $"The other account's {d.Name} folder" });
+        var picked = await x.Owner.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = T.Get("limits.account.folder", ("app", d.Name)) });
         if (picked.Count == 0 || picked[0].TryGetLocalPath() is not { } folder)
         {
             return;
@@ -54,13 +54,13 @@ internal static partial class LimitsView
 
         if (!HasSignIn(p, folder) && !LimitAccounts.Looks(d, folder))
         {
-            await Dialogs.Message(x.Owner, "No sign-in there", $"{folder} holds no {d.Name} sign-in, settings or sessions. Run the sign-in command above with this folder, then add it again.", warn: true);
+            await Dialogs.Message(x.Owner, T.Get("limits.account.noSignIn"), T.Get("limits.account.noSignIn.text", ("folder", folder), ("app", d.Name)), warn: true);
             return;
         }
 
         if (LimitAccounts.Add(x.S.Settings, d, folder, p.OwnFolder(PathUtil.Home)) is not { } account)
         {
-            await Dialogs.Message(x.Owner, "Already shown", "That folder's account is already shown.");
+            await Dialogs.Message(x.Owner, T.Get("limits.account.shown"), T.Get("limits.account.shown.text"));
             return;
         }
 
@@ -103,7 +103,7 @@ internal static partial class LimitsView
 
     private static async Task RemoveAccountAsync(Ctx x, AppDefinition d)
     {
-        if (!await Dialogs.Confirm(x.Owner, $"Remove {d.Name}", $"Stops showing this account, and deletes the alert rules made for it alone. {d.AccountFolder} and its sign-in stay as they are.", "Remove", danger: true))
+        if (!await Dialogs.Confirm(x.Owner, T.Get("limits.account.removeTitle", ("app", d.Name)), T.Get("limits.account.remove.text", ("folder", d.AccountFolder ?? "")), T.Get("limits.account.remove.button"), danger: true))
         {
             return;
         }

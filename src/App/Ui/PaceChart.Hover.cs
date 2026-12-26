@@ -17,22 +17,22 @@ internal sealed partial class PaceChart
             return;
         }
 
-        var t = T(x);
+        var t = TimeAt(x);
         c.DrawLine(new Pen(Brush(W.Muted), Stroke.Thin), new Point(x, Top), new Point(x, bottom));
         var pace = Math.Clamp((t - _p.Start) / (_p.End - _p.Start) * 100, 0, 100);
-        var lines = new List<string> { When(t), $"{_p.Name} pace {pace:0}%" };
+        var lines = new List<string> { When(t), T.Get("limits.hover.pace", ("window", LimitNames.Window(_p.Name)), ("percent", pace.ToString("0"))) };
         if (WeeklyAt(t) is >= 0 and var wk)
         {
-            lines.Add($"Weekly pace {wk:0}%");
+            lines.Add(T.Get("limits.hover.pace", ("window", T.Get("limits.window.weekly")), ("percent", $"{wk:0}")));
         }
 
         if (t <= _p.Now)
         {
-            lines.Add($"Used {UsedAt(t):0}%");
+            lines.Add(T.Get("limits.hover.used", ("percent", $"{UsedAt(t):0}")));
         }
         else
         {
-            lines.Add($"Forecast {Math.Min(100, _p.Used + _p.PerHour * (t - _p.Now).TotalHours):0}%");
+            lines.Add(T.Get("limits.hover.forecast", ("percent", Math.Min(100, _p.Used + _p.PerHour * (t - _p.Now).TotalHours).ToString("0"))));
         }
 
         var texts = lines.Select((s, i) => Text(s, W.Text, i == 0)).ToList();

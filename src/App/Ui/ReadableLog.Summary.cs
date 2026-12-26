@@ -22,47 +22,47 @@ internal partial class ReadableLog
             Add(string.Join(", ", s.Models));
         }
 
-        Add(Plural(s.Entries.Count(e => e.Role == "user"), "prompt"));
-        Add(Plural(s.Entries.Count(e => e.Role == "tool"), "tool call"));
+        Add(T.Get("steps.prompts", ("count", s.Entries.Count(e => e.Role == "user"))));
+        Add(T.Get("steps.toolCalls", ("count", s.Entries.Count(e => e.Role == "tool"))));
         if (s.Entries.Any(e => e.SubAgent))
         {
-            Add(Plural(s.Entries.Count(e => e.SubAgent), "sub-agent step"));
+            Add(T.Get("steps.subAgentSteps", ("count", s.Entries.Count(e => e.SubAgent))));
         }
 
         if (s.AgentsBefore > 0)
         {
             Control chip = nav?.Earlier is { } earlier
-                ? Btn(Plural(s.AgentsBefore, "sub-agent") + " earlier: show", earlier, false, "link_arrow").With(b => b.Margin = new Thickness(0, 0, Space.M, Space.M))
-                : LogChip(Plural(s.AgentsBefore, "sub-agent") + " earlier");
-            ToolTip.SetTip(chip, "Their files are in the session's subagents folder; their steps come before the part of this long session that is shown. Show loads the part of the file around the newest of them.");
+                ? Btn(T.Get("steps.earlierShow", ("count", s.AgentsBefore)), earlier, false, "link_arrow").With(b => b.Margin = new Thickness(0, 0, Space.M, Space.M))
+                : LogChip(T.Get("steps.earlier", ("count", s.AgentsBefore)));
+            ToolTip.SetTip(chip, T.Get("steps.earlier.tip"));
             w.Children.Add(chip);
         }
 
         if (nav?.Back is { } back)
         {
-            w.Children.Add(Btn("Back to the end", back, false, "arrow_reset").With(b => b.Margin = new Thickness(0, 0, Space.M, Space.M)));
+            w.Children.Add(Btn(T.Get("steps.backToEnd"), back, false, "arrow_reset").With(b => b.Margin = new Thickness(0, 0, Space.M, Space.M)));
         }
 
         if (s.InputTokens + s.OutputTokens > 0)
         {
-            Add($"{s.InputTokens:N0} in · {s.OutputTokens:N0} out tokens");
+            Add(T.Get("steps.tokens", ("input", s.InputTokens), ("output", s.OutputTokens)));
         }
 
         if (SessionExport.TouchedFiles(s.Entries) is { Count: > 0 } files)
         {
-            var chip = LogChip(Plural(files.Count, "file") + " changed");
-            ToolTip.SetTip(chip, string.Join("\n", files.Take(20)) + (files.Count > 20 ? $"\n… and {files.Count - 20} more" : ""));
+            var chip = LogChip(T.Get("steps.filesChanged", ("count", files.Count)));
+            ToolTip.SetTip(chip, string.Join("\n", files.Take(20)) + (files.Count > 20 ? "\n" + T.Get("dashboard.changes.more", ("number", files.Count - 20)) : ""));
             w.Children.Add(chip);
         }
 
         if (s.Entries.Where(e => e.Usage != null).Select(e => ModelCatalog.Cost(e.Usage!)).Where(c => c != null).Sum() is > 0 and var total)
         {
-            Add("≈ " + StepMoney(total) + " estimated");
+            Add(T.Get("steps.estimated", ("cost", StepMoney(total))));
         }
 
         if (s.Entries.Count(e => e.IsError) is > 0 and var failed)
         {
-            w.Children.Add(Chip(Plural(failed, "failed result"), ErrorMark).With(c => c.Margin = new Thickness(0, 0, Space.M, Space.M)));
+            w.Children.Add(Chip(T.Get("steps.failed", ("count", failed)), ErrorMark).With(c => c.Margin = new Thickness(0, 0, Space.M, Space.M)));
         }
 
         if (PeakContext(s) is { } peak)
@@ -72,7 +72,8 @@ internal partial class ReadableLog
 
         if (s.Start is { } a && s.End is { } b)
         {
-            Add($"{a:yyyy-MM-dd HH:mm} – {b:HH:mm} ({((b - a).TotalMinutes < 1 ? $"{(b - a).TotalSeconds:0} s" : $"{(b - a).TotalMinutes:0} min")})");
+            Add(T.Date(a, "date.sortable") + $" – {b:HH:mm} ("
+                + ((b - a).TotalMinutes < 1 ? T.Get("time.span.seconds", ("seconds", (int)Math.Round((b - a).TotalSeconds))) : T.Get("time.span.minutes", ("minutes", (int)Math.Round((b - a).TotalMinutes)))) + ")");
         }
 
         return w;
@@ -88,8 +89,8 @@ internal partial class ReadableLog
 
         var window = s.ContextWindow > 0 ? s.ContextWindow : s.Models.Select(m => ModelCatalog.Info(m)?.ContextWindow ?? 0).DefaultIfEmpty(0).Max();
         return window > 0
-            ? $"Peak context {UsageCard.Fmt(s.PeakContext)} of {UsageCard.Fmt(window)} ({100.0 * s.PeakContext / window:0}%)"
-            : $"Peak context {UsageCard.Fmt(s.PeakContext)}";
+            ? T.Get("steps.peakOf", ("tokens", UsageCard.Fmt(s.PeakContext)), ("window", UsageCard.Fmt(window)), ("percent", $"{100.0 * s.PeakContext / window:0}"))
+            : T.Get("steps.peak", ("tokens", UsageCard.Fmt(s.PeakContext)));
     }
 
     /// <summary>Conversation text in the body font at the Code &amp; logs size (<paramref name="delta"/> px smaller or larger).</summary>
@@ -118,12 +119,12 @@ internal partial class ReadableLog
     private static Control Step(LogEntry e) => e.Role switch
     {
         _ when LineLogs.IsLevel(e.Role) => LogLine(e),
-        "user" => Message("person", "You", e, Selected, mine: true),
-        "assistant" => Message("bot", "Assistant", e, Surface),
+        "user" => Message("person", T.Get("step.you"), e, Selected, mine: true),
+        "assistant" => Message("bot", T.Get("step.assistant"), e, Surface),
         "tool" => ToolCall(e),
         "result" => ResultCard(e),
-        "thinking" => Folded("Thinking", e.Text, null, markdown: true),
-        _ => Folded("Context", e.Text, null, markdown: true)
+        "thinking" => Folded(T.Get("step.thinking"), e.Text, null, markdown: true),
+        _ => Folded(T.Get("step.context"), e.Text, null, markdown: true)
     };
 
     /// <param name="mine">Your own message: indented 20 px from the left; the assistant's keeps 20 px free on the right. Both read left to right.</param>

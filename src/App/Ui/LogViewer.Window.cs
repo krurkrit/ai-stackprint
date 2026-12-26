@@ -26,7 +26,11 @@ internal partial class LogViewer
         : [f.Path];
 
     /// <summary>The header's note on the part shown: where it is in the log, and how many files the log has.</summary>
-    private static string Where(LogSpan s) => "Showing " + LogWindow.Where(s) + (s.Parts.Count > 1 ? $" ({s.Parts.Count} files)" : "") + " · scroll to read on";
+    private static string Where(LogSpan s)
+    {
+        var part = T.Get("viewer.part.size", ("from", LogWindow.Mb(s.From)), ("to", LogWindow.Mb(s.To)), ("total", LogWindow.Mb(s.Total)));
+        return s.Parts.Count > 1 ? T.Get("viewer.partOfFiles", ("part", part), ("count", s.Parts.Count)) : T.Get("viewer.part", ("part", part));
+    }
 
     /// <summary>What the steps view may ask for: the part before and after this one; null for a format read whole.</summary>
     private Paging? PagingFor(LogSpan? s) => s == null ? null : new Paging(s.AtStart ? null : () => Move(-1), s.AtEnd ? null : () => Move(1), _file?.Path);
@@ -51,7 +55,7 @@ internal partial class LogViewer
         var bytes = ShowReadable ? LogWindow.Bytes : RawBytes;
         _want = direction < 0 ? () => LogWindow.Earlier(s, bytes) : () => LogWindow.Later(s, bytes);
         _keepResults = true;   // the results are of the whole file: moving the window does not change them
-        _status.Text = direction < 0 ? "Reading the earlier part…" : "Reading the later part…";
+        _status.Text = direction < 0 ? T.Get("viewer.readingEarlier") : T.Get("viewer.readingLater");
         LoadAsync(false);
     }
 

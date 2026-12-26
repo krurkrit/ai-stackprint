@@ -43,22 +43,22 @@ internal partial class LogViewer
 
         if (IsLines)
         {
-            Add("Lines", "text_bullet_list", "show one row per log line, with level colors", ShowReadable, () => Readable = true);
+            Add(T.Get("viewer.mode.lines"), "text_bullet_list", T.Get("viewer.mode.lines.tip"), ShowReadable, () => Readable = true);
         }
         else
         {
-            Add("Conversation", "chat_multiple", "show the session as cards", ShowReadable && !Compact, () =>
+            Add(T.Get("viewer.mode.conversation"), "chat_multiple", T.Get("viewer.mode.conversation.tip"), ShowReadable && !Compact, () =>
             {
                 Readable = true;
                 Compact = false;
             });
-            Add("Compact", "text_bullet_list", "one line per step; click a line for the full step", IsCompact, () =>
+            Add(T.Get("viewer.mode.compact"), "text_bullet_list", T.Get("viewer.mode.compact.tip"), IsCompact, () =>
             {
                 Readable = true;
                 Compact = true;
             });
         }
-        Add("Raw", "code", "show the file as written", !ShowReadable, () => Readable = false);
+        Add(T.Get("viewer.mode.raw"), "code", T.Get("viewer.mode.raw.tip"), !ShowReadable, () => Readable = false);
 
         return group;
     }

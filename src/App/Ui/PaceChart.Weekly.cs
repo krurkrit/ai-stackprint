@@ -31,7 +31,7 @@ internal sealed partial class PaceChart
 
         var pen = new Pen(Brush(W.Muted), Stroke.Thin, new DashStyle(ResetDash, 0));
         c.DrawLine(pen, new Point(X(r), Y(100)), new Point(X(r), bottom));
-        var t = Text("Weekly reset", W.Muted);
+        var t = Text(T.Get("limits.chart.weeklyReset"), W.Muted);
         var x = X(r) + LabelGap + t.Width <= Bounds.Width - Right ? X(r) + LabelGap : X(r) - LabelGap - t.Width;   // beside the line, under 100 %: clear of the "Limit" time above it
         c.DrawText(t, new Point(x, Y(100) + (LabelGap / 2)));
     }
@@ -51,8 +51,8 @@ internal sealed partial class PaceChart
         }
 
         var below = Math.Max(wk.From, atEnd) < 0;
-        var off = below ? "Weekly pace is below this window: the week is ahead of it"
-            : Math.Min(wk.From, atEnd) > Top100 ? "Weekly pace is above this window: the week has room to spare" : null;
+        var off = below ? T.Get("limits.chart.weekAhead")
+            : Math.Min(wk.From, atEnd) > Top100 ? T.Get("limits.chart.weekRoom") : null;
         if (off != null)
         {
             var t = Text(off, W.Muted);

@@ -40,7 +40,7 @@ internal partial class LogViewer
     {
         _at = i;
         Jumping(_jumps[i]);
-        _count?.Text = $"{i + 1:N0} of {_count.Tag}";
+        _count?.Text = T.Get("viewer.at", ("number", i + 1), ("total", _count.Tag ?? ""));
     }
 
     /// <summary>Shows the loading icon over the log, then goes to the result: building the steps around it can take a moment and the icon must be on screen first.</summary>
@@ -88,7 +88,7 @@ internal partial class LogViewer
         var p = Pattern();
         if (p == null || _file == null)
         {
-            _results.Content = string.IsNullOrEmpty(_query.Text) || _regex.IsChecked != true ? null : Panel(Txt("Invalid pattern.", TextSize.Description, false, Muted));
+            _results.Content = string.IsNullOrEmpty(_query.Text) || _regex.IsChecked != true ? null : Panel(Txt(T.Get("viewer.invalidPattern"), TextSize.Description, false, Muted));
             if (_only.IsChecked == true)
             {
                 Render(false);
@@ -108,15 +108,15 @@ internal partial class LogViewer
             var steps = _readable?.Steps.Where(p.IsMatch).ToList() ?? [];
             (_found, _stepResults) = (steps.Count, true);
             _jumps.AddRange(steps.Take(500).Select(e => (Action)(() => RevealStep(e))));
-            _results.Content = Panel(Count(ReadableLog.Plural(steps.Count, "step")),
-                [.. steps.Take(500).Select((e, i) => (Func<Control>)(() => Hit($"{e.Time:HH:mm:ss} {e.Role}{(e.Tool is { } t ? " · " + t : "")}", Around($"{e.Text} {e.Detail}", p), p, i)))]);
+            _results.Content = Panel(Count(StepCount(steps.Count, steps.Count)),
+                [.. steps.Take(500).Select((e, i) => (Func<Control>)(() => Hit(StepTitle(e), Around($"{e.Text} {e.Detail}", p), p, i)))]);
             return;
         }
 #pragma warning disable S2930 // disposed in the finally below when done or replaced
         var cts = _search = new CancellationTokenSource();
 #pragma warning restore S2930
         var path = _file.Path;
-        _results.Content = Panel(Busy.Loading("Searching the whole file…", 14));
+        _results.Content = Panel(Busy.Loading(T.Get("viewer.searchingFile"), 14));
         try
         {
             var hits = await Task.Run(() => LogSearch.File(path, p, LogSearch.MaxHits, cts.Token), cts.Token);
@@ -128,11 +128,11 @@ internal partial class LogViewer
             _hits.AddRange(hits);
             (_found, _stepResults) = (hits.Count, false);
             _jumps.AddRange(hits.Select(h => (Action)(() => Jump(h))));
-            _results.Content = Panel(Count(hits.Count >= LogSearch.MaxHits ? $"first {LogSearch.MaxHits:N0} matches" : $"{hits.Count:N0} {(hits.Count == 1 ? "match" : "matches")}"),
-                [.. hits.Select((h, i) => (Func<Control>)(() => Hit($"Line {h.Line:N0}", h.Text, p, i)))]);
+            _results.Content = Panel(Count(Matches(hits.Count)),
+                [.. hits.Select((h, i) => (Func<Control>)(() => Hit(T.Get("viewer.line", ("number", h.Line)), h.Text, p, i)))]);
         }
         catch (OperationCanceledException) { }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _results.Content = Panel(Txt("Cannot read: " + e.Message, TextSize.Description, false, Muted)); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _results.Content = Panel(Txt(T.Get("viewer.unreadable", ("error", e.Message)), TextSize.Description, false, Muted)); }
         finally
         {
             if (_search == cts)
@@ -172,7 +172,7 @@ internal partial class LogViewer
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
-                _status.Text = "Cannot read: " + e.Message;
+                _status.Text = T.Get("viewer.unreadable", ("error", e.Message));
                 return;
             }
             _window = !_span.AtEnd;

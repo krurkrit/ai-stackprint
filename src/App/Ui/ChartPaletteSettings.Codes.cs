@@ -27,10 +27,10 @@ internal static partial class ChartPaletteSettings
         var box = new TextBox
         {
             Text = Rgb(view.Color),
-            PlaceholderText = "Paste #RRGGBB or oklch(…)",
+            PlaceholderText = T.Get("chartColors.paste"),
             FontFamily = Theme.Mono
         };
-        ToolTip.SetTip(box, "Paste or type a color code: #RRGGBB, rgb(r, g, b) or oklch(L C H). Enter applies it.");
+        ToolTip.SetTip(box, T.Get("chartColors.paste.tip"));
         Color? Read() => ColorCode.Parse(box.Text) is { } v ? Color.FromUInt32(v) : null;
         var fromBox = false;
         var typed = false;   // the change is a key typed (a letter, Backspace, Delete): wait for Enter; any other while the box has focus is a paste
@@ -95,11 +95,11 @@ internal static partial class ChartPaletteSettings
         var sp = new StackPanel { Spacing = Space.M, Children = { line } };   // as wide as its content
         if (add != null)
         {
-            sp.Children.Add(Btn("Add to palette", add, true).With(b =>
+            sp.Children.Add(Btn(T.Get("chartColors.addTo"), add, true).With(b =>
             {
                 b.HorizontalAlignment = HorizontalAlignment.Stretch;   // as wide as the line above
                 b.HorizontalContentAlignment = HorizontalAlignment.Center;
-                ToolTip.SetTip(b, $"Becomes slot {next}");
+                ToolTip.SetTip(b, T.Get("chartColors.becomes", ("number", next)));
             }));
         }
 

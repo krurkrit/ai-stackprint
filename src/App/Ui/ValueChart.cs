@@ -23,10 +23,10 @@ internal sealed partial class ValueChart : Control
     internal const double Dash = 1, Gap = 3;   // the Pareto line's dots, also in the legend
 
     /// <summary>The label of each quarter of the plot, and whether it is the right and the lower one.</summary>
-    internal static readonly (string Name, bool Right, bool Low)[] QuarterNames =
+    internal static (string Name, bool Right, bool Low)[] QuarterNames =>
     [
-        ("High score, low cost", false, false), ("High score, high cost", true, false),
-        ("Low score, low cost", false, true), ("Low score, high cost", true, true)
+        (T.Get("models.quarter.lowCostHigh"), false, false), (T.Get("models.quarter.highCostHigh"), true, false),
+        (T.Get("models.quarter.lowCostLow"), false, true), (T.Get("models.quarter.highCostLow"), true, true)
     ];
 
     private const byte ZoneFrom = 70, ZoneTo = 10;   // the green zone's opacity at the top left corner and at its far corner
@@ -72,7 +72,7 @@ internal sealed partial class ValueChart : Control
         _y1 = Math.Max(_y0 + 10, Math.Ceiling((map.Points.Max(p => p.Score) + 2) / 10) * 10);
         _scoreTicks = [.. Enumerable.Range(0, (int)((_y1 - _y0) / 10) + 1).Select(i => _y0 + (i * 10))];
         ActualThemeVariantChanged += (_, _) => InvalidateVisual();
-        Avalonia.Automation.AutomationProperties.SetName(this, $"{map.Points.Count} model runs, intelligence score against cost per task");
+        Avalonia.Automation.AutomationProperties.SetName(this, T.Get("models.chart.name", ("count", map.Points.Count)));
     }
 
     /// <summary>The 1-2-5 steps (…, 0.5, 1, 2, 5, 10, …) that cover a range, the first below and the last above its ends.</summary>
@@ -110,9 +110,9 @@ internal sealed partial class ValueChart : Control
         Visible.Select(p => (P: p, D: (At(p) - at).X * (At(p) - at).X + (At(p) - at).Y * (At(p) - at).Y)).Where(t => t.D <= Reach * Reach).OrderBy(t => t.D).Select(t => t.P).FirstOrDefault();
 
     internal static string Tip(ValuePoint p) =>
-        $"{p.Name} · {Providers.Name(p.Provider)}\n{Money(p.Cost)} per task · score {p.Score.ToString("0.#", CultureInfo.InvariantCulture)}\n" +
-        (p.Gap <= 0 ? "On the Pareto line" : $"Under the Pareto line by {p.Gap.ToString("0", CultureInfo.InvariantCulture)} points") +
-        (p.Used ? "\nIn your logs" : "");
+        $"{p.Name} · {Providers.Name(p.Provider)}\n" + T.Get("models.tip.score", ("cost", Money(p.Cost)), ("score", p.Score.ToString("0.#", CultureInfo.InvariantCulture))) + "\n" +
+        (p.Gap <= 0 ? T.Get("models.tip.onLine") : T.Get("models.tip.underLine", ("count", (int)Math.Round(p.Gap)))) +
+        (p.Used ? "\n" + T.Get("models.tip.used") : "");
 
     /// <summary>A click joins the model's runs (again: no longer); a model with one run opens in the Catalog, when it is there.</summary>
     internal void Pick(ValuePoint p)

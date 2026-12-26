@@ -21,9 +21,9 @@ internal static partial class LimitsView
             return null;
         }
 
-        var b = Btn("Alert me…", () => Fire.Forget(AlertMeAsync(x, d)), false, "alert_on").With(b => b.MinHeight = Sizes.CompactControl);
+        var b = Btn(T.Get("limits.alert"), () => Fire.Forget(AlertMeAsync(x, d)), false, "alert_on").With(b => b.MinHeight = Sizes.CompactControl);
         var n = AlertRules.Applicable(x.S.Settings.AlertRules, d.Id).Count(r => r.Event is not (AlertRuleCheck.SpendEvent or AlertRuleCheck.InstructionsEvent));
-        ToolTip.SetTip(b, $"Add an alert for {d.Name} ({(n == 1 ? "1 rule applies" : $"{n} rules apply")} now)");
+        ToolTip.SetTip(b, T.Get("limits.alert.tip", ("app", d.Name), ("count", n)));
         return b;
     }
 
@@ -32,7 +32,7 @@ internal static partial class LimitsView
         var rules = x.S.Settings.AlertRules;
         if (rules.Count >= AlertRuleCheck.MaxRules)
         {
-            await Dialogs.Message(x.Owner, "Cannot add a rule", $"There are {AlertRuleCheck.MaxRules} alert rules, the most there can be. Delete one in Settings › Alerts first.");
+            await Dialogs.Message(x.Owner, T.Get("limits.alert.full"), T.Get("limits.alert.full.text", ("count", AlertRuleCheck.MaxRules)));
             return;
         }
 
@@ -43,7 +43,7 @@ internal static partial class LimitsView
             SettingsStore.Save(x.S.Settings);
             x.Host?.Apply();
             x.Host?.CheckSpend();
-            Toast.Show($"Alert added: {(saved.Name.Length > 0 ? saved.Name : AlertRuleText.Sentence(saved))}", "alert_on");
+            Toast.Show(T.Get("limits.alert.added", ("alert", saved.Name.Length > 0 ? saved.Name : AlertRuleText.Sentence(saved))), "alert_on");
             x.Refresh();
         }
     }

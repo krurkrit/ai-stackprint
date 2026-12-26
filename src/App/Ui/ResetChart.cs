@@ -36,7 +36,7 @@ internal sealed class ResetChart : Control
         Days = Math.Max(ViewDays, Math.Ceiling(last + 0.5));
         ClipToBounds = false;
         ActualThemeVariantChanged += (_, _) => InvalidateVisual();
-        Avalonia.Automation.AutomationProperties.SetName(this, $"Limit resets: {lines.Count} to use before {(lines.Count == 0 ? "they expire" : lines[0].Reset.ExpiresAt.ToString("ddd d MMM HH:mm", CultureInfo.CurrentCulture))}");
+        Avalonia.Automation.AutomationProperties.SetName(this, lines.Count == 0 ? T.Get("limits.resets") : T.Get("limits.resets.name", ("count", lines.Count), ("time", When(lines[0].Reset.ExpiresAt))));
     }
 
     /// <summary>Days across the view (the weekly window) and in all.</summary>
@@ -91,7 +91,7 @@ internal sealed class ResetChart : Control
     private double Y(double pct) => Top + ((1 - (Math.Clamp(pct, 0, Top100) / Top100)) * (Bounds.Height - Top - Bottom));
 
     /// <summary>"Sun 13 Dec 05:30".</summary>
-    internal static string When(DateTime t) => t.ToString("ddd d MMM HH:mm", CultureInfo.CurrentCulture);
+    internal static string When(DateTime t) => T.Date(t, "date.weekdayTime");
 
     public override void Render(DrawingContext context)
     {
@@ -163,7 +163,7 @@ internal sealed class ResetChart : Control
         for (var s = _p.Start; Day(s) < Days; s += week)
         {
             c.DrawLine(even, new Point(X(s), bottom), new Point(X(s + week), Y(100)));
-            var t = Text("Reset", W.Muted);
+            var t = Text(T.Get("limits.chart.resetLine"), W.Muted);
             var x = X(s + week) - t.Width;
             if (x >= Left && x + t.Width <= right)
             {

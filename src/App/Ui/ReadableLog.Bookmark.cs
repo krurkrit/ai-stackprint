@@ -18,7 +18,7 @@ internal partial class ReadableLog
         var now = marks.Get(e);
         var star = new ToggleButton
         {
-            Content = "Bookmark",
+            Content = T.Get("step.bookmark"),
             IsChecked = now?.Starred ?? false,
             Padding = new Avalonia.Thickness(Space.L, Space.XS)
         };
@@ -36,7 +36,7 @@ internal partial class ReadableLog
         DockPanel.SetDock(star, Dock.Left);
         bar.Children.Add(star);
         bar.Children.Add(note.With(t => t.Margin = new Avalonia.Thickness(Space.M, 0, 0, 0)));
-        ToolTip.SetTip(star, "Keep this step in the Bookmarks list of the file");
+        ToolTip.SetTip(star, T.Get("step.bookmark.keep"));
         return bar;
     }
 
@@ -47,7 +47,7 @@ internal partial class ReadableLog
     internal static Button BookmarkToggle(LogEntry e, StepContext marks, Control host)
     {
         var hover = false;
-        var button = IconBtn("bookmark", "Bookmark this step", () =>
+        var button = IconBtn("bookmark", T.Get("step.bookmark.this"), () =>
         {
             var now = marks.Get(e);
             marks.Set(e, now?.Starred != true, now?.Note);
@@ -57,9 +57,9 @@ internal partial class ReadableLog
             var b = marks.Get(e);
             var (icon, key, tip) = b switch
             {
-                { Starred: true } => ("bookmark_filled", Accent, b.Note ?? "Remove the bookmark"),
+                { Starred: true } => ("bookmark_filled", Accent, b.Note ?? T.Get("step.bookmark.remove")),
                 { Note: { } note } => ("document_edit", Accent, note),
-                _ => ("bookmark", Muted, "Bookmark this step")
+                _ => ("bookmark", Muted, T.Get("step.bookmark.this"))
             };
             button.Content = Icon(icon, IconSize.S).Themed(Avalonia.Controls.Documents.TextElement.ForegroundProperty, key);
             ToolTip.SetTip(button, tip);

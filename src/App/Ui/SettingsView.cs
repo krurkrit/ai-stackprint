@@ -31,6 +31,26 @@ internal class SettingsView(Ctx x)
         ("Usage limits", "top_speed")
     ];
 
+    /// <summary>A subpage's name as shown.</summary>
+    public static string PageName(string page) => page switch
+    {
+        "Alerts" => T.Get("settings.page.alerts"),
+        "App visibility" => T.Get("settings.page.visibility"),
+        "Appearance" => T.Get("settings.page.appearance"),
+        "Benchmarks" => T.Get("settings.page.benchmarks"),
+        "Export and import" => T.Get("settings.page.transfer"),
+        "History" => T.Get("settings.page.history"),
+        "Network" => T.Get("settings.page.network"),
+        "Projects" => T.Get("settings.page.projects"),
+        "Tags" => T.Get("settings.page.tags"),
+        "Tray" => T.Get("settings.page.tray"),
+        "Updates" => T.Get("settings.page.updates"),
+        "Usage archive" => T.Get("settings.page.archive"),
+        "Usage limits" => T.Get("settings.page.limits"),
+        "About" => T.Get("settings.page.about"),
+        _ => page
+    };
+
     /// <summary>One subpage (<see cref="Pages"/> or "About").</summary>
     public Control Build(string page) => page switch
     {
@@ -51,10 +71,10 @@ internal class SettingsView(Ctx x)
 
     /// <summary>Every section on one page (tests and screenshots).</summary>
     public Control Build() =>
-        Page(Head().With(h => h.Children.Add(H1("Settings"))), AppearanceSection.Build(x), LimitsView.Settings(x), LimitsView.TraySettingsPage(x), AlertsSection.Build(x), UsageArchiveSection.Build(x), UpdateView.Settings(x), NetworkSection.Build(x), BenchmarksSection.Build(x), TransferSection.Build(x),
+        Page(Head().With(h => h.Children.Add(H1(T.Get("settings.title")))), AppearanceSection.Build(x), LimitsView.Settings(x), LimitsView.TraySettingsPage(x), AlertsSection.Build(x), UsageArchiveSection.Build(x), UpdateView.Settings(x), NetworkSection.Build(x), BenchmarksSection.Build(x), TransferSection.Build(x),
             ProjectAppsSection.Build(x), TagsSection.Build(x), Visibility(), CreditsSection.Build(x));
 
-    private static Control One(string title, Control section) => Page(Head().With(h => h.Children.Add(H1(title))), section);
+    private static Control One(string title, Control section) => Page(Head().With(h => h.Children.Add(H1(PageName(title)))), section);
 
     private Control Visibility()
     {
@@ -72,8 +92,8 @@ internal class SettingsView(Ctx x)
             var shown = new ToggleSwitch
             {
                 IsChecked = !hidden,
-                OnContent = "Shown",
-                OffContent = "Hidden"
+                OnContent = T.Get("visibility.shown"),
+                OffContent = T.Get("visibility.hidden")
             };
             shown.IsCheckedChanged += (_, _) => Save(() =>
             {
@@ -83,18 +103,18 @@ internal class SettingsView(Ctx x)
                     st.HiddenApps.Add(d.Id);
                 }
             });
-            var status = hidden ? Txt("Not scanned", TextSize.Description, false, Muted) : info?.Installed == true ? Status("Installed") : Txt("Not found", TextSize.Description, false, Muted);
-            var origin = d.Origin == AppOrigin.Custom ? "Custom" : "Built-in";
-            return new TableRow([AppName(d.Logo, d.Category, d.Name), Txt(AppsView.Cap(d.Category), TextSize.TableCell, false, Muted), Txt(origin, TextSize.TableCell, false, Muted), status, shown]);
+            var status = hidden ? Txt(T.Get("visibility.notScanned"), TextSize.Description, false, Muted) : info?.Installed == true ? Status(T.Get("status.installed")) : Txt(T.Get("status.notFound"), TextSize.Description, false, Muted);
+            var origin = d.Origin == AppOrigin.Custom ? T.Get("visibility.custom") : T.Get("visibility.builtIn");
+            return new TableRow([AppName(d.Logo, d.Category, d.Name), Txt(AppCategories.One(d.Category), TextSize.TableCell, false, Muted), Txt(origin, TextSize.TableCell, false, Muted), status, shown]);
         });
-        var table = Table.Build([Cols.Name("App"), Cols.Type("Category"), Cols.Type("Source"), Cols.Status(), Cols.Type("Visibility")], rows);
+        var table = Table.Build([Cols.Name(T.Get("column.app")), Cols.Type(T.Get("filter.category")), Cols.Type(T.Get("column.source")), Cols.Status(), Cols.Type(T.Get("visibility.column"))], rows);
 
-        return Section("eye_off", "App visibility", new StackPanel
+        return Section("eye_off", T.Get("settings.page.visibility"), new StackPanel
         {
             Spacing = Space.L,
             Children = {
-            Txt("Hidden apps are skipped when scanning and left out of the dashboard, lists and projects. Saved to " + SettingsStore.File, TextSize.Description, false, Muted),
-            TraySettings.Labeled(notInstalled, "Hide apps that are not installed"), table }
+            Txt(T.Get("visibility.about", ("path", SettingsStore.File)), TextSize.Description, false, Muted),
+            TraySettings.Labeled(notInstalled, T.Get("visibility.hideMissing")), table }
         });
     }
 

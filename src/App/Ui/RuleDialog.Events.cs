@@ -19,7 +19,7 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal sealed partial class RuleDialog
 {
-    private static readonly string[] _eventLabels = ["resets", "needs sign-in", "instruction files reach", "spend reaches"];
+    private static string[] EventLabels => [T.Get("rule.event.resets"), T.Get("rule.event.signIn"), T.Get("rule.event.instructions"), T.Get("rule.event.spend")];
     private static readonly string[] _eventIds = [AlertRuleCheck.ResetsEvent, AlertRuleCheck.SignInEvent, AlertRuleCheck.InstructionsEvent, AlertRuleCheck.SpendEvent];
     private static readonly string[] _periods = [SpendAlerts.Day, SpendAlerts.Month];
 
@@ -29,7 +29,7 @@ internal sealed partial class RuleDialog
     private ComboBox MeasurePick(AlertNode? n, bool events)
     {
         var measures = AlertMeasures.All;
-        var labels = measures.Select(m => m.Label).Concat(events ? _eventLabels : []).ToArray();
+        var labels = measures.Select(m => m.Label).Concat(events ? EventLabels : []).ToArray();
         var current = _r.Event != null ? measures.Length + Array.IndexOf(_eventIds, _r.Event) : Array.IndexOf(measures, AlertMeasures.Find(n?.Measure));
         return AlertHoursPick.Pick(labels, current, i =>
         {
@@ -108,7 +108,7 @@ internal sealed partial class RuleDialog
 
         if (_r.Event == AlertRuleCheck.SignInEvent)
         {
-            fields.Children.Add(Txt("the app", TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center));
+            fields.Children.Add(Txt(T.Get("rule.theApp"), TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center));
         }
 
         fields.Children.Add(MeasurePick(null, true));
@@ -122,10 +122,10 @@ internal sealed partial class RuleDialog
         }
 
         var note = Txt((_r.Event == AlertRuleCheck.SignInEvent
-                ? "When the provider refuses the saved sign-in, so live limits stop; not when the access token merely expired (the app renews it the next time it runs) or no sign-in was found. Once per sign-in: again only after a good reading. "
-                : "") + "An event stands alone: pick a measure instead to join conditions with AND / OR.", TextSize.Description, false, Muted)
+                ? T.Get("rule.signIn.note") + " "
+                : "") + T.Get("rule.event.note"), TextSize.Description, false, Muted)
             .With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
-        return Joined(Txt("When", TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center), new StackPanel { Spacing = Space.S, Children = { fields, note } });
+        return Joined(Txt(T.Get("rule.when"), TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center), new StackPanel { Spacing = Space.S, Children = { fields, note } });
     }
 
     /// <summary>"[− 80 +] % of an app's limit": the share of an app's limit the instruction files reach.</summary>
@@ -147,7 +147,7 @@ internal sealed partial class RuleDialog
                 Refresh();
             }
         };
-        return Row(box, Txt("% of an app's limit", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
+        return Row(box, Txt(T.Get("rule.ofLimit"), TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
     }
 
     /// <summary>"$ [− 20 +] per [day]": the estimated cost and its period.</summary>
@@ -169,10 +169,10 @@ internal sealed partial class RuleDialog
                 Refresh();
             }
         };
-        var period = AlertHoursPick.Pick(_periods, _r.Window == SpendAlerts.Month ? 1 : 0, i => Value(() => _r.Window = _periods[i]));
+        var period = AlertHoursPick.Pick([T.Get("rule.period.day"), T.Get("rule.period.month")], _r.Window == SpendAlerts.Month ? 1 : 0, i => Value(() => _r.Window = _periods[i]));
         static TextBlock Word(string s) => Txt(s, TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
         ShowProjects();
-        return Row(Word("$"), box, Word("per"), period, Word("in"), _projects.Free());
+        return Row(Word("$"), box, Word(T.Get("rule.per")), period, Word(T.Get("rule.in")), _projects.Free());
     }
 
     private readonly ContentControl _projects = new();
@@ -182,7 +182,7 @@ internal sealed partial class RuleDialog
     {
         var names = (_usage ?? []).SelectMany(a => a.Result.Buckets).Select(b => b.Project).Where(p => p.Length > 0)
             .Concat(_r.Project is { } now ? [now] : []).Distinct().Order(StringComparer.CurrentCultureIgnoreCase).ToList();
-        _projects.Content = AlertHoursPick.Pick([.. names.Prepend("All projects")], _r.Project == null ? 0 : names.IndexOf(_r.Project) + 1,
+        _projects.Content = AlertHoursPick.Pick([.. names.Prepend(T.Get("rule.allProjects"))], _r.Project == null ? 0 : names.IndexOf(_r.Project) + 1,
             i => Value(() => _r.Project = i == 0 ? null : names[i - 1]));
     }
 

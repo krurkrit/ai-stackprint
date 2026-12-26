@@ -115,11 +115,11 @@ internal partial class LogsView(Ctx x)
         var head = new StackPanel
         {
             Spacing = Space.S,
-            Children = { def == null ? H1("Logs") : H1("Logs", "Logs", def.Name) }
+            Children = { def == null ? H1(T.Get("logs.title")) : H1(T.Get("logs.title"), "Logs", def.Name) }
         };
         if (def != null)
         {
-            head.Children.Add(Txt("Looks in: " + string.Join("  ·  ", def.Logs.Where(l => PathUtil.OsMatches(l.Os)).Select(l => l.Path)) + "  ·  watching for changes · F5 reads again", TextSize.Description, false, Muted));
+            head.Children.Add(Txt(T.Get("logs.looksIn", ("folders", string.Join("  ·  ", def.Logs.Where(l => PathUtil.OsMatches(l.Os)).Select(l => l.Path)))), TextSize.Description, false, Muted));
         }
 
         var right = new StackPanel
@@ -130,14 +130,14 @@ internal partial class LogsView(Ctx x)
         };
         if (def != null)
         {
-            right.Children.Add(loading ? Section("data_pie", "Summary", Busy.Loading("Reading log folders…")) : _summary.Build(_files));
+            right.Children.Add(loading ? Section("data_pie", T.Get("logs.summary"), Busy.Loading(T.Get("logs.readingFolders"))) : _summary.Build(_files));
             if (Dots(def, loading) is { } dots)
             {
                 right.Children.Add(dots);
             }
 
             // Follow first, then one Delete menu (four buttons did not fit on a line); each choice still asks before anything moves to the Recycle Bin
-            var del = DangerBtn("Delete…", () => { }, "delete");
+            var del = DangerBtn(T.Get("logs.delete"), () => { }, "delete");
             var menu = new MenuFlyout();
             void Choice(string text, Func<List<LogFile>> files)
             {
@@ -146,20 +146,20 @@ internal partial class LogsView(Ctx x)
                 menu.Items.Add(item);
             }
 
-            Choice("Selected files", () => [.. _files.Where(f => _checked.Contains(f.Path))]);
+            Choice(T.Get("logs.delete.selected"), () => [.. _files.Where(f => _checked.Contains(f.Path))]);
             foreach (var days in new[] { 7, 30, 90 })
             {
-                Choice($"Older than {days} days", () => LogTrash.OlderThan(_files, days));
+                Choice(T.Get("logs.delete.olderThan", ("count", days)), () => LogTrash.OlderThan(_files, days));
             }
 
             del.Flyout = menu;
             var follow = _follow = new ToggleSwitch
             {
-                OnContent = "Follow newest",
-                OffContent = "Follow newest",
+                OnContent = T.Get("logs.follow"),
+                OffContent = T.Get("logs.follow"),
                 IsChecked = _viewer.Follow
             };
-            ToolTip.SetTip(follow, "Follow the newest log. Opening an older file stops it.");
+            ToolTip.SetTip(follow, T.Get("logs.follow.tip"));
             follow.IsCheckedChanged += (_, _) =>
             {
                 if ((follow.IsChecked == true) == _viewer.Follow)
@@ -175,7 +175,7 @@ internal partial class LogsView(Ctx x)
 
                 x.Go("Logs:" + _app);
             };
-            right.Children.Add(Section("document_text", "Files", new StackPanel
+            right.Children.Add(Section("document_text", T.Get("logs.files"), new StackPanel
             {
                 Spacing = Space.L,
                 Children = { new ScrollViewer
@@ -186,7 +186,7 @@ internal partial class LogsView(Ctx x)
             }, follow, del));
             if (loading)
             {
-                _table.Content = Busy.Loading("Reading log folders…");
+                _table.Content = Busy.Loading(T.Get("logs.readingFolders"));
             }
             else
             {
@@ -195,9 +195,9 @@ internal partial class LogsView(Ctx x)
         }
         _viewerHost = new ContentControl
         {
-            Content = loading ? Card(Busy.Loading("Reading log folders…")).With(c => c.MinHeight = Heights.ViewerL)   // as tall as the viewer: nothing moves when it arrives
-                : def == null ? Empty("No readable logs yet. Apps that keep logs (Claude Code, Codex, OpenCode and others) show up here once installed.")
-                : _files.Count == 0 ? Empty("No log files yet.")
+            Content = loading ? Card(Busy.Loading(T.Get("logs.readingFolders"))).With(c => c.MinHeight = Heights.ViewerL)   // as tall as the viewer: nothing moves when it arrives
+                : def == null ? Empty(T.Get("logs.none.app"))
+                : _files.Count == 0 ? Empty(T.Get("logs.none.yet"))
                 : _viewer.Build(_file, () => x.Go("Logs:" + _app))
         };
         right.Children.Add(_viewerHost);
@@ -224,7 +224,7 @@ internal partial class LogsView(Ctx x)
                 VerticalAlignment = VerticalAlignment.Top,
                 ItemTemplate = new FuncDataTemplate<AppDefinition>((d, _) => d == null ? new Panel() : AppName(d.Logo, d.Category, d.Name, Sizes.LogoS))   // null while Avalonia recycles an item container
             };
-            Avalonia.Automation.AutomationProperties.SetName(combo, "App");
+            Avalonia.Automation.AutomationProperties.SetName(combo, T.Get("column.app"));
             combo.SelectionChanged += (_, _) =>
             {
                 if (combo.SelectedItem is AppDefinition d && d.Id != _app)

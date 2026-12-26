@@ -10,5 +10,5 @@ namespace AiStackprint.Ui;
 /// <summary>Settings › Tray: the tray switches (<see cref="TraySettings.Tray"/>). Alerts have their own page (<see cref="AlertsSection"/>).</summary>
 internal static partial class LimitsView
 {
-    public static Control TraySettingsPage(Ctx x) => Section("tray", "Tray", TraySettings.Tray(x.S.Settings, () => x.Host?.Apply()));
+    public static Control TraySettingsPage(Ctx x) => Section("tray", T.Get("tray.title"), TraySettings.Tray(x.S.Settings, () => x.Host?.Apply()));
 }

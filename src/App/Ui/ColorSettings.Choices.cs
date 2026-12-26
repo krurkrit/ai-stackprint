@@ -19,10 +19,10 @@ internal static partial class ColorSettings
     private static void AddChoices(Grid g, Settings st, Action<Action> change)
     {
         g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-        g.Children.Add(Title("Code and terminal", TextSize.Body).With(t => Grid.SetRow(t, g.RowDefinitions.Count - 1)));
-        AddChoiceRow(g, st, change, "Code colors", dark => (dark ? CodeThemes.Dark : CodeThemes.Light).Select(c => (c.Id, c.Label)).ToList(),
+        g.Children.Add(Title(T.Get("colors.group.code"), TextSize.Body).With(t => Grid.SetRow(t, g.RowDefinitions.Count - 1)));
+        AddChoiceRow(g, st, change, T.Get("colors.code"), dark => (dark ? CodeThemes.Dark : CodeThemes.Light).Select(c => (c.Id, c.Label)).ToList(),
             c => c.CodeTheme, (c, v) => c.CodeTheme = v, dark => CodeThemes.Find(dark, null).Id, CodeSample);
-        AddChoiceRow(g, st, change, "Terminal colors", _ => AnsiPalettes.All.Select(c => (c.Id, c.Label)).ToList(),
+        AddChoiceRow(g, st, change, T.Get("colors.terminal"), _ => AnsiPalettes.All.Select(c => (c.Id, c.Label)).ToList(),
             c => c.TerminalColors, (c, v) => c.TerminalColors = v, _ => AnsiPalettes.All[0].Id, TerminalSample);
     }
 

@@ -26,30 +26,30 @@ internal partial class LogsView
 
         var body = new ContentControl();
         Fill(body, def);
-        return Section("chat_multiple", "Every session", body);
+        return Section("chat_multiple", T.Get("logs.sessions"), body);
     }
 
     private void Fill(ContentControl body, AppDefinition def)
     {
         var files = _files.ToList();
         var since = DateTime.Today.AddDays(1 - _dotDays);
-        Busy.Into(body, "Reading sessions…", ct => Merged(def, UsageStats.Compute(files, since, ct), since), r =>
+        Busy.Into(body, T.Get("logs.sessions.reading"), ct => Merged(def, UsageStats.Compute(files, since, ct), since), r =>
         {
             var sessions = (r.Spans ?? []).Where(s => s.End >= since).ToList();
-            var period = Segmented([("90 days", "90"), ("30 days", "30"), ("7 days", "7")], _dotDays.ToString(), v =>
+            var period = Segmented([(T.Get("common.days", ("count", 90)), "90"), (T.Get("common.days", ("count", 30)), "30"), (T.Get("common.days", ("count", 7)), "7")], _dotDays.ToString(), v =>
             {
                 _dotDays = int.Parse(v);
                 Fill(body, def);
             });
-            var metric = Segmented([("Minutes", "m"), ("Tokens", "t")], _dotTokens ? "t" : "m", v =>
+            var metric = Segmented([(T.Get("logs.sessions.minutes"), "m"), (T.Get("usage.tokens"), "t")], _dotTokens ? "t" : "m", v =>
             {
                 _dotTokens = v == "t";
                 Fill(body, def);
             });
             var what = sessions.Count == 0
-                ? "No session of this app in this period."
-                : $"{sessions.Count:N0} sessions, by weekday. A dot is a session: its height is its {(_dotTokens ? "tokens" : "minutes in use, pauses over 30 minutes counted as 30")}, its size its tokens. Hover for what it was, click to open it."
-                    + (sessions.Any(SessionDots.Kept) ? " Faded dots are kept by AI Stackprint: the tool no longer has the conversation." : "");
+                ? T.Get("logs.sessions.none")
+                : (_dotTokens ? T.Get("logs.sessions.byTokens", ("count", sessions.Count)) : T.Get("logs.sessions.byMinutes", ("count", sessions.Count)))
+                    + (sessions.Any(SessionDots.Kept) ? " " + T.Get("logs.sessions.kept") : "");
             var head = LegendRow(Txt(what, TextSize.Description, false, Muted), Row(period, metric));
             if (sessions.Count == 0)
             {

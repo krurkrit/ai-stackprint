@@ -19,14 +19,14 @@ internal partial class LogsView
         var named = shown.Any(f => _names.Of(f.Path) != null);
         var folders = shown.ToDictionary(f => f.Path, SessionFolder.Of);
         var grouped = folders.Values.Any(v => v != null);   // text logs only: a plain list
-        var cols = new[] { new Col("", "32"), new Col(named || grouped ? "Session" : "Updated", "*"), new Col("Size", "76", true), new Col("", "40") };
+        var cols = new[] { new Col("", "32"), new Col(named || grouped ? T.Get("usage.session") : T.Get("logs.updated"), "*"), new Col(T.Get("item.size"), "76", true), new Col("", "40") };
         var table = Table.Build(cols, grouped ? Grouped(def, shown, folders) : shown.Select(f => FileRow(def, f)),
-            "No log files found." + (def.Logs.Any(l => l.Level == "Project") && x.S.Projects.Count == 0 ? " This app logs per project: add a project folder." : ""));
+            def.Logs.Any(l => l.Level == "Project") && x.S.Projects.Count == 0 ? T.Get("logs.none.project") : T.Get("logs.none"));
         var rest = _files.Count - shown.Count;
         _table.Content = rest == 0 ? table : new StackPanel
         {
             Spacing = Space.M,
-            Children = { table, Btn($"Show {Math.Min(rest, RowsStep)} more ({rest} older not shown)", () =>
+            Children = { table, Btn(T.Get("logs.showMore", ("number", Math.Min(rest, RowsStep)), ("rest", rest)), () =>
             {
                 _rows += RowsStep;
                 FillTable(def);
@@ -48,14 +48,14 @@ internal partial class LogsView
                 _checked.Remove(f.Path);
             }
         };
-        var when = f.Modified.ToString("yyyy-MM-dd HH:mm");
+        var when = T.Date(f.Modified, "date.sortable");
         var what = f.Label + " · " + Path.GetFileName(f.Path);
         var name = _names.Of(f.Path);
         return new TableRow(
         [
             check, name == null ? Table.NameDesc(when, what) : Table.NameDesc(name, when + " · " + what),   // people know the app's name for it, else when; not the file name
             Txt(LogViewer.Size(f.Size), TextSize.TableCell),
-            IconBtn("delete", "Move to Recycle Bin / Trash", () => Delete([f]))
+            IconBtn("delete", T.Get("logs.delete.tip"), () => Delete([f]))
         ], () => Open(def, f), f.Path == _file?.Path);
     }
 
@@ -111,23 +111,24 @@ internal partial class LogsView
     {
         if (files.Count == 0)
         {
-            await Dialogs.Message(x.Owner, "Delete logs", "No files selected.");
+            await Dialogs.Message(x.Owner, T.Get("logs.delete.title"), T.Get("logs.delete.noneSelected"));
             return;
         }
         var active = files.Where(LogTrash.IsActive).ToList();
-        var msg = $"Move {ReadableLog.Plural(files.Count, "file")} ({LogViewer.Size(files.Sum(f => f.Size))}) to the {(OperatingSystem.IsWindows() ? "Recycle Bin" : "Trash")}? You can restore them from there.";
+        var msg = OperatingSystem.IsWindows() ? T.Get("logs.delete.bin", ("count", files.Count), ("size", LogViewer.Size(files.Sum(f => f.Size))))
+            : T.Get("logs.delete.trash", ("count", files.Count), ("size", LogViewer.Size(files.Sum(f => f.Size))));
         if (files.Any(f => LogParsers.Find(f.Format) != null))
         {
-            msg += "\nSession logs also disappear from the app's resume/history list.";
+            msg += "\n" + T.Get("logs.delete.history");
         }
 
         if (active.Count > 0)
         {
-            msg += $"\n{ReadableLog.Plural(active.Count, "file")} changed in the last minute and may still be in use by an open session.";
+            msg += "\n" + T.Get("logs.delete.active", ("count", active.Count));
         }
 
-        msg += "\n\n" + string.Join("\n", files.Take(8).Select(f => Path.GetFileName(f.Path))) + (files.Count > 8 ? $"\n… and {files.Count - 8} more" : "");
-        if (!await Dialogs.Confirm(x.Owner, "Delete logs", msg, "Move to " + (OperatingSystem.IsWindows() ? "Recycle Bin" : "Trash"), true))
+        msg += "\n\n" + string.Join("\n", files.Take(8).Select(f => Path.GetFileName(f.Path))) + (files.Count > 8 ? "\n" + T.Get("dashboard.changes.more", ("number", files.Count - 8)) : "");
+        if (!await Dialogs.Confirm(x.Owner, T.Get("logs.delete.title"), msg, OperatingSystem.IsWindows() ? T.Get("logs.delete.to.bin") : T.Get("logs.delete.to.trash"), true))
         {
             return;
         }
@@ -143,7 +144,7 @@ internal partial class LogsView
 
         if (failed.Count > 0)
         {
-            await Dialogs.Message(x.Owner, "Some files were not deleted", string.Join("\n", failed.Select(f => $"{Path.GetFileName(f.Path)}: {f.Reason}")));
+            await Dialogs.Message(x.Owner, T.Get("logs.delete.failed"), string.Join("\n", failed.Select(f => $"{Path.GetFileName(f.Path)}: {f.Reason}")));
         }
 
         x.Go("Logs:" + _app);

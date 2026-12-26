@@ -87,7 +87,7 @@ internal partial class ReadableLog
         {
             var agent = i;
             var key = AgentKey(i);
-            var chip = new FilterChip(WithDot(Dot(key), graph.Agents[i], TextSize.Badge, true), "Show or hide this agent's steps", on =>
+            var chip = new FilterChip(WithDot(Dot(key), graph.Agents[i], TextSize.Badge, true), T.Get("steps.agent.tip"), on =>
             {
                 if (on)
                 {

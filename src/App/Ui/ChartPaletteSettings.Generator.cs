@@ -17,15 +17,15 @@ internal static partial class ChartPaletteSettings
     private const int MaxPerRound = 24;
 
     /// <summary>The mode's name in the list, and what it does.</summary>
-    private static readonly Dictionary<string, (string Name, string Note)> _modes = new()
+    private static readonly Dictionary<string, (string NameId, string NoteId)> _modes = new()
     {
-        [ChartColors.Gray] = ("Other in gray", "Series past the palette are one gray \"Other\"."),
-        [ChartColors.PhaseLoop] = ("Phase-shifted loop", "Rounds of evenly spaced hues; each round falls between the hues before it, a step lighter."),
-        [ChartColors.GoldenAngle] = ("Golden angle", "Each hue turns 137.5°: never repeats, and every second color is lighter."),
-        [ChartColors.HueStep] = ("Hue step", "Evenly spaced hues round the whole wheel, at the first color's lightness and chroma; later rounds fall between them."),
-        [ChartColors.ArcSpan] = ("Arc span", "Hues spread over an arc of the wheel from the first color's; later rounds fall between them."),
-        [ChartColors.Ramp] = ("Lightness and chroma ramp", "One hue, from the first color to the end lightness and chroma; later rounds fall between."),
-        [ChartColors.Combined] = ("Combined", "Lightness, chroma and hue all move from the first color to the end values; later rounds fall between."),
+        [ChartColors.Gray] = ("chartColors.mode.gray", "chartColors.mode.gray.note"),
+        [ChartColors.PhaseLoop] = ("chartColors.mode.phaseLoop", "chartColors.mode.phaseLoop.note"),
+        [ChartColors.GoldenAngle] = ("chartColors.mode.goldenAngle", "chartColors.mode.goldenAngle.note"),
+        [ChartColors.HueStep] = ("chartColors.mode.hueStep", "chartColors.mode.hueStep.note"),
+        [ChartColors.ArcSpan] = ("chartColors.mode.arcSpan", "chartColors.mode.arcSpan.note"),
+        [ChartColors.Ramp] = ("chartColors.mode.ramp", "chartColors.mode.ramp.note"),
+        [ChartColors.Combined] = ("chartColors.mode.combined", "chartColors.mode.combined.note"),
     };
 
     /// <summary>"Generate colors" with the mode, then only the values that mode uses.</summary>
@@ -33,43 +33,43 @@ internal static partial class ChartPaletteSettings
     {
         var g = st.ChartColors;
         var mode = _modes.ContainsKey(g.Mode) ? g.Mode : ChartColors.Gray;
-        var names = _modes.Values.Select(m => m.Name).Order(StringComparer.CurrentCultureIgnoreCase).ToList();   // in the list by name, A to Z
-        var combo = AppearanceSection.Combo(names, _modes[mode].Name, n => change(() => g.Mode = _modes.First(m => m.Value.Name == n).Key));
+        var names = _modes.Values.Select(m => T.Get(m.NameId)).Order(StringComparer.CurrentCultureIgnoreCase).ToList();   // in the list by name, A to Z
+        var combo = AppearanceSection.Combo(names, T.Get(_modes[mode].NameId), n => change(() => g.Mode = _modes.First(m => T.Get(m.Value.NameId) == n).Key));
         var values = new WrapPanel { ItemSpacing = Space.XL, LineSpacing = Space.M };
         void Value(string label, double min, double max, double step, string format, double value, Action<double> set) =>
             values.Children.Add(Row(Txt(label, TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), Number(min, max, step, format, value, v => change(() => set(v)))));
 
         if (mode is not (ChartColors.Gray or ChartColors.GoldenAngle))
         {
-            Value("Colors per round", 1, MaxPerRound, 1, "0", g.PerRound, v => g.PerRound = (int)v);
+            Value(T.Get("chartColors.colorsPerRound"), 1, MaxPerRound, 1, "0", g.PerRound, v => g.PerRound = (int)v);
         }
 
         if (mode is ChartColors.PhaseLoop or ChartColors.GoldenAngle)
         {
-            Value(mode == ChartColors.PhaseLoop ? "Lightness per round" : "Lightness step", -1, 1, .01, "0.00", g.LightnessStep, v => g.LightnessStep = v);
+            Value(mode == ChartColors.PhaseLoop ? T.Get("chartColors.lightnessPerRound") : T.Get("chartColors.lightnessStep"), -1, 1, .01, "0.00", g.LightnessStep, v => g.LightnessStep = v);
         }
 
         if (mode == ChartColors.PhaseLoop)
         {
-            Value("Chroma per round", -.4, .4, .01, "0.00", g.ChromaStep, v => g.ChromaStep = v);
+            Value(T.Get("chartColors.chromaPerRound"), -.4, .4, .01, "0.00", g.ChromaStep, v => g.ChromaStep = v);
         }
 
         if (mode is ChartColors.Ramp or ChartColors.Combined)
         {
-            Value("End lightness", 0, 1, .01, "0.00", g.LightnessEnd, v => g.LightnessEnd = v);
-            Value("End chroma", 0, .4, .01, "0.00", g.ChromaEnd, v => g.ChromaEnd = v);
+            Value(T.Get("chartColors.endLightness"), 0, 1, .01, "0.00", g.LightnessEnd, v => g.LightnessEnd = v);
+            Value(T.Get("chartColors.endChroma"), 0, .4, .01, "0.00", g.ChromaEnd, v => g.ChromaEnd = v);
         }
 
         if (mode is ChartColors.ArcSpan or ChartColors.Combined)
         {
-            Value("Hue span (°)", -360, 360, 5, "0", g.HueSpan, v => g.HueSpan = v);
+            Value(T.Get("chartColors.hueSpan"), -360, 360, 5, "0", g.HueSpan, v => g.HueSpan = v);
         }
 
         var sp = new StackPanel
         {
             Spacing = Space.M,
             Margin = new Thickness(Widths.Label + Space.XL, 0, 0, 0),   // under the color columns
-            Children = { Row(Txt("Generate colors", TextSize.Body, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), combo), Txt(_modes[mode].Note, TextSize.Description, false, Muted) }
+            Children = { Row(Txt(T.Get("chartColors.generateColors"), TextSize.Body, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center), combo), Txt(T.Get(_modes[mode].NoteId), TextSize.Description, false, Muted) }
         };
         if (values.Children.Count > 0)
         {

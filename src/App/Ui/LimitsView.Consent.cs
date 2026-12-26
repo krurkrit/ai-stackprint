@@ -15,11 +15,10 @@ internal static partial class LimitsView
         var left = t - DateTime.Now;
         if (left <= TimeSpan.Zero)
         {
-            return "now";
+            return T.Get("limits.now");
         }
 
-        var span = left.TotalHours >= 24 ? $"{(int)left.TotalDays} d {left.Hours} h" : left.TotalHours >= 1 ? $"{(int)left.TotalHours} h {left.Minutes} min" : $"{Math.Max(1, left.Minutes)} min";
-        return $"in {span} ({(t.Date == DateTime.Today ? t.ToString("HH:mm") : t.ToString("ddd HH:mm"))})";
+        return T.Get("limits.in", ("span", LimitNames.Span(left)), ("time", t.Date == DateTime.Today ? t.ToString("HH:mm") : T.Date(t, "date.weekdayTimeOnly")));
     }
 
     public static string Ago(DateTime utc)
@@ -35,11 +34,11 @@ internal static partial class LimitsView
     {
         var p = LimitProviders.Find(d.Limits)!;
         var min = (int)x.Limits.Interval.TotalMinutes;
-        var ok = await Dialogs.Confirm(x.Owner, $"Live limits for {d.Name}",
-            $"To show your plan and limits, AI Stackprint reads the sign-in {d.Name} saved {(d.AccountFolder is { } folder ? "in " + folder : "on this computer")} and sends it only to {p.Host}, as {d.Name} itself does, " +
-            $"at most once every {min} minute{(min == 1 ? "" : "s")}." + (p.AlsoAsks is { } also ? $" In the same refresh it also asks {p.Host} for {also}, read only." : "") +
-            "\n\nThe token stays in memory; it is never shown, saved or logged, and never renewed by this app.\n\n" +
-            "This endpoint is not documented by the provider and may stop working, and using it from another app may be against the provider's terms.", "Turn on");
+        var ok = await Dialogs.Confirm(x.Owner, T.Get("limits.consent.title", ("app", d.Name)),
+            (d.AccountFolder is { } folder ? T.Get("limits.consent.readsIn", ("app", d.Name), ("folder", folder), ("host", p.Host)) : T.Get("limits.consent.reads", ("app", d.Name), ("host", p.Host))) + " " +
+            T.Get("limits.consent.every", ("count", min)) + (p.AlsoAsks is { } also ? " " + T.Get("limits.consent.also", ("host", p.Host), ("what", also)) : "") +
+            "\n\n" + T.Get("limits.consent.token") + "\n\n" +
+            T.Get("limits.consent.endpoint"), T.Get("limits.consent.turnOn"));
         if (!ok)
         {
             return;
@@ -80,8 +79,8 @@ internal static partial class LimitsView
             var sw = new ToggleSwitch
             {
                 IsChecked = st.LimitsEnabled.Contains(d.Id),
-                OnContent = "On",
-                OffContent = "Off"
+                OnContent = T.Get("common.on"),
+                OffContent = T.Get("common.off")
             };
             sw.IsCheckedChanged += (_, _) =>
             {
@@ -99,24 +98,24 @@ internal static partial class LimitsView
             };
             return new TableRow([AppName(d.Logo, d.Category, d.Name), Txt(LimitProviders.Find(d.Limits)!.Host, TextSize.TableCell, false, Muted), sw]);
         });
-        return Section("top_speed", "Usage limits", new StackPanel
+        return Section("top_speed", T.Get("limits.settings"), new StackPanel
         {
             Spacing = Space.L,
             Children =
         {
-            Txt("Plan and limits using each app's sign-in, asked from its provider. Off until you turn it on per app. Codex limits also come from its log, with no call.", TextSize.Description, false, Muted),
-            Row(Txt("Refresh every", TextSize.Body, false, Muted), every, Txt("minutes (at least 1); pages show the last reading in between", TextSize.Description, false, Muted)),
-            TraySettings.Switch("Show the signed-in account", st.ShowAccount, on =>
+            Txt(T.Get("limits.settings.intro"), TextSize.Description, false, Muted),
+            Row(Txt(T.Get("limits.settings.every"), TextSize.Body, false, Muted), every, Txt(T.Get("limits.settings.minutes"), TextSize.Description, false, Muted)),
+            TraySettings.Switch(T.Get("limits.settings.account"), st.ShowAccount, on =>
             {
                 st.ShowAccount = on;
                 SettingsStore.Save(st);
-            }, "Its email, on an app's limits card. Turn off before sharing your screen."),
-            TraySettings.Switch("Show provider outages", st.CheckStatus, on =>
+            }, T.Get("limits.settings.account.text")),
+            TraySettings.Switch(T.Get("limits.settings.outages"), st.CheckStatus, on =>
             {
                 st.CheckStatus = on;
                 SettingsStore.Save(st);
-            }, $"Asks {string.Join(", ", ProviderStatus.Hosts.Values)}, at most every 5 minutes while a limits card shows. Nothing about you is sent."),
-            Table.Build([new Col("App", "2*"), new Col("Asks", "1.4*"), new Col("Live limits", "1*")], rows, "No installed app shows its plan and limits.")
+            }, T.Get("limits.settings.outages.text", ("hosts", string.Join(", ", ProviderStatus.Hosts.Values)))),
+            Table.Build([new Col(T.Get("column.app"), "2*"), new Col(T.Get("limits.settings.asks"), "1.4*"), new Col(T.Get("limits.settings.live"), "1*")], rows, T.Get("limits.settings.none"))
         }
         });
     }

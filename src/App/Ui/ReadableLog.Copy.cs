@@ -19,7 +19,7 @@ internal partial class ReadableLog
 
     private static void AddCopy(Panel holder, LogEntry e, StepContext? marks)
     {
-        var copy = IconBtn("copy", "Copy this step as Markdown", () =>
+        var copy = IconBtn("copy", T.Get("step.copy"), () =>
         {
             if (TopLevel.GetTopLevel(holder) is { } top)
             {

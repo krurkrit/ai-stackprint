@@ -35,22 +35,22 @@ internal static partial class LimitsView
         var sp = new StackPanel { Spacing = Space.L, Margin = new Thickness(0, Space.M, 0, 0) };
         var cards = new List<Control>();
         var ahead = p.Used - p.PaceNow;
-        cards.Add(Stat($"{p.Name} limit", $"{p.Used:0}% used",
-            Math.Abs(ahead) <= OnPace ? (Mark.Good, $"On the even pace ({p.PaceNow:0}% by now)")
-            : ahead > 0 ? (Mark.Warning, $"{ahead:0}% over the even pace ({p.PaceNow:0}% by now)")
-            : (Mark.Info, $"{-ahead:0}% under the even pace ({p.PaceNow:0}% by now)")));
+        cards.Add(Stat(T.Get("usage.limit", ("window", LimitNames.Window(p.Name))), T.Get("limits.used", ("percent", p.Used.ToString("0"))),
+            Math.Abs(ahead) <= OnPace ? (Mark.Good, T.Get("limits.pace.even", ("percent", p.PaceNow.ToString("0"))))
+            : ahead > 0 ? (Mark.Warning, T.Get("limits.pace.over", ("ahead", ahead.ToString("0")), ("percent", p.PaceNow.ToString("0"))))
+            : (Mark.Info, T.Get("limits.pace.under", ("behind", (-ahead).ToString("0")), ("percent", p.PaceNow.ToString("0"))))));
         if (p.Short is { } sh)
         {
-            cards.Add(Stat($"{sh.Name} limit", $"{sh.Used:0}% used", sh.FullAt is { } f
-                ? (Mark.Warning, $"Over its pace: full about {f:HH:mm}, resets {Reset(sh.End)}")
-                : (Mark.Good, $"Under its pace; resets {Reset(sh.End)}")));
+            cards.Add(Stat(T.Get("usage.limit", ("window", LimitNames.Window(sh.Name))), T.Get("limits.used", ("percent", sh.Used.ToString("0"))), sh.FullAt is { } f
+                ? (Mark.Warning, T.Get("limits.pace.shortOver", ("time", f.ToString("HH:mm")), ("reset", Reset(sh.End))))
+                : (Mark.Good, T.Get("limits.pace.shortUnder", ("reset", Reset(sh.End))))));
         }
 
         cards.Add(p.FullAt is { } full
-            ? Stat("At this pace", $"Limit {full:ddd HH:mm}", (Mark.Warning, $"{Span(p.End - full)} before the reset. Slow to {p.PerDayToLast:0.#}% a day to last."))
+            ? Stat(T.Get("limits.pace.title"), T.Get("limits.pace.fullAt", ("time", T.Date(full, "date.weekdayTimeOnly"))), (Mark.Warning, T.Get("limits.pace.full", ("span", LimitNames.Span(p.End - full)), ("percent", p.PerDayToLast.ToString("0.#")))))
             : p.LeftAtReset > Leftover
-                ? Stat("At this pace", $"{p.LeftAtReset:0}% left", (Mark.Info, $"Unused at the reset ({p.End:ddd HH:mm}). You can use about {p.PerDayToLast:0.#}% a day."))
-                : Stat("At this pace", "Lasts to the reset", (Mark.Good, $"About {p.LeftAtReset:0}% left at the reset ({p.End:ddd HH:mm}).")));
+                ? Stat(T.Get("limits.pace.title"), T.Get("limits.pace.left", ("percent", p.LeftAtReset.ToString("0"))), (Mark.Info, T.Get("limits.pace.unused", ("time", T.Date(p.End, "date.weekdayTimeOnly")), ("percent", p.PerDayToLast.ToString("0.#")))))
+                : Stat(T.Get("limits.pace.title"), T.Get("limits.pace.toReset"), (Mark.Good, T.Get("limits.pace.lasts", ("percent", p.LeftAtReset.ToString("0")), ("time", T.Date(p.End, "date.weekdayTimeOnly"))))));
         var row = new Grid { ColumnSpacing = Space.L };
         foreach (var c in cards)
         {
@@ -67,7 +67,7 @@ internal static partial class LimitsView
             var pick = _shown.TryGetValue(d.Id, out var chosen) && windows.Contains(chosen) ? chosen : p.Name;
             view.Children.Clear();
             // The switch sits at the left of the legend's line
-            var sw = windows.Count > 1 ? W.Segmented([.. windows.Select(w => (w, w))], pick, v =>
+            var sw = windows.Count > 1 ? W.Segmented([.. windows.Select(w => (LimitNames.Window(w), w))], pick, v =>
             {
                 _shown[d.Id] = v;
                 Show();
@@ -91,13 +91,13 @@ internal static partial class LimitsView
     {
         var sp = new StackPanel { Spacing = Space.L };
         var legend = new WrapPanel();
-        Legend(legend, $"{p.Name} use", p.Name, p.Short is { Share: not null } withLine ? withLine.Name : null);
+        Legend(legend, T.Get("limits.legend.use", ("window", LimitNames.Window(p.Name))), p.Name, p.Short is { Share: not null } withLine ? withLine.Name : null);
         sp.Children.Add(LegendRow(legend, sw));
         sp.Children.Add(new PaceChart(p));
-        var note = $"Drawn from the readings taken while AI Stackprint is open (every {x.Limits.Interval.TotalMinutes:0} min)" + (s.FromLogs ? " and those the app wrote in its log" : "") + ".";
+        var note = s.FromLogs ? T.Get("limits.chart.readingsAndLog", ("count", (int)x.Limits.Interval.TotalMinutes)) : T.Get("limits.chart.readings", ("count", (int)x.Limits.Interval.TotalMinutes));
         if (p.Short is { Share: null } sh2)
         {
-            note += $" The {sh2.Name} pace line shows once the {sh2.Name} limit has risen 10% between readings.";
+            note += " " + T.Get("limits.chart.paceLater", ("window", LimitNames.InText(sh2.Name)), ("short", LimitNames.InText(sh2.Name)));
         }
 
         sp.Children.Add(Txt(note, TextSize.Description, false, Muted));
@@ -117,11 +117,11 @@ internal static partial class LimitsView
 
         var weekly = sh.WeeklyLine(week.Used, week.Start, week.End);
         var legend = new WrapPanel();
-        Legend(legend, $"{z.Name} use", weekly != null ? week.Name : null, z.Name);
-        var note = $"The current {z.Name} window, {z.Start:HH:mm} to {z.End:HH:mm}; 100% is its whole quota.";
+        Legend(legend, T.Get("limits.legend.use", ("window", LimitNames.Window(z.Name))), weekly != null ? week.Name : null, z.Name);
+        var note = T.Get("limits.chart.window", ("window", LimitNames.InText(z.Name)), ("start", z.Start.ToString("HH:mm")), ("end", z.End.ToString("HH:mm")));
         note += weekly != null
-            ? $" A full {z.Name} window is about {sh.Share:0.#}% of the {week.Name.ToLowerInvariant()} limit: over the {week.Name.ToLowerInvariant()} pace line you use the week faster than it lasts."
-            : $" The {week.Name.ToLowerInvariant()} pace line shows once the {z.Name} limit has risen 10% between readings.";
+            ? " " + T.Get("limits.chart.share", ("window", LimitNames.InText(z.Name)), ("percent", $"{sh.Share:0.#}"), ("long", LimitNames.InText(week.Name)))
+            : " " + T.Get("limits.chart.paceLater", ("window", LimitNames.InText(week.Name)), ("short", LimitNames.InText(z.Name)));
         return new StackPanel
         {
             Spacing = Space.L,
@@ -131,7 +131,7 @@ internal static partial class LimitsView
 
     /// <summary>A window that has reset with no new one yet: what that means, with the switch on the same line.</summary>
     private static Control Reset(string window, Control? sw) =>
-        LegendRow(Txt($"The {window} window has reset: a new one starts with your next use.", TextSize.Description, false, Muted), sw);
+        LegendRow(Txt(T.Get("limits.chart.hasReset", ("window", LimitNames.InText(window))), TextSize.Description, false, Muted), sw);
 
     private enum Mark { Good, Info, Warning }
 
@@ -170,15 +170,15 @@ internal static partial class LimitsView
         legend.Children.Add(Key(use, PaceChart.UseKey, null));
         if (weekly != null)
         {
-            legend.Children.Add(Key($"{weekly} pace", PaceChart.WeekKey, PaceChart.PaceDash, width: PaceChart.PaceWidth));
+            legend.Children.Add(Key(T.Get("limits.legend.pace", ("window", LimitNames.Window(weekly))), PaceChart.WeekKey, PaceChart.PaceDash, width: PaceChart.PaceWidth));
         }
 
         if (five != null)
         {
-            legend.Children.Add(Key($"{five} pace", PaceChart.FiveKey, PaceChart.PaceDash, width: PaceChart.PaceWidth));
+            legend.Children.Add(Key(T.Get("limits.legend.pace", ("window", LimitNames.Window(five))), PaceChart.FiveKey, PaceChart.PaceDash, width: PaceChart.PaceWidth));
         }
 
-        legend.Children.Add(Key("Forecast", PaceChart.UseKey, PaceChart.ForecastDash, round: true));
+        legend.Children.Add(Key(T.Get("limits.legend.forecast"), PaceChart.UseKey, PaceChart.ForecastDash, round: true));
     }
 
     private static Control Key(string name, string key, double[]? dash, bool round = false, double width = Stroke.Medium)
@@ -234,9 +234,7 @@ internal static partial class LimitsView
             Orientation = Avalonia.Layout.Orientation.Horizontal,
             Spacing = Space.S,
             Margin = new Thickness(0, 0, Space.XL, Space.XS),
-            Children = { mark, Txt("Now", TextSize.Description, false, Muted) }
+            Children = { mark, Txt(T.Get("limits.legend.now"), TextSize.Description, false, Muted) }
         };
     }
-
-    private static string Span(TimeSpan t) => t.TotalDays >= 1 ? $"{(int)t.TotalDays} d {t.Hours} h" : t.TotalHours >= 1 ? $"{(int)t.TotalHours} h {t.Minutes} min" : $"{Math.Max(1, t.Minutes)} min";
 }

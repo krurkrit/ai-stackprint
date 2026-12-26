@@ -26,13 +26,13 @@ internal partial class ReadableLog
     {
         var (icon, who, key) = e.Role switch
         {
-            "user" => ("person", "You", Accent),
-            "assistant" => ("bot", "Assistant", Text),
-            "tool" => ("wrench", e.Tool ?? "Tool", Muted),
-            "result" when e.Error => ("warning", "Failed" + (e.Tool != null ? " · " + e.Tool : ""), ErrorKey),
-            "result" => ("document_text", "Result" + (e.Tool != null ? " · " + e.Tool : ""), Muted),
-            "thinking" => ("brain_circuit", "Thinking", Muted),
-            _ => ("info", "Context", Muted)
+            "user" => ("person", T.Get("step.you"), Accent),
+            "assistant" => ("bot", T.Get("step.assistant"), Text),
+            "tool" => ("wrench", e.Tool ?? T.Get("step.tool"), Muted),
+            "result" when e.Error => ("warning", T.Get("step.failed") + (e.Tool != null ? " · " + e.Tool : ""), ErrorKey),
+            "result" => ("document_text", T.Get("step.result") + (e.Tool != null ? " · " + e.Tool : ""), Muted),
+            "thinking" => ("brain_circuit", T.Get("step.thinking"), Muted),
+            _ => ("info", T.Get("step.context"), Muted)
         };
         var grid = new Grid
         {
@@ -134,7 +134,7 @@ internal partial class ReadableLog
             body = WithUsage(body, e.Usage);
         }
 
-        var copy = IconBtn("copy", "Copy this step as Markdown", () =>
+        var copy = IconBtn("copy", T.Get("step.copy"), () =>
         {
             if (TopLevel.GetTopLevel(anchor) is { } top)
             {

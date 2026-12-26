@@ -18,7 +18,7 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal sealed partial class RuleDialog
 {
-    private static readonly string[] _hourChoices = ["As all alerts", "Its own hours"];
+    private static string[] HourChoices => [T.Get("rule.hours.all"), T.Get("rule.hours.own")];
 
     private readonly Ctx _x;
     private readonly AlertRule _r;
@@ -40,34 +40,34 @@ internal sealed partial class RuleDialog
             _r.If = new AlertNode { All = _r.If is { } one ? [one] : [NewCondition()] };   // the editor always shows a group at the top
         }
 
-        _save = Btn("Save", () => _w.Close(_r), true).With(b => b.IsDefault = true);
+        _save = Btn(T.Get("common.save"), () => _w.Close(_r), true).With(b => b.IsDefault = true);
         var form = new Grid { ColumnDefinitions = new($"{Widths.LabelXS},*"), ColumnSpacing = Space.L };   // no RowSpacing: a hidden row would keep its gap
-        Add(form, "Name", new TextBox { Text = _r.Name, PlaceholderText = "the alert's title after the app's name", MaxLength = 60 }.With(t => t.TextChanged += (_, _) =>
+        Add(form, T.Get("rule.name"), new TextBox { Text = _r.Name, PlaceholderText = T.Get("rule.name.hint"), MaxLength = 60 }.With(t => t.TextChanged += (_, _) =>
         {
             _r.Name = t.Text?.Trim() ?? "";
             Refresh();
         }));
         ShowApps();
-        Add(form, "For", Row(_apps, _previewPick));
+        Add(form, T.Get("rule.app"), Row(_apps, _previewPick));
         Add(form, "", _already);
         Add(form, "", _body);
         Grid.SetColumn(_body, 0);
         Grid.SetColumnSpan(_body, 2);   // each line's "When", AND or OR stands in the label column
-        Add(form, "Hours", HoursPick());
+        Add(form, T.Get("rule.hours"), HoursPick());
         var once = OncePick();
-        _onceRow.AddRange([Add(form, "Once per", once), once]);
-        Add(form, "Note", new TextBox { Text = _r.Note ?? "", PlaceholderText = "shown under the alert's text", MaxLength = AlertRuleCheck.MaxNote }.With(t => t.TextChanged += (_, _) =>
+        _onceRow.AddRange([Add(form, T.Get("rule.once"), once), once]);
+        Add(form, T.Get("rule.note"), new TextBox { Text = _r.Note ?? "", PlaceholderText = T.Get("rule.note.hint"), MaxLength = AlertRuleCheck.MaxNote }.With(t => t.TextChanged += (_, _) =>
         {
             _r.Note = string.IsNullOrWhiteSpace(t.Text) ? null : t.Text.Trim();
             Refresh();
         }));
         var sound = new ToggleSwitch { IsChecked = _r.Sound, OnContent = null, OffContent = null, MinWidth = 0 };
         sound.IsCheckedChanged += (_, _) => _r.Sound = sound.IsChecked == true;
-        Add(form, "Sound", sound);
+        Add(form, T.Get("rule.sound"), sound);
 
         var content = new StackPanel { Spacing = Space.L, Children = { form, PreviewPanel(), _problem } };
         var scroll = new ScrollViewer { Content = content, MaxHeight = Math.Max(Heights.ViewerL, x.Owner.ClientSize.Height - Heights.Chart) };
-        Dialogs.Chrome(_w, null, rule == null || draft ? "Add rule" : "Edit rule", scroll, Widths.DialogXXL, Btn("Cancel", () => _w.Close(null)).With(b => b.IsCancel = true), _save);
+        Dialogs.Chrome(_w, null, rule == null || draft ? T.Get("alerts.addRule") : T.Get("alerts.editRule"), scroll, Widths.DialogXXL, Btn(T.Get("common.cancel"), () => _w.Close(null)).With(b => b.IsCancel = true), _save);
         ShowBody();
     }
 
@@ -115,7 +115,7 @@ internal sealed partial class RuleDialog
             ? _x.S.Defs.Concat(_x.S.Accounts).Where(d => UsageStats.Supports(d) && _x.S.Apps.Any(a => a.Id == (d.AccountOf ?? d.Id) && a.Installed)).Select(d => d.Id)
             : _x.S.Settings.LimitsEnabled.Concat(_x.S.ContextUses.Select(u => u.AppId));
         var ids = offered.Append(_r.App).Where(a => a != AlertRules.AllApps).Distinct().ToList();
-        var names = ids.Select(_x.AppName).Prepend("All apps").ToArray();
+        var names = ids.Select(_x.AppName).Prepend(T.Get("alerts.allApps")).ToArray();
         return AlertHoursPick.Pick(names, _r.App == AlertRules.AllApps ? 0 : ids.IndexOf(_r.App) + 1, i =>
         {
             _r.App = i == 0 ? AlertRules.AllApps : ids[i - 1];
@@ -133,7 +133,7 @@ internal sealed partial class RuleDialog
             global.IsVisible = _r.Hours == null;
         }
 
-        var pick = AlertHoursPick.Pick(_hourChoices, _r.Hours == null ? 0 : 1, i =>
+        var pick = AlertHoursPick.Pick(HourChoices, _r.Hours == null ? 0 : 1, i =>
         {
             var g = _x.S.Settings.AlertHours;
             _r.Hours = i == 0 ? null : _r.Hours ?? new AlertHours { Mode = g.Mode == "always" ? "not" : g.Mode, From = g.From, To = g.To, Days = [.. g.Days] };
@@ -155,8 +155,8 @@ internal sealed partial class RuleDialog
 
         var labels = values.Select(v => v switch
         {
-            "day" => "day",
-            "again" => "each time it starts again",
+            "day" => T.Get("rule.once.day"),
+            "again" => T.Get("rule.once.again"),
             _ => AlertRuleText.Window(v).ToLowerInvariant()
         }).ToArray();
         return AlertHoursPick.Pick(labels, values.IndexOf(_r.Once), i => _r.Once = values[i]);
@@ -166,7 +166,7 @@ internal sealed partial class RuleDialog
     private List<(string Label, string Value)> Windows()
     {
         var names = _x.S.Settings.LimitsEnabled.SelectMany(a => _x.Limits?.Status(a).Data?.Windows.Select(w => w.Name) ?? []).Distinct().Order();
-        return [("Short window", "short"), ("Long window", "long"), .. names.Select(n => (n, n))];
+        return [(T.Get("rule.window.short"), "short"), (T.Get("rule.window.long"), "long"), .. names.Select(n => (n, n))];
     }
 
     private ComboBox WindowPick(string? current, Action<string> picked)
@@ -189,14 +189,14 @@ internal sealed partial class RuleDialog
             : AlertRules.Applicable(_x.S.Settings.AlertRules, _r.App)
                 .Where(r => r.Id != _r.Id && r.Id != _r.Overrides && r.Event is not (AlertRuleCheck.SpendEvent or AlertRuleCheck.InstructionsEvent))
                 .Select(r => r.Name.Length > 0 ? r.Name : AlertRuleText.Sentence(r)).ToList();
-        _already.Text = on.Count == 0 ? "" : $"Already on for {_x.AppName(_r.App)}: {string.Join(", ", on)} (all rules in Settings › Alerts).";
+        _already.Text = on.Count == 0 ? "" : T.Get("rule.already", ("app", _x.AppName(_r.App)), ("rules", string.Join(", ", on)));
         _already.IsVisible = on.Count > 0;
     }
 
     /// <summary>The sentence under the conditions, the preview, and Save only while the rule can be saved.</summary>
     private void Refresh()
     {
-        _reads.Text = "Reads: " + AlertRuleText.Sentence(_r) + (_r.If != null ? ". One joiner per group: changing AND / OR on a line changes its whole group." : ".");
+        _reads.Text = T.Get("rule.reads", ("rule", AlertRuleText.Sentence(_r))) + (_r.If != null ? " " + T.Get("rule.reads.joiner") : "");
         var problem = AlertRuleCheck.Problem(_r);
         _problem.Text = problem ?? "";
         _problem.IsVisible = problem != null;

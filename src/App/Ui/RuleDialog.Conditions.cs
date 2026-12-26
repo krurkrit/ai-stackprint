@@ -21,8 +21,8 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal sealed partial class RuleDialog
 {
-    private static readonly string[] _joiners = ["AND", "OR"];
-    private static readonly string[] _directions = ["at least", "under"];
+    private static string[] Joiners => [T.Get("rule.and"), T.Get("rule.or")];
+    private static string[] Directions => [T.Get("rule.atLeast"), T.Get("rule.under")];
 
     private readonly ContentControl _body = new();
     private readonly List<(AlertNode Node, ContentControl Host)> _marks = [];
@@ -45,17 +45,17 @@ internal sealed partial class RuleDialog
         {
             var item = g.Items[i];
             Control joiner = i == 0
-                ? Txt("When", TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center)
-                : AlertHoursPick.Pick(_joiners, g.All != null ? 0 : 1, k => Join(g, k == 0));
+                ? Txt(T.Get("rule.when"), TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center)
+                : AlertHoursPick.Pick(Joiners, g.All != null ? 0 : 1, k => Join(g, k == 0));
             var body = item.IsGroup ? GroupBox(item, g, depth + 1) : Line(item, g, depth);
             lines.Children.Add(Joined(joiner, body));
         }
 
         var full = AlertRuleCheck.Count(_r.If!) >= AlertRuleCheck.MaxConditions;
-        var adds = Row(Ghost("Add condition", () => Change(() => g.Items.Add(NewCondition()))).With(b => b.IsEnabled = !full));
+        var adds = Row(Ghost(T.Get("rule.addCondition"), () => Change(() => g.Items.Add(NewCondition()))).With(b => b.IsEnabled = !full));
         if (depth < AlertRuleCheck.MaxDepth)
         {
-            ((Panel)adds).Children.Add(Ghost("Add group", () => Change(() => g.Items.Add(Opposite(g, [NewCondition()])))).With(b => b.IsEnabled = !full));
+            ((Panel)adds).Children.Add(Ghost(T.Get("rule.addGroup"), () => Change(() => g.Items.Add(Opposite(g, [NewCondition()])))).With(b => b.IsEnabled = !full));
         }
 
         adds.Margin = new Thickness(Widths.LabelXS + Space.L, 0, 0, 0);
@@ -67,10 +67,10 @@ internal sealed partial class RuleDialog
     private Border GroupBox(AlertNode g, AlertNode parent, int depth)
     {
         var head = new DockPanel();
-        var tail = Row(Mark(g), IconBtn("dismiss", "Remove the group", () => Change(() => parent.Items.Remove(g)), ErrorKey, danger: true));
+        var tail = Row(Mark(g), IconBtn("dismiss", T.Get("rule.removeGroup"), () => Change(() => parent.Items.Remove(g)), ErrorKey, danger: true));
         DockPanel.SetDock(tail, Dock.Right);
         head.Children.Add(tail);
-        head.Children.Add(Txt(g.All != null ? "Group · all of these" : "Group · any of these", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
+        head.Children.Add(Txt(g.All != null ? T.Get("rule.group.all") : T.Get("rule.group.any"), TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center));
         return new Border
         {
             CornerRadius = new CornerRadius(Radius.M),
@@ -85,7 +85,7 @@ internal sealed partial class RuleDialog
         var fields = new WrapPanel { ItemSpacing = Space.S, LineSpacing = Space.S };
         fields.Children.Add(WindowPick(n.Window, w => Value(() => n.Window = w)));
         fields.Children.Add(MeasurePick(n, depth == 1 && g == _r.If && g.Items.Count == 1));   // an event replaces the rule's only line
-        fields.Children.Add(AlertHoursPick.Pick(_directions, n.Below != null && n.Above == null ? 1 : 0, i => Value(() =>
+        fields.Children.Add(AlertHoursPick.Pick(Directions, n.Below != null && n.Above == null ? 1 : 0, i => Value(() =>
         {
             var values = n.Above is { Count: > 0 } a ? a : n.Below ?? [];
             n.Above = i == 0 ? values : null;
@@ -99,10 +99,10 @@ internal sealed partial class RuleDialog
         {
             var mins = new TextBox { Text = n.For is > 0 ? n.For.Value.ToString(CultureInfo.InvariantCulture) : "", PlaceholderText = "0", Width = Widths.ColLevel };
             mins.TextChanged += (_, _) => Value(() => n.For = int.TryParse(mins.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var f) && f != 0 ? f : null);
-            fields.Children.Add(Row(Txt("for", TextSize.Description, false, Muted), mins, Txt("min", TextSize.Description, false, Muted)));
+            fields.Children.Add(Row(Txt(T.Get("rule.for"), TextSize.Description, false, Muted), mins, Txt(T.Get("rule.minutes"), TextSize.Description, false, Muted)));
         }
 
-        var tail = Row(Mark(n), Options(n, g, depth), IconBtn("dismiss", "Remove the condition", () => Change(() => g.Items.Remove(n)), ErrorKey, danger: true));
+        var tail = Row(Mark(n), Options(n, g, depth), IconBtn("dismiss", T.Get("rule.removeCondition"), () => Change(() => g.Items.Remove(n)), ErrorKey, danger: true));
         tail.VerticalAlignment = VerticalAlignment.Top;
         var line = new DockPanel();
         DockPanel.SetDock(tail, Dock.Right);
@@ -126,23 +126,23 @@ internal sealed partial class RuleDialog
         }
 
         var current = n.Measure == "overPace" ? (n.Unit == "%" ? 1 : 0) : (n.Unit == "h" ? 1 : 0);
-        return AlertHoursPick.Pick(choices, current, i => Value(() => n.Unit = i == 0 && n.Measure == "overPace" ? "points" : choices[i]));
+        return AlertHoursPick.Pick([.. choices.Select(c => c switch { "points" => T.Get("rule.unit.points"), "h" => T.Get("rule.unit.hours"), _ => c })], current, i => Value(() => n.Unit = i == 0 && n.Measure == "overPace" ? "points" : choices[i]));
     }
 
     /// <summary>The line's menu: leave it out for an app without the window, and move it into a group of its own.</summary>
     private Button Options(AlertNode n, AlertNode g, int depth)
     {
-        var skip = new MenuItem { Header = "Leave out when the app has no such window", ToggleType = MenuItemToggleType.CheckBox, IsChecked = n.Missing == "skip" };
+        var skip = new MenuItem { Header = T.Get("rule.skipMissing"), ToggleType = MenuItemToggleType.CheckBox, IsChecked = n.Missing == "skip" };
         skip.Click += (_, _) => Value(() => n.Missing = n.Missing == "skip" ? null : "skip");
         var menu = new MenuFlyout { Items = { skip } };
         if (depth < AlertRuleCheck.MaxDepth)
         {
-            var into = new MenuItem { Header = "Move into a group" };
+            var into = new MenuItem { Header = T.Get("rule.intoGroup") };
             into.Click += (_, _) => Change(() => g.Items[g.Items.IndexOf(n)] = Opposite(g, [n]));
             menu.Items.Add(into);
         }
 
-        var b = IconBtn("settings", "Options", () => { });
+        var b = IconBtn("settings", T.Get("rule.options"), () => { });
         b.Flyout = menu;
         return b;
     }

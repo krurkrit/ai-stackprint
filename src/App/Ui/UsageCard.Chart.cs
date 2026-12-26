@@ -105,7 +105,7 @@ internal partial class UsageCard
                 Spacing = Space.XS,
                 Children =
                 {
-                    Row(Txt(T.Get("usage.limit", ("window", l.Name)), TextSize.Badge, true), Txt(stale ? T.Get("usage.limit.reset") : T.Get("usage.limit.used", ("percent", l.UsedPercent.ToString("0.#")), ("time", Reset(l.ResetsAt))), TextSize.Description, false, Muted)),
+                    Row(Txt(T.Get("usage.limit", ("window", LimitNames.Window(l.Name))), TextSize.Badge, true), Txt(stale ? T.Get("usage.limit.reset") : T.Get("usage.limit.used", ("percent", l.UsedPercent.ToString("0.#")), ("time", Reset(l.ResetsAt))), TextSize.Description, false, Muted)),
                     bar
                 }
             });

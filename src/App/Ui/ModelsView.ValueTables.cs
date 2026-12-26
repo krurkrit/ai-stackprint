@@ -34,11 +34,11 @@ internal partial class ModelsView
             Spacing = Space.M,
             Children =
             {
-                Txt("Best value", TextSize.Body, true),
-                Txt("On the Pareto line: nothing as cheap scores higher.", TextSize.Description, false, Muted),
-                RunTable(map.Front.OrderByDescending(p => p.Score), chart, slot, "Nothing on the line."),
-                Txt("Models you used", TextSize.Body, true).With(t => t.Margin = new Avalonia.Thickness(0, Space.L, 0, 0)),
-                RunTable(mine, chart, slot, $"No scored model in your logs of the last {UsedDays} days.")
+                Txt(T.Get("models.value.best"), TextSize.Body, true),
+                Txt(T.Get("models.value.best.note"), TextSize.Description, false, Muted),
+                RunTable(map.Front.OrderByDescending(p => p.Score), chart, slot, T.Get("models.value.best.none")),
+                Txt(T.Get("models.value.used"), TextSize.Body, true).With(t => t.Margin = new Avalonia.Thickness(0, Space.L, 0, 0)),
+                RunTable(mine, chart, slot, T.Get("models.value.noneUsed", ("count", UsedDays)))
             }
         };
     }
@@ -46,7 +46,7 @@ internal partial class ModelsView
     /// <remarks>A click opens a catalog model in the Catalog; any other model is shown on the chart.</remarks>
     private Control RunTable(IEnumerable<ValuePoint> runs, ValueChart chart, Func<string, int> slot, string empty)
     {
-        Col[] cols = [new("Model", "3*"), new("Effort", "*"), new("Provider", "*"), new("Cost per task", "*", true), new("Score", "*", true)];
+        Col[] cols = [new(T.Get("usage.model"), "3*"), new(T.Get("effort.effort"), "*"), new(T.Get("filter.provider"), "*"), new(T.Get("models.costPerTask"), "*", true), new(T.Get("models.score"), "*", true)];
         return Table.Build(cols, runs.Select(p => new TableRow(
             [
                 Row(Dot(ChartKey(slot(p.Provider))), Txt(p.Model, TextSize.TableCell, true)),

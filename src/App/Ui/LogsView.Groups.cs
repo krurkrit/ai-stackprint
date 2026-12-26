@@ -38,7 +38,7 @@ internal partial class LogsView
     private IEnumerable<TableRow> Grouped(AppDefinition def, List<LogFile> shown, Dictionary<string, string?> folders)
     {
         var groups = shown.GroupBy(f => GroupKey(folders[f.Path])).OrderBy(g => g.Key == Other).ToList();   // the files are newest first, and so are the groups
-        static string Short(string key) => key == Other ? "Other" : key == SessionFolder.Chat ? "Chats" : Path.GetFileName(key);
+        static string Short(string key) => key == Other ? T.Get("logs.otherFolder") : key == SessionFolder.Chat ? T.Get("logs.chats") : Path.GetFileName(key);
         var twice = groups.GroupBy(g => Short(g.Key), StringComparer.OrdinalIgnoreCase).Where(n => n.Count() > 1).Select(n => n.Key).ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var g in groups)
         {

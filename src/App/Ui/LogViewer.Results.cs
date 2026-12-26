@@ -34,7 +34,7 @@ internal partial class LogViewer
 
     private Border Panel(Control head, IReadOnlyList<Func<Control>>? rows = null)
     {
-        var close = IconBtn("dismiss", "Close results (keeps search words)", CloseResults);
+        var close = IconBtn("dismiss", T.Get("viewer.closeResults"), CloseResults);
         DockPanel.SetDock(close, Dock.Right);
         var top = new DockPanel { Margin = new Thickness(Space.XS, 0, 0, Space.S), Children = { close, head } };
         DockPanel.SetDock(top, Dock.Top);   // the count and the x stay where they are while the results scroll
@@ -72,7 +72,7 @@ internal partial class LogViewer
         _unbuilt.RemoveRange(0, n);
         if (_unbuilt.Count > 0)
         {
-            _moreRows = Btn($"Show {Math.Min(RowsAtOnce, _unbuilt.Count):N0} more ({_unbuilt.Count:N0} not shown)", BuildRows);
+            _moreRows = Btn(T.Get("viewer.showMore", ("number", Math.Min(RowsAtOnce, _unbuilt.Count)), ("rest", _unbuilt.Count)), BuildRows);
             _moreRows.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center;
             sp.Children.Add(_moreRows);
         }
@@ -84,7 +84,7 @@ internal partial class LogViewer
         if (_unbuilt.Count > 0)
         {
             _unbuilt.Add(make);
-            _moreRows?.Content = $"Show {Math.Min(RowsAtOnce, _unbuilt.Count):N0} more ({_unbuilt.Count:N0} not shown)";
+            _moreRows?.Content = T.Get("viewer.showMore", ("number", Math.Min(RowsAtOnce, _unbuilt.Count)), ("rest", _unbuilt.Count));
             return;
         }
 

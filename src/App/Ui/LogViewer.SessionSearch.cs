@@ -24,7 +24,7 @@ internal partial class LogViewer
 #pragma warning disable S2930 // disposed in the finally below when done or replaced
         var cts = _search = new CancellationTokenSource();
 #pragma warning restore S2930
-        _results.Content = Panel(Busy.Loading("Searching the whole session…", 14));
+        _results.Content = Panel(Busy.Loading(T.Get("viewer.searchingSession"), 14));
         try
         {
             var found = await Task.Run(() =>
@@ -44,13 +44,13 @@ internal partial class LogViewer
                 _pending = h;   // the place (file and line) goes to the view, which finds the step, or reads the steps around it when it is not shown
                 GoToPending();
             })));
-            _results.Content = Panel(Count(found.total > found.hits.Count ? $"{ReadableLog.Plural(found.total, "step")} (first {found.hits.Count:N0} listed)" : ReadableLog.Plural(found.total, "step")),
+            _results.Content = Panel(Count(StepCount(found.total, found.hits.Count)),
                 [.. found.hits.Select((h, i) => (Func<Control>)(() => Hit((h.Source != null ? "Sub-agent · " : "") + h.Caption, h.Text, p, i)))]);
         }
         catch (OperationCanceledException) { }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            _results.Content = Panel(Txt("Cannot read: " + e.Message, TextSize.Description, false, Muted));
+            _results.Content = Panel(Txt(T.Get("viewer.unreadable", ("error", e.Message)), TextSize.Description, false, Muted));
         }
         finally
         {

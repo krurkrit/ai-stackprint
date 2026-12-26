@@ -19,8 +19,17 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal static partial class LimitsView
 {
-    private static readonly string[] _labels = ["Today", "Last 7 days", "Last 30 days", "Top model, 30 days", "Top app, 30 days", "Busiest day, 30 days"];
-    private static readonly int[] _days = [1, 7, 30, 30, 30, 30];   // how far back each one reads
+    private static readonly int[] _days = [1, 7, 30, 30, 30, 30];   // how far back each cell reads
+
+    private static string Label(int cell) => cell switch
+    {
+        0 => T.Get("date.today"),
+        1 => T.Get("numbers.last7"),
+        2 => T.Get("numbers.last30"),
+        3 => T.Get("numbers.model"),
+        4 => T.Get("numbers.app"),
+        _ => T.Get("numbers.day")
+    };
 
     // The last count of each window's state, shown at once while the logs are read again
     private static readonly ConditionalWeakTable<AppState, PeriodUse> _last = [];
@@ -36,13 +45,13 @@ internal static partial class LimitsView
     /// </summary>
     private static List<Control> NumberCells(Ctx x, int apps, Action changed)
     {
-        var count = apps < _labels.Length ? _labels.Length - apps : 3 - apps % 3;
+        var count = apps < _days.Length ? _days.Length - apps : 3 - apps % 3;
         var hosts = Enumerable.Range(0, count).Select(_ => new ContentControl()).ToList();
         var defs = x.ShownDefs;
         var projects = x.S.Projects.ToList();
         var day = DateTime.Today;
         var cells = new List<Control>();
-        var note = Txt("No use in the last 30 days. Tokens and estimated cost show here once an app with session logs, such as Claude Code or Codex, has been used.",
+        var note = Txt(T.Get("numbers.none"),
             TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
         var none = new StackPanel { Spacing = Space.M, Children = { note } };
         Grid.SetColumnSpan(none, 3);
@@ -52,7 +61,7 @@ internal static partial class LimitsView
             CornerRadius = new CornerRadius(Radius.M),
             Padding = new Thickness(Space.L),
             VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top,
-            Child = new StackPanel { Spacing = Space.M, Children = { Txt(_labels[i], TextSize.Badge, true), host } }
+            Child = new StackPanel { Spacing = Space.M, Children = { Txt(Label(i), TextSize.Badge, true), host } }
         }.Themed(Border.BackgroundProperty, Subtle)).ToList();
         PeriodUse Count(CancellationToken ct)
         {
@@ -77,7 +86,7 @@ internal static partial class LimitsView
             none.Children.RemoveRange(1, none.Children.Count - 1);
             if (!use.Any && busy)
             {
-                none.Children.Add(Busy.Inline(true, "Reading logs…"));   // the refresh spinner: the tiles that would show it are not on the card
+                none.Children.Add(Busy.Inline(true, T.Get("usage.readingLogs")));   // the refresh spinner: the tiles that would show it are not on the card
             }
 
             for (var i = 0; i < count; i++)
@@ -96,7 +105,7 @@ internal static partial class LimitsView
         else
         {
             // The first cell says what is going on; the others fill when the same read is done
-            Busy.Into(hosts[0], "Reading logs…", Count, use =>
+            Busy.Into(hosts[0], T.Get("usage.readingLogs"), Count, use =>
             {
                 Show(use, busy: false);
                 return (Control)hosts[0].Content!;
@@ -126,24 +135,24 @@ internal static partial class LimitsView
         var total = buckets.Sum(Tokens);
         if (cell < 3)
         {
-            return new Figure(UsageCard.Fmt(total), "tokens", AppUsage.CostOf(buckets) is { } cost ? UsageCard.Money(cost) : null);
+            return new Figure(UsageCard.Fmt(total), T.Get("numbers.tokens"), AppUsage.CostOf(buckets) is { } cost ? UsageCard.Money(cost) : null);
         }
 
         if (total == 0)
         {
-            return new Figure("–", "no use yet");
+            return new Figure("–", T.Get("numbers.noUse"));
         }
 
         if (cell == 5)
         {
             var best = buckets.GroupBy(b => b.Day).MaxBy(g => g.Sum(Tokens))!;
-            return new Figure(best.Key.ToString("d MMM"), $"{UsageCard.Fmt(best.Sum(Tokens))} tokens");
+            return new Figure(T.Date(best.Key.ToDateTime(TimeOnly.MinValue), "date.day"), T.Get("common.tokens", ("tokens", UsageCard.Fmt(best.Sum(Tokens)))));
         }
 
         var (name, tokens) = (cell == 3
             ? buckets.GroupBy(b => b.Model).Select(g => (g.Key, g.Sum(Tokens)))
             : read.Select(a => (a.App.Name, a.Result.Buckets.Where(b => b.Day >= first).Sum(Tokens)))).MaxBy(t => t.Item2);
-        return new Figure(name, $"{(double)tokens / total:P0} of tokens");
+        return new Figure(name, T.Get("numbers.share", ("percent", ((double)tokens / total).ToString("P0"))));
 
         static long Tokens(UsageBucket b) => b.Input + b.Output + b.CacheWrite;
     }
@@ -156,12 +165,12 @@ internal static partial class LimitsView
         if (f.Cost != null)
         {
             sp.Children.Add(Figure(f.Cost).With(t => t.Margin = new Thickness(0, Space.M, 0, 0)));
-            sp.Children.Add(Txt("estimated cost", TextSize.Description, false, Muted));
+            sp.Children.Add(Txt(T.Get("numbers.cost"), TextSize.Description, false, Muted));
         }
 
         if (busy)
         {
-            sp.Children.Add(Busy.Inline(true, "Reading logs…"));
+            sp.Children.Add(Busy.Inline(true, T.Get("usage.readingLogs")));
         }
 
         return sp;

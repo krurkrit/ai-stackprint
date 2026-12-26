@@ -65,7 +65,7 @@ internal partial class ModelsView
             var free = Array.IndexOf(_slots, null);
             if (free < 0)
             {
-                Toast.Show($"All {ModelCompare.MaxModels} slots on the Compare tab are in use. Clear one first.", "warning", 6);
+                Toast.Show(T.Get("models.slotsFull", ("count", ModelCompare.MaxModels)), "warning", 6);
                 return;
             }
 
@@ -109,7 +109,7 @@ internal partial class ModelsView
         {
             ItemsSource = keys,
             Text = _slots[i] ?? "",
-            PlaceholderText = $"Model {i + 1}",
+            PlaceholderText = T.Get("models.slot", ("number", i + 1)),
             MinimumPrefixLength = 0,
             FilterMode = AutoCompleteFilterMode.Custom,
             ItemFilter = (text, item) => item is string k && (_slots[i] == k || !_slots.Contains(k)) && Matches(k, text),
@@ -152,7 +152,7 @@ internal partial class ModelsView
             box.Text = _slots[i] ?? "";   // text that is no model goes back to what the slot holds
             _syncingSlots = false;
         }, DispatcherPriority.Background);
-        var clear = IconBtn("dismiss", "Clear this slot", () =>
+        var clear = IconBtn("dismiss", T.Get("models.slot.clear"), () =>
         {
             _syncingSlots = true;
             box.Text = "";
@@ -178,7 +178,7 @@ internal partial class ModelsView
         var models = _picked.Select(k => _rows.FirstOrDefault(r => r.Key == k)).OfType<ModelRow>().ToList();
         if (models.Count < ModelCompare.MinModels)
         {
-            _results.Content = Txt($"Pick {ModelCompare.MinModels} to {ModelCompare.MaxModels} models, or use compare in the Catalog.", TextSize.Description, false, Muted);
+            _results.Content = Txt(T.Get("models.pick", ("least", ModelCompare.MinModels), ("most", ModelCompare.MaxModels)), TextSize.Description, false, Muted);
             return;
         }
 
@@ -200,7 +200,7 @@ internal partial class ModelsView
             legend.Children.Add(Row(dot, Txt(models[i].Key, TextSize.Body, true), Txt(Providers.Name(models[i].Provider), TextSize.Description, false, Muted)));
         }
 
-        legend.Children.Add(Txt("0% = worst, 100% = best (largest size, lowest price). Log scale. Hover for values.", TextSize.Description, false, Muted)
+        legend.Children.Add(Txt(T.Get("models.compare.legend"), TextSize.Description, false, Muted)
             .With(t => t.MaxWidth = Widths.LabelL * 1.5));
         var body = new StackPanel
         {
@@ -213,8 +213,8 @@ internal partial class ModelsView
             Spacing = Space.XL,
             Children =
             {
-                Section("document_text", "Facts", Facts(models)),
-                Section("data_pie", "Compare models", body, Btn("Clear", ClearSlots)),
+                Section("document_text", T.Get("models.facts"), Facts(models)),
+                Section("data_pie", T.Get("models.compareModels"), body, Btn(T.Get("models.clear"), ClearSlots)),
                 BenchmarkCard(models)
             }
         };
@@ -237,7 +237,7 @@ internal partial class ModelsView
         {
             var values = models.Select(m => m.Values.GetValueOrDefault(f)).ToList();
             var best = Best(f, values);   // every model with the best value is marked
-            return new TableRow([Txt(ModelCatalog.Label(f), TextSize.TableCell, false, Muted),
+            return new TableRow([Txt(ModelNames.Field(f), TextSize.TableCell, false, Muted),
                 .. values.Select(v => Txt(v == null ? "–" : Format(f, v), TextSize.TableCell, v == best, v == best ? Accent : v == null ? Muted : W.Text))]);
         });
         return Table.Build([.. cols], rows);

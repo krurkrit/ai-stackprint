@@ -65,10 +65,19 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
             _box?.Text = "";
         });
         _bar.Add("filter.provider", _offProviders, r => [r.Provider], Providers.Name, order: vs => vs.OrderByDescending(v => _rows.Count(r => r.Provider == v)).ThenBy(v => v, StringComparer.Ordinal));
-        _bar.Add("filter.changes", _offChanges, r => [r.Added ? "Added by you" : r.Changed.Count > 0 ? "Changed by you" : "Model data"],
+        _bar.Add("filter.changes", _offChanges, r => [r.Added ? "Added by you" : r.Changed.Count > 0 ? "Changed by you" : "Model data"], ChangeName,
             order: vs => vs.OrderBy(v => v switch { "Model data" => 0, "Changed by you" => 1, _ => 2 }));
         return _bar;
     }
+
+    /// <summary>A value of the Changes filter.</summary>
+    private static string ChangeName(string value) => value switch
+    {
+        "Model data" => T.Get("models.data"),
+        "Changed by you" => T.Get("models.change.changed"),
+        "Added by you" => T.Get("models.change.added"),
+        _ => value
+    };
 
     public Control Build(string? select = null)
     {
@@ -89,15 +98,15 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
 
         RefreshBenchmarksWhenDue();
         var head = Head();
-        var add = Btn("Add model", () => Edit(null, null), true, "add");
+        var add = Btn(T.Get("models.add"), () => Edit(null, null), true, "add");
         DockPanel.SetDock(add, Dock.Right);
         head.Children.Add(add);
         var table = ModelCatalog.Load();
-        head.Children.Add(PageIntro.Titled("Models", "About models",
-            ("Model data", $"{ReadableLog.Plural(_rows.Count, "model")} from model data of {table.Updated} ({(table.Downloaded ? "downloaded" : "built in")}), with your changes."),
-            ("Prices", "USD per 1M tokens; costs on the Usage page use them."),
-            ("Your changes", "Shown in accent color. Saved in models.json.")));
-        _box ??= SearchBox("Search model or provider").With(b => b.Text = _query).OnPause(t =>
+        head.Children.Add(PageIntro.Titled(T.Get("models.title"), T.Get("models.about"),
+            (T.Get("models.data"), table.Downloaded ? T.Get("models.about.data.downloaded", ("count", _rows.Count), ("date", table.Updated ?? "")) : T.Get("models.about.data.builtIn", ("count", _rows.Count), ("date", table.Updated ?? ""))),
+            (T.Get("models.about.prices"), T.Get("models.about.prices.text")),
+            (T.Get("models.about.changes"), T.Get("models.about.changes.text"))));
+        _box ??= SearchBox(T.Get("models.search")).With(b => b.Text = _query).OnPause(t =>
         {
             _query = t.Trim();
             Fill();
@@ -116,19 +125,19 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
         {
             ItemsSource = new[] { new TabItem
             {
-                Header = "Catalog",
+                Header = T.Get("models.tab.catalog"),
                 Content = _catalogPane.Free()
             }, new TabItem
             {
-                Header = "Compare",
+                Header = T.Get("models.tab.compare"),
                 Content = _comparePane.Free()
             }, new TabItem
             {
-                Header = "Value",
+                Header = T.Get("models.tab.value"),
                 Content = _valuePane.Free()
             }, new TabItem
             {
-                Header = "Providers",
+                Header = T.Get("models.tab.providers"),
                 Content = _providersPane.Free()
             } },
             SelectedIndex = tab,
@@ -154,27 +163,28 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
         var shown = Bar().Apply([.. _rows.Where(r => words.All(w => $"{r.Key} {r.Provider}".Contains(w, StringComparison.OrdinalIgnoreCase)))], _rows);
         var rows = shown.Select(r => (Func<TableRow>)(() => new TableRow(
         [
-            r.Added ? Row(Txt(r.Key, TextSize.Body, true), Chip("Yours")) : Txt(r.Key, TextSize.Body, true),
+            r.Added ? Row(Txt(r.Key, TextSize.Body, true), Chip(T.Get("models.yours"))) : Txt(r.Key, TextSize.Body, true),
             Txt(Providers.Name(r.Provider), TextSize.TableCell, false, Muted),
             .. ModelCatalog.Fields.Where(f => f != "price.cacheWrite1h").Select(f => Value(r, f)),
-            Row(IconBtn("data_pie", "Compare with other models", () => Compare(r)), IconBtn("edit", "Edit", () => Edit(r, null)), r.Added || r.Changed.Count > 0
-                ? IconBtn(r.Added ? "delete" : "arrow_reset", r.Added ? "Remove this model" : "Reset to the model data", () => Reset(r))
+            Row(IconBtn("data_pie", T.Get("models.compareWith"), () => Compare(r)), IconBtn("edit", T.Get("models.edit"), () => Edit(r, null)), r.Added || r.Changed.Count > 0
+                ? IconBtn(r.Added ? "delete" : "arrow_reset", r.Added ? T.Get("models.remove.tip") : T.Get("models.reset.tip"), () => Reset(r))
                 : new Control())
         ], () => Edit(r, null), r.Key == _selected))).ToList();   // a row's controls are made when it comes near the screen (Table.Virtual)
-        _table.Content = TableSurface(Table.Virtual([new Col("Name", "2*", Min: 120), new Col("Provider", "1*", Min: 64), new Col("Context", "1*", true), new Col("Max output", "1*", true),
-            new Col("Input", "1*", true), new Col("Output", "1*", true), new Col("Cache read", "1*", true), new Col("Cache write", "1*", true), new Col("Retires", "1.2*", true), Cols.Actions()],
-            rows, "Nothing matches. Clear the search or filters."));
+        _table.Content = TableSurface(Table.Virtual([new Col(T.Get("column.name"), "2*", Min: 120), new Col(T.Get("filter.provider"), "1*", Min: 64), new Col(T.Get("models.context"), "1*", true), new Col(T.Get("models.maxOutput"), "1*", true),
+            new Col(T.Get("usage.input"), "1*", true), new Col(T.Get("usage.output"), "1*", true), new Col(T.Get("usage.cacheRead"), "1*", true), new Col(T.Get("usage.cacheWrite"), "1*", true), new Col(T.Get("models.retires"), "1.2*", true), Cols.Actions()],
+            rows, T.Get("common.noMatch")));
     }
 
     private static string RawText(int axis, double? v)
     {
         if (v == null)
         {
-            return "unknown";
+            return T.Get("models.unknown");
         }
 
         var field = ModelCompare.Axes[axis].Field;
-        return Format(field, v.Value.ToString(CultureInfo.InvariantCulture)) + (field.StartsWith("price.", StringComparison.Ordinal) ? " per 1M" : "");
+        var text = Format(field, v.Value.ToString(CultureInfo.InvariantCulture));
+        return field.StartsWith("price.", StringComparison.Ordinal) ? T.Get("models.per1M", ("price", text)) : text;
     }
 
     /// <summary>One value, formatted; yours in the accent color with the data's value in its tooltip.</summary>
@@ -185,7 +195,7 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
         if (r.Changed.Contains(field))
         {
             var data = r.Data.GetValueOrDefault(field);
-            ToolTip.SetTip(t, $"Your value. Model data: {(data == null ? "unknown" : Format(field, data))}");
+            ToolTip.SetTip(t, T.Get("models.yourValue", ("value", data == null ? T.Get("models.unknown") : Format(field, data))));
         }
         return t;
     }
@@ -211,8 +221,8 @@ internal partial class ModelsView(Ctx x, ModelEdits? edits = null, Action<UiStat
 
     private async Task ResetAsync(ModelRow r)
     {
-        var what = r.Added ? $"Remove {r.Key} from your models?" : $"Drop your changes to {r.Key} ({string.Join(", ", r.Changed.Select(ModelCatalog.Label))}) and use the model data's values?";
-        if (await Dialogs.Confirm(x.Owner, r.Added ? "Remove model" : "Reset model", what, r.Added ? "Remove" : "Reset", danger: r.Added))
+        var what = r.Added ? T.Get("models.remove.text", ("model", r.Key)) : T.Get("models.reset.text", ("model", r.Key), ("fields", string.Join(", ", r.Changed.Select(ModelNames.Field))));
+        if (await Dialogs.Confirm(x.Owner, r.Added ? T.Get("models.remove") : T.Get("models.reset"), what, r.Added ? T.Get("models.remove.button") : T.Get("models.reset.button"), danger: r.Added))
         {
             if (_edits.Reset(r.Key, null) is { } why)
             {

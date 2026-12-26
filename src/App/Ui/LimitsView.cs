@@ -36,7 +36,7 @@ internal static partial class LimitsView
         }
 
         Render();
-        var refresh = IconBtn("arrow_sync", "Refresh now (at most once a minute)", () => x.Limits.Request(d, x.S.Projects, force: true));
+        var refresh = IconBtn("arrow_sync", T.Get("limits.refresh"), () => x.Limits.Request(d, x.S.Projects, force: true));
         var buttons = AccountButtons(x, d, refresh);
         var card = Section("top_speed", d.AccountOf == null ? "Plan & limits" : "Plan & limits · " + AccountName(d), host, AlertMe(x, d) is { } alert ? Row(alert, buttons) : buttons);
         card.AttachedToVisualTree += (_, _) =>
@@ -80,8 +80,8 @@ internal static partial class LimitsView
         {
             // Say why no limits show, and which apps would
             var known = x.S.Defs.Where(Has).Select(d => d.Name).Order(StringComparer.OrdinalIgnoreCase).ToList();
-            var why = known.Count == 0 ? "None of your apps reports its plan and limits."
-                : $"No limits here. Supported: {string.Join(", ", known)}.";
+            var why = known.Count == 0 ? T.Get("limits.none.apps")
+                : T.Get("limits.none.supported", ("apps", string.Join(", ", known)));
             numbers.ForEach(Place);
             var note = Txt(why, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap);
             Grid.SetColumnSpan(note, 3);
@@ -97,7 +97,7 @@ internal static partial class LimitsView
 
             render = Lay;
             Lay();
-            return Section("data_pie", "Usage", host);
+            return Section("data_pie", T.Get("usage.title"), host);
         }
 
         void Render()
@@ -124,7 +124,7 @@ internal static partial class LimitsView
         }
         render = Render;
         Render();
-        var card = Section("data_pie", "Usage", host);
+        var card = Section("data_pie", T.Get("usage.title"), host);
         card.AttachedToVisualTree += (_, _) =>
         {
             MainWindow.LimitsChanged += Render;
@@ -145,7 +145,7 @@ internal static partial class LimitsView
         {
             if (await ProviderStatus.Outage(provider) is { } outage)
             {
-                host.Content = Txt("Provider reports: " + outage, TextSize.Badge, true, WarningKey);
+                host.Content = Txt(T.Get("limits.outage", ("message", outage)), TextSize.Badge, true, WarningKey);
                 host.IsVisible = true;
             }
         }
@@ -165,16 +165,16 @@ internal static partial class LimitsView
         {
             if (st.Busy)
             {
-                sp.Children.Add(Busy.Loading($"Asking {LimitProviders.Find(d.Limits)!.Host}…"));
+                sp.Children.Add(Busy.Loading(T.Get("limits.asking", ("host", LimitProviders.Find(d.Limits)!.Host))));
                 return sp;
             }
             if (!on)
             {
-                sp.Children.Add(Wrapped(Txt("Live limits off.", TextSize.Description, false, Muted), Btn("Turn on…", () => Consent(x, d), false, "data_pie").With(b => b.MinHeight = Sizes.CompactControl)));
+                sp.Children.Add(Wrapped(Txt(T.Get("limits.off"), TextSize.Description, false, Muted), Btn(T.Get("limits.turnOn"), () => Consent(x, d), false, "data_pie").With(b => b.MinHeight = Sizes.CompactControl)));
                 return sp;
             }
         }
-        var updated = x.Limits.Fetched(d.Id) is { } at ? Busy.Inline(st.Busy, $"Updated {Ago(at)}" + (on ? "" : " · live calls off")) : null;
+        var updated = x.Limits.Fetched(d.Id) is { } at ? Busy.Inline(st.Busy, on ? T.Get("limits.updated", ("ago", Ago(at))) : T.Get("limits.updatedOff", ("ago", Ago(at)))) : null;
         if (st.Data is { } s)
         {
             var head = new List<Control>();
@@ -189,14 +189,14 @@ internal static partial class LimitsView
                 {
                     if (st.SignInExpires is { } until)
                     {
-                        ToolTip.SetTip(t, $"The sign-in token is valid until {until.ToLocalTime():ddd HH:mm}; the app renews it.");
+                        ToolTip.SetTip(t, T.Get("limits.validUntil", ("time", T.Date(until.ToLocalTime(), "date.weekdayTimeOnly"))));
                     }
                 }));
             }
 
             if (s.FromLogs)
             {
-                head.Add(Txt("from the app's own log", TextSize.Description, false, Muted));
+                head.Add(Txt(T.Get("limits.fromLog"), TextSize.Description, false, Muted));
             }
 
             // The age shares the plan's line
@@ -218,7 +218,7 @@ internal static partial class LimitsView
 
             if (s.Windows.Count == 0)
             {
-                sp.Children.Add(Txt(s.Note ?? "No limits reported.", TextSize.Description, false, Muted));
+                sp.Children.Add(Txt(s.Note ?? T.Get("limits.none"), TextSize.Description, false, Muted));
             }
             else if (s.Note != null && !compact)
             {
@@ -242,7 +242,7 @@ internal static partial class LimitsView
 
         if (on && st.State is (LimitState.NoSignIn or LimitState.Expired or LimitState.SignInAgain) && d.AccountFolder == null && LimitProviders.Find(d.Limits)?.SignIn is { } command)
         {
-            sp.Children.Add(Btn("Sign in", () => SignIn(x, d, command), true, "arrow_right").With(b =>
+            sp.Children.Add(Btn(T.Get("limits.signIn"), () => SignIn(x, d, command), true, "arrow_right").With(b =>
             {
                 b.MinHeight = Sizes.CompactControl;
                 ToolTip.SetTip(b, SignInTip(d, command));
@@ -283,17 +283,17 @@ internal static partial class LimitsView
         };
         bar.Children.Add(new Border { CornerRadius = new CornerRadius(Radius.S) }.Themed(Border.BackgroundProperty, pct >= 90 ? ErrorMark : pct >= 75 ? WarningMark : Accent));
         bar.Children.Add(new Border { CornerRadius = new CornerRadius(Radius.S) }.Themed(Border.BackgroundProperty, Subtle).With(b => Grid.SetColumn(b, 1)));
-        var text = $"{w.UsedPercent:0.#}% used" + (w.ResetsAt is { } r ? $" · resets {Reset(r)}" : "");
+        var text = w.ResetsAt is { } r ? T.Get("limits.usedResets", ("percent", w.UsedPercent.ToString("0.#")), ("reset", Reset(r))) : T.Get("limits.used", ("percent", w.UsedPercent.ToString("0.#")));
         if (prev?.Windows.FirstOrDefault(p => p.Name == w.Name) is { } before && LimitsService.FullAt(before, prev.FetchedAt, w, now.FetchedAt) is { } full)
         {
-            text += $" · full about {full:HH:mm} at this pace";
+            text += " · " + T.Get("limits.fullAbout", ("time", full.ToString("HH:mm")));
         }
 
         return new StackPanel
         {
             Spacing = Space.XS,
             // compact: a third of the card is narrow, so the figures go under the name when they do not fit beside it
-            Children = { Wrapped(Txt(w.Name, TextSize.Badge, true), Txt(text, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap)), bar }
+            Children = { Wrapped(Txt(LimitNames.Window(w.Name), TextSize.Badge, true), Txt(text, TextSize.Description, false, Muted).With(t => t.TextWrapping = Avalonia.Media.TextWrapping.Wrap)), bar }
         };
     }
 }

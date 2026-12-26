@@ -79,7 +79,7 @@ internal partial class LogViewer
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            _status.Text = "Cannot read: " + e.Message;
+            _status.Text = T.Get("viewer.unreadable", ("error", e.Message));
             return;
         }
 
@@ -129,7 +129,7 @@ internal partial class LogViewer
             return;
         }
 
-        _status.Text = r.Problem ?? (r.Span is { Cut: true } s ? Where(s) : r.Cut ? $"Showing the last {(readable ? "8 MB" : "256 KB")}" : "");
+        _status.Text = r.Problem ?? (r.Span is { Cut: true } s ? Where(s) : r.Cut ? T.Get("viewer.shown", ("size", readable ? "8 MB" : "256 KB")) : "");
         _readSize = r.Bytes;
         _span = r.Span;
         _lastLine = r.LastLine;
@@ -194,7 +194,7 @@ internal partial class LogViewer
         var steps = added.Where(p.IsMatch).ToList();
         foreach (var e in steps.Where(_ => _jumps.Count < ResultCap))
         {
-            var where = (e.Source != null ? "Sub-agent · " : "") + $"{e.Time:HH:mm:ss} {e.Role}{(e.Tool is { } t ? " · " + t : "")}";
+            var where = (e.Source != null ? T.Get("viewer.subAgent") + " · " : "") + StepTitle(e);
             _jumps.Add(() => RevealStep(e));
             var at = _jumps.Count - 1;
             AddRow(() => Hit(where, Around($"{e.Text} {e.Detail}", p), p, at));
@@ -235,7 +235,7 @@ internal partial class LogViewer
                 _hits.Add(h);
                 _jumps.Add(() => Jump(h));
                 var at = _jumps.Count - 1;
-                AddRow(() => Hit($"Line {h.Line:N0}", h.Text, p, at));
+                AddRow(() => Hit(T.Get("viewer.line", ("number", h.Line)), h.Text, p, at));
             }
 
             Counted(hits.Count);
@@ -243,6 +243,18 @@ internal partial class LogViewer
     }
 
     private bool CanAddHits(bool steps) => _rows != null && _results.Content != null && _search == null && !AllFiles && _stepResults == steps && _query.Text is { Length: > 0 };
+
+    /// <summary>"08:41:07 result · Bash": a step among the results.</summary>
+    private static string StepTitle(LogEntry e) => $"{e.Time:HH:mm:ss} {e.Role}" + (e.Tool == null ? "" : " · " + e.Tool);
+
+    /// <summary>"12 steps", or "900 steps (first 500 listed)".</summary>
+    private static string StepCount(int found, int listed)
+    {
+        var steps = T.Get("viewer.steps", ("count", found));
+        return found > listed ? T.Get("viewer.stepsListed", ("steps", steps), ("number", listed)) : steps;
+    }
+
+    private static string Matches(int found) => found >= LogSearch.MaxHits ? T.Get("viewer.firstMatches", ("number", LogSearch.MaxHits)) : T.Get("viewer.matches", ("count", found));
 
     /// <summary>Adds to the count line: "N steps", or "N matches" (with "of" in front once Enter or a click went to one).</summary>
     private void Counted(int more)
@@ -254,10 +266,10 @@ internal partial class LogViewer
 
         _found += more;
         var total = _stepResults
-            ? _found > _jumps.Count ? $"{ReadableLog.Plural(_found, "step")} (first {_jumps.Count:N0} listed)" : ReadableLog.Plural(_found, "step")
-            : _found >= LogSearch.MaxHits ? $"first {LogSearch.MaxHits:N0} matches" : $"{_found:N0} {(_found == 1 ? "match" : "matches")}";
+            ? StepCount(_found, _jumps.Count)
+            : Matches(_found);
         _count.Tag = total;
-        _count.Text = _at >= 0 ? $"{_at + 1:N0} of {total}" : total;
+        _count.Text = _at >= 0 ? T.Get("viewer.at", ("number", _at + 1), ("total", total)) : total;
     }
 
     /// <summary>Searches again when results are shown for this file (not every file's: a followed file does not change those).</summary>

@@ -17,7 +17,7 @@ internal partial class LogViewer
     private const int MaxFiles = 200, MaxHitsPerFile = 20;
     private readonly ToggleButton _all = new()
     {
-        Content = "All files",
+        Content = T.Get("viewer.allFiles"),
         IsChecked = true,
         Padding = new Avalonia.Thickness(Space.M, Space.XS)
     };
@@ -39,14 +39,14 @@ internal partial class LogViewer
         catch (ArgumentException) { p = null; }
         if (p == null)
         {
-            _results.Content = _regex.IsChecked == true ? Panel(Txt("Invalid pattern.", TextSize.Description, false, Muted)) : null;
+            _results.Content = _regex.IsChecked == true ? Panel(Txt(T.Get("viewer.invalidPattern"), TextSize.Description, false, Muted)) : null;
             return;
         }
 #pragma warning disable S2930 // disposed in the finally below when done or replaced
         var cts = _search = new CancellationTokenSource();
 #pragma warning restore S2930
         var files = Files!().Where(f => !f.Path.EndsWith(".db", StringComparison.OrdinalIgnoreCase)).Take(MaxFiles).ToList();
-        _results.Content = Panel(Busy.Loading("Searching the log files…", 14));
+        _results.Content = Panel(Busy.Loading(T.Get("viewer.searchingFiles"), 14));
         try
         {
             var found = await Task.Run(() => FindIn(files, p, cts.Token), cts.Token);
@@ -61,7 +61,7 @@ internal partial class LogViewer
             foreach (var (f, hits) in found)
             {
                 var called = names.Of(f.Path);
-                var head = $"{(called == null ? "" : called + " · ")}{f.Modified:yyyy-MM-dd HH:mm} · {f.Label} · {hits.Count}{(hits.Count >= MaxHitsPerFile ? "+" : "")}";
+                var head = $"{(called == null ? "" : called + " · ")}{T.Date(f.Modified, "date.sortable")} · {f.Label} · {hits.Count}{(hits.Count >= MaxHitsPerFile ? "+" : "")}";
                 rows.Add(() => Txt(head, TextSize.Badge, true, Muted).With(t => t.Margin = new Avalonia.Thickness(Space.XS, Space.M, 0, Space.XXS)));
                 foreach (var h in hits)
                 {
@@ -69,12 +69,12 @@ internal partial class LogViewer
                     var hit = h;
                     _jumps.Add(() => GoTo(file, hit));
                     var at = index++;
-                    rows.Add(() => Hit($"{(h.Source != null ? "Sub-agent · " : "")}Line {h.Line:N0}", h.Text, p, at));
+                    rows.Add(() => Hit((h.Source != null ? T.Get("viewer.subAgent") + " · " : "") + T.Get("viewer.line", ("number", h.Line)), h.Text, p, at));
                 }
             }
 
             var total = found.Sum(g => g.Hits.Count);
-            _results.Content = Panel(Count(total == 0 ? "no matches" : $"{total:N0} {(total == 1 ? "match" : "matches")} in {ReadableLog.Plural(found.Count, "file")}"), rows);
+            _results.Content = Panel(Count(total == 0 ? T.Get("viewer.noMatches") : T.Get("viewer.matchesIn", ("matches", T.Get("viewer.matches", ("count", total))), ("files", T.Get("common.files", ("count", found.Count))))), rows);
         }
         catch (OperationCanceledException) { }
         finally
@@ -153,7 +153,7 @@ internal partial class LogViewer
         if (h.Source != null && !ShowReadable)
         {
             _pending = null;
-            _status.Text = "A sub-agent's steps are shown in Conversation or Compact";
+            _status.Text = T.Get("viewer.subAgentSteps");
             return;
         }
 
@@ -176,7 +176,7 @@ internal partial class LogViewer
             _pending = null;
             if (!shown && h.Source != null)
             {
-                _status.Text = "That sub-agent step is not in the part shown";
+                _status.Text = T.Get("viewer.subAgentNotShown");
                 return;
             }
 

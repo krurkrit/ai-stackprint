@@ -23,7 +23,7 @@ internal partial class ReadableLog
 
         Session = s;
         _list.Children[0] = Summary(s, _nav);
-        _shownNote?.Text = $"Showing the last {Steps.Count + added.Count:N0} of {s.Entries.Count:N0} steps.";
+        _shownNote?.Text = T.Get("steps.shownLast", ("number", Steps.Count + added.Count), ("total", s.Entries.Count));
         var built = _hi == Steps.Count;   // the view's end is built: the new steps go under it (otherwise scrolling down builds them)
         RemoveEdges();
         foreach (var e in added)

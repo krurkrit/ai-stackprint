@@ -15,7 +15,7 @@ internal partial class ReadableLog
     /// <summary>A tool result as a folded card; a failed one has a red bar on its left and says so.</summary>
     private static Control ResultCard(LogEntry e)
     {
-        var card = Folded((e.Error ? "Failed" : "Result") + (e.Tool != null ? $" · {e.Tool}" : ""), e.Text, e.Lang);
+        var card = Folded((e.Error ? T.Get("step.failed") : T.Get("step.result")) + (e.Tool != null ? $" · {e.Tool}" : ""), e.Text, e.Lang);
         return e.Error
             ? new Border
             {

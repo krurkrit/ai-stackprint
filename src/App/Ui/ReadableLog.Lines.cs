@@ -67,11 +67,11 @@ internal partial class ReadableLog
     {
         var w = new WrapPanel();
         void Add(string t) => w.Children.Add(LogChip(t));
-        Add(Plural(s.Entries.Count, "line"));
+        Add(T.Get("common.lines", ("count", s.Entries.Count)));
         foreach (var level in s.Entries.GroupBy(e => e.Role).OrderBy(g => Array.IndexOf(["error", "warn", "info", "debug", "trace", "log"], g.Key)))
         {
             var role = level.Key;
-            var chip = new FilterChip(L($"{char.ToUpperInvariant(role[0])}{role[1..]} {level.Count():N0}", true), $"Show or hide the {role} lines", on =>
+            var chip = new FilterChip(L($"{char.ToUpperInvariant(role[0])}{role[1..]} {level.Count():N0}", true), T.Get("steps.level.tip", ("level", role)), on =>
             {
                 if (on)
                 {
@@ -92,7 +92,7 @@ internal partial class ReadableLog
 
         if (s.Start is { } a && s.End is { } b)
         {
-            Add($"{a:yyyy-MM-dd HH:mm} – {b:yyyy-MM-dd HH:mm}");
+            Add(T.Date(a, "date.sortable") + " – " + T.Date(b, "date.sortable"));
         }
 
         return w;

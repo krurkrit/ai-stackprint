@@ -132,5 +132,5 @@ public static partial class LogWindow
     /// <summary>Where the window is in its log, for the viewer's header: "MB 3.8–8.8 of 10".</summary>
     public static string Where(LogSpan s) => $"{Mb(s.From)}–{Mb(s.To)} MB of {Mb(s.Total)} MB";
 
-    private static string Mb(long b) => (b / 1048576.0).ToString(b < 10 << 20 ? "0.0" : "0", System.Globalization.CultureInfo.CurrentCulture);
+    public static string Mb(long b) => (b / 1048576.0).ToString(b < 10 << 20 ? "0.0" : "0", System.Globalization.CultureInfo.CurrentCulture);
 }

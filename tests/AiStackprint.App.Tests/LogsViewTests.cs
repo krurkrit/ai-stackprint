@@ -108,7 +108,7 @@ public sealed class LogsViewTests : IDisposable
     {
         var (w, view) = Page(5, "claude-session");
         Ui.WaitUntil(() => Ui.Texts(w).Contains("Every session"));
-        Ui.WaitUntil(() => Ui.Texts(w).Any(t => t.StartsWith("No session of this app", StringComparison.Ordinal) || t.Contains(" sessions, by weekday", StringComparison.Ordinal)));
+        Ui.WaitUntil(() => Ui.Texts(w).Any(t => t.StartsWith("No session of this app", StringComparison.Ordinal) || t.Contains("1 session, by weekday", StringComparison.Ordinal)));
 
         view.Select("app", Path.Combine(_tmp, "log03.log"));   // what a click on a chart's dot does, before the page is shown
         w.Content = view.Build("app");
@@ -223,7 +223,7 @@ public sealed class LogsViewTests : IDisposable
 
         var (w, _) = Page(3, "claude-session", archive);
 
-        Ui.WaitUntil(() => Ui.Texts(w).Any(t => t.Contains(" sessions, by weekday", StringComparison.Ordinal)));
+        Ui.WaitUntil(() => Ui.Texts(w).Any(t => t.Contains("1 session, by weekday", StringComparison.Ordinal)));
         Assert.Contains(Ui.Texts(w), t => t.Contains("Faded dots are kept by AI Stackprint", StringComparison.Ordinal));
         Assert.True(SessionDots.Kept(kept));
         Assert.False(SessionDots.Kept(kept with { Path = @"C:\logs.jsonl" }));

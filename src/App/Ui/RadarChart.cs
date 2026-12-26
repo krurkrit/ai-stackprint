@@ -53,7 +53,7 @@ internal static class RadarChart
                 EndPoint = At(a, 100),
                 StrokeThickness = Stroke.Thin
             }.Themed(Shape.StrokeProperty, BorderKey));
-            canvas.Children.Add(AxisLabel(axes[a].Label, At(a, 100), Math.Cos(Angle(a, n))));
+            canvas.Children.Add(AxisLabel(ModelNames.Axis(axes[a].Field), At(a, 100), Math.Cos(Angle(a, n))));
         }
 
         for (var i = 0; i < scores.Count; i++)
@@ -89,7 +89,7 @@ internal static class RadarChart
                     Height = Dot * 2,
                     StrokeThickness = Stroke.Medium
                 }.Themed(Shape.FillProperty, key).Themed(Shape.StrokeProperty, Surface);
-                ToolTip.SetTip(dot, $"{scores[i].Key}\n{axes[a].Label}: {raw}" + (scores[i].Raw[a] == null ? "" : $"  ({scores[i].Percent[a]:0}% on the scale of all models)"));
+                ToolTip.SetTip(dot, $"{scores[i].Key}\n{ModelNames.Axis(axes[a].Field)}: {raw}" + (scores[i].Raw[a] == null ? "" : "  (" + T.Get("models.radar.scale", ("percent", scores[i].Percent[a].ToString("0"))) + ")"));
                 Canvas.SetLeft(dot, p.X - Dot);
                 Canvas.SetTop(dot, p.Y - Dot);
                 canvas.Children.Add(dot);

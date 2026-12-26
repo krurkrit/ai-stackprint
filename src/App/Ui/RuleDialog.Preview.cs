@@ -79,33 +79,33 @@ internal sealed partial class RuleDialog
 
         if (_r.Event == AlertRuleCheck.SignInEvent)
         {
-            var name = app == null ? "The app" : _x.AppName(app);
+            var name = app == null ? T.Get("rule.preview.theApp") : _x.AppName(app);
             _signIn = SignInAlerts.Make(_r, app ?? "", name, "");
-            _previewHead.Text = app == null ? "If an app's provider refuses its saved sign-in" : $"If {name}'s provider refuses its saved sign-in";
+            _previewHead.Text = app == null ? T.Get("rule.preview.signIn.any") : T.Get("rule.preview.signIn", ("app", name));
             _toast.Children.Add(Txt(_signIn.Title, TextSize.Badge, true));
             _toast.Children.Add(Txt(_signIn.Text, TextSize.Description).With(t => t.TextWrapping = TextWrapping.Wrap));
-            _verdict.Text = $"Its button, {_signIn.Open}, opens the app's page with Sign in; the alert never runs the sign-in.";
+            _verdict.Text = T.Get("rule.preview.signIn.verdict", ("button", _signIn.Open ?? ""));
             return;
         }
 
         if (_r.Event != null)
         {
-            _previewHead.Text = "With the next reading";
-            _toast.Children.Add(Txt($"Sends when the {AlertRuleText.Window(_r.Window).ToLowerInvariant()} resets: the use it reached, and the next reset.", TextSize.Description, false, Muted));
+            _previewHead.Text = T.Get("rule.preview.next");
+            _toast.Children.Add(Txt(T.Get("rule.preview.resets.verdict", ("window", AlertRuleText.Window(_r.Window).ToLowerInvariant())), TextSize.Description, false, Muted));
             _verdict.Text = "";
             return;
         }
 
         if (_check == null)
         {
-            _previewHead.Text = app == null ? "No app has live limits on" : $"No reading from {_x.AppName(app)} yet";
-            _toast.Children.Add(Txt("Turn on live limits for an app (Settings › Usage limits) to see what this rule would send with its reading.", TextSize.Description, false, Muted)
+            _previewHead.Text = app == null ? T.Get("rule.preview.noLimits") : T.Get("rule.preview.noReading", ("app", _x.AppName(app)));
+            _toast.Children.Add(Txt(T.Get("rule.preview.turnOn"), TextSize.Description, false, Muted)
                 .With(t => t.TextWrapping = TextWrapping.Wrap));
             _verdict.Text = "";
             return;
         }
 
-        _previewHead.Text = $"With {_x.AppName(app!)}'s reading at {(_check.At.Kind == DateTimeKind.Utc ? _check.At.ToLocalTime() : _check.At):HH:mm}: each line and group above says whether it is true now (point at it for the value)";
+        _previewHead.Text = T.Get("rule.preview.reading", ("app", _x.AppName(app!)), ("time", (_check.At.Kind == DateTimeKind.Utc ? _check.At.ToLocalTime() : _check.At).ToString("HH:mm")));
         if (_check.Alert is { } a)
         {
             _toast.Children.Add(Txt(a.Title, TextSize.Badge, true));
@@ -115,12 +115,12 @@ internal sealed partial class RuleDialog
                 _toast.Children.Add(Txt(a.Note, TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
             }
 
-            _verdict.Text = "It would send now, once per its window (unless it sent already, or outside its hours).";
+            _verdict.Text = T.Get("rule.preview.sends");
         }
         else
         {
-            _toast.Children.Add(Txt("Nothing: its conditions are not true now.", TextSize.Description, false, Muted));
-            _verdict.Text = "It would not send now.";
+            _toast.Children.Add(Txt(T.Get("rule.preview.notTrue"), TextSize.Description, false, Muted));
+            _verdict.Text = T.Get("rule.preview.sendsNot");
         }
     }
 
@@ -129,7 +129,7 @@ internal sealed partial class RuleDialog
     {
         _instructions = ContextAlerts.Preview(_r, _x.S.ContextUses, _x.AppName)?.Alert;
         var count = ContextAlerts.Due(_r, _x.S.ContextUses).Select(u => u.Project).Distinct().Count();
-        _previewHead.Text = _x.S.HealthReady ? "With the last projects' checks" : "Checking projects…";
+        _previewHead.Text = _x.S.HealthReady ? T.Get("rule.preview.checked") : T.Get("rule.preview.checking");
         if (_instructions is { } a)
         {
             _toast.Children.Add(Txt(a.Title, TextSize.Badge, true));
@@ -139,14 +139,14 @@ internal sealed partial class RuleDialog
                 _toast.Children.Add(Txt(a.Note, TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
             }
 
-            _verdict.Text = count == 1 ? "It would send this now, once (and again if the files go over the limit)."
-                : $"It would send one alert per project now: {count:N0} projects.";
+            _verdict.Text = count == 1 ? T.Get("rule.preview.sendsOnce")
+                : T.Get("rule.preview.sendsEach", ("count", count));
         }
         else
         {
-            _toast.Children.Add(Txt("Nothing: no project's instruction files reach this share of an app's limit.", TextSize.Description, false, Muted)
+            _toast.Children.Add(Txt(T.Get("rule.preview.noProject"), TextSize.Description, false, Muted)
                 .With(t => t.TextWrapping = TextWrapping.Wrap));
-            _verdict.Text = "It would not send now.";
+            _verdict.Text = T.Get("rule.preview.sendsNot");
         }
     }
 
@@ -157,8 +157,8 @@ internal sealed partial class RuleDialog
         _verdict.Text = "";
         if (_usage == null)
         {
-            _previewHead.Text = "With your logs";
-            _toast.Children.Add(Busy.Inline(true, "Reading logs…"));
+            _previewHead.Text = T.Get("rule.preview.logs");
+            _toast.Children.Add(Busy.Inline(true, T.Get("usage.readingLogs")));
             if (!_readingUsage)
             {
                 _readingUsage = true;
@@ -170,7 +170,7 @@ internal sealed partial class RuleDialog
 
         var today = DateOnly.FromDateTime(DateTime.Today);
         var spent = SpendAlerts.Money(Math.Round(SpendAlerts.Spent(_r, _usage, today), 2));
-        _previewHead.Text = $"Estimated from your logs: {spent} {(_r.Window == SpendAlerts.Month ? "this month" : "today")}";
+        _previewHead.Text = _r.Window == SpendAlerts.Month ? T.Get("rule.preview.spent.month", ("cost", spent)) : T.Get("rule.preview.spent.day", ("cost", spent));
         _spend = SpendAlerts.Make(_r, _usage, _x.AppName, today);
         if (_spend is { } a)
         {
@@ -181,12 +181,12 @@ internal sealed partial class RuleDialog
                 _toast.Children.Add(Txt(a.Note, TextSize.Description, false, Muted).With(t => t.TextWrapping = TextWrapping.Wrap));
             }
 
-            _verdict.Text = $"It would send now, once per {SpendAlerts.PeriodName(_r.Window)} (unless it sent already, or outside its hours).";
+            _verdict.Text = _r.Window == SpendAlerts.Month ? T.Get("rule.preview.sends.month") : T.Get("rule.preview.sends.day");
         }
         else
         {
-            _toast.Children.Add(Txt("Nothing: the amount is not reached.", TextSize.Description, false, Muted));
-            _verdict.Text = "It would not send now.";
+            _toast.Children.Add(Txt(T.Get("rule.preview.notReached"), TextSize.Description, false, Muted));
+            _verdict.Text = T.Get("rule.preview.sendsNot");
         }
     }
 
@@ -213,11 +213,16 @@ internal sealed partial class RuleDialog
     {
         Control mark = c.Met switch
         {
-            true => WithDot(Dot(SuccessMark), "true", TextSize.Description),
-            false => WithDot(Ring(Muted), "false", TextSize.Description).Themed(TextBlock.ForegroundProperty, Muted),
-            null => Txt("left out", TextSize.Description, false, Muted)
+            true => WithDot(Dot(SuccessMark), T.Get("rule.mark.true"), TextSize.Description),
+            false => WithDot(Ring(Muted), T.Get("rule.mark.false"), TextSize.Description).Themed(TextBlock.ForegroundProperty, Muted),
+            null => Txt(T.Get("rule.mark.leftOut"), TextSize.Description, false, Muted)
         };
-        ToolTip.SetTip(mark, (c.Met switch { true => "True: ", false => "False: ", null => "Left out: " }) + c.Now);
+        ToolTip.SetTip(mark, c.Met switch
+        {
+            true => T.Get("rule.mark.true.tip", ("value", c.Now)),
+            false => T.Get("rule.mark.false.tip", ("value", c.Now)),
+            null => T.Get("rule.mark.leftOut.tip", ("value", c.Now))
+        });
         return mark;
     }
 
@@ -233,9 +238,9 @@ internal sealed partial class RuleDialog
             AlertRuleCheck.SignInEvent => _signIn,
             _ => _check?.Alert
         };
-        var a = made ?? new Alert(AlertKind.Rule, "", app ?? "", $"{name}: {(_r.Name.Length > 0 ? _r.Name : "alert")}",
+        var a = made ?? new Alert(AlertKind.Rule, "", app ?? "", name + ": " + (_r.Name.Length > 0 ? _r.Name : T.Get("rule.alert")),
             AlertRuleText.Sentence(_r) + ".", false, _r.Note, !_r.Sound);
-        Notifier.Current.Show(a with { Title = a.Title + " (test)", Key = "test|" + Guid.NewGuid().ToString("N") });
-        _sent.Text = $"Sent at {DateTime.Now:HH:mm:ss}.";
+        Notifier.Current.Show(a with { Title = T.Get("rule.test", ("title", a.Title)), Key = "test|" + Guid.NewGuid().ToString("N") });
+        _sent.Text = T.Get("rule.preview.sentAt", ("time", DateTime.Now.ToString("HH:mm:ss")));
     }
 }

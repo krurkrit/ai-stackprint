@@ -17,13 +17,13 @@ internal partial class ModelsView
         var host = new ContentControl();
         var defs = x.ShownDefs;
         var ctx = x;
-        Busy.Into(host, "Reading your logs…", ct => ProviderCards.Read(ctx, defs, ct), ShowProviders);
+        Busy.Into(host, T.Get("models.readingLogs"), ct => ProviderCards.Read(ctx, defs, ct), ShowProviders);
         _providersPane.Content = new StackPanel
         {
             Spacing = Space.L,
             Children =
             {
-                Txt("Which apps use which provider, from the model names in config files and logs and each app's settings. Nothing is sent.", TextSize.Description, false, Muted),
+                Txt(T.Get("models.providers.intro"), TextSize.Description, false, Muted),
                 host
             }
         };
@@ -33,7 +33,7 @@ internal partial class ModelsView
     {
         if (map.Groups.Count == 0 && map.NotMatched.Count == 0)
         {
-            return Hint("No model names found yet in your apps' config files or the last 30 days of logs.", null);
+            return Hint(T.Get("models.providers.none"), null);
         }
 
         var sp = new StackPanel { Spacing = Space.L };

@@ -44,39 +44,39 @@ internal static class AlertsSection
             }
 
             var on = st.AlertRules.Count(r => r.On);
-            var restore = Btn("Restore the default rules…", () => _ = Restore(x, Fill));
-            var count = Txt($"{st.AlertRules.Count} rules · {on} on · {AlertRuleCheck.MaxRules} at most", TextSize.Description, false, Muted);
+            var restore = Btn(T.Get("alerts.restore"), () => _ = Restore(x, Fill));
+            var count = Txt(T.Get("alerts.count", ("count", st.AlertRules.Count), ("on", on), ("most", AlertRuleCheck.MaxRules)), TextSize.Description, false, Muted);
             DockPanel.SetDock(restore, Dock.Right);
             rules.Children.Add(new DockPanel { Margin = new Thickness(0, Space.S, 0, 0), Children = { restore, count.With(c => c.VerticalAlignment = VerticalAlignment.Center) } });
             add.IsEnabled = st.AlertRules.Count < AlertRuleCheck.MaxRules;
         }
 
-        add = Btn("Add rule", () => _ = Edit(x, null, Fill), true, "add");
+        add = Btn(T.Get("alerts.addRule"), () => _ = Edit(x, null, Fill), true, "add");
         Fill();
-        var rulesCard = Section("alert_rules", "Rules", new StackPanel
+        var rulesCard = Section("alert_rules", T.Get("alerts.rules"), new StackPanel
         {
             Spacing = Space.L,
             Children =
             {
-                Wrap(Txt("Alerts once per window. Pace rules need a known limit length and reset (e.g. Claude Code, Codex CLI).", TextSize.Description, false, Muted)),
+                Wrap(Txt(T.Get("alerts.rules.about"), TextSize.Description, false, Muted)),
                 rules
             }
         }, add);
         TraySettings.Dim(rulesCard, st.AlertsEnabled);
-        var alerts = Section("alert_on", "Alerts", new StackPanel
+        var alerts = Section("alert_on", T.Get("settings.page.alerts"), new StackPanel
         {
             Spacing = Space.M,
             Children =
             {
-                Wrap(Txt("Local notifications only. Needs the tray or an open window. Follows Do Not Disturb.", TextSize.Description, false, Muted)),
-                TraySettings.Switch("Send alerts", st.AlertsEnabled, on =>
+                Wrap(Txt(T.Get("alerts.about"), TextSize.Description, false, Muted)),
+                TraySettings.Switch(T.Get("alerts.send"), st.AlertsEnabled, on =>
                 {
                     st.AlertsEnabled = on;
                     Save();
                     TraySettings.Dim(rulesCard, on);
                 }),
-                Row(Txt("Active hours", TextSize.Description), AlertHoursPick.Build(st.AlertHours, Save)),
-                Wrap(Txt("Alerts due outside these hours are skipped, not sent later. Rules can set their own hours.", TextSize.Description, false, Muted))
+                Row(Txt(T.Get("alerts.hours"), TextSize.Description), AlertHoursPick.Build(st.AlertHours, Save)),
+                Wrap(Txt(T.Get("alerts.hours.note"), TextSize.Description, false, Muted))
             }
         }, PauseButton(x));
         return new StackPanel { Spacing = Space.XL, Children = { alerts, rulesCard } };
@@ -91,7 +91,7 @@ internal static class AlertsSection
         }
 
         Button? b = null;
-        string Label() => h.AlertsPaused is { } until ? $"Resume (paused to {until.ToLocalTime():HH:mm})" : "Pause for 1 hour";
+        string Label() => h.AlertsPaused is { } until ? T.Get("alerts.resume", ("time", until.ToLocalTime().ToString("HH:mm"))) : T.Get("alerts.pause");
         b = Btn(Label(), () =>
         {
             h.PauseAlerts(h.AlertsPaused == null);
@@ -111,23 +111,23 @@ internal static class AlertsSection
             fill();
         };
         var text = new StackPanel { Spacing = Space.XXS };
-        text.Children.Add(Txt(r.Name.Length > 0 ? r.Name : "Rule", TextSize.Body, true));
+        text.Children.Add(Txt(r.Name.Length > 0 ? r.Name : T.Get("alerts.rule"), TextSize.Body, true));
         text.Children.Add(Wrap(Txt(Unbroken(AlertRuleText.Sentence(r) + (r.Hours is { } h ? $" · {AlertRuleText.Hours(h)}" : "")), TextSize.Description)));
         if (r.Overrides is { } o && st.AlertRules.FirstOrDefault(a => a.Id == o) is { } replaced)
         {
-            text.Children.Add(Wrap(Txt($"Replaces \"{Name(replaced)}\" for {x.AppName(r.App)}", TextSize.Description, false, Muted)));
+            text.Children.Add(Wrap(Txt(T.Get("alerts.rule.replaces", ("rule", Name(replaced)), ("app", x.AppName(r.App))), TextSize.Description, false, Muted)));
         }
 
         if (!string.IsNullOrWhiteSpace(r.Note))
         {
-            text.Children.Add(Wrap(Txt($"Note: \"{r.Note}\"", TextSize.Description, false, Muted)));
+            text.Children.Add(Wrap(Txt(T.Get("alerts.rule.note", ("note", r.Note)), TextSize.Description, false, Muted)));
         }
 
-        var scope = Chip(r.App == AlertRules.AllApps ? "All apps" : x.AppName(r.App));
-        var tags = AlertRuleCheck.DefaultIds.Contains(r.Id) ? Row(scope, Chip("Default")) : Row(scope);
+        var scope = Chip(r.App == AlertRules.AllApps ? T.Get("alerts.allApps") : x.AppName(r.App));
+        var tags = AlertRuleCheck.DefaultIds.Contains(r.Id) ? Row(scope, Chip(T.Get("alerts.rule.default"))) : Row(scope);
 
-        var edit = IconBtn("edit", "Edit rule", () => _ = Edit(x, r, fill));
-        var delete = IconBtn("delete", "Delete rule", () => _ = Delete(x, r, fill));
+        var edit = IconBtn("edit", T.Get("alerts.editRule"), () => _ = Edit(x, r, fill));
+        var delete = IconBtn("delete", T.Get("alerts.rule.delete"), () => _ = Delete(x, r, fill));
         var grid = new Grid { ColumnDefinitions = new("Auto,*,Auto,Auto,Auto"), ColumnSpacing = Space.M };
         Control[] cells = [sw, text, tags, edit, delete];
         for (var i = 0; i < cells.Length; i++)
@@ -140,7 +140,7 @@ internal static class AlertsSection
         return grid;
     }
 
-    private static string Name(AlertRule r) => r.Name.Length > 0 ? r.Name : "Rule";
+    private static string Name(AlertRule r) => r.Name.Length > 0 ? r.Name : T.Get("alerts.rule");
 
     private static async Task Edit(Ctx x, AlertRule? r, Action fill)
     {
@@ -157,8 +157,8 @@ internal static class AlertsSection
     private static async Task Delete(Ctx x, AlertRule r, Action fill)
     {
         var copies = x.S.Settings.AlertRules.Count(c => c.Overrides == r.Id);
-        var more = copies > 0 ? $" Its {copies} app {(copies == 1 ? "copy stays" : "copies stay")}, as rules of their own." : "";
-        if (await Dialogs.Confirm(x.Owner, "Delete rule", $"Delete \"{Name(r)}\"? It sends no more alerts.{more}", "Delete", danger: true))
+        var more = copies > 0 ? " " + T.Get("alerts.delete.copies", ("count", copies)) : "";
+        if (await Dialogs.Confirm(x.Owner, T.Get("alerts.delete.title"), T.Get("alerts.delete.text", ("rule", Name(r))) + more, T.Get("alerts.delete"), danger: true))
         {
             x.S.Settings.AlertRules.Remove(r);
             SettingsStore.Save(x.S.Settings);
@@ -168,7 +168,7 @@ internal static class AlertsSection
 
     private static async Task Restore(Ctx x, Action fill)
     {
-        if (await Dialogs.Confirm(x.Owner, "Restore the default rules", "Replace every rule with the four default rules? Rules you added or changed are removed.", "Restore", danger: true))
+        if (await Dialogs.Confirm(x.Owner, T.Get("alerts.restore.title"), T.Get("alerts.restore.text"), T.Get("alerts.restore.button"), danger: true))
         {
             x.S.Settings.AlertRules = SettingsStore.Defaults().AlertRules;
             SettingsStore.Save(x.S.Settings);

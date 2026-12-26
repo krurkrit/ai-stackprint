@@ -19,48 +19,48 @@ internal static partial class ColorSettings
     private const double SwatchesWidth = 240;   // eight swatches per row
 
     /// <summary>One row: its kind (<see cref="Default"/>), how it reads and writes a theme's value, and whether it has an opacity box.</summary>
-    private sealed record Row(string Label, int Which, Func<ThemeColors, string?> Get, Action<ThemeColors, string?> Set, bool Opacity = true);
+    private sealed record Row(string LabelId, int Which, Func<ThemeColors, string?> Get, Action<ThemeColors, string?> Set, bool Opacity = true);
 
     /// <summary>The groups, in page order.</summary>
-    private static readonly (string Group, Row[] Rows)[] _groups =
+    private static readonly (string GroupId, Row[] Rows)[] _groups =
     [
-        ("Surfaces",
+        ("colors.group.surfaces",
         [
-            new("Card", Card, c => c.Card, (c, v) => c.Card = v),
-            new("Main area", Card + 1, c => c.Main, (c, v) => c.Main = v),
-            new("Side menu", Card + 2, c => c.Side, (c, v) => c.Side = v),
-            new("Top bar", Card + 3, c => c.Top, (c, v) => c.Top = v),
+            new("colors.card", Card, c => c.Card, (c, v) => c.Card = v),
+            new("colors.mainArea", Card + 1, c => c.Main, (c, v) => c.Main = v),
+            new("colors.sideMenu", Card + 2, c => c.Side, (c, v) => c.Side = v),
+            new("colors.topBar", Card + 3, c => c.Top, (c, v) => c.Top = v),
         ]),
-        ("Text and lines",
+        ("colors.group.textAndLines",
         [
-            new("Text", TextColor, c => c.Text, (c, v) => c.Text = v),
-            new("Muted text", TextColor + 1, c => c.Muted, (c, v) => c.Muted = v),
-            new("Border", TextColor + 2, c => c.Border, (c, v) => c.Border = v),
-            new("Link", TextColor + 3, c => c.Link, (c, v) => c.Link = v),
+            new("colors.text", TextColor, c => c.Text, (c, v) => c.Text = v),
+            new("colors.mutedText", TextColor + 1, c => c.Muted, (c, v) => c.Muted = v),
+            new("colors.border", TextColor + 2, c => c.Border, (c, v) => c.Border = v),
+            new("colors.link", TextColor + 3, c => c.Link, (c, v) => c.Link = v),
         ]),
-        ("Controls",
+        ("colors.group.controls",
         [
-            new("Accent", 0, c => c.Accent, (c, v) => c.Accent = v),
-            new("Hover", 1, c => c.Hover, (c, v) => c.Hover = v),
-            new("Selection", 2, c => c.Selection, (c, v) => c.Selection = v),
+            new("colors.accent", 0, c => c.Accent, (c, v) => c.Accent = v),
+            new("colors.hover", 1, c => c.Hover, (c, v) => c.Hover = v),
+            new("colors.selection", 2, c => c.Selection, (c, v) => c.Selection = v),
         ]),
-        ("Status",
+        ("colors.group.status",
         [
-            new("Success text", Status, c => c.SuccessText, (c, v) => c.SuccessText = v, false),
-            new("Warning text", Status + 1, c => c.WarningText, (c, v) => c.WarningText = v, false),
-            new("Error text", Status + 2, c => c.ErrorText, (c, v) => c.ErrorText = v, false),
-            new("Success mark", Status + 3, c => c.SuccessMark, (c, v) => c.SuccessMark = v, false),
-            new("Warning mark", Status + 4, c => c.WarningMark, (c, v) => c.WarningMark = v, false),
-            new("Error mark", Status + 5, c => c.ErrorMark, (c, v) => c.ErrorMark = v, false),
-            new("Danger button", Status + 6, c => c.Danger, (c, v) => c.Danger = v, false),
+            new("colors.successText", Status, c => c.SuccessText, (c, v) => c.SuccessText = v, false),
+            new("colors.warningText", Status + 1, c => c.WarningText, (c, v) => c.WarningText = v, false),
+            new("colors.errorText", Status + 2, c => c.ErrorText, (c, v) => c.ErrorText = v, false),
+            new("colors.successMark", Status + 3, c => c.SuccessMark, (c, v) => c.SuccessMark = v, false),
+            new("colors.warningMark", Status + 4, c => c.WarningMark, (c, v) => c.WarningMark = v, false),
+            new("colors.errorMark", Status + 5, c => c.ErrorMark, (c, v) => c.ErrorMark = v, false),
+            new("colors.dangerButton", Status + 6, c => c.Danger, (c, v) => c.Danger = v, false),
         ]),
-        ("Highlights",
+        ("colors.group.highlights",
         [
-            new("New log lines", Lines, c => c.NewLine, (c, v) => c.NewLine = v),
-            new("New lines ring", Lines + 1, c => c.NewLineRing, (c, v) => c.NewLineRing = v, false),
-            new("Changed lines", Lines + 2, c => c.Changed, (c, v) => c.Changed = v),
-            new("Added lines", Lines + 3, c => c.Added, (c, v) => c.Added = v),
-            new("Removed lines", Lines + 4, c => c.Removed, (c, v) => c.Removed = v),
+            new("colors.newLogLines", Lines, c => c.NewLine, (c, v) => c.NewLine = v),
+            new("colors.newLinesRing", Lines + 1, c => c.NewLineRing, (c, v) => c.NewLineRing = v, false),
+            new("colors.changedLines", Lines + 2, c => c.Changed, (c, v) => c.Changed = v),
+            new("colors.addedLines", Lines + 3, c => c.Added, (c, v) => c.Added = v),
+            new("colors.removedLines", Lines + 4, c => c.Removed, (c, v) => c.Removed = v),
         ]),
     ];
 
@@ -73,13 +73,13 @@ internal static partial class ColorSettings
             ColumnSpacing = Space.XL
         };
         g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-        g.Children.Add(ThemeColumns.Scope(false, Txt("Light theme", TextSize.Badge, true)).With(t => Grid.SetColumn(t, 1)));
-        g.Children.Add(ThemeColumns.Scope(true, Txt("Dark theme", TextSize.Badge, true)).With(t => Grid.SetColumn(t, 2)));
-        g.Children.Add(Txt("Preview", TextSize.Description, false, Muted).With(t => Grid.SetColumn(t, 3)));
+        g.Children.Add(ThemeColumns.Scope(false, Txt(T.Get("appearance.light"), TextSize.Badge, true)).With(t => Grid.SetColumn(t, 1)));
+        g.Children.Add(ThemeColumns.Scope(true, Txt(T.Get("appearance.dark"), TextSize.Badge, true)).With(t => Grid.SetColumn(t, 2)));
+        g.Children.Add(Txt(T.Get("appearance.preview"), TextSize.Description, false, Muted).With(t => Grid.SetColumn(t, 3)));
         foreach (var (group, rows) in _groups)
         {
             g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-            g.Children.Add(Title(group, TextSize.Body).With(t => Grid.SetRow(t, g.RowDefinitions.Count - 1)));
+            g.Children.Add(Title(T.Get(group), TextSize.Body).With(t => Grid.SetRow(t, g.RowDefinitions.Count - 1)));
             foreach (var r in rows)
             {
                 AddRow(g, st, change, r);
@@ -95,7 +95,7 @@ internal static partial class ColorSettings
     {
         g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
         var row = g.RowDefinitions.Count - 1;
-        var label = Txt(r.Label, TextSize.Body, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);   // what each is for: Help(), behind the ⓘ
+        var label = Txt(T.Get(r.LabelId), TextSize.Body, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);   // what each is for: Help(), behind the ⓘ
         Grid.SetRow(label, row);
         g.Children.Add(label);
         for (var t = 0; t < 2; t++)
@@ -117,21 +117,21 @@ internal static partial class ColorSettings
     }
 
     /// <summary>What each color is for, and how to set one (the ⓘ beside the Colors title).</summary>
-    public static Control Help() => HeaderHelp.Panel("Colors",
+    public static Control Help() => HeaderHelp.Panel(T.Get("appearance.colors"),
     [
-        ("Card", "Cards, lists, panels and text boxes; each column here shows its theme's card."),
-        ("Main area, side menu, top bar", "The page behind the cards, the menu on the left and the bar at the top."),
-        ("Text, muted text", "Body text, and labels and notes."),
-        ("Border", "Dividers and the borders of text boxes and drop-downs."),
-        ("Link", "Links; empty follows the accent."),
-        ("Accent", "Buttons, links and the selected menu item."),
-        ("Hover", "Rows and buttons under the pointer."),
-        ("Selection", "Selected text in logs, editors and text boxes."),
-        ("Status", "Text for Installed, warnings and errors, and the marks beside them: icons, dots and bars."),
-        ("Danger button", "Remove, Delete and Clear; its hover and pressed shades are made from it."),
-        ("Highlights", "New log lines, steps and search results while they fade (the fill, and the ring around it), and changed, added and removed lines in a diff."),
-        ("Code and terminal", "The syntax colors of code, logs and configs, and the colors of terminal output in logs: a set for each theme, from the ones the app ships."),
-        ("Setting one", "Type #RRGGBB or click the swatch; opacity is separate. Empty or ↺ is the default; the preview shows what is saved.")
+        (T.Get("colors.help.card"), T.Get("colors.help.card.text")),
+        (T.Get("colors.help.mainAreaSideMenuTopBar"), T.Get("colors.help.mainAreaSideMenuTopBar.text")),
+        (T.Get("colors.help.textMutedText"), T.Get("colors.help.textMutedText.text")),
+        (T.Get("colors.help.border"), T.Get("colors.help.border.text")),
+        (T.Get("colors.help.link"), T.Get("colors.help.link.text")),
+        (T.Get("colors.help.accent"), T.Get("colors.help.accent.text")),
+        (T.Get("colors.help.hover"), T.Get("colors.help.hover.text")),
+        (T.Get("colors.help.selection"), T.Get("colors.help.selection.text")),
+        (T.Get("colors.help.status"), T.Get("colors.help.status.text")),
+        (T.Get("colors.help.dangerButton"), T.Get("colors.help.dangerButton.text")),
+        (T.Get("colors.help.highlights"), T.Get("colors.help.highlights.text")),
+        (T.Get("colors.help.codeAndTerminal"), T.Get("colors.help.codeAndTerminal.text")),
+        (T.Get("colors.help.settingOne"), T.Get("colors.help.settingOne.text"))
     ]);
 
     /// <summary>Row kinds past accent (0), hover (1) and selection (2): the areas from <see cref="Card"/>, the inks from <see cref="TextColor"/>, status from <see cref="Status"/>, highlights from <see cref="Lines"/>.</summary>

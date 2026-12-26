@@ -77,10 +77,10 @@ internal sealed partial class FontSetting
 
     private Control ParentBox()
     {
-        const string none = "None";
+        var none = T.Get("fonts.parent.none");
         var keys = FontRoles.All.Select(r => r.Key).Where(k => _set.Has(k) && _set.ParentChoices(_key).Contains(k)).ToList();
-        var items = keys.Select(FontRoles.Label).Prepend(none).ToList();
-        var current = ParentKey.Length == 0 ? none : FontRoles.Label(ParentKey);
+        var items = keys.Select(FontNames.Label).Prepend(none).ToList();
+        var current = ParentKey.Length == 0 ? none : FontNames.Label(ParentKey);
         var box = new ComboBox
         {
             ItemsSource = items,
@@ -95,7 +95,7 @@ internal sealed partial class FontSetting
             }
         };
         var chain = Icon("link", IconSize.S).Themed(TextElement.ForegroundProperty, ParentKey.Length == 0 ? Muted : Accent);
-        ToolTip.SetTip(box, ParentKey.Length == 0 ? "Parent: none" : $"Parent: {FontRoles.Label(ParentKey)}");
+        ToolTip.SetTip(box, ParentKey.Length == 0 ? T.Get("fonts.parent.noneTip") : T.Get("fonts.parent", ("name", FontNames.Label(ParentKey))));
         return Row(chain, box).With(r => ((StackPanel)r).Spacing = Space.S);
     }
 
@@ -103,12 +103,12 @@ internal sealed partial class FontSetting
     private Control Field(FontProp prop, Control input)
     {
         var mode = _set.Mode(_key, prop);
-        var parent = ParentKey.Length == 0 ? "" : FontRoles.Label(ParentKey);
+        var parent = ParentKey.Length == 0 ? "" : FontNames.Label(ParentKey);
         var (icon, tip) = mode switch
         {
-            FontMode.Link => ("link_arrow", $"Use {parent}"),
-            FontMode.Adjust => ("plus_minus", $"Adjust {parent}"),
-            _ => ("edit", "Set")
+            FontMode.Link => ("link_arrow", T.Get("fonts.use", ("name", parent))),
+            FontMode.Adjust => ("plus_minus", T.Get("fonts.adjust", ("name", parent))),
+            _ => ("edit", T.Get("fonts.set"))
         };
         var next = mode switch
         {

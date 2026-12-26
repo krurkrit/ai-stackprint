@@ -47,21 +47,21 @@ internal static partial class ChartPaletteSettings
         }
 
         g.RowDefinitions.Add(new RowDefinition(GridLength.Auto));
-        g.Children.Add(ThemeColumns.Scope(false, Txt("Light theme", TextSize.Badge, true)).With(t => Grid.SetColumn(t, 1)));
-        g.Children.Add(ThemeColumns.Scope(true, Txt("Dark theme", TextSize.Badge, true)).With(t => Grid.SetColumn(t, 2)));
-        Add("Palette", dark => Palette(st, dark, change));
-        Add("Generated colors", dark => Generated(st, dark, change));
-        Add("Hue wheel", dark => Wheel(st, dark, change));
+        g.Children.Add(ThemeColumns.Scope(false, Txt(T.Get("appearance.light"), TextSize.Badge, true)).With(t => Grid.SetColumn(t, 1)));
+        g.Children.Add(ThemeColumns.Scope(true, Txt(T.Get("appearance.dark"), TextSize.Badge, true)).With(t => Grid.SetColumn(t, 2)));
+        Add(T.Get("chartColors.palette"), dark => Palette(st, dark, change));
+        Add(T.Get("chartColors.generated"), dark => Generated(st, dark, change));
+        Add(T.Get("chartColors.wheel"), dark => Wheel(st, dark, change));
         ThemeColumns.Backdrops(g);
         return new StackPanel { Spacing = Space.L, Children = { g, Generator(st, change) } };
     }
 
     /// <summary>What each row is and does (the ⓘ beside the Chart colors title).</summary>
-    public static Control Help() => HeaderHelp.Panel("Chart colors",
+    public static Control Help() => HeaderHelp.Panel(T.Get("appearance.chartColors"),
     [
-        ("Palette", "Series take these in order, slot 1 first. Click a color to change or remove it (the OKLCH tab changes lightness or chroma and keeps the hue), or paste a code (#RRGGBB, oklch(…)) into the box on top; + adds the next one. Beside the picker: the color before and now, and the generated colors and hue wheel as they would be with it."),
-        ("Generated colors", $"What a chart gets past the palette, by the formula below, as many as it needs; the next {Shown} show. Click one for its code and to add it to the palette."),
-        ("Hue wheel", "Each slot at its hue, 0° at the top. Slot 1, which the formula starts from, is ringed; later rounds sit further in. Click a dot for its code.")
+        (T.Get("chartColors.palette"), T.Get("chartColors.palette.help")),
+        (T.Get("chartColors.generated"), T.Get("chartColors.generated.help", ("number", Shown))),
+        (T.Get("chartColors.wheel"), T.Get("chartColors.wheel.help"))
     ]);
 
     private static ThemeColors Of(Settings st, bool dark) => dark ? st.Dark : st.Light;
@@ -91,8 +91,8 @@ internal static partial class ChartPaletteSettings
 
                 saved = true;   // the pick is dropped: the dialog closes the picker
                 flyout!.Hide();
-                var theme = dark ? "dark" : "light";
-                if (await Dialogs.Confirm(owner, "Remove color", $"Remove slot {at + 1} ({Rgb(colors[at])}) from the {theme} theme's palette? The colors after it move up one slot.", "Remove", danger: true))
+                (string, object)[] slot = [("number", at + 1), ("color", Rgb(colors[at]))];
+                if (await Dialogs.Confirm(owner, T.Get("chartColors.remove.title"), dark ? T.Get("chartColors.remove.dark", slot) : T.Get("chartColors.remove.light", slot), T.Get("chartColors.remove"), danger: true))
                 {
                     Save(st, dark, change, colors.Where((_, n) => n != at));
                     return;
@@ -102,7 +102,7 @@ internal static partial class ChartPaletteSettings
                 view.Color = colors[at];   // kept as it was: the picker opens on it again
             }
 
-            var remove = DangerBtn("Remove", () => _ = Remove(), "delete").With(b => b.IsEnabled = colors.Count > 1);
+            var remove = DangerBtn(T.Get("chartColors.remove"), () => _ = Remove(), "delete").With(b => b.IsEnabled = colors.Count > 1);
             var code = CodeBox(view, c =>
             {
                 saved = true;
@@ -118,7 +118,7 @@ internal static partial class ChartPaletteSettings
                     Save(st, dark, change, colors.Select((c, n) => n == at ? picked : c));
                 }
             };   // committed on close: each change rebuilds the page, which would close the picker
-            swatch = Swatch(colors[at], $"Slot {at + 1} · {Rgb(colors[at])}", flyout);
+            swatch = Swatch(colors[at], T.Get("chartColors.slot", ("number", at + 1), ("color", Rgb(colors[at]))), flyout);
             wrap.Children.Add(swatch);
         }
 
@@ -140,10 +140,10 @@ internal static partial class ChartPaletteSettings
                 Spacing = Space.M,
                 Children = { CodeBox(add, c => Save(st, dark, change, [.. colors, c])), add }
             }, Preview(st, colors, colors.Count, null, add),
-                Btn("Add", () => Save(st, dark, change, [.. colors, Color.FromRgb(add.Color.R, add.Color.G, add.Color.B)]), true, "add"))
+                Btn(T.Get("common.add"), () => Save(st, dark, change, [.. colors, Color.FromRgb(add.Color.R, add.Color.G, add.Color.B)]), true, "add"))
         };
         PickerEscape.Add((Flyout)plus.Flyout, add);
-        ToolTip.SetTip(plus, "Add a color");
+        ToolTip.SetTip(plus, T.Get("chartColors.addColor"));
         wrap.Children.Add(plus);
         return wrap;
     }
@@ -158,14 +158,14 @@ internal static partial class ChartPaletteSettings
         var count = palette.Length;
         if (W.ChartSlots <= count)
         {
-            return Txt("Other, in gray", TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+            return Txt(T.Get("chartColors.inGray"), TextSize.Description, false, Muted).With(t => t.VerticalAlignment = VerticalAlignment.Center);
         }
 
         var wrap = new WrapPanel();
         for (var slot = count + 1; slot <= Math.Min(W.ChartSlots, count + Shown); slot++)
         {
             var c = Theme.Chart(dark, slot);
-            wrap.Children.Add(Swatch(c, $"Slot {slot} · {Rgb(c)}", new Flyout { Content = Details(c, () => Save(st, dark, change, [.. palette, c]), count + 1) }));
+            wrap.Children.Add(Swatch(c, T.Get("chartColors.slot", ("number", slot), ("color", Rgb(c))), new Flyout { Content = Details(c, () => Save(st, dark, change, [.. palette, c]), count + 1) }));
         }
 
         return wrap;

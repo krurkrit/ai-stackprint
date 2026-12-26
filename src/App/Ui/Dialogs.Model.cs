@@ -23,7 +23,7 @@ internal static partial class Dialogs
         var key = new TextBox
         {
             Text = name ?? "",
-            PlaceholderText = "Model name as the app logs it, e.g. my-model",
+            PlaceholderText = T.Get("models.edit.name"),
             Width = Widths.Field,
             HorizontalAlignment = HorizontalAlignment.Left
         };
@@ -54,7 +54,7 @@ internal static partial class Dialogs
 
         if (row == null)
         {
-            Add(Label("Name"), key);
+            Add(Label(T.Get("column.name")), key);
         }
 
         foreach (var f in ModelCatalog.Fields)
@@ -77,7 +77,7 @@ internal static partial class Dialogs
                     SelectedDate = ParseDate(current)
                 };
                 // The picker has no clear button of its own: one sits after it, outside the field, while a date is set
-                var clear = IconBtn("dismiss", "Clear the date", () => picker.SelectedDate = null, danger: true);
+                var clear = IconBtn("dismiss", T.Get("models.edit.clearDate"), () => picker.SelectedDate = null, danger: true);
                 // Joined to the field: same height and the input's border color, no gap
                 clear.MinHeight = Theme.InputHeight;
                 clear.BorderThickness = new Thickness(Stroke.Thin);
@@ -104,15 +104,15 @@ internal static partial class Dialogs
             }
 
             boxes[f] = get;
-            var reset = row?.Changed.Contains(f) == true ? IconBtn("arrow_reset", $"Reset to the model data ({data ?? "unknown"})", () => set(data ?? "")) : null;
-            Add(Label(ModelCatalog.Label(f)), input, reset);
+            var reset = row?.Changed.Contains(f) == true ? IconBtn("arrow_reset", T.Get("models.edit.resetTo", ("value", data ?? T.Get("models.unknown"))), () => set(data ?? "")) : null;
+            Add(Label(ModelNames.Field(f)), input, reset);
         }
 
         var error = Txt("", TextSize.Description, false, ErrorKey).With(t => t.IsVisible = false);
         var intro = row == null
-            ? "A model the model data does not have, such as a cloud or local one. Prices are USD per 1M tokens; an empty value is unknown."
-            : $"{row.Key} ({Providers.Name(row.Provider)}). Prices are USD per 1M tokens. A value you change is saved in models.json and used instead of the model data's; set it back, or empty it, to use the data again.";
-        var save = Btn("Save", () =>
+            ? T.Get("models.add.text")
+            : T.Get("models.edit.text", ("model", row.Key), ("provider", Providers.Name(row.Provider)));
+        var save = Btn(T.Get("common.save"), () =>
         {
             var why = edits.Save(row?.Key ?? key.Text ?? "", boxes.ToDictionary(b => b.Key, b => b.Value()));
             if (why == null)
@@ -130,7 +130,7 @@ internal static partial class Dialogs
             Spacing = Space.L,
             Children = { Txt(intro, TextSize.Description, false, Muted), grid, error }
         };
-        w = Shell(row == null ? "Add model" : "Edit model", body, Btn("Cancel", () => w!.Close(false)).With(b => b.IsCancel = true), save);
+        w = Shell(row == null ? T.Get("models.add") : T.Get("models.edit.title"), body, Btn(T.Get("common.cancel"), () => w!.Close(false)).With(b => b.IsCancel = true), save);
         return w;
     }
 
@@ -140,8 +140,8 @@ internal static partial class Dialogs
     private static TextBlock Label(string s) => Txt(s, TextSize.Description).With(t => t.VerticalAlignment = VerticalAlignment.Center);
 
     private static string Hint(string field, string? data) =>
-        data != null ? data + " in the model data"
+        data != null ? T.Get("models.edit.inData", ("value", data))
         : field == "retires" ? "YYYY-MM-DD"
-        : field.StartsWith("price.", StringComparison.Ordinal) ? "USD per 1M tokens"
-        : "tokens";
+        : field.StartsWith("price.", StringComparison.Ordinal) ? T.Get("models.edit.perTokens")
+        : T.Get("models.edit.tokens");
 }
