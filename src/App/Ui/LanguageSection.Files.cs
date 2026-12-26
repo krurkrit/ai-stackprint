@@ -80,7 +80,7 @@ internal static partial class LanguageSection
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Toast.Show(T.Get("viewer.export.failed", ("error", T.Error(e))), "warning", 8); }
     }
 
-    /// <summary>Asks, then moves the language to the backups folder; the one on screen gives way to System.</summary>
+    /// <summary>Asks, then moves the language to the backups folder; the one on screen gives way to English.</summary>
     internal static async Task RemoveAsync(Ctx x, string id, string name, Action before)
     {
         if (!await Dialogs.Confirm(x.Owner, T.Get("language.remove.title", ("name", name)), T.Get("language.remove.text"), T.Get("language.remove"), danger: true))
@@ -95,7 +95,7 @@ internal static partial class LanguageSection
             var used = x.S.Settings.Language == Value(id);
             if (used)
             {
-                Use(x, OwnLanguages.System);
+                Use(x, OwnLanguages.English);
             }
 
             x.Go(Page);

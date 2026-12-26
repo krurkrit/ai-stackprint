@@ -20,7 +20,7 @@ English is built in. Other languages are files the user downloads from this repo
 - **Dates and numbers:** number formats stay as today. Month, day and "ago" texts are ordinary strings.
 
 ## Your own copies
-- Save a copy… on English or any downloaded language makes a whole copy with your name for it, in `~/.ai-stackprint/languages/yours/`, marked Yours. It is picked like any other language, but never by System.
+- Save a copy… on English or any downloaded language makes a whole copy with your name for it, in `~/.ai-stackprint/languages/yours/`, marked Yours. It is picked like any other language.
 - It has no link to GitHub: never checked, never updated, and an update of the language it came from does not change it. Texts a later app version adds show in English and are under Missing in the editor.
 - The editor lists every text with its English, a search, and All, Changed and Missing. It saves as you type; ↺ puts one text back. "Changed" compares with the texts as they were when copied, so the copy keeps those too.
 - Safety texts can be changed in your own copy; they are marked, with the English beside them.
@@ -34,10 +34,10 @@ English is built in. Other languages are files the user downloads from this repo
 - A newer format `version` than the app knows: "Needs a newer AI Stackprint", and the copy already here stays in use.
 
 ## In the app
-- **Settings › Language:** one list, not grouped, by English name: System, English, every locale (Download when it is not here), then yours.
-- **System** takes the computer's locale, then its language without the region (`fr-CA`, then `fr`), then English, among the ones downloaded.
+- **Settings › Language:** one list, not grouped, by English name: English (the default), every locale (Download when it is not here), then yours.
+- **No System entry** (removed 2026-12-26): English shows until the user picks another language; the computer's language is not read.
 - **An update** shows as a dot on Language in the Settings menu, "Update available" on its row with an Update button, and a line in the Dashboard's Updates card. Nothing is installed without that press.
-- **Settings:** `language` (`system` by default, else a file's name) and `checkLanguages` (off by default, never imported).
+- **Settings:** `language` (`en` by default, else a file's name) and `checkLanguages` (off by default, never imported).
 - **A change shows at once:** pages are rebuilt. The tray menu, widget, notifications and open dialogs need their own refresh.
 - **Core** returns ids and values, the UI makes the text. `logs/`, crash reports and anything written to files stay English.
 
@@ -92,7 +92,7 @@ Anyone can add any left-to-right locale. Thai is the first, to test the whole pa
    - **Done in Core** (as `Phrase`): findings and checks, notes on instruction files, permissions, hooks, servers, keys, Claude Code settings and effort, how each app reads its files, live limits, alerts, the widget and tray lines, Settings › Network, updates, the plugin and skill managers, sync, restore, import, the config editor, what a rescan found, and the names of fixed sets (providers, routes, font settings, session agents).
    - **Stays English:** what `apps.json` says (an app's notes, a key's label, `KeySource.Missing`, `.Overrides`), what `credits.json` says a project is used for, logs, exports, crash reports and what History records.
 4. **Settings › Language (done)** with your own copies (Save a copy…, the editor, Export…, Add from file…).
-   - **Left for later:** System shows English until languages can be downloaded (phase 6). A language is chosen in Save a copy… since phase 5.
+   - A language is chosen in Save a copy… since phase 5.
 5. **GitHub side (built):** `languages/`, the guide (`languages/README.md`), the check (`language-check.yml`) and the list (`language-list.yml`), both with `tools/Languages`; a language chosen in Save a copy….
    - **Not tried yet:** the first real pull request, and one from a fork by a first-time contributor.
 6. **Download:** Download, Update, the daily check with its marks, the Network row.
@@ -100,7 +100,7 @@ Anyone can add any left-to-right locale. Thai is the first, to test the whole pa
 Right-to-left languages (Arabic, Hebrew) need layout work (`FlowDirection`) and are refused by the check until then.
 
 ## Tests
-- Fallback to English, unknown ids, wrong placeholders, plural rules per language, what System picks.
+- Fallback to English, unknown ids, wrong placeholders, plural rules per language.
 - The checks: one bad file per rule. No file in `languages/` is broken (warnings are allowed). A retired id only warns, and the app skips that text.
 - Every id in the code exists in `strings.json`, and none is unused.
 - A copy is never in a check or an update, and an update of its source does not change it.

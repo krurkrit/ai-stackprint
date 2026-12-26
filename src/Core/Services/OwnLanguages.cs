@@ -9,8 +9,8 @@ namespace AiStackprint.Services;
 /// </summary>
 public sealed class OwnLanguages(string folder, string backups)
 {
-    /// <summary>The values of the <c>language</c> setting: the computer's language, English, or <see cref="Prefix"/> and an <see cref="OwnLanguage.Id"/>.</summary>
-    public const string System = "system", English = EnglishTexts.Locale, Prefix = "yours/";
+    /// <summary>The values of the <c>language</c> setting: English, or <see cref="Prefix"/> and an <see cref="OwnLanguage.Id"/>.</summary>
+    public const string English = EnglishTexts.Locale, Prefix = "yours/";
     private const string Ending = ".json", SourceEnding = ".source";
 
     public static OwnLanguages Mine => new(Path.Combine(DataFolder.Root, "languages", "yours"), Path.Combine(DataFolder.Backups, "languages"));
@@ -26,7 +26,7 @@ public sealed class OwnLanguages(string folder, string backups)
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; }
     }
 
-    /// <summary>The language a setting names, or null: English (also for the computer's language, which has no file here yet, and for a file that is gone or broken).</summary>
+    /// <summary>The language a setting names, or null: English (also for a file that is gone or broken).</summary>
     public OwnLanguage? Chosen(string setting) => setting.StartsWith(Prefix, StringComparison.Ordinal) ? Find(setting[Prefix.Length..]) : null;
 
     /// <summary>Looked up among the files that are there: an id from a settings file never becomes a path.</summary>

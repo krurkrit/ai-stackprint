@@ -74,7 +74,7 @@ public sealed class LanguagePageTests : IDisposable
     {
         var own = OwnLanguages.Mine.Copy(EnglishTexts.File, "My Eng");
         var w = Open(LanguageSection.Page);
-        Assert.True(Pick("System").IsChecked);
+        Assert.True(Pick("English").IsChecked);
         Assert.Contains("Copied from English, 0 texts changed", Ui.Texts(w));
 
         Ui.Click(Ui.Button(w, "Edit"));
@@ -93,7 +93,7 @@ public sealed class LanguagePageTests : IDisposable
         Settle();
         Assert.Equal("yours/my-eng", SettingsStore.Load().Language);
         Assert.True(Pick("My Eng").IsChecked);   // on the page built again
-        Assert.False(Pick("System").IsChecked);
+        Assert.False(Pick("English").IsChecked);
         Go("Projects");
         Assert.Contains("My projects", Ui.Texts(w));
 
@@ -272,8 +272,8 @@ public sealed class LanguagePageTests : IDisposable
         Ui.Click(Ui.Button(w.OwnedWindows[0], "Remove"));
         Ui.WaitUntil(() => w.OwnedWindows.Count == 0);
         Settle();
-        Assert.Equal("system", SettingsStore.Load().Language);
-        Assert.True(Pick("System").IsChecked);
+        Assert.Equal("en", SettingsStore.Load().Language);
+        Assert.True(Pick("English").IsChecked);
         Assert.Single(Directory.GetFiles(Path.Combine(DataFolder.Backups, "languages"), "*.json"));
     }
 

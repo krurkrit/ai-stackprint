@@ -3062,8 +3062,6 @@
     "start.notMoved": { "one": "{count} file could not be moved to {folder}; it stays in the old folder and is tried again next start.", "other": "{count} files could not be moved to {folder}; they stay in the old folder and are tried again next start." },
 
     // Languages
-    "language.system": { "text": "System", "note": "The computer's own language" },
-    "language.system.now": "This computer's language once it can be downloaded; English for now",
     "language.builtIn": "Built in",
     "language.withApp": { "text": "with the app", "note": "When English is updated" },
     "language.translated": "Translated",

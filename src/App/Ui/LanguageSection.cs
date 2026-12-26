@@ -22,10 +22,9 @@ internal static partial class LanguageSection
     {
         var files = OwnLanguages.Mine.List();
         var set = x.S.Settings.Language;
-        var current = set == OwnLanguages.English || files.Any(f => f.Language != null && Value(f.Id) == set) ? set : OwnLanguages.System;   // a file that is gone or broken: English shows, as for System
+        var current = set == OwnLanguages.English || files.Any(f => f.Language != null && Value(f.Id) == set) ? set : OwnLanguages.English;   // a file that is gone or broken: English shows
         var rows = new List<TableRow>
         {
-            new([Pick(x, OwnLanguages.System, current, T.Get("language.system"), T.Get("language.system.now")), new Border(), new Border(), new Border()]),
             new([Pick(x, OwnLanguages.English, current, "English", T.Get("language.builtIn")), Percent(1), Txt(T.Get("language.withApp"), TextSize.TableCell, false, Muted),
                 Btn(T.Get("language.copy"), () => Fire.Forget(CopyAsync(x)), false, "copy")]),
         };
