@@ -42,7 +42,7 @@
     "language.edit": "แก้ไข",
     "language.export": "ส่ง\u200Bออก…",
     "language.remove": "นำ\u200Bออก",
-    "language.remove.title": "นำ {name} ออก\u200Bหรือ\u200Bไม่?",
+    "language.remove.title": "นำออก\u200Bหรือ\u200Bไม่?",
     "language.remove.text": "ไฟล์\u200Bภาษา\u200Bจะ\u200Bถูก\u200Bย้าย\u200Bไป\u200Bที่\u200Bโฟลเดอร์\u200Bสำรอง ถ้า\u200Bเป็น\u200Bภาษา\u200Bที่\u200Bแสดง\u200Bอยู่ จะ\u200Bแสดง\u200Bเป็น\u200Bภาษา\u200Bอังกฤษ\u200Bแทน"
   }
 }
