@@ -4,7 +4,7 @@
   "name": "日本語",
   "englishName": "Japanese",
   "authors": [
-    "krurkrit"
+    "AI Stackprint contributors"
   ],
   "strings": {
     "common.add": "追加",
@@ -2891,9 +2891,7 @@
     "start.newer.projects": "projects.json は、より新しい AI Stackprint のものです: ここで追加または削除したプロジェクトフォルダーは保存されません。",
     "start.newer.apps": "apps.json は、より新しい AI Stackprint のものです: ここで追加または削除したアプリは保存されません。",
     "start.notMoved": "{count} 個のファイルを {folder} に移動できませんでした。元のフォルダーに残し、次回の起動時に再試行します。",
-    "language.builtIn": "組み込み",
     "language.withApp": "アプリと同時",
-    "language.translated": "翻訳済み",
     "language.updated": "更新日",
     "language.yours": "自分用",
     "language.copied": "{name} からコピー、{count} 件のテキストを変更",
@@ -2976,7 +2974,7 @@
     "language.file.hidden": "{id} に制御文字、または隠れた書字方向の文字があります。",
     "language.file.twice": "{id} が 2 回あります。",
     "language.file.line": "ファイルには、{max} 文字以内の {key} が必要です。",
-    "language.file.authors": "authors が GitHub の名前の一覧ではありません。",
+    "language.file.notAuthors": "authors が名前の一覧ではありません。",
     "language.text.unknown": "この ID のテキストはアプリにありません。",
     "language.text.empty": "テキストが空です。",
     "language.text.noPlural": "英語のテキストに複数形はありません。",

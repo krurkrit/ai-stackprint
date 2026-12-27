@@ -4,7 +4,7 @@
   "name": "한국어",
   "englishName": "Korean",
   "authors": [
-    "krurkrit"
+    "AI Stackprint contributors"
   ],
   "strings": {
     "common.add": "추가",
@@ -2891,9 +2891,7 @@
     "start.newer.projects": "projects.json이 더 새로운 AI Stackprint에서 만든 것이어서 여기서 추가하거나 제거한 프로젝트 폴더는 저장되지 않습니다.",
     "start.newer.apps": "apps.json이 더 새로운 AI Stackprint에서 만든 것이어서 여기서 추가하거나 제거한 앱은 저장되지 않습니다.",
     "start.notMoved": "파일 {count}개를 {folder}(으)로 옮기지 못했습니다. 이전 폴더에 남아 있으며 다음에 시작할 때 다시 시도합니다.",
-    "language.builtIn": "내장",
     "language.withApp": "앱과 함께",
-    "language.translated": "번역됨",
     "language.updated": "업데이트",
     "language.yours": "내 언어",
     "language.copied": "{name}에서 복사, 텍스트 {count}개 변경됨",
@@ -2976,7 +2974,7 @@
     "language.file.hidden": "{id}에 제어 문자나 숨겨진 방향 문자가 있습니다.",
     "language.file.twice": "{id}이(가) 두 번 있습니다.",
     "language.file.line": "파일에 최대 {max}자의 {key}이(가) 필요합니다.",
-    "language.file.authors": "authors가 GitHub 이름 목록이 아닙니다.",
+    "language.file.notAuthors": "authors가 이름 목록이 아닙니다.",
     "language.text.unknown": "앱에 이 ID의 텍스트가 없습니다.",
     "language.text.empty": "텍스트가 비어 있습니다.",
     "language.text.noPlural": "영어 텍스트에 복수형이 없습니다.",

@@ -4,7 +4,7 @@
   "name": "ภาษาไทย",
   "englishName": "Thai",
   "authors": [
-    "krurkrit"
+    "AI Stackprint contributors"
   ],
   "strings": {
     "common.add": "เพิ่ม",
@@ -2891,9 +2891,7 @@
     "start.newer.projects": "projects.json มา​จาก AI Stackprint ที่​ใหม่​กว่า: โฟลเดอร์​โปรเจกต์​ที่​คุณ​เพิ่ม​หรือ​นำ​ออก​ที่​นี่​จะ​ไม่​ถูก​บันทึก",
     "start.newer.apps": "apps.json มา​จาก AI Stackprint ที่​ใหม่​กว่า: แอป​ที่​คุณ​เพิ่ม​หรือ​นำ​ออก​ที่​นี่​จะ​ไม่​ถูก​บันทึก",
     "start.notMoved": "ย้าย {count} ไฟล์​ไป​ที่ {folder} ไม่​ได้ ไฟล์​ยัง​อยู่​ใน​โฟลเดอร์​เดิม​และ​จะ​ลอง​ใหม่​เมื่อ​เริ่ม​ครั้ง​ถัด​ไป",
-    "language.builtIn": "มี​มา​ใน​ตัว",
     "language.withApp": "พร้อม​กับ​แอป",
-    "language.translated": "แปล​แล้ว",
     "language.updated": "อัปเดต​เมื่อ",
     "language.yours": "ของ​คุณ",
     "language.copied": "คัดลอก​จาก {name} เปลี่ยน {count} ข้อความ",
@@ -2976,7 +2974,7 @@
     "language.file.hidden": "{id} มี​อักขระ​ควบคุม​หรือ​อักขระ​ทิศทาง​ที่​ซ่อน​อยู่",
     "language.file.twice": "มี {id} สอง​ครั้ง",
     "language.file.line": "ไฟล์​ต้อง​มี {key} ยาว​ไม่​เกิน {max} อักขระ",
-    "language.file.authors": "authors ไม่ใช่​รายการ​ชื่อ GitHub",
+    "language.file.notAuthors": "authors ไม่ใช่​รายการ​ชื่อ",
     "language.text.unknown": "แอป​ไม่มี​ข้อความ​ที่​มี ID นี้",
     "language.text.empty": "ข้อความ​ว่าง​เปล่า",
     "language.text.noPlural": "ภาษา​อังกฤษ​ไม่มี​รูป​พหูพจน์",

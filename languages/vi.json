@@ -4,7 +4,7 @@
   "name": "Tiếng Việt",
   "englishName": "Vietnamese",
   "authors": [
-    "krurkrit"
+    "AI Stackprint contributors"
   ],
   "strings": {
     "common.add": "Thêm",
@@ -2891,9 +2891,7 @@
     "start.newer.projects": "projects.json đến từ một AI Stackprint mới hơn: các thư mục dự án bạn thêm hoặc gỡ ở đây không được lưu.",
     "start.newer.apps": "apps.json đến từ một AI Stackprint mới hơn: các ứng dụng bạn thêm hoặc gỡ ở đây không được lưu.",
     "start.notMoved": "Không chuyển được {count} tệp đến {folder}; chúng ở lại thư mục cũ và sẽ được thử lại ở lần khởi chạy sau.",
-    "language.builtIn": "Có sẵn",
     "language.withApp": "cùng với ứng dụng",
-    "language.translated": "Đã dịch",
     "language.updated": "Cập nhật",
     "language.yours": "Của bạn",
     "language.copied": "Sao chép từ {name}, đã đổi {count} văn bản",
@@ -2976,7 +2974,7 @@
     "language.file.hidden": "{id} có ký tự điều khiển hoặc ký tự hướng ẩn.",
     "language.file.twice": "{id} xuất hiện hai lần.",
     "language.file.line": "Tệp cần có {key} dài nhiều nhất {max} ký tự.",
-    "language.file.authors": "authors không phải danh sách tên GitHub.",
+    "language.file.notAuthors": "authors không phải danh sách tên.",
     "language.text.unknown": "Ứng dụng không có văn bản nào với ID này.",
     "language.text.empty": "Văn bản trống.",
     "language.text.noPlural": "Bản tiếng Anh không có dạng số nhiều.",

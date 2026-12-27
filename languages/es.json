@@ -4,7 +4,7 @@
   "name": "Español",
   "englishName": "Spanish",
   "authors": [
-    "krurkrit"
+    "AI Stackprint contributors"
   ],
   "strings": {
     "common.add": "Añadir",
@@ -3308,9 +3308,7 @@
       "one": "{count} archivo no se pudo mover a {folder}; se queda en la carpeta anterior y se volverá a intentar en el próximo inicio.",
       "other": "{count} archivos no se pudieron mover a {folder}; se quedan en la carpeta anterior y se volverá a intentar en el próximo inicio."
     },
-    "language.builtIn": "Integrado",
     "language.withApp": "con la aplicación",
-    "language.translated": "Traducido",
     "language.updated": "Actualizado",
     "language.yours": "Tuyo",
     "language.copied": {
@@ -3414,7 +3412,7 @@
     "language.file.hidden": "{id} tiene caracteres de control o de dirección ocultos.",
     "language.file.twice": "{id} aparece dos veces.",
     "language.file.line": "El archivo necesita un valor de {key} de {max} caracteres como máximo.",
-    "language.file.authors": "authors no es una lista de nombres de GitHub.",
+    "language.file.notAuthors": "authors no es una lista de nombres.",
     "language.text.unknown": "La aplicación no tiene ningún texto con este id.",
     "language.text.empty": "El texto está vacío.",
     "language.text.noPlural": "El texto en inglés no tiene formas de plural.",

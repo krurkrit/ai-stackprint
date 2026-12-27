@@ -4,7 +4,7 @@
   "name": "Nederlands",
   "englishName": "Dutch",
   "authors": [
-    "krurkrit"
+    "AI Stackprint contributors"
   ],
   "strings": {
     "common.add": "Toevoegen",
@@ -3308,9 +3308,7 @@
       "one": "{count} bestand kon niet naar {folder} worden verplaatst; het blijft in de oude map en bij de volgende start volgt een nieuwe poging.",
       "other": "{count} bestanden konden niet naar {folder} worden verplaatst; ze blijven in de oude map en bij de volgende start volgt een nieuwe poging."
     },
-    "language.builtIn": "Ingebouwd",
     "language.withApp": "met de app",
-    "language.translated": "Vertaald",
     "language.updated": "Bijgewerkt",
     "language.yours": "Van jou",
     "language.copied": {
@@ -3414,7 +3412,7 @@
     "language.file.hidden": "{id} bevat besturingstekens of verborgen tekens voor de schrijfrichting.",
     "language.file.twice": "{id} komt twee keer voor.",
     "language.file.line": "Het bestand heeft een {key} van hoogstens {max} tekens nodig.",
-    "language.file.authors": "authors is geen lijst met GitHub-namen.",
+    "language.file.notAuthors": "authors is geen lijst met namen.",
     "language.text.unknown": "De app heeft geen tekst met deze id.",
     "language.text.empty": "De tekst is leeg.",
     "language.text.noPlural": "De Engelse tekst heeft geen meervoudsvormen.",

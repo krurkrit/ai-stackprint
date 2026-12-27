@@ -4,7 +4,7 @@
   "name": "Deutsch",
   "englishName": "German",
   "authors": [
-    "krurkrit"
+    "AI Stackprint contributors"
   ],
   "strings": {
     "common.add": "Hinzufügen",
@@ -3308,9 +3308,7 @@
       "one": "{count} Datei konnte nicht nach {folder} verschoben werden; sie bleibt im alten Ordner, neuer Versuch beim nächsten Start.",
       "other": "{count} Dateien konnten nicht nach {folder} verschoben werden; sie bleiben im alten Ordner, neuer Versuch beim nächsten Start."
     },
-    "language.builtIn": "Integriert",
     "language.withApp": "mit der App",
-    "language.translated": "Übersetzt",
     "language.updated": "Aktualisiert",
     "language.yours": "Deine",
     "language.copied": {
@@ -3414,7 +3412,7 @@
     "language.file.hidden": "{id} enthält Steuerzeichen oder versteckte Richtungszeichen.",
     "language.file.twice": "{id} kommt zweimal vor.",
     "language.file.line": "Die Datei braucht einen Wert für {key} mit höchstens {max} Zeichen.",
-    "language.file.authors": "authors ist keine Liste von GitHub-Namen.",
+    "language.file.notAuthors": "authors ist keine Liste von Namen.",
     "language.text.unknown": "Die App hat keinen Text mit dieser ID.",
     "language.text.empty": "Der Text ist leer.",
     "language.text.noPlural": "Der englische Text hat keine Pluralformen.",

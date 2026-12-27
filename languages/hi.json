@@ -4,7 +4,7 @@
   "name": "हिन्दी",
   "englishName": "Hindi",
   "authors": [
-    "krurkrit"
+    "AI Stackprint contributors"
   ],
   "strings": {
     "common.add": "जोड़ें",
@@ -3308,9 +3308,7 @@
       "one": "{count} फ़ाइल {folder} में नहीं ले जाई जा सकी; वह पुराने फ़ोल्डर में रहती है और अगली शुरुआत पर फिर कोशिश होगी।",
       "other": "{count} फ़ाइलें {folder} में नहीं ले जाई जा सकीं; वे पुराने फ़ोल्डर में रहती हैं और अगली शुरुआत पर फिर कोशिश होगी।"
     },
-    "language.builtIn": "पहले से शामिल",
     "language.withApp": "ऐप के साथ",
-    "language.translated": "अनुवादित",
     "language.updated": "अपडेट",
     "language.yours": "आपकी",
     "language.copied": {
@@ -3414,7 +3412,7 @@
     "language.file.hidden": "{id} में कंट्रोल अक्षर या दिशा बदलने वाले छिपे अक्षर हैं।",
     "language.file.twice": "{id} दो बार है।",
     "language.file.line": "फ़ाइल में ज़्यादा से ज़्यादा {max} अक्षर का {key} चाहिए।",
-    "language.file.authors": "authors GitHub नामों की सूची नहीं है।",
+    "language.file.notAuthors": "authors नामों की सूची नहीं है।",
     "language.text.unknown": "ऐप में इस id का कोई टेक्स्ट नहीं है।",
     "language.text.empty": "टेक्स्ट खाली है।",
     "language.text.noPlural": "अंग्रेज़ी टेक्स्ट में बहुवचन रूप नहीं हैं।",

@@ -4,7 +4,7 @@
   "name": "Українська",
   "englishName": "Ukrainian",
   "authors": [
-    "krurkrit"
+    "AI Stackprint contributors"
   ],
   "strings": {
     "common.add": "Додати",
@@ -3586,9 +3586,7 @@
       "many": "{count} файлів не вдалося перемістити до {folder}; вони лишаються в старій папці, наступна спроба — під час наступного запуску.",
       "other": "{count} файлу не вдалося перемістити до {folder}; вони лишаються в старій папці, наступна спроба — під час наступного запуску."
     },
-    "language.builtIn": "Вбудована",
     "language.withApp": "разом із застосунком",
-    "language.translated": "Перекладено",
     "language.updated": "Оновлено",
     "language.yours": "Ваша",
     "language.copied": {
@@ -3706,7 +3704,7 @@
     "language.file.hidden": "{id} містить керівні або приховані символи напрямку.",
     "language.file.twice": "{id} трапляється двічі.",
     "language.file.line": "Файл потребує {key} довжиною щонайбільше {max} символів.",
-    "language.file.authors": "authors — не список імен GitHub.",
+    "language.file.notAuthors": "authors — не список імен.",
     "language.text.unknown": "У застосунку немає тексту з таким ідентифікатором.",
     "language.text.empty": "Текст порожній.",
     "language.text.noPlural": "Англійський текст не має форм множини.",

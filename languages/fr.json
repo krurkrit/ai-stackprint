@@ -4,7 +4,7 @@
   "name": "Français",
   "englishName": "French",
   "authors": [
-    "krurkrit"
+    "AI Stackprint contributors"
   ],
   "strings": {
     "common.add": "Ajouter",
@@ -3308,9 +3308,7 @@
       "one": "{count} fichier n’a pas pu être déplacé vers {folder} ; il reste dans l’ancien dossier, nouvel essai au prochain démarrage.",
       "other": "{count} fichiers n’ont pas pu être déplacés vers {folder} ; ils restent dans l’ancien dossier, nouvel essai au prochain démarrage."
     },
-    "language.builtIn": "Intégrée",
     "language.withApp": "avec l’app",
-    "language.translated": "Traduits",
     "language.updated": "Mise à jour",
     "language.yours": "La vôtre",
     "language.copied": {
@@ -3414,7 +3412,7 @@
     "language.file.hidden": "{id} contient des caractères de contrôle ou de direction cachés.",
     "language.file.twice": "{id} y figure deux fois.",
     "language.file.line": "Le fichier demande une valeur {key} d’au plus {max} caractères.",
-    "language.file.authors": "authors n’est pas une liste de noms GitHub.",
+    "language.file.notAuthors": "authors n’est pas une liste de noms.",
     "language.text.unknown": "L’app n’a aucun texte avec cet ID.",
     "language.text.empty": "Le texte est vide.",
     "language.text.noPlural": "L’anglais n’a pas de formes plurielles.",

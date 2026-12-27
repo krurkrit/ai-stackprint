@@ -4,7 +4,7 @@
   "name": "Italiano",
   "englishName": "Italian",
   "authors": [
-    "krurkrit"
+    "AI Stackprint contributors"
   ],
   "strings": {
     "common.add": "Aggiungi",
@@ -3308,9 +3308,7 @@
       "one": "Impossibile spostare {count} file in {folder}; resta nella vecchia cartella e si riprova al prossimo avvio.",
       "other": "Impossibile spostare {count} file in {folder}; restano nella vecchia cartella e si riprova al prossimo avvio."
     },
-    "language.builtIn": "Integrata",
     "language.withApp": "con l'app",
-    "language.translated": "Tradotto",
     "language.updated": "Aggiornata",
     "language.yours": "Tua",
     "language.copied": {
@@ -3414,7 +3412,7 @@
     "language.file.hidden": "{id} contiene caratteri di controllo o di direzione nascosti.",
     "language.file.twice": "{id} compare due volte.",
     "language.file.line": "Il file richiede {key}, di al massimo {max} caratteri.",
-    "language.file.authors": "authors non è un elenco di nomi GitHub.",
+    "language.file.notAuthors": "authors non è un elenco di nomi.",
     "language.text.unknown": "L'app non ha un testo con questo ID.",
     "language.text.empty": "Il testo è vuoto.",
     "language.text.noPlural": "L'inglese non ha forme plurali.",

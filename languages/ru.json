@@ -4,7 +4,7 @@
   "name": "Русский",
   "englishName": "Russian",
   "authors": [
-    "krurkrit"
+    "AI Stackprint contributors"
   ],
   "strings": {
     "common.add": "Добавить",
@@ -3586,9 +3586,7 @@
       "many": "Не удалось переместить {count} файлов в {folder}; они останутся в старой папке до следующей попытки при запуске.",
       "other": "Не удалось переместить {count} файла в {folder}; они останутся в старой папке до следующей попытки при запуске."
     },
-    "language.builtIn": "Встроенный",
     "language.withApp": "вместе с приложением",
-    "language.translated": "Переведено",
     "language.updated": "Обновлён",
     "language.yours": "Ваш",
     "language.copied": {
@@ -3706,7 +3704,7 @@
     "language.file.hidden": "В {id} есть управляющие символы или скрытые символы направления.",
     "language.file.twice": "{id} встречается дважды.",
     "language.file.line": "В файле нужен {key} не длиннее {max} симв.",
-    "language.file.authors": "authors — не список имён GitHub.",
+    "language.file.notAuthors": "authors — не список имён.",
     "language.text.unknown": "В приложении нет текста с этим идентификатором.",
     "language.text.empty": "Текст пуст.",
     "language.text.noPlural": "В английском нет форм множественного числа.",

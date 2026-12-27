@@ -4,7 +4,7 @@
   "name": "繁體中文",
   "englishName": "Chinese (Traditional)",
   "authors": [
-    "krurkrit"
+    "AI Stackprint contributors"
   ],
   "strings": {
     "common.add": "新增",
@@ -2891,9 +2891,7 @@
     "start.newer.projects": "projects.json 來自更新版本的 AI Stackprint：您在此處新增或移除的專案資料夾不會儲存。",
     "start.newer.apps": "apps.json 來自更新版本的 AI Stackprint：您在此處新增或移除的應用程式不會儲存。",
     "start.notMoved": "無法將 {count} 個檔案移動到 {folder}；它們會留在舊資料夾中，並在下次啟動時重試。",
-    "language.builtIn": "內建",
     "language.withApp": "隨應用程式更新",
-    "language.translated": "已翻譯",
     "language.updated": "更新時間",
     "language.yours": "您的",
     "language.copied": "複製自 {name}，已變更 {count} 條文字",
@@ -2976,7 +2974,7 @@
     "language.file.hidden": "{id} 包含控制字元或隱藏的方向字元。",
     "language.file.twice": "{id} 出現了兩次。",
     "language.file.line": "檔案需要一個最多 {max} 個字元的 {key}。",
-    "language.file.authors": "authors 不是 GitHub 名稱清單。",
+    "language.file.notAuthors": "authors 不是名稱清單。",
     "language.text.unknown": "應用程式中沒有使用此 ID 的文字。",
     "language.text.empty": "文字為空。",
     "language.text.noPlural": "英文文字沒有複數形式。",
