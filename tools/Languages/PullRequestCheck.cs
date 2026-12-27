@@ -61,7 +61,7 @@ internal static class PullRequestCheck
         List<string> warnings = [.. Lost(before, file, changes), .. problems.Where(p => !changed.Contains(p.Id)).Select(p => Line(p) + " (not changed here)")];
         if (!file.Authors.Contains(author, StringComparer.OrdinalIgnoreCase))
         {
-            warnings.Add($"{author} is not in the file's authors: add the name to be credited.");
+            warnings.Add($"{author} is not in the file's authors: add this or another name to be credited.");
         }
 
         var same = changes.Where(c => c is { Now: { } now, English: { } en } && now.Forms.Values.All(en.Forms.Values.Contains)).Select(c => c.Id).ToList();

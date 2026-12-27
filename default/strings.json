@@ -3068,9 +3068,7 @@
     "start.notMoved": { "one": "{count} file could not be moved to {folder}; it stays in the old folder and is tried again next start.", "other": "{count} files could not be moved to {folder}; they stay in the old folder and are tried again next start." },
 
     // Languages
-    "language.builtIn": "Built in",
     "language.withApp": { "text": "with the app", "note": "When English is updated" },
-    "language.translated": "Translated",
     "language.updated": "Updated",
     "language.yours": { "text": "Yours", "note": "Marks a language the user made, and heads the column with their texts" },
     "language.copied": { "one": "Copied from {name}, {count} text changed", "other": "Copied from {name}, {count} texts changed" },
@@ -3153,7 +3151,7 @@
     "language.file.hidden": "{id} has control or hidden direction characters.",
     "language.file.twice": "{id} is there twice.",
     "language.file.line": "The file needs a {key} of at most {max} characters.",
-    "language.file.authors": "authors is not a list of GitHub names.",
+    "language.file.notAuthors": "authors is not a list of names.",
     "language.text.unknown": "The app has no text with this id.",
     "language.text.empty": "The text is empty.",
     "language.text.noPlural": "The English has no plural forms.",

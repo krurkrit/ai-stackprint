@@ -62,7 +62,7 @@ public sealed partial class ScreenshotTests
                 w.GetVisualDescendants().OfType<RadioButton>().First(r => Avalonia.Automation.AutomationProperties.GetName(r) == "English").IsChecked = true;
                 WaitLoaded(w);
                 w.Height = 1500;
-                home.Write(".ai-stackprint/languages/de.json", """{ "version": 1, "locale": "de", "name": "Deutsch", "englishName": "German", "strings": { "projects.title": "Projekte" } }""");
+                home.Write(".ai-stackprint/languages/de.json", """{ "version": 1, "locale": "de", "name": "Deutsch", "englishName": "German", "authors": ["AI Stackprint contributors", "Somchai", "Anna Müller", "Rossi"], "strings": { "projects.title": "Projekte" } }""");
                 home.Write(".ai-stackprint/languages/fr.json", "{");
                 Ui.Click(Ui.Button(w, "Check now"));
                 Take("language-downloads");

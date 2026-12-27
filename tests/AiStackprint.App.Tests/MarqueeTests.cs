@@ -45,6 +45,28 @@ public class MarqueeTests
         }
     }
 
+    /// <summary>In a table cell the text runs only when the column is too narrow for it.</summary>
+    [AvaloniaTheory]
+    [InlineData("AI Stackprint contributors", false)]
+    [InlineData("AI Stackprint contributors, Somchai, Somsri, Müller, Dubois, Rossi, Tanaka", true)]
+    public void A_text_that_fits_stands_still(string names, bool runs)
+    {
+        var m = new Marquee(() => W.Txt(names, TextSize.TableCell));
+        var w = new Window { Width = 220, Height = 60, Content = m };
+        w.Show();
+        w.UpdateLayout();
+        for (var i = 0; i < 10; i++)
+        {
+            Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            Thread.Sleep(5);
+        }
+
+        Assert.Equal(runs, m.Offset > 0);
+        Assert.Equal(runs ? 1 : 0, m.Children[1].Opacity);
+        w.Close();
+    }
+
     [AvaloniaTheory]
     [InlineData(1100)]
     [InlineData(1300)]

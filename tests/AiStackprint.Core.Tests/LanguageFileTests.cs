@@ -17,9 +17,9 @@ public sealed class LanguageFileTests
     {
         var (file, error) = LanguageFile.Read(File("""
             "a": "หนึ่ง\u200bสอง\nสาม", "b": { "other": "{count} วัน" }
-            """, more: "\"authors\": [\"some-one\"],"));
+            """, more: "\"authors\": [\"AI Stackprint contributors\"],"));
         Assert.Null(error);
-        Assert.Equal(("th", "ภาษาไทย", "Thai", "some-one"), (file!.Locale, file.Name, file.EnglishName, file.Authors.Single()));
+        Assert.Equal(("th", "ภาษาไทย", "Thai", LanguageFile.Contributors), (file!.Locale, file.Name, file.EnglishName, file.Authors.Single()));
         Assert.Equal(2, file.Strings.Count);
         Assert.Equal("{count} วัน", file.Strings["b"].Form("other"));
     }
@@ -39,7 +39,7 @@ public sealed class LanguageFileTests
         Refused(File(locale: "TH"), "not a locale");
         Refused(File(locale: "../th"), "not a locale");
         Refused(File(locale: "ar"), "does not support ar");
-        Refused(File(more: "\"authors\": [\"no spaces\"],"), "GitHub names");
+        Refused(File(more: "\"authors\": [\"https://a.example\"],"), "list of names");
         Refused(File("\"a\": 1"), "a is not a text");
         Refused(File("\"a\": { \"one\": \"x\" }"), "a is not a text");
         Refused(File("\"a\": \"x\", \"a\": \"y\""), "a is there twice");

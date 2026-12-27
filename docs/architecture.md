@@ -179,7 +179,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `Dialogs` (+ `.Model`: edit or add one model; `.Transfer`: export choices and import preview)
   - `DotsLoader` (the loading icon drawn by `Busy`)
   - `FilterBar` (the filter tool bar of a list page: search, a `FilterMenu` per field with counts, Group by, Reset, and the line listing what is on; laid out by `ToolbarPanel`: one row, or the search on its own row when narrow; `.Group`: the Group by toggles, or a check box when only one grouping is offered)
-  - `Marquee` (one line of text running in a loop, still while the pointer is over it)
+  - `Marquee` (one line of text, running in a loop when it does not fit; still while the pointer is over it)
   - `FilterChip` (a chip that shows or hides something)
   - `TimeText` (a time as people say it: "12 min ago", "Yesterday 16:15")
   - `T` (the texts on screen, by id: `T.Get("projects.title")`) + `LanguageFonts` (the font a language needs before Inter: Thai)

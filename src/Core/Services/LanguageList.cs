@@ -74,14 +74,13 @@ public sealed partial record LanguageList(IReadOnlyList<LanguageEntry> Languages
         }
 
         var (file, locale, name, english) = (Text(e, "file"), Text(e, "locale"), Text(e, "name"), Text(e, "englishName"));
-        var (texts, size, commit, sha) = (Number(e, "texts"), Number(e, "size"), Text(e, "commit"), Text(e, "sha256"));
-        return LocaleOf(file) is { } said && said == locale && Named(name) && Named(english) && texts >= 0 && size is > 0 and <= LanguageFile.MaxBytes && Commit().IsMatch(commit) && Sha256().IsMatch(sha)
+        var authors = e.TryGetProperty("authors", out var a) ? LanguageFile.AuthorsOf(a) : null;
+        var (size, commit, sha) = (Number(e, "size"), Text(e, "commit"), Text(e, "sha256"));
+        return LocaleOf(file) is { } said && said == locale && LanguageFile.IsName(name) && LanguageFile.IsName(english) && authors != null && size is > 0 and <= LanguageFile.MaxBytes && Commit().IsMatch(commit) && Sha256().IsMatch(sha)
             && DateOnly.TryParseExact(Text(e, "date"), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
-            ? new(file, locale, name, english, texts, size, date, commit, sha)
+            ? new(file, locale, name, english, authors, size, date, commit, sha)
             : null;
     }
-
-    private static bool Named(string s) => s.Length is > 0 and <= LanguageFile.MaxName && !s.Contains('\n') && LanguageFile.Clean(s) == s;
 
     private static string Text(JsonElement e, string key) => e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString()! : "";
 

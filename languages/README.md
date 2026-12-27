@@ -6,7 +6,7 @@ Each language is one file here: `th.json`, `fr-CA.json`, or `th.formal.json` for
 1. Settings › Language › **Save a copy…** on English, choose your language, then **Save and edit**. To improve a language that is here, **Download** it and use **Save a copy…** on its row, with the newest version of the app: an older one leaves out texts it does not know.
 2. Write the texts. They are saved as you type; pick the language in the list to see it on screen.
 3. **Export…** gives a file with the right name.
-4. Add your GitHub name to it, after `englishName`: `"authors": ["your-name"],`
+4. Add your name to it, as you want to be credited in the app (your GitHub name is fine), after `englishName`: `"authors": ["Your Name"],`
 5. Open a pull request with that file in `languages/`, and nothing else.
 
 ## Rules for the texts

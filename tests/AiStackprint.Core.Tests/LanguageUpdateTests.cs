@@ -32,7 +32,7 @@ public sealed class LanguageUpdateTests : IDisposable
     }
 
     private static string Entry(string file, string body, string locale = "th", string date = "2026-12-26", string? sha = null, string? commit = null) =>
-        $$"""{ "file": "{{file}}", "locale": "{{locale}}", "name": "ภาษาไทย", "englishName": "Thai", "authors": [], "texts": 1, "size": 10, "date": "{{date}}", "commit": "{{commit ?? _commit}}", "sha256": "{{sha ?? LanguagePacks.Hash(Encoding.UTF8.GetBytes(body))}}" }""";
+        $$"""{ "file": "{{file}}", "locale": "{{locale}}", "name": "ภาษาไทย", "englishName": "Thai", "authors": ["Somchai", "AI Stackprint contributors"], "texts": 1, "size": 10, "date": "{{date}}", "commit": "{{commit ?? _commit}}", "sha256": "{{sha ?? LanguagePacks.Hash(Encoding.UTF8.GetBytes(body))}}" }""";
 
     private static string List(params string[] entries) => $$"""{ "version": 1, "languages": [{{string.Join(", ", entries)}}] }""";
 
@@ -77,7 +77,7 @@ public sealed class LanguageUpdateTests : IDisposable
         Assert.Equal(Encoding.UTF8.GetBytes(Thai), await File.ReadAllBytesAsync(Here, TestContext.Current.CancellationToken));
         Assert.Equal("โปรเจกต์", Packs.Find("th")!.Strings["projects.title"].Form("other"));
         var pack = Assert.Single(Packs.List());
-        Assert.True(pack is { Ready: true, Newer: false, Usable: 1 });
+        Assert.True(pack is { Ready: true, Newer: false });
         Assert.Empty(Directory.GetFiles(_dir, "*.tmp", SearchOption.AllDirectories));
     }
 
@@ -210,6 +210,7 @@ public sealed class LanguageUpdateTests : IDisposable
         Assert.Null(LanguageList.Read(List(Entry("th.json", Thai, commit: "main"))).List);
         Assert.Null(LanguageList.Read(List(Entry("th.json", Thai), Entry("th.json", Thai))).List);
         Assert.Null(LanguageList.Read("[").List);
+        Assert.Equal(["Somchai", LanguageFile.Contributors], LanguageList.Read(List(Entry("th.json", Thai))).List!.Languages[0].Authors);
         Assert.Equal("Needs a newer AI Stackprint.", LanguageList.Read("""{ "version": 2 }""").Error!.English);
     }
 

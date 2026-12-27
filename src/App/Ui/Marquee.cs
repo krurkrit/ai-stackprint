@@ -9,7 +9,7 @@ using Avalonia.Media;
 namespace AiStackprint.Ui;
 
 /// <summary>
-/// One line of text too long for its place, running to the left in a loop; it stands still while the pointer is over it.
+/// One line of text that runs to the left in a loop when it is too long for its place; it stands still while the pointer is over it. A text that fits only stands there.
 /// Only a render transform moves, on the window's frames, and only while on screen.
 /// </summary>
 internal sealed class Marquee : Panel
@@ -19,7 +19,7 @@ internal sealed class Marquee : Panel
     private readonly TextBlock _first, _second;
     private readonly TranslateTransform _move = new();
     private TimeSpan? _last;
-    private bool _on, _over;
+    private bool _on, _over, _long, _asked;
 
     public Marquee(Func<TextBlock> text)
     {
@@ -48,6 +48,15 @@ internal sealed class Marquee : Panel
     protected override Size ArrangeOverride(Size finalSize)
     {
         var size = _first.DesiredSize;
+        _long = size.Width > finalSize.Width + 0.5;   // half a pixel: rounding
+        _second.Opacity = _long ? 1 : 0;
+        if (!_long)
+        {
+            _move.X = 0;
+            _last = null;
+        }
+
+        Ask();
         _first.Arrange(new Rect(0, 0, size.Width, finalSize.Height));
         _second.Arrange(new Rect(Lap, 0, size.Width, finalSize.Height));
         return finalSize;
@@ -70,7 +79,17 @@ internal sealed class Marquee : Panel
         base.OnAttachedToVisualTree(e);
         _on = true;
         _last = null;
-        TopLevel.GetTopLevel(this)?.RequestAnimationFrame(Frame);
+        Ask();
+    }
+
+    /// <summary>The next frame, once, while the text has to run.</summary>
+    private void Ask()
+    {
+        if (_on && _long && !_asked && TopLevel.GetTopLevel(this) is { } top)
+        {
+            _asked = true;
+            top.RequestAnimationFrame(Frame);
+        }
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
@@ -81,7 +100,8 @@ internal sealed class Marquee : Panel
 
     private void Frame(TimeSpan now)
     {
-        if (!_on)
+        _asked = false;
+        if (!_on || !_long)
         {
             return;
         }
@@ -92,6 +112,6 @@ internal sealed class Marquee : Panel
         }
 
         _last = now;
-        TopLevel.GetTopLevel(this)?.RequestAnimationFrame(Frame);
+        Ask();
     }
 }

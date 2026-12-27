@@ -19,15 +19,15 @@ internal static partial class LanguageSection
     private static TableRow Pack(Ctx x, LanguagePack p, string current)
     {
         var state = x.S.Languages;
-        var about = p.Error is { } broken ? T.Get(broken) : p.EnglishName;
-        Control name = p.Ready ? Pick(x, p.Id, current, p.Name, about, newer: p.Newer) : Name(p.Name, about, aboutKey: p.Error == null ? Muted : WarningKey).With(n => n.Margin = new Thickness(Widths.RadioText, 0, 0, 0));   // in line with the names beside a radio button
+        var both = Both(p.Name, p.EnglishName);
+        Control name = p.Ready ? Pick(x, p.Id, current, p.Name, null, newer: p.Newer, shown: both) : Name(both, p.Error is { } broken ? T.Get(broken) : null, aboutKey: WarningKey).With(n => n.Margin = new Thickness(Widths.RadioText, 0, 0, 0));   // in line with the names beside a radio button
         if (state.Failed.TryGetValue(p.Id, out var why) && !state.Downloading.Contains(p.Id))
         {
             name = new StackPanel { Spacing = Space.XXS, Children = { name, Problem(p.Path == null ? T.Get("language.download.failed", ("why", T.Get(why))) : T.Get("language.update.failed", ("why", T.Get(why)))).With(e => e.Margin = new Thickness(Widths.RadioText, 0, 0, 0)) } };
         }
 
         var updated = p.Offered is { } o ? T.Date(o.Date.ToDateTime(TimeOnly.MinValue), o.Date.Year == DateTime.Now.Year ? "date.day" : "date.dayYear") : "–";
-        return new([name, p.Error == null ? Percent((double)p.Usable / EnglishTexts.All.Count) : new Border(), Txt(updated, TextSize.TableCell), Buttons(x, p)]);
+        return new([name, Authors(p.Authors), Txt(updated, TextSize.TableCell), Buttons(x, p)]);
     }
 
     private static Control Buttons(Ctx x, LanguagePack p)

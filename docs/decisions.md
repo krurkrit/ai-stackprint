@@ -286,6 +286,7 @@ Decisions agreed with the owner. Read before UI work. Rules in `AGENTS.md` win o
 - Settings › Language is a page of its own: one list by locale (Français (Canada), Français, ภาษาไทย), not grouped by language, and one is picked. No full packs, add-ons or stacking (considered and dropped): to change some texts, save a copy of any language, English too, under your own name ("My Eng") and edit it.
 - English is the default, and there is no System entry (2026-12-26): the computer's language is not read, the user picks one.
 - A downloaded language is not picked by itself; one that is downloaded can be removed (a small delete button, its file moves to the backups folder).
+- Each row is one line, "ภาษาไทย - Thai", with an Author column and no share translated (2026-12-27). The project's own translations are by "AI Stackprint contributors"; a translator is credited with the name they write in the file. Names that do not fit run as a marquee (with Animations off they wrap).
 - Your own copies are never checked against GitHub.
 - A file added from disk is one of your own, after a dialog that lists its texts that ask before something is sent, changed or deleted. Removing a language moves its file to the backups folder.
 - A copy keeps the locale of what it was copied from (plural forms, font): a copy of English stays `en`.

@@ -17,7 +17,7 @@ public sealed class LanguagePacks(string folder, string listFile, string backups
     /// <summary>What a file says, kept until the file changes: the page and the marks ask for it again and again.</summary>
     private static readonly ConcurrentDictionary<string, (long Size, DateTime Changed, Facts Facts)> _seen = new(StringComparer.Ordinal);
 
-    private sealed record Facts(string Sha256, string Name, string EnglishName, int Usable, Phrase? Error);
+    private sealed record Facts(string Sha256, string Name, string EnglishName, IReadOnlyList<string> Authors, Phrase? Error);
 
     public static LanguagePacks Mine => new(Path.Combine(DataFolder.Root, "languages"), Path.Combine(DataFolder.Cache, "languages.json"), Path.Combine(DataFolder.Backups, "languages"), LanguageList.BuiltIn);
 
@@ -77,13 +77,13 @@ public sealed class LanguagePacks(string folder, string listFile, string backups
     {
         if (path == null)
         {
-            return new(id, offered!.Name, offered.EnglishName, Math.Min(offered.Texts, EnglishTexts.All.Count), offered, null, null, false);   // the English on GitHub can have more texts than this version
+            return new(id, offered!.Name, offered.EnglishName, offered.Authors, offered, null, null, false);
         }
 
         var f = Look(path);
         return f.Error == null
-            ? new(id, f.Name, f.EnglishName, f.Usable, offered, path, null, offered != null && offered.Sha256 != f.Sha256)
-            : new(id, offered?.Name ?? id, offered?.EnglishName ?? id, 0, offered, path, f.Error, false);
+            ? new(id, f.Name, f.EnglishName, f.Authors, offered, path, null, offered != null && offered.Sha256 != f.Sha256)
+            : new(id, offered?.Name ?? id, offered?.EnglishName ?? id, offered?.Authors ?? [], offered, path, f.Error, false);
     }
 
     private static Facts Look(string path)
@@ -97,12 +97,12 @@ public sealed class LanguagePacks(string folder, string listFile, string backups
             }
 
             var (file, error) = OwnLanguages.ReadFile(path);
-            var facts = file == null ? new Facts("", "", "", 0, error)
-                : new Facts(Hash(File.ReadAllBytes(path)), file.Name, file.EnglishName, file.Strings.Count - LanguageChecks.Run(file, EnglishTexts.All).Count, null);
+            var facts = file == null ? new Facts("", "", "", [], error)
+                : new Facts(Hash(File.ReadAllBytes(path)), file.Name, file.EnglishName, file.Authors, null);
             _seen[path] = (info.Length, info.LastWriteTimeUtc, facts);
             return facts;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return new("", "", "", 0, Phrase.Raw(e.Message)); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return new("", "", "", [], Phrase.Raw(e.Message)); }
     }
 
     internal static string Hash(byte[] file) => Convert.ToHexStringLower(SHA256.HashData(file));

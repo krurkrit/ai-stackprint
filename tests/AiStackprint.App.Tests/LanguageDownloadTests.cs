@@ -87,7 +87,9 @@ public sealed class LanguageDownloadTests : IDisposable
     {
         GitHub(New);
         var w = Open(LanguageSection.Page);
-        Assert.Contains("ภาษาไทย", Ui.Texts(w));
+        Assert.Contains("ภาษาไทย - Thai", Ui.Texts(w));
+        Assert.Contains("Author", Ui.Texts(w));
+        Assert.Contains(LanguageFile.Contributors, Ui.Texts(w));
         Assert.Equal(LanguageList.BuiltIn.Languages.Count, Ui.Buttons(w, "Download").Count);
         Assert.Null(Pick("ภาษาไทย"));   // not here yet
         Assert.Empty(_asked);

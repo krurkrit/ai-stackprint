@@ -20,6 +20,8 @@ public sealed partial record LanguageFile(string Locale, string Name, string Eng
     public const int Version = 1;
     public const int MaxBytes = 1024 * 1024;
     public const int MaxName = 60;
+    /// <summary>The author of the languages that come with the project.</summary>
+    public const string Contributors = "AI Stackprint contributors";
 
     private static readonly JsonDocumentOptions _read = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 
@@ -160,10 +162,15 @@ public sealed partial record LanguageFile(string Locale, string Name, string Eng
             return [];   // a copy the user made
         }
 
-        return a.ValueKind == JsonValueKind.Array && a.EnumerateArray().All(n => n.ValueKind == JsonValueKind.String && GitHubName().IsMatch(n.GetString()!))
-            ? [.. a.EnumerateArray().Select(n => n.GetString()!)]
-            : throw new SaidException(Phrase.Of("language.file.authors"));
+        return AuthorsOf(a) ?? throw new SaidException(Phrase.Of("language.file.notAuthors"));
     }
+
+    /// <summary>The names in a list of authors, as people want to be credited; null when it is not a list of names.</summary>
+    internal static List<string>? AuthorsOf(JsonElement list) =>
+        list.ValueKind == JsonValueKind.Array && list.EnumerateArray().All(n => n.ValueKind == JsonValueKind.String && IsName(n.GetString()!)) ? [.. list.EnumerateArray().Select(n => n.GetString()!)] : null;
+
+    /// <summary>One line of plain text, short enough to show; no address.</summary>
+    internal static bool IsName(string s) => s.Length <= MaxName && !string.IsNullOrWhiteSpace(s) && !s.Contains('\n') && !Hidden(s) && !s.Contains("://", StringComparison.Ordinal);
 
     /// <summary>Control characters (a line break is fine) and marks that turn the direction of the text, which can make it read differently from what it is.
     /// The zero-width space (U+200B) is allowed: it tells where a Thai line may end.</summary>
@@ -175,7 +182,4 @@ public sealed partial record LanguageFile(string Locale, string Name, string Eng
 
     [GeneratedRegex("^[a-z]{2,3}(-[A-Z][a-z]{3})?(-([A-Z]{2}|[0-9]{3}))?\\z")]
     private static partial Regex LocaleForm();
-
-    [GeneratedRegex("^[A-Za-z0-9-]{1,39}\\z")]
-    private static partial Regex GitHubName();
 }
