@@ -96,4 +96,40 @@ public class MarqueeTests
             Motion.Disabled = off;
         }
     }
+
+    /// <summary>The Skills page: with every filter's values the line wraps, and the strip takes what the parts beside it leave.</summary>
+    [AvaloniaTheory]
+    [InlineData(1100)]
+    [InlineData(1300)]
+    [InlineData(1500)]
+    [InlineData(1900)]
+    public void A_running_list_fills_its_line_when_the_summary_wraps(int width)
+    {
+        var off = Motion.Disabled;
+        Motion.Disabled = false;
+        try
+        {
+            var bar = new FilterBar<(string App, string Level, string By, string From)>(() => "", () => { }, () => { });
+            bar.Add("App", [], v => [v.App]);
+            bar.Add("Level", [], v => [v.Level]);
+            bar.Add("Invoked by", [], v => [v.By]);
+            bar.Add("From", [], v => [v.From]);
+            var content = bar.Build(new TextBox());
+            var items = Enumerable.Range(0, 60).Select(i => ("Application " + (i % 6), "Level " + (i % 4), "Agent and user " + (i % 3), "plugin-source-name-" + i)).ToArray();
+            bar.Apply(items, items);
+            var w = new Window { Width = width, Height = 500, Content = content };
+            w.Show();
+            w.UpdateLayout();
+            var panel = w.GetVisualDescendants().OfType<WrapPanel>().First(p => p.Children.Count > 1 && p.Children.All(c => c is DockPanel));
+            var strip = w.GetVisualDescendants().OfType<Marquee>().Single();
+            var line = panel.Children.Where(p => Math.Abs(p.Bounds.Y - ((Control)strip.Parent!).Bounds.Y) < 1).ToList();
+            Assert.True(panel.Children.Any(p => p.Bounds.Y > 0) || width == 1900, "the summary wraps");
+            Assert.True(line[^1].Bounds.Right > panel.Bounds.Width - 40, $"the line ends at {line[^1].Bounds.Right:N0} of {panel.Bounds.Width:N0}");
+            w.Close();
+        }
+        finally
+        {
+            Motion.Disabled = off;
+        }
+    }
 }

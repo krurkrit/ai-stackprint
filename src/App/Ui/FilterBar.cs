@@ -193,7 +193,7 @@ internal sealed partial class FilterBar<TItem>
         // A list wider than half the page runs in a strip of that width (with Animations off it wraps as text).
         var runs = parts.Select(p => Motion.On && _width > 0 && Natural(p.Item2) > _width * LongShare).ToList();
         var split = runs.Contains(true);
-        var strip = split ? Strip(parts, runs) : 0;
+        var strips = split ? Strips(parts, runs) : [];
         _parts!.Children.Clear();
         _parts.IsVisible = split;
         _summary.IsVisible = !split;
@@ -203,7 +203,7 @@ internal sealed partial class FilterBar<TItem>
             var (label, values) = parts[i];
             if (split)
             {
-                _parts.Children.Add(Part(label, values, runs[i] ? strip : 0));
+                _parts.Children.Add(Part(label, values, strips[i]));
                 continue;
             }
 
@@ -224,22 +224,31 @@ internal sealed partial class FilterBar<TItem>
     private double Natural(string values) => Width(Small(values));
 
     /// <summary>
-    /// The width of each running strip: half the page at least; when the other parts leave more room on the same line (the line is justified),
-    /// the strip takes it, up to the whole list (then it needs no run).
+    /// The width of each part's running strip (0: the part does not run): half the page, and the room left on the line it lands on, up to the whole list (then it needs no run).
     /// </summary>
-    private double Strip(List<(string, string)> parts, List<bool> runs)
+    private double[] Strips(List<(string Label, string Values)> parts, List<bool> runs)
     {
-        var used = (parts.Count - 1) * Space.XL;   // the gaps between parts
-        var natural = 0.0;
-        for (var i = 0; i < parts.Count; i++)
+        const double Gap = Space.XL;
+        var strips = runs.Select(r => r ? _width * LongShare : 0).ToArray();
+        // Measured as laid out: the part itself (a running one: its name, and the strip)
+        var widths = parts.Select((p, i) => runs[i] ? Width(new DockPanel { Children = { LabelOf(p.Label) } }) + strips[i] : Width(Part(p.Label, p.Values, 0))).ToArray();
+        for (int from = 0, to; from < parts.Count; from = to)
         {
-            // Measured as laid out: the part itself (a running one: its name only, and the whole list for how far it may stretch)
-            used += Width(runs[i] ? new DockPanel { Children = { LabelOf(parts[i].Item1) } } : Part(parts[i].Item1, parts[i].Item2, 0));
-            natural = runs[i] ? Math.Max(natural, Natural(parts[i].Item2)) : natural;
+            var used = widths[from];
+            for (to = from + 1; to < parts.Count && used + Gap + widths[to] <= _width; to++)
+            {
+                used += Gap + widths[to];
+            }
+
+            var running = Enumerable.Range(from, to - from).Where(i => runs[i]).ToList();
+            foreach (var i in running)
+            {
+                var free = Math.Max(0, _width - used - Gap) / running.Count;   // a gap to spare: the parts stay on this line
+                strips[i] = Math.Max(strips[i], Math.Min(Natural(parts[i].Values), strips[i] + free));
+            }
         }
 
-        var free = (_width - used - Space.XL) / runs.Count(r => r);   // a gap to spare: the parts stay on this line
-        return Math.Max(_width * LongShare, Math.Min(natural, free));
+        return strips;
     }
 
     /// <summary>The width a control takes in the line. Measured before it is shown, so it gets the line's font (a loose control would measure in the default font).</summary>
