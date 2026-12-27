@@ -9,7 +9,7 @@ namespace AiStackprint.Services;
 public sealed partial class UsageArchive
 {
     /// <summary>
-    /// The archive for an export: <c>{ "app id": { "buckets": […], "hours": […], "spans": […] } }</c>, or null when it holds nothing.
+    /// The archive for an export: <c>{ "app id": { "buckets": […], "hours": […], "spans": […], "uses": […] } }</c>, or null when it holds nothing.
     /// Counts only, as in the files: a session has no log path.
     /// </summary>
     public JsonObject? ToJson()
@@ -22,7 +22,8 @@ public sealed partial class UsageArchive
             {
                 ["buckets"] = JsonSerializer.SerializeToNode(d.Buckets, _json),
                 ["hours"] = JsonSerializer.SerializeToNode(d.Hours, _json),
-                ["spans"] = JsonSerializer.SerializeToNode(d.Spans, _json)
+                ["spans"] = JsonSerializer.SerializeToNode(d.Spans, _json),
+                ["uses"] = JsonSerializer.SerializeToNode(d.Uses, _json)
             };
         }
 
@@ -43,7 +44,7 @@ public sealed partial class UsageArchive
             var buckets = app["buckets"].Deserialize<List<UsageBucket>>(_json) ?? [];
             var hours = app["hours"].Deserialize<List<HourUse>>(_json) ?? [];
             var spans = app["spans"].Deserialize<List<SessionUse>>(_json) ?? [];
-            apps[id] = new UsageResult(buckets, 0, 0, false, null, hours, spans);
+            apps[id] = new UsageResult(buckets, 0, 0, false, null, hours, spans, Uses: app["uses"].Deserialize<List<ItemUse>>(_json));
         }
 
         return apps;

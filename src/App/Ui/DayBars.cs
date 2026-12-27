@@ -34,7 +34,8 @@ internal static class DayBars
     /// <param name="money">The values are cost: the axis labels start with "$" and may have cents; otherwise they are token counts.</param>
     /// <param name="archived">Days drawn faded: they come from the usage archive, not from the logs.</param>
     /// <param name="percent">The values are percents: the axis runs 0 %, 50 %, 100 % whatever the largest day.</param>
-    public static Control Build(List<(DateOnly Day, double[] Parts, string Tip)> bars, string[] keys, bool money = false, IReadOnlySet<DateOnly>? archived = null, bool percent = false)
+    /// <param name="unit">Goes after each axis label: " min".</param>
+    public static Control Build(List<(DateOnly Day, double[] Parts, string Tip)> bars, string[] keys, bool money = false, IReadOnlySet<DateOnly>? archived = null, bool percent = false, string unit = "")
     {
         const double barHeight = 140;
         var axis = percent ? AxisScale.For(100, sections: 2) : AxisScale.For(bars.Max(v => v.Parts.Sum()), whole: !money);
@@ -108,7 +109,7 @@ internal static class DayBars
         }
         // the columns grow up the first time these numbers show; the day labels stay still
         Motion.Grow([.. grid.Children.OfType<Grid>().Select(c => c.Children[0])], grid, "days:" + string.Join(",", keys) + ":" + string.Join(",", bars.Select(b => $"{b.Day}={string.Join("+", b.Parts)}")), up: true);
-        return WithAxis(grid, axis, barHeight, money ? "$" : "", percent ? "%" : "");
+        return WithAxis(grid, axis, barHeight, money ? "$" : "", percent ? "%" : unit);
     }
 
     /// <summary>

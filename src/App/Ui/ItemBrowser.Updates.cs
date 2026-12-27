@@ -84,6 +84,7 @@ internal partial class ItemBrowser
     public void OnlyUpdates()
     {
         Reset();
+        UseTabs.ToList(_x, _kind);   // the Update buttons are on the List tab
         _filter.Bar.Only("filter.updates", UpdateStatus.Available);
     }
 

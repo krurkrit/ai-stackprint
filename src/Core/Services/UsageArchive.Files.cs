@@ -27,6 +27,7 @@ public sealed partial class UsageArchive
                     Append(text, "b", app, d.Buckets.Where(b => Month(b.Day) == month).OrderBy(b => b.Day).ThenBy(b => b.Model, StringComparer.Ordinal));
                     Append(text, "h", app, d.Hours.Where(h => Month(h.Day) == month).OrderBy(h => h.Day).ThenBy(h => h.Hour));
                     Append(text, "s", app, d.Spans.Where(s => Month(DateOnly.FromDateTime(s.Start)) == month).OrderBy(s => s.Start));
+                    Append(text, "u", app, d.Uses.Where(u => Month(u.Day) == month).OrderBy(u => u.Day).ThenBy(u => u.Name, StringComparer.Ordinal));
                 }
 
                 var file = Path.Combine(folder, month + ".jsonl");

@@ -11,7 +11,11 @@ namespace AiStackprint.Ui;
 
 internal partial class ItemBrowser
 {
-    private void Pick(Item i) => _x.Go(View(_page, i));
+    private void Pick(Item i)
+    {
+        _detail.OpenFrom(OnUsage);
+        _x.Go(View(_page, i));
+    }
 
     /// <summary>The same skill or plugin across scans. Records compare lists by reference, so a rescan would make every item look new.</summary>
     public static bool Same(Item a, Item b) => a.Kind == b.Kind && a.App == b.App && a.Level == b.Level && a.Name == b.Name && a.Path == b.Path && a.Project == b.Project;
@@ -21,15 +25,27 @@ internal partial class ItemBrowser
         _wait.Stop();
         _query = SearchQuery.Parse(_q);
         var shown = _filter.Apply([.. _index.Find(_query)], _items);   // best matches first
+        if (OnUsage && _q.Trim() == "")
+        {
+            var from = From;
+            shown = [.. shown.OrderByDescending(i => UseOf(i).Count(from)).ThenByDescending(i => UseOf(i).Known)];   // the most used first, then by name
+        }
+
+        if (OnUsage)
+        {
+            var (useCols, cells) = UseColumns();
+            _table.Content = Table.Virtual(useCols, _filter.RowMakers(shown, i => new([.. cells.Select(c => c(i))], () => Pick(i), Menu: Tagged ? () => TagUi.Menu(_x, Tags.Key(i), TagsChanged) : null), useCols.Length, Fill), NothingShown);
+            return;
+        }
 
         var buttons = _kind is "Skill" or "Plugin" && shown.Any(i => UpdateOf(i) is { Available: true }) ? Cols.ActionsUpdate() : Cols.Actions();
 
         // minimums fit the narrowest window (900 px): Path gives way first
         var cols = _kind switch
         {
-            "Plugin" => new[] { Cols.Name(T.Get("library.column.plugin")), Cols.App(), Cols.Level(), Cols.Version(), Cols.Path(), buttons },
-            "Skill" => [Cols.Name(T.Get("library.column.skill")), Cols.App(), Cols.Level(), Cols.Type(T.Get("filter.invokedBy"), HeaderHelp.InvokedBy), Cols.Source(), .. ShowVersions ? [Cols.Version()] : Array.Empty<Col>(), Cols.Path(), buttons],
-            _ => [Cols.Name(T.Get(_kind == "Command" ? "library.column.command" : "library.column.agent")), Cols.App(), Cols.Level(), Cols.Path(), Cols.Actions()]   // Command, Agent
+            "Plugin" => new[] { Cols.Name(NameHead), Cols.App(), Cols.Level(), Cols.Version(), Cols.Path(), buttons },
+            "Skill" => [Cols.Name(NameHead), Cols.App(), Cols.Level(), Cols.Type(T.Get("filter.invokedBy"), HeaderHelp.InvokedBy), Cols.Source(), .. ShowVersions ? [Cols.Version()] : Array.Empty<Col>(), Cols.Path(), buttons],
+            _ => [Cols.Name(NameHead), Cols.App(), Cols.Level(), Cols.Path(), Cols.Actions()]   // Command, Agent
         };
         if (HideApp)
         {
@@ -37,14 +53,25 @@ internal partial class ItemBrowser
         }
 
         _table.Content = Table.Virtual(cols, _filter.RowMakers(shown, Row, cols.Length, Fill),
-            _items.Count == 0 ? T.Get(_kind switch
-            {
-                "Plugin" => "library.plugins.none",
-                "Skill" => "library.skills.none",
-                "Command" => "library.commands.none",
-                _ => "library.agents.none"
-            }) : T.Get("common.noMatch"));
+            NothingShown);
     }
+
+    /// <summary>The head of the name column.</summary>
+    private string NameHead => T.Get(_kind switch
+    {
+        "Plugin" => "library.column.plugin",
+        "Skill" => "library.column.skill",
+        "Command" => "library.column.command",
+        _ => "library.column.agent"
+    });
+
+    private string NothingShown => T.Get(_items.Count > 0 ? "common.noMatch" : _kind switch
+    {
+        "Plugin" => "library.plugins.none",
+        "Skill" => "library.skills.none",
+        "Command" => "library.commands.none",
+        _ => "library.agents.none"
+    });
 
     /// <summary>Skills and plugins take your tags (commands and agents do not).</summary>
     private bool Tagged => _kind is "Skill" or "Plugin";

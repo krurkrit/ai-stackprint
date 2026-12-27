@@ -32,6 +32,9 @@ public class UiState
     public string ModelsTab { get; set; } = "Catalog";      // the tab the Models page was left on: Catalog, Compare or Value
     public string AppearanceTab { get; set; } = "General";  // the tab Settings › Appearance was left on: General or Colors (a change there rebuilds the page on it)
     public string ProjectTab { get; set; } = "Overview";    // the tab a project page was left on: a name in ProjectView.Build (every project opens on it)
+    public int UseDays { get; set; } = 30;                  // the period of the use counts (Usage tabs): 90, 30 or 7 days
+    public bool HookTime { get; set; }                     // the Hooks page's chart shows how long hooks took, not how often they ran
+    public List<string> UseTabs { get; set; } = [];         // item kinds whose page was left on its Usage tab; "Mcp" and "Hooks" are those pages
     public WidgetPlace? WidgetPosition { get; set; }        // where the usage widget was left, and the screen it was on
     public MainPlace? MainPosition { get; set; }             // where the main window was left: place, size, maximized or full screen
     public Dictionary<string, DateTime> AlertsSent { get; set; } = [];   // alert key → when it was sent (UTC): each alert fires at most once

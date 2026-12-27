@@ -18,7 +18,7 @@ internal sealed class SkillFilter
 {
     private const string ByInvoked = "invoked", ByFrom = "from";
     private static readonly string[] _invokedValues = ["Agent only", "User only", "Agent and User"];
-    private readonly HashSet<string> _offApps = [], _offLevels = [], _offProjects = [], _offInvoked = [], _offFrom = [], _offUpdates = [], _offTags = [];   // unchecked values; empty = all
+    private readonly HashSet<string> _offApps = [], _offLevels = [], _offProjects = [], _offInvoked = [], _offFrom = [], _offUpdates = [], _offTags = [], _offUsed = [];   // unchecked values; empty = all
     private readonly HashSet<string> _group = [], _collapsed = [];
     private readonly bool _skill;
 
@@ -29,7 +29,9 @@ internal sealed class SkillFilter
     /// <param name="clearSearch">Empties the search box and query (Reset).</param>
     /// <param name="updateStatus">A plugin's update status (Update available, Up to date, Cannot check, Not checked) for an Updates filter; null: none.</param>
     /// <param name="tags">An item's tags (or No tag) for a Tag filter; null: none.</param>
-    public SkillFilter(string kind, Func<string, string>? appName, Func<string> search, Action changed, Action clearSearch, Func<Item, string>? updateStatus = null, Func<Item, IEnumerable<string>>? tags = null)
+    /// <param name="used">Whether a skill was used in the page's period (Used, Not used, Not known) for a Used filter; null: none.</param>
+    /// <param name="onUsage">Whether the Usage tab shows: the Used filter is there only.</param>
+    public SkillFilter(string kind, Func<string, string>? appName, Func<string> search, Action changed, Action clearSearch, Func<Item, string>? updateStatus = null, Func<Item, IEnumerable<string>>? tags = null, Func<Item, string>? used = null, Func<bool>? onUsage = null)
     {
         _skill = kind == "Skill";
         Bar = new FilterBar<Item>(search, changed, () =>
@@ -44,6 +46,11 @@ internal sealed class SkillFilter
 
         Bar.Add("filter.level", _offLevels, i => [i.Level], Levels.Name, vs => Levels.Order.Where(vs.Contains));   // highest priority first
         ProjectField.Add(Bar, _offProjects, i => i.Project);
+        if (used != null)
+        {
+            Bar.Add("filter.used", _offUsed, i => [used(i)], ItemNames.Used, vs => UseCells.UsedOrder.Where(vs.Contains), onUsage);
+        }
+
         if (tags != null)
         {
             Bar.Add("common.tag", _offTags, tags, TagUi.Name, Tags.FilterOrder);

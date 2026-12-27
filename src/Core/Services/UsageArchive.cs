@@ -10,7 +10,8 @@ namespace AiStackprint.Services;
 /// <summary>
 /// The usage of past days, kept by the app so the Usage page does not lose a day when the tool deletes its logs (Claude Code removes
 /// transcripts older than 30 days). One file per month in <c>usage/YYYY-MM.jsonl</c>, one <c>{t, app, v}</c> per line: <c>b</c> a bucket
-/// (day, model, project, price split, token counts), <c>h</c> the tokens of an hour, <c>s</c> a session (without the log file's path).
+/// (day, model, project, price split, token counts), <c>h</c> the tokens of an hour, <c>s</c> a session (without the log file's path),
+/// <c>u</c> how often a skill was used on a day (<see cref="ItemUse"/>).
 /// Counts only: no prompts, replies or file names. <see cref="Save"/> replaces the rows of a day with the logs' when those hold at least as
 /// many replies as the archive (a day half-deleted by the tool keeps the archive's rows); days older than the retention are deleted.
 /// Month files are written whole, to a temporary file first. A line that cannot be read is skipped. See <see cref="Merge"/>.
@@ -91,7 +92,8 @@ public sealed partial class UsageArchive(string folder, Func<int>? retentionDays
         {
             var d = Apps().GetValueOrDefault(appId) ?? ArchiveData.Empty;
             return new([.. d.Buckets.Where(b => b.Day >= from && b.Day <= to)], [.. d.Hours.Where(h => h.Day >= from && h.Day <= to)],
-                [.. d.Spans.Where(s => DateOnly.FromDateTime(s.Start) >= from && DateOnly.FromDateTime(s.Start) <= to)]);
+                [.. d.Spans.Where(s => DateOnly.FromDateTime(s.Start) >= from && DateOnly.FromDateTime(s.Start) <= to)])
+            { Uses = [.. d.Uses.Where(u => u.Day >= from && u.Day <= to)] };
         }
     }
 
@@ -120,6 +122,10 @@ public sealed partial class UsageArchive(string folder, Func<int>? retentionDays
 
             apps[appId] = d;
             Write(apps, changed.Select(Month).Concat(Drop(apps, today)).ToHashSet());
+            if (read.Uses != null)
+            {
+                SaveUses(appId, read.Uses, now ?? _clock());
+            }
         }
     }
 
@@ -153,7 +159,9 @@ public sealed partial class UsageArchive(string folder, Func<int>? retentionDays
     {
         lock (_lock)
         {
-            return [.. Pending(Apps().GetValueOrDefault(appId) ?? ArchiveData.Empty, read, DateOnly.FromDateTime(now ?? _clock())).Select(p => p.Day).Order()];
+            var d = Apps().GetValueOrDefault(appId) ?? ArchiveData.Empty;
+            var today = DateOnly.FromDateTime(now ?? _clock());
+            return [.. Pending(d, read, today).Select(p => p.Day).Union(PendingUses(d, read.Uses ?? [], today).Where(p => p.Rows.Exists(u => u.Count > 0)).Select(p => p.Day)).Order()];
         }
     }
 
@@ -182,6 +190,9 @@ public sealed partial class UsageArchive(string folder, Func<int>? retentionDays
                 d.Spans.RemoveAll(s => DateOnly.FromDateTime(s.Start) == day);
                 months.Add(Month(day));
             }
+
+            months.AddRange(d.Uses.Where(u => !InRetention(u.Day, today)).Select(u => Month(u.Day)));
+            d.Uses.RemoveAll(u => !InRetention(u.Day, today));
         }
 
         return months;
@@ -212,6 +223,7 @@ public sealed partial class UsageArchive(string folder, Func<int>? retentionDays
                 {
                     case "b" when v.Deserialize<UsageBucket>(_json) is { } b: d.Buckets.Add(b); break;
                     case "h" when v.Deserialize<HourUse>(_json) is { } h: d.Hours.Add(h); break;
+                    case "u" when v.Deserialize<ItemUse>(_json) is { } u: d.Uses.Add(u); break;
                     case "s" when v.Deserialize<SessionUse>(_json) is { } s: d.Spans.Add(s); break;
                 }
             }

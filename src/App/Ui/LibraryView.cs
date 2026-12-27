@@ -15,7 +15,7 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal class LibraryView(Ctx x, string kind)
 {
-    private readonly ItemBrowser _browser = new(x, kind);
+    private readonly ItemBrowser _browser = new(x, kind, uses: true);
 
     public void Leave() => _browser.Leave();
     public void Filter(string? app, string? query, string? level = null) => _browser.Filter(app, query, level);

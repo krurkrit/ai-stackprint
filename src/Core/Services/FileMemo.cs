@@ -64,6 +64,10 @@ internal sealed class FileMemo<T> where T : class
         return new(StringComparer.OrdinalIgnoreCase);
     }
 
+    /// <summary>What was kept of the file when it was smaller (a log that is still written), or null.</summary>
+    public (long Size, T Value)? Older(LogFile f, string extra) =>
+        Items().TryGetValue(f.Path, out var e) && e.Size < f.Size && e.Extra == extra ? (e.Size, e.Value) : null;
+
     /// <param name="extra">Anything else the value depends on (for example the model table); a different value works it out again.</param>
     public T GetOrAdd(LogFile f, string extra, Func<T> make)
     {

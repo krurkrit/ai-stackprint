@@ -27,6 +27,16 @@ public interface ILogParser
     /// <summary>Lines changed: the lines the agent added and removed in files by its successful edits. Formats whose logs do not show edits return nothing.</summary>
     IEnumerable<LineEdit> Edits(IEnumerable<ReadOnlyMemory<byte>> lines) => [];
 
+    /// <summary>The kinds of <see cref="ItemUse"/> the log shows (<see cref="Uses"/>); none: it does not say what was used.</summary>
+    IReadOnlySet<string> UseKinds => new HashSet<string>();
+
+    /// <summary>The uses are worked out from what the agent opened or ran, not logged as such.</summary>
+    bool EstimatesUses => false;
+
+    /// <summary>What was used in the session, or in the part of it that was added since the last read.</summary>
+    /// <param name="at">Where the last read ended: new at first.</param>
+    List<ItemUse> Uses(IEnumerable<ReadOnlyMemory<byte>> lines, UseCursor at) => [];
+
     /// <summary>Usage-limit readings the app wrote into the log (used % per window, reset time). Formats without them return nothing.</summary>
     IEnumerable<LimitSample> Limits(IEnumerable<ReadOnlyMemory<byte>> lines) => [];
 }

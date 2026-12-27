@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>How long hooks take</title><script src="kit.js"></script><script src="kit-tables.js"></script><script src="kit-usage.js"></script></head><body><script>
+{
+// Mock only, sample data. The Hooks page's Usage tab as built, with the time each run took (Claude Code logs it).
+const hook = (ev, cmd, busy, share, avg, slow, atLeast) => ({ ...item(ev + cmd, 0, "User", busy, 0), ev, cmd, share, avg, slow, atLeast });
+const hooks = [hook("PreToolUse", "check-paths.cmd", 420, 0, 280, "11 s"), hook("PostToolUse", "format.sh", 300, .02, 250, "7.4 s"), hook("Stop", "python3 trace.py", 26, 1, 880, "16 s", true), hook("SessionStart", "hello.sh", 8, 0, 690, "4.5 s")];
+const quiet = { ev: "PostToolUse", cmd: "notify.cmd" };
+const tabRow = (t, names, on) => `<div style="display:flex;gap:24px;border-bottom:1px solid ${t.line};font-size:14px">${names.map(n => `<span style="padding:6px 2px 8px;${n === on ? `font-weight:600;border-bottom:2px solid ${t.acc}` : `color:${t.muted}`}">${n}</span>`).join("")}</div>`;
+const sum = d => d.slice(-30).reduce((s, v) => s + v, 0);
+const time = ms => ms < 1000 ? `${Math.round(ms / 10) * 10} ms` : ms < 60000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms / 60000)} min`;
+const all = f => hooks[0].days.map((_, d) => hooks.reduce((s, h) => s + f(h, d), 0));
+const failed = all((h, d) => Math.round(h.days[d] * h.share)), worked = all((h, d) => h.days[d]).map((v, d) => v - failed[d]);
+const minutes = h => h.days.map(v => v * h.avg / 60000);
+const runs = sum(worked) + sum(failed), ms = hooks.reduce((s, h) => s + sum(h.days) * h.avg, 0);
+const cardOf = (t, view, figs, series) => card(t, "bars", "Use by day", "", `<div style="display:flex;gap:18px;align-items:center">${period(t, 30)}${seg(t, ["Runs", "Time"], view)}${legend(t, series)}</div>${figures(t, figs)}${view === "Time" ? bars(t, series, 30).replace(/(text-anchor="end"[^>]*>)([1-9]\d*)</g, "$1$2 min<") : bars(t, series, 30)}`);
+const wide = c => c.replace('<svg width="110" height="22"', '<svg viewBox="0 0 110 22" preserveAspectRatio="none" width="190" height="22"');
+const rows = (t, order) => [...[...hooks].sort(order).map(h => [`<b>${h.ev}</b>`, h.cmd, "Today", wide(spark(t, h, 30)), (h.atLeast ? "at least " : "") + num(sum(h.days)),
+  h.share ? `<span style="color:${t.errT}">${num(Math.round(sum(h.days) * h.share))} (${h.share * 100}%)</span>` : "0", time(h.avg), time(sum(h.days) * h.avg), h.share ? btn(t, "Last error") : ""]),
+  [`<b>${quiet.ev}</b>`, quiet.cmd, muted(t, "Not known", 13), "", ...Array(4).fill(muted(t, "–", 13)), ""]];
+const heads = [["Event"], ["Runs"], ["Last run"], ["Trend"], ["Total runs", 1], ["Failed", 1], ["Average time", 1], ["Total time", 1], [""]];
+const search = t => tools(t, "Search event, matcher, app, command, plugin or file", ["Event"], 5);
+page(t => `${head(t, "How long hooks take")}
+  ${step(1, "Hooks › Usage, Runs", "as it is today, plus the Runs / Time switch and two columns: Average time and Total time", t)}
+  ${title(t, "Hooks")}
+  ${tabRow(t, ["List", "Usage"], "Usage")}
+  ${cardOf(t, "Runs", [[num(runs), "Total runs"], [num(sum(failed)), "Failed", t.errT], [1, "Fails every time"], [1, "Not known"]], [["Worked", col(t, 0), worked], ["Failed", t.errT, failed]])}
+  ${search(t)}
+  ${list(t, table(t, heads, rows(t, (a, b) => b.share - a.share || sum(b.days) - sum(a.days))))}
+  ${step(2, "Hooks › Usage, Time", "minutes per day, a color per event; the list is sorted by total time", t)}
+  ${title(t, "Hooks")}
+  ${tabRow(t, ["List", "Usage"], "Usage")}
+  ${cardOf(t, "Time", [[time(ms), "Total time"], [time(ms / runs), "Average time"], ["16 s", "Slowest run"], [time(ms / 30), "Average per day"]], hooks.map((h, k) => [h.ev, col(t, k), minutes(h)]))}
+  ${search(t)}
+  ${list(t, table(t, heads, rows(t, (a, b) => sum(b.days) * b.avg - sum(a.days) * a.avg)))}
+  ${cap(t, "Total time adds up every run. Hooks on the same event can run side by side, so the time you waited can be shorter; the ⓘ of the card says so. A run without a time in the log is left out of the times. The chart has every run, also those whose hook is not known.")}`, 1100);
+}
+</script></body></html>

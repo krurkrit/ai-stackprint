@@ -13,8 +13,9 @@ namespace AiStackprint.Ui;
 /// Servers page (route Mcp): every MCP server (tools for the model) and LSP server (code intelligence for the agent) in the apps' config files and
 /// plugins, at every level (<see cref="McpServers"/>, read with each scan), highest level first. The tool bar (<see cref="FilterBar{T}"/>) has the search
 /// and App, Level, Type and Status menus; Status "Warning": servers that run an unpinned package or keep a key in plain text.
+/// The Usage tab (<c>.Uses</c>) shows how often each was called.
 /// </summary>
-internal class McpView(Ctx x)
+internal partial class McpView(Ctx x)
 {
     private string _query = "";
     private readonly HashSet<string> _offApps = [], _offLevels = [], _offProjects = [], _offTypes = [], _offStatus = [], _offTags = [];
@@ -26,6 +27,7 @@ internal class McpView(Ctx x)
     {
         _table = new();
         _box = null;
+        LeaveUses();
         _bar?.Leave();
     }
 
@@ -47,6 +49,7 @@ internal class McpView(Ctx x)
         _bar.Add("common.tag", _offTags, s => Tags.FilterValues(x.S.Tags, Tags.Key(s)), TagUi.Name, Tags.FilterOrder);
         _bar.Add("filter.type", _offTypes, s => [s.Kind]);
         _bar.Add("filter.status", _offStatus, s => [s.Warn ? "Warning" : "OK"], v => v == "OK" ? T.Get("status.ok") : T.Get("status.warning"), vs => vs.OrderByDescending(v => v == "OK"));
+        _bar.Add("filter.used", _offUsed, s => [UseCells.UsedIn(UseOf(s), UseCells.From(x))], ItemNames.Used, vs => UseCells.UsedOrder.Where(vs.Contains), () => OnUsage);
         return _bar;
     }
 
@@ -63,9 +66,7 @@ internal class McpView(Ctx x)
             _query = t.Trim();
             Fill();
         });
-        var bar = Bar().Build(_box);
-        Fill();
-        return Page(head, bar, _table.Free());
+        return Page(head, UseTabs.Build(x, UsePage, FillBody));
     }
 
     private void Fill()
@@ -74,6 +75,12 @@ internal class McpView(Ctx x)
         var searched = x.S.Mcp.Where(s => words.All(w => Text(s).Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
         var shown = Bar().Apply(searched, x.S.Mcp)
             .OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase).ThenBy(AppName, StringComparer.OrdinalIgnoreCase).ThenBy(s => Levels.Rank(s.Level)).ToList();
+        if (OnUsage)
+        {
+            FillUses(shown);
+            return;
+        }
+
         var notes = x.S.Mcp.Any(i => i.Note != null);   // no Note column when no row has one (decided over all rows, so it stays put while filtering)
         var rows = shown.Select(s => new TableRow(
         [

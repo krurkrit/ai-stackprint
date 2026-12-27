@@ -13,8 +13,9 @@ namespace AiStackprint.Ui;
 /// Hooks page: every hook (a command or prompt an app runs on an event) in the apps' settings and hook files and in plugins, at every level
 /// (<see cref="Hooks"/>, read with each scan), highest level first. The tool bar (<see cref="FilterBar{T}"/>) has the search and App, Level, Event and
 /// Status menus; Status "Warning": hooks that run a missing script or download and run code in one step.
+/// The Usage tab (<c>.Uses</c>) shows how often each ran and failed.
 /// </summary>
-internal class HooksView(Ctx x)
+internal partial class HooksView(Ctx x)
 {
     private string _query = "";
     private readonly HashSet<string> _offApps = [], _offLevels = [], _offProjects = [], _offEvents = [], _offStatus = [];
@@ -26,6 +27,7 @@ internal class HooksView(Ctx x)
     {
         _table = new();
         _box = null;
+        LeaveUses();
         _bar?.Leave();
     }
 
@@ -63,9 +65,7 @@ internal class HooksView(Ctx x)
             _query = t.Trim();
             Fill();
         });
-        var bar = Bar().Build(_box);
-        Fill();
-        return Page(head, bar, _table.Free());
+        return Page(head, UseTabs.Build(x, UsePage, FillBody));
     }
 
     private void Fill()
@@ -74,6 +74,12 @@ internal class HooksView(Ctx x)
         var searched = x.S.Hooks.Where(h => words.All(w => Text(h).Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
         var shown = Bar().Apply(searched, x.S.Hooks)
             .OrderBy(h => h.EventLabel, StringComparer.OrdinalIgnoreCase).ThenBy(AppName, StringComparer.OrdinalIgnoreCase).ThenBy(h => Levels.Rank(h.Level)).ToList();
+        if (OnUsage)
+        {
+            FillUses(shown);
+            return;
+        }
+
         var notes = x.S.Hooks.Any(i => i.Note != null);   // no Note column when no row has one (decided over all rows, so it stays put while filtering)
         var rows = shown.Select(h => new TableRow(
         [

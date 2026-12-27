@@ -21,7 +21,7 @@ internal sealed partial class FilterBar<TItem>
 {
     private const double LongShare = 0.5;
 
-    private sealed class Field(string label, HashSet<string> off, Func<TItem, IEnumerable<string>> values, Func<string, string> name, Func<IEnumerable<string>, IEnumerable<string>> order)
+    private sealed class Field(string label, HashSet<string> off, Func<TItem, IEnumerable<string>> values, Func<string, string> name, Func<IEnumerable<string>, IEnumerable<string>> order, Func<bool> when)
     {
         public string Label { get; } = label;
         public HashSet<string> Off { get; } = off;
@@ -31,7 +31,8 @@ internal sealed partial class FilterBar<TItem>
         public List<(string Label, string Value, int Count)> Opts { get; set; } = [];
         public FilterMenu? Menu { get; set; }
         public string? Only { get; set; }   // show only this value at the next Apply (a link from another page)
-        public bool Lets(TItem item) => Values(item).Any(v => !Off.Contains(v));
+        public bool Now => when();   // off: neither offered nor filtering, its choice kept
+        public bool Lets(TItem item) => !Now || Values(item).Any(v => !Off.Contains(v));
     }
 
     private readonly List<Field> _fields = [];
@@ -56,9 +57,9 @@ internal sealed partial class FilterBar<TItem>
         _clearSearch = clearSearch;
     }
 
-    /// <summary>A field: its label (a text id, looked up when shown, since a page keeps its fields while the language can change), the unchecked values (kept by the page), each item's values (an item with several shows while any is on), how a value is named and ordered.</summary>
-    public void Add(string label, HashSet<string> off, Func<TItem, IEnumerable<string>> values, Func<string, string>? name = null, Func<IEnumerable<string>, IEnumerable<string>>? order = null) =>
-        _fields.Add(new Field(label, off, values, name ?? (v => v), order ?? (vs => vs.Order(StringComparer.OrdinalIgnoreCase))));
+    /// <summary>A field: its label (a text id, looked up when shown, since a page keeps its fields while the language can change), the unchecked values (kept by the page), each item's values (an item with several shows while any is on), how a value is named and ordered. <paramref name="when"/>: the field counts only while this holds (a tab of the page); its choice is kept for later.</summary>
+    public void Add(string label, HashSet<string> off, Func<TItem, IEnumerable<string>> values, Func<string, string>? name = null, Func<IEnumerable<string>, IEnumerable<string>>? order = null, Func<bool>? when = null) =>
+        _fields.Add(new Field(label, off, values, name ?? (v => v), order ?? (vs => vs.Order(StringComparer.OrdinalIgnoreCase)), when ?? (() => true)));
 
     /// <summary>Group by toggles: each on or off on its own; <paramref name="start"/> is the grouping a visit starts with (Reset puts it back).</summary>
     public void GroupBy(IEnumerable<(string Label, string Value)> opts, HashSet<string> on, params string[] start) => _group = ([.. opts], on, start);
@@ -98,6 +99,12 @@ internal sealed partial class FilterBar<TItem>
     {
         foreach (var f in _fields)
         {
+            if (!f.Now)
+            {
+                f.Opts = [];
+                continue;
+            }
+
             var values = f.Order(searched.SelectMany(f.Values).Distinct()).ToList();
             if (f.Only is { } only && values.Contains(only))
             {
@@ -143,7 +150,7 @@ internal sealed partial class FilterBar<TItem>
     }
 
     /// <summary>Whether all is as at first: no search, every value of every filter on, the first grouping.</summary>
-    public bool AtStart => _search() == "" && _fields.All(f => f.Off.Count == 0) && (_group is not { } g || g.On.SetEquals(g.Start));
+    public bool AtStart => _search() == "" && _fields.All(f => !f.Now || f.Off.Count == 0) && (_group is not { } g || g.On.SetEquals(g.Start));
 
     private void Refresh()
     {

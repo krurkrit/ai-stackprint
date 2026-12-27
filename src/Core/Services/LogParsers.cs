@@ -102,6 +102,24 @@ public static class LogParsers
         return Cut(input.ValueKind == JsonValueKind.Undefined ? "" : input.GetRawText(), 300);
     }
 
+    /// <summary>The lines that have one of <paramref name="needs"/>, and the first line that has <paramref name="once"/> (unless it was <paramref name="found"/> before): most of a log is not parsed.</summary>
+    internal static IEnumerable<ReadOnlyMemory<byte>> UntilFound(IEnumerable<ReadOnlyMemory<byte>> lines, byte[] once, bool found, params byte[][] needs)
+    {
+        foreach (var l in lines)
+        {
+            var first = !found && l.Span.IndexOf(once) >= 0;
+            found |= first;
+            if (first || Any(l.Span, needs))
+            {
+                yield return l;
+            }
+        }
+    }
+
+    /// <summary>"mcp__github__create_issue" as "github/create_issue" (<see cref="ItemUse.Server"/>); null: not a server's tool.</summary>
+    internal static string? ServerTool(string tool) =>
+        tool.StartsWith("mcp__", StringComparison.Ordinal) && tool.IndexOf("__", 5, StringComparison.Ordinal) is > 5 and var at ? tool[5..at] + "/" + tool[(at + 2)..] : null;
+
     /// <summary>Last folder of a working directory (either slash style), for grouping usage by project.</summary>
     internal static string ProjectName(string cwd)
     {

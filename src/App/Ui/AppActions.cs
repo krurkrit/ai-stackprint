@@ -120,6 +120,26 @@ internal static class AppActions
             () => T.Get("actions.removeSkill.done", ("path", SkillManager.Remove(skill, new ChangeNote(x.AppName(skill.App), skill.Name, "Moved to the backups folder")))));
     }
 
+    public static void RemoveUnused(Ctx x, List<Item> unused) => Fire.Forget(RemoveUnusedAsync(x, unused));
+
+    private static async Task RemoveUnusedAsync(Ctx x, List<Item> unused)
+    {
+        if (await Dialogs.RemoveUnused(x.Owner, unused, x.AppName) is not { Count: > 0 } chosen)
+        {
+            return;
+        }
+
+        await Try(x, T.Get("uses.remove.title"), T.Get("actions.removeSkill.failed"), () =>
+        {
+            foreach (var skill in chosen)
+            {
+                SkillManager.Remove(skill, new ChangeNote(x.AppName(skill.App), skill.Name, "Moved to the backups folder"));
+            }
+
+            return T.Get("uses.remove.done", ("count", chosen.Count));
+        });
+    }
+
     public static void AddPlugin(Ctx x, AppDefinition d) => Fire.Forget(AddPluginAsync(x, d));
 
     private static async Task AddPluginAsync(Ctx x, AppDefinition d)

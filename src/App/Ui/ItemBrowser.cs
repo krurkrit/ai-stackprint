@@ -37,16 +37,18 @@ internal partial class ItemBrowser
     /// <summary>No App column: the page already names the one app of these items.</summary>
     public bool HideApp { get; set; }
 
-    public ItemBrowser(Ctx ctx, string kind)
+    /// <param name="uses">With a Usage tab: how often each item was used (the list pages, not a project's or app's list).</param>
+    public ItemBrowser(Ctx ctx, string kind, bool uses = false)
     {
         _x = ctx;
         _kind = kind;
-        _detail = new ItemDetail(ctx);
+        _showUses = uses;
+        _detail = new ItemDetail(ctx) { Uses = uses ? UsesOf : null };
         _filter = new SkillFilter(kind, ctx.AppName, () => _q, Fill, () =>
         {
             _q = "";
             _search.Text = "";
-        }, kind is "Plugin" or "Skill" ? UpdateStatusOf : null, kind is "Plugin" or "Skill" ? TagValues : null);
+        }, kind is "Plugin" or "Skill" ? UpdateStatusOf : null, kind is "Plugin" or "Skill" ? TagValues : null, uses ? UsedOf : null, () => OnUsage);
         _wait.Tick += (_, _) =>
         {
             _wait.Stop();
@@ -75,6 +77,10 @@ internal partial class ItemBrowser
             }
         };
         _table = new();
+        _useHost = new();
+        _removeUnused = null;
+        _x.Uses.Forget(_show);
+        _show = null;
         _filter.Leave();
         _detail.Leave();
     }
@@ -91,6 +97,7 @@ internal partial class ItemBrowser
     public void Filter(string? app, string? query, string? level = null)
     {
         Reset();
+        UseTabs.ToList(_x, _kind);   // a link from another page looks for the item itself
         if (app != null)
         {
             _filter.Bar.Only("filter.app", app);
@@ -143,10 +150,35 @@ internal partial class ItemBrowser
             Margin = new Thickness(Space.Page, Space.XXXL, Space.Page, Space.XXL)
         };
         list.Children.AddRange(top);
-        list.Children.Add(_filter.Bar.Build(_search, SearchHelp.Button()));
-        list.Children.Add(Card(_table.Free()));
-        Fill();
+        if (_showUses)
+        {
+            list.Children.Add(UseTabs.Build(_x, _kind, FillBody));
+        }
+        else
+        {
+            FillBody(list);
+        }
+
         return new ScrollViewer { Content = list };
+    }
+
+    /// <summary>What is under the page's title (and tabs): on the Usage tab the chart first, then the search with its menus, and the list.</summary>
+    private void FillBody(StackPanel body)
+    {
+        _removeUnused = null;
+        if (OnUsage)
+        {
+            body.Children.Add(_useHost.Free());
+            _removeUnused = _kind == "Skill" ? Btn(T.Get("uses.remove"), () => AppActions.RemoveUnused(_x, Unused())).With(b => b.IsVisible = false) : null;
+        }
+
+        body.Children.Add(_filter.Bar.Build(_search, SearchHelp.Button(), _removeUnused));
+        body.Children.Add(Card(_table.Free()));
+        Fill();
+        if (OnUsage)
+        {
+            ReadUses(ShowUses);
+        }
     }
 
     private Control ItemPage(string key)

@@ -63,6 +63,8 @@ internal class Ctx(AppState s, Window owner, Action<string> go, Action rescan)
     public LimitsService Limits { get; init; } = null!;
     /// <summary>The counts of past days kept by the app, added to what the logs still hold (<see cref="UsageArchive"/>); null = the logs only.</summary>
     public UsageArchive? Archive { get; init; }
+    /// <summary>What the session logs say was used, for the Usage tabs.</summary>
+    public UseLogs Uses => field ??= new(this);
     /// <summary>The running app (tray, widget, alerts); null for a window of its own (tests).</summary>
     public AppHost? Host { get; init; }
 

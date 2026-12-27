@@ -18,13 +18,18 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal partial class ItemDetail(Ctx x)
 {
+    private enum Tab { Details, Content, Usage }
+
+    /// <summary>What the Usage tab shows; null: no such tab.</summary>
+    public Func<Item, Control>? Uses { get; init; }
+
     private Item? _item;
     private string? _file;                                 // file shown; null = the item's main file
     private readonly Stack<string?> _back = new();
     private ScrollViewer _scroll = new();                  // the page: kept while the same item shows, so its scroll position holds
     private readonly ContentControl _content = new();
     private bool _raw;
-    private bool _onContent;                               // the Content tab shows; Details otherwise
+    private Tab _tab;
     private ContentControl _host = new();
     private string _parent = "";                           // the list this page was opened from: its title and view
     private string _parentView = "";
@@ -39,6 +44,11 @@ internal partial class ItemDetail(Ctx x)
         _content.Content = null;
     }
 
+    /// <summary>A row was clicked: on a list's Usage tab, the item opens on its own Usage tab; else on Details, or the tab it was left on when it is the same item.</summary>
+    public void OpenFrom(bool usage) => _next = usage;
+
+    private bool? _next;
+
     public Control Build(Item item, string parent, string parentView)
     {
         if (_item == null || !ItemBrowser.Same(_item, item))
@@ -46,12 +56,18 @@ internal partial class ItemDetail(Ctx x)
             _file = null;
             _back.Clear();
             _scroll = NewPage();
-            _onContent = false;
+            _tab = Tab.Details;
             _raw = false;
             _openFolders.Clear();
             _item = item;   // Reveal reads it
             Reveal(MainFile);
         }   // a rescan keeps the open file
+
+        if (_next is { } usage)
+        {
+            _tab = usage ? Tab.Usage : _tab == Tab.Usage ? Tab.Details : _tab;
+            _next = null;
+        }
 
         _item = item;
         _parent = parent;
@@ -76,22 +92,26 @@ internal partial class ItemDetail(Ctx x)
         // Tabs, as on the Models page; they hold no content (what is below is rebuilt for the chosen one), so only the tab strip shows
         var tabs = new TabControl
         {
-            ItemsSource = new[] { new TabItem { Header = T.Get("item.tab.details") }, new TabItem { Header = T.Get("item.tab.content") } },
-            SelectedIndex = _onContent ? 1 : 0
+            ItemsSource = new[] { "item.tab.details", "item.tab.content", "item.tab.usage" }.Take(Uses == null ? 2 : 3).Select(id => new TabItem { Header = T.Get(id) }).ToList(),
+            SelectedIndex = (int)_tab
         };
         tabs.SelectionChanged += (_, e) =>
         {
-            if (e.Source == tabs && tabs.SelectedIndex == 1 != _onContent)
+            if (e.Source == tabs && tabs.SelectedIndex != (int)_tab)
             {
-                _onContent = !_onContent;
+                _tab = (Tab)tabs.SelectedIndex;
                 Render();
             }
         };
         Control body;
-        if (_onContent)
+        if (_tab == Tab.Content)
         {
             RenderContent();
             body = Card(_content.Free());
+        }
+        else if (_tab == Tab.Usage && Uses != null)
+        {
+            body = Uses(It);
         }
         else
         {

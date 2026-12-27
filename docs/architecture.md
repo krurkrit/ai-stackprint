@@ -77,7 +77,8 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `LineIndex` (the byte of every 4,096th line of the open log: the lines around a match and the lines before a byte without reading from the start)
   - `LineLogs` (text logs, one line per event: time, level, message; an app's log source opts in with `"format": "text-log"`)
   - `LogFolderWatcher` (watches an app's log folders)
-  - `LogParsers` (session logs → readable steps; one file per parser: `ClaudeSessionParser`, `CodexSessionParser`)
+  - `ItemUse` (a skill, command, agent, server tool or hook used on one day in one project), `ItemUseReader` (reads them from an app's logs, 90 days, every file whole; memo `item-uses`), `ItemUses` (what it found, and since when), `UseTime` (how long hook runs took), `UseCursor` (where the last read of a log ended), `UseHistory` (one item's uses: count, last, per day, `Unused`), `UseMatch` (gives uses to skills, commands, agents, servers and plugins; `.Hooks`: to hooks), `HookUse` (a hook's runs and failures, and the runs that may be its own), `HookError` (its last failure, read from the log on a click), `UsageArchive.Uses.cs` (days kept after the app deleted its logs, `"t":"u"` lines)
+  - `LogParsers` (session logs → readable steps; one file per parser: `ClaudeSessionParser`, `CodexSessionParser`; `.Uses`: what a log says was used; `ClaudeSessionParser.Hooks`: hook runs, summed by the hour)
   - `LogParts` (a text log split into numbered or dated files, read as one log)
   - `LogReader` (finds and tails log files; `.Append`: the whole lines written after a byte, for reading a log in pieces)
   - `LogSearch` + `LogQuery` (words, phrases or a regex; role:/tool: in conversations; highlight spans)
@@ -191,7 +192,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `HistoryView` (+ `.Rows`: History page: the app's own changes by day, why Restore is off, the older backups), `HistoryDetails` (a row's details dialog), `ChangeRestore` (Restore…'s confirm, then the restore and a rescan or reload)
   - `HoldsCell` (a config file's "Holds" cell; servers and hooks link to their page)
   - `HookFlow` + `HookFlow.Parts` (the Event dialog: the hook events of one app as a lifecycle diagram, an app picker, a "yours" label on events the user has hooks for) and `HookFlows` (the data: each app's events, from its own docs; its hints and labels are ids of texts)
-  - `HooksView` (Hooks page)
+  - `HooksView` (Hooks page; `.Uses`: its Usage tab; `.Time`: its chart, runs or time, and the time columns; `UseTimes`: times as text; `Dialogs.HookError`: how a hook failed the last time)
   - `HueWheel` (the OKLCH hue wheel of Chart colors: the ring of hues, a numbered dot per slot, each a button for its codes, or only shown in a picker's preview with the picked slot ringed)
   - `OklchTab` (an OKLCH tab added to a color picker after its own: L, C and H sliders and boxes, what a screen cannot show striped; `.Track`: a slider, its colors drawn only when shown)
   - `PickerEscape` (Esc in a color picker's pop-up: closes it and puts the color back, so nothing is saved)
@@ -202,7 +203,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
   - `InfoFlyout` (an ⓘ pop-up's content)
   - `PageIntro` (a page's explanation: one line plus an ⓘ with a short paragraph per topic; Health, Servers, Hooks, Permissions, Models)
   - `Levels` (order + explanations)
-  - `LibraryView` (plugins, skills, commands and agents pages) + `ItemBrowser` (list, filters, the view of a clicked item; `.Panel`: rows, actions) + `ItemDetail` (the item's page; `.Files`: the open file and its buttons; `.Tree`: the file list with folders; `.Pin`: keeps the right column in view; `.Sections`: contents, findings, app link; `.Updates`: a cloned skill's source, commits and your changes) + `FileView`
+  - `LibraryView` (plugins, skills, commands and agents pages) + `ItemBrowser` (list, filters, the view of a clicked item; `.Panel`: rows, actions; `.Uses`: the Usage tab, `.UseColumns`: its columns; shared with Servers and Hooks: `UseTabs`: List and Usage, `UseLogs`: the logs read once per scan, `UseCard`: "Use by day", `UseCells`: Last used, Trend, count, `UseTrend`: a row's small bars; `Dialogs.RemoveUnused`) + `ItemDetail` (the item's page; `.Files`: the open file and its buttons; `.Tree`: the file list with folders; `.Pin`: keeps the right column in view; `.Sections`: contents, findings, app link; `.Updates`: a cloned skill's source, commits and your changes) + `FileView`
   - `LimitsTimer` (asks for limits every 20 s, with or without the window)
   - `LimitsView.Tray` (Settings › Tray: the tray switches)
   - `LoginItem` (start in the tray at login: Run key, LaunchAgent, autostart file)
@@ -232,7 +233,7 @@ One line per class (partial files as `.Topic`), sorted by name: search the class
     - `.Scan`: the scan; a start shows the last scan at once and checks it after (`ScanSnapshot`)
     - `.Watch`: scans again when files the scan reads change (`ScanWatcher`), only while the window shows
     - `.Settings`: the side menu while Settings is open: Back to app, subpages, About
-  - `McpView` (Servers page: MCP and LSP)
+  - `McpView` (Servers page: MCP and LSP; `.Uses`: its Usage tab)
   - `SetupSyncView` (+ `.Grid`: Agents sync page: "Compare with" reference, a grid per kind, a logo column per installed app, a dot per cell, a row action), `SetupDiffView`, `DiffConnector` (route `Setup:kind|name`: the two versions lined up read-only, a curved band joins each change, arrows copy a change, Edit turns a side into a `CodeView` editor; `.Aligned`: the lined-up view; `.Editors`: typed text and the colors that follow it; `.Panes`: what each side shows; `.Arrows`: the editors' margin arrows and scrolling together; `.Files`: a skill's file list; `.Save`: Save, Discard, the leave question; `.Copy`: the new-copy side for a skill or instruction file the clicked app lacks; `.Replace`: "Replace <app>'s copy…" for a skill it holds in another version, and Restore after it)" on the Agents sync tool bar: the list and Restore)
   - `MemoryTrim` (debounced GC after a page or the last code view closes)
   - `ModelsView.Benchmarks` (the Benchmarks radar of the Models page)
@@ -558,7 +559,7 @@ Settings › Appearance: font family (installed fonts), base size 12–18, body 
 - Theme: System (default, follows the OS), Light or Dark; saved in `settings.json`.
 
 ## Icons
-- `src/App/Assets/icons.json`: UI icons (Fluent UI System Icons, 24 regular; `prompt`, `server`, `delete`, `tray`, `runtime` (hexagon with a run mark), `orchestrator` (three agents orbiting a lead) and `alert_rules` (a bullet list with Fluent's 12 px filled bell, for Settings › Alerts › Rules) are our own, drawn in that style: 24 px grid, 1.5 px line). `src/App/Assets/logos.json`: app logos (LobeHub Icons, Simple Icons). Both embedded.
+- `src/App/Assets/icons.json`: UI icons (Fluent UI System Icons, 24 regular; `prompt`, `server`, `data_bar` (three bars), `delete`, `tray`, `runtime` (hexagon with a run mark), `orchestrator` (three agents orbiting a lead) and `alert_rules` (a bullet list with Fluent's 12 px filled bell, for Settings › Alerts › Rules) are our own, drawn in that style: 24 px grid, 1.5 px line). `src/App/Assets/logos.json`: app logos (LobeHub Icons, Simple Icons). Both embedded.
 - Format: `{ "name": [ { "d": "<path data>", "o": <opacity, optional> } ] }` on a 24x24 grid; a leading `F1 ` means nonzero fill.
 - `W.Icon(name)` and `W.AppLogo(logo, category)` render them in the inherited text color, so they follow the theme. Monochrome by design (no brand hex).
 - App icon: an orange cat head whose face is the white stack of layers. `src/App/Assets/app-icon.svg` is the source (clear down to 16 px, so one drawing for every size); `app-icon.ico` (16 to 256 px, rendered from it) is the exe, window and Windows installer icon; `build/pack.ps1` makes the Linux and macOS icons from the SVG.

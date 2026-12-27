@@ -1,0 +1,29 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Use counts on their own tab</title><script src="kit.js"></script><script src="kit-tables.js"></script><script src="kit-usage.js"></script></head><body><script>
+// Mock only, sample data. Skills first; Plugins, Servers, Agents, Commands and Hooks get the same two tabs.
+const skills = [item("code-review", 0, "User", 6, 0, ["~210"]), item("release-notes", 2, "User", 3, 2, ["~110"]), item("docx", 0, "User", 4, 1, ["~160"]), item("ship", 0, "Project", 3, 0, ["~90"]),
+  item("triage", 0, "User", 2, 19, ["~180"]), item("pdf-forms", 0, "User", 0, null, ["~240"]), item("landing-page", 3, "User", 0, null, ["~130"], false)];
+const about = { "code-review": "Reviews a change for bugs", "release-notes": "Writes release notes from commits", docx: "Works with Word documents", ship: "Commits, pushes and opens a pull request", triage: "Sorts new issues", "pdf-forms": "Fills in PDF forms", "landing-page": "Builds a landing page" };
+const home = { 0: "~/.claude/skills/", 2: "~/.codex/skills/", 3: "~/.cursor/skills/" };
+const tabRow = (t, names, on) => `<div style="display:flex;gap:24px;border-bottom:1px solid ${t.line};font-size:14px">${names.map(n => `<span style="padding:6px 2px 8px;${n === on ? `font-weight:600;border-bottom:2px solid ${t.acc}` : `color:${t.muted}`}">${n}</span>`).join("")}</div>`;
+const one = skills[0], part = f => one.days.map(v => Math.round(v * f)), a = part(.6), b = part(.25), c = one.days.map((v, i) => v - a[i] - b[i]);
+const s30 = d => d.slice(-30).reduce((s, v) => s + v, 0);
+page(t => `${head(t, "Use counts on their own tab")}
+  ${step(1, "Skills › List", "the page as it was before use counts: name, app, level, who starts it, source, path", t)}
+  ${title(t, "Skills", btn(t, "Add skill", true, "plus"))}
+  ${tabRow(t, ["List", "Usage"], "List")}
+  ${tools(t, "Search name, description or author", ["App", "Level", "Tag"], skills.length)}
+  ${list(t, table(t, [["Skill"], ["App"], ["Level"], ["Invoked by"], ["Source"], ["Path"], [""]], [...skills].sort((x, y) => x.name.localeCompare(y.name)).map(i => [`<b>${i.name}</b><br>${muted(t, about[i.name])}`, app(t, i.a, APPS[i.a]), i.level, "Agent and User", muted(t, "none recorded"), muted(t, (i.level === "Project" ? "web-shop/.claude/skills/" : home[i.a]) + `<b>${i.name}</b>`), icons(t, true)])))}
+  ${step(2, "Skills › Usage", "the chart, the counts and Remove unused; the same search and menus, plus Used", t)}
+  ${title(t, "Skills", btn(t, "Add skill", true, "plus"))}
+  ${tabRow(t, ["List", "Usage"], "Usage")}
+  ${useCard(t, 30, itemFigs(t, skills, 30, "Uses"), top4(t, skills, 30)).replace(/Hide[\s\S]*?<\/svg>/, "")}
+  ${tools(t, "Search name, description or author", ["App", "Level", "Tag", "Used"], skills.length, link(t, "Remove unused…"))}
+  ${list(t, table(t, [["Skill"], ["Tokens", 1], ["Last used"], ["Trend"], ["Uses", 1]], itemRows(t, skills, 30, true).map(r => [r[0], ...r.slice(3, -1)].map(c => c.replace('<svg width="110" height="22"', '<svg viewBox="0 0 110 22" preserveAspectRatio="none" width="420" height="22"')))))}
+  ${step(3, "One skill › Usage", "a third tab beside Details and Content", t)}
+  ${title(t, crumb(t, "Skills", "code-review"))}
+  ${tabRow(t, ["Details", "Content", "Usage"], "Usage")}
+  ${useCard(t, 30, [[num(uses(one, 30)), "Uses"], ["Today", "Last used"], [one.days.slice(-30).filter(v => v).length, "Days used"]], [["ai-stackprint", col(t, 0), a], ["web-shop", col(t, 1), b], ["notes", col(t, 2), c]]).replace(/Hide[\s\S]*?<\/svg>/, "")}
+  ${list(t, table(t, [["Project"], ["Last used"], ["Uses", 1], [""]], [["<b>ai-stackprint</b>", "Today", s30(a), link(t, "Last session")], ["<b>web-shop</b>", "Today", s30(b), link(t, "Last session")], ["<b>notes</b>", "Today", s30(c), link(t, "Last session")]]))}
+  ${cap(t, "The tab chosen on Skills is remembered. Session logs are read only when a Usage tab is opened. Hide is gone: List has no chart to fold. Clicking a skill on the Usage tab opens its own Usage tab.")}`, 1100);
+</script></body></html>

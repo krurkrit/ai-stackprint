@@ -99,6 +99,15 @@ internal static class ItemNames
         _ => value
     };
 
+    /// <summary>A value of the Used filter.</summary>
+    public static string Used(string value) => value switch
+    {
+        UseCells.Used => T.Get("uses.used"),
+        UseCells.NotUsed => T.Get("uses.notUsed"),
+        UseCells.NotKnown => T.Get("uses.notKnown"),
+        _ => value
+    };
+
     /// <summary>A value of <see cref="UpdateStatus"/>, or <see cref="ItemBrowser.NotChecked"/>.</summary>
     public static string Update(string value) => value switch
     {
