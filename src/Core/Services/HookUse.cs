@@ -9,6 +9,9 @@ public sealed record HookUse(UseHistory Runs, UseHistory Failed, IReadOnlyList<I
 {
     public static readonly HookUse Unknown = new(UseHistory.Unknown, UseHistory.Unknown, []);
 
+    /// <summary>Its last failure whose log is still there: where the error can be read.</summary>
+    public ItemUse? LastFailure => Failed.Uses.Where(u => u.Session != "").MaxBy(u => (u.Day, u.Id));
+
     /// <summary>There may be more runs from <paramref name="from"/> on than <see cref="Runs"/> has.</summary>
     public bool AtLeast(DateOnly from) => Unnamed.Any(u => u.Day >= from);
 

@@ -128,4 +128,7 @@ public static partial class SkillCheck
     /// <summary>Characters Claude Code keeps in context to list these skills (name + description, each capped).</summary>
     public static int ClaudeListing(IEnumerable<(string Name, string Description)> skills) =>
         skills.Sum(s => Math.Min(ClaudeDescriptionCap, s.Description.Length) + s.Name.Length + 4);
+
+    /// <summary>About how many tokens a skill's name and description take in every session: none for one only the user can start.</summary>
+    public static int ListTokens(Models.Item skill) => skill.Invokers.Contains("Agent") ? ClaudeListing([(skill.Name, skill.Description)]) / 4 : 0;
 }

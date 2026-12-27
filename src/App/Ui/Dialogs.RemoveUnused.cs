@@ -2,6 +2,7 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 using AiStackprint.Models;
+using AiStackprint.Services;
 
 using Avalonia;
 using Avalonia.Controls;
@@ -41,7 +42,7 @@ internal static partial class Dialogs
                     Children =
                     {
                         Txt(i.Name, TextSize.Body, true),
-                        Txt(string.Join(" · ", new[] { appName(i.App), i.Project != null ? Ctx.ProjectName(i.Project) : null, T.Get("uses.remove.tokens", ("tokens", ItemBrowser.ListTokens(i).ToString("N0"))) }.OfType<string>()), TextSize.Description, false, Muted)
+                        Txt(string.Join(" · ", new[] { appName(i.App), i.Project != null ? Ctx.ProjectName(i.Project) : null, T.Get("uses.remove.tokens", ("tokens", SkillCheck.ListTokens(i).ToString("N0"))) }.OfType<string>()), TextSize.Description, false, Muted)
                     }
                 }
             };

@@ -13,7 +13,7 @@ using static AiStackprint.Ui.W;
 namespace AiStackprint.Ui;
 
 /// <summary>
-/// The button a Health row has for its <see cref="HealthIssue.Fix"/>. Today only Claude Code's <see cref="CleanupPeriod"/>: "Set to 90 days" reads settings.json again and measures the
+/// The button a Health row has for its <see cref="HealthIssue.Fix"/>. Those of the rows from the logs are in <c>.Uses</c>. Claude Code's <see cref="CleanupPeriod"/>: "Set to 90 days" reads settings.json again and measures the
 /// session logs (a spinner in the button meanwhile), asks in a plain confirm with the exact change, then saves (backup first, refused if the file changed) and drops the row.
 /// </summary>
 internal partial class HealthView
@@ -22,7 +22,7 @@ internal partial class HealthView
     {
         if (i.Fix != CleanupPeriod.Fix)
         {
-            return new Panel();
+            return UseButton(i) ?? new Panel();
         }
 
         Button? b = null;

@@ -124,8 +124,8 @@ internal partial class ItemBrowser
             : new Panel();
 
     /// <summary>The day it came on this computer: a skill's or plugin's folder, a command's or agent's file.</summary>
-    private static DateOnly? Installed(Item i) => UseCells.Installed(i.Kind == "Skill" ? Path.GetDirectoryName(i.Path) : i.Path);
+    internal static DateOnly? Installed(Item i) => UseCells.Installed(i.Kind == "Skill" ? Path.GetDirectoryName(i.Path) : i.Path);
 
     /// <summary>The skills "Remove unused" offers: always by 90 days, whatever the page shows, and only those that can be removed here.</summary>
-    private List<Item> Unused() => [.. _items.Where(i => i.Kind == "Skill" && SkillManager.CannotRemove(i) == null && UseOf(i).Unused(UseCells.Today, Installed(i)))];
+    private List<Item> Unused() => _kind == "Skill" ? [.. UseFindings.Unused(_uses, UseCells.Today, Installed)] : [];
 }

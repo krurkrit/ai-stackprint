@@ -15,7 +15,7 @@ namespace AiStackprint.Ui;
 /// </summary>
 internal partial class HooksView
 {
-    private const string UsePage = "Hooks";
+    internal const string UsePage = "Hooks";
 
     private ContentControl _useHost = new();
     private Dictionary<Hook, HookUse> _uses = [];
@@ -71,20 +71,16 @@ internal partial class HooksView
     {
         var from = UseCells.From(x);
         var read = x.Uses.ByApp != null;
-        var shared = UseCells.Shared(x.S.Hooks.Select(h => h.EventLabel + h.What));
+        // what a hook runs is on List: here it only tells hooks on one event apart (where it is, when they also run the same)
+        var events = UseCells.Shared(x.S.Hooks.Select(h => h.EventLabel));
+        var same = UseCells.Shared(x.S.Hooks.Select(h => h.EventLabel + h.What));
         var rows = (_query == "" ? InOrder(shown, from) : shown).Select(h =>
         {
             var use = UseOf(h);
             var known = use.KnownFrom(from);
             return new TableRow(
             [
-                Table.NameDesc(h.EventLabel, shared.Contains(h.EventLabel + h.What) ? UseCells.Place(x, h.Apps, h.Project, h.Level) : ""),
-                (h.Type == "command" ? Mono(h.What) : Txt(h.What, TextSize.TableCell)).With(t =>
-                {
-                    t.MaxLines = 3;
-                    t.TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis;
-                    ToolTip.SetTip(t, t.Text);
-                }),
+                Table.NameDesc(h.EventLabel, !events.Contains(h.EventLabel) ? "" : same.Contains(h.EventLabel + h.What) ? UseCells.Place(x, h.Apps, h.Project, h.Level) : h.What).With(n => ToolTip.SetTip(n, h.What)),
                 LastRun(read, use, known),
                 known ? UseCells.Trend(use.Runs, from) : new Panel(),
                 !read ? new Panel() : known ? Txt(Runs(use, from), TextSize.TableCell) : UseCells.None(),
@@ -96,7 +92,7 @@ internal partial class HooksView
         });
         _table.Content = TableSurface(Table.Build(
             [
-                Cols.Name(T.Get("hooks.column.event"), "1.2*"), new Col(T.Get("column.runs"), "3*", Min: Widths.ColType), UseCells.LastCol(T.Get("uses.lastRun")), UseCells.TrendCol() with { Width = "2*" },
+                Cols.Name(T.Get("hooks.column.event")), UseCells.LastCol(T.Get("uses.lastRun")), UseCells.TrendCol(),
                 Cols.Fixed(T.Get("uses.timesRun"), Widths.ColApp, true), Cols.Count(T.Get("uses.failed")),
                 Cols.Count(T.Get("uses.averageTime")), Cols.Count(T.Get("uses.totalTime")), Cols.Button()
             ], rows, x.S.Hooks.Count == 0 ? T.Get("hooks.empty") : T.Get("common.noMatch")));
@@ -122,7 +118,7 @@ internal partial class HooksView
 
     /// <summary>Shows how it failed the last time, while its log is there.</summary>
     private Control LastError(Hook h, HookUse use) =>
-        use.Failed.Uses.Where(u => u.Session != "").MaxBy(u => (u.Day, u.Id)) is { } last
+        use.LastFailure is { } last
             ? Btn(T.Get("uses.lastError"), () => _ = Dialogs.HookError(x, h, last))
             : new Panel();
 }

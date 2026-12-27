@@ -138,7 +138,7 @@ public sealed class ItemUsesViewTests : IDisposable
     {
         var w = Open(State(), "Plugin");
         Assert.Equal(("3", "1", "1"), (Total(w, "Total uses"), Total(w, "Plugins used"), Total(w, "Not known")));   // a skill, an agent and a server's tool; the other has hooks only
-        Assert.Contains("Adds", Ui.Texts(w));
+        Assert.DoesNotContain("Adds", Ui.Texts(w));   // on the plugin's own page
     }
 
     [AvaloniaFact]
@@ -161,6 +161,9 @@ public sealed class ItemUsesViewTests : IDisposable
         var texts = Ui.Texts(w);
         Assert.Contains("2 (100%)", texts);
         Assert.Contains("at least 1", texts);
+        Assert.DoesNotContain("Runs", texts.SkipWhile(t => t != "Last run"));   // no column for the command: it is on List
+        Assert.Contains("guard.sh", texts);   // two hooks on PreToolUse: told apart by it
+        Assert.DoesNotContain("python3 trace.py", texts);   // the only one on Stop
         Assert.DoesNotContain("Not used", texts);
         Ui.Click(Ui.Button(w, "Last error"));
         Ui.WaitUntil(() => w.OwnedWindows.Any(d => Ui.Texts(d).Exists(t => t.Contains("exit code 49", StringComparison.Ordinal))));
@@ -179,7 +182,7 @@ public sealed class ItemUsesViewTests : IDisposable
         Assert.Equal(("17 s", "4.2 s", "16 s"), (Total(w, "Total time"), Total(w, "Average time"), Total(w, "Slowest run")));   // 2 × 250 ms, 16 s and one of an unnamed hook
         Assert.True(s.State.HookTime);
         var texts = Ui.Texts(w);
-        Assert.True(texts.IndexOf("guard.sh") < texts.IndexOf("python3 trace.py"), "the most time first");
+        Assert.True(texts.LastIndexOf("PreToolUse") > texts.LastIndexOf("Stop") && texts.IndexOf("guard.sh") < texts.LastIndexOf("Stop"), "the most time first");
         Shot(w, "uses-Hooks-time");
         Ui.ClickText(w, "Runs");
         Ui.WaitUntil(() => Ui.Texts(w).Contains("Fails every time"));

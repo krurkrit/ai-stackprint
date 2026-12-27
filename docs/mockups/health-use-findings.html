@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Health: findings from use counts</title><script src="kit.js"></script><script src="kit-tables.js"></script><script src="kit-usage.js"></script></head><body><script>
+{
+// Mock only, sample data. New: the Hooks card and the last row of Skills. The rest is Health as it is.
+P.sparkle = '<path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>';
+const mono = s => `<span class="mono" style="font-size:12px">${s}</span>`;
+const G = "display:grid;grid-template-columns:20px 190px 130px 1fr 130px;gap:14px;align-items:center";
+const heads = t => `<div style="${G};padding:0 4px 8px;font-size:12px;color:${t.muted}"><span></span><span>Name</span><span>App</span><span>Finding</span><span></span></div>`;
+const row = (t, warn, name, sub, finding, button = "") => `<div style="${G};padding:10px 4px;border-top:1px solid ${t.line}"><span>${warn ? ic("warn", 16, t.warnI) : ic("info", 16, t.muted)}</span>
+  <span><b>${name}</b>${sub ? `<br>${mono(sub)}` : ""}</span><span>${app(t, 0, "Claude Code")}</span><span style="font-size:13px">${finding}</span><span style="text-align:right">${button ? btn(t, button) : ""}</span></div>`;
+const area = (t, icon, title, rows) => card(t, icon, title, "", heads(t) + rows.join(""));
+const rule = (t, a, b, c) => [`<b>${a}</b>`, b, c];
+page(t => `${head(t, "Health: findings from use counts")}
+  ${step(1, "Health", "new: the Hooks card, and one row on Skills for all unused skills", t)}
+  ${title(t, "Health")}
+  ${tools(t, "Search name, app or finding", ["Severity", "Area"], 7)}
+  ${area(t, "bolt", "Hooks · 4", [
+    row(t, true, "Stop", "python3 trace.py", "Failed every time: 40 runs in the last 30 days, the last one today.", "Last error"),
+    row(t, true, "PostToolUse", "format.sh", "Failed 60 of 240 runs (25%) in the last 30 days.", "Last error"),
+    row(t, false, "PostToolUse", "format.sh", "Slow: 1.9 s on average after each tool call, 8 min in the last 30 days.", "Show time"),
+    row(t, false, "SessionStart", "load-context.sh", "Slow: 6.2 s on average at each session start, 5 min in the last 30 days.", "Show time")])}
+  ${area(t, "sparkle", "Skills · 3", [
+    row(t, true, "review", "", "No description: the agent cannot tell when to use it."),
+    row(t, false, "docx", "", "Description over 1,024 characters."),
+    row(t, false, "12 skills", "", "Not used in 90 days. Their names and descriptions take about 900 tokens in every session.", "Review…")])}
+  ${cap(t, "Last error opens the same dialog as on Hooks › Usage. Show time opens Hooks › Usage with Time chosen. Review… opens the Remove unused dialog, where nothing is ticked at first. A click on a hook's row opens Hooks › Usage.")}
+  ${step(2, "While the logs are read", "the first visit only, about 2 to 3 seconds; the other findings show at once", t)}
+  <div style="display:flex;align-items:center;gap:8px;font-size:13px">${ic("refresh", 14, t.muted)}${muted(t, "Reading session logs…", 13)}</div>
+  ${step(3, "When a finding shows", "", t)}
+  ${list(t, table(t, [["Finding"], ["Shows when"], ["Severity"]], [
+    rule(t, "Failed every time", "at least 3 runs in 30 days, all failed", "Warning"),
+    rule(t, "Failed often", "at least 5 failures and 10% of the runs in 30 days", "Warning"),
+    rule(t, "Slow, on tool calls", "1 s or more on average, at least 10 runs in 30 days", "Guideline"),
+    rule(t, "Slow, on other events", "5 s or more on average, at least 10 runs in 30 days", "Guideline"),
+    rule(t, "Skills not used", "90 days of logs, no use, installed 30 days ago or more (as Remove unused)", "Guideline")]))}
+  ${cap(t, "A failure finding goes away after a day on which the hook ran and never failed, so a fixed hook does not stay on the list for 30 days. A run whose hook the log does not name gives no finding. Apps whose logs do not say what was used get none.")}`, 1100);
+}
+</script></body></html>

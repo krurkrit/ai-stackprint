@@ -16,6 +16,19 @@ internal static class UseTabs
     /// <summary>Back to List, for a link from another page.</summary>
     public static void ToList(Ctx x, string page) => x.S.State.UseTabs.Remove(page);
 
+    /// <summary>The Hooks page on its Usage tab, for a link from another page: its chart shows <paramref name="time"/> or runs.</summary>
+    public static void OpenHooks(Ctx x, bool time)
+    {
+        if (!OnUsage(x, HooksView.UsePage))
+        {
+            x.S.State.UseTabs.Add(HooksView.UsePage);
+        }
+
+        x.S.State.HookTime = time;
+        StateStore.Save(x.S.State);
+        x.Go(HooksView.UsePage);
+    }
+
     /// <summary>The tab strip and, under it, what <paramref name="fill"/> puts there for the tab chosen: at first, and again on each change.</summary>
     public static Control Build(Ctx x, string page, Action<StackPanel> fill)
     {
