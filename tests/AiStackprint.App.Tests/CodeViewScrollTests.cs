@@ -2,6 +2,7 @@
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
 using AiStackprint.Ui;
+using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -45,5 +46,26 @@ public sealed class CodeViewScrollTests
         Dispatcher.UIThread.RunJobs();
         Assert.InRange(view.CenterLine(), 115, 125);
         w.Close();
+    }
+
+    /// <summary>A cut-off code block whose too-wide line is the last one it shows: the room for the sideways bar hides that line. The room came and went in every layout pass, and the app ended.</summary>
+    [AvaloniaFact]
+    public void A_wide_line_at_the_edge_of_a_cut_off_block_does_not_lay_out_forever()
+    {
+        for (var height = 200; height < 220; height++)
+        {
+            for (var wide = 6; wide < 14; wide++)
+            {
+                var text = string.Join('\n', Enumerable.Range(0, 40).Select(i => i == wide ? new string('x', 900) : "line " + i));
+                var view = new CodeView(".json", lineNumbers: false, compact: true) { Text = text, MaxHeight = height };
+                var w = new Window { Width = 500, Height = 600, Content = new StackPanel { Children = { view } } };
+                var passes = 0;
+                view.LayoutUpdated += (_, _) => passes++;
+                w.Show();
+                Dispatcher.UIThread.RunJobs();
+                Assert.InRange(passes, 1, 20);
+                w.Close();
+            }
+        }
     }
 }
