@@ -5,8 +5,15 @@ using AiStackprint.Services;
 using AiStackprint.Ui;
 
 using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Shapes;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 using Xunit;
 
@@ -268,5 +275,30 @@ public class ThemeTests
         {
             Theme.Appearance(app, SettingsStore.Defaults());
         }
+    }
+
+    /// <summary>The control library fills with a paler shade of the accent on the dark theme: the line under a tab is the accent itself, and a toggle that is on is the accent button.</summary>
+    [AvaloniaFact]
+    public void The_dark_theme_shows_the_accent_itself_and_not_a_shade()
+    {
+        var tabs = new TabControl { Items = { new TabItem { Header = "List" }, new TabItem { Header = "Usage" } } };
+        var toggle = new ToggleButton { Content = "All files", IsChecked = true };
+        var button = new Button { Content = "Rescan", Classes = { "accent" } };
+        var w = new Window { Width = 400, Height = 300, RequestedThemeVariant = ThemeVariant.Dark, Content = new StackPanel { Children = { tabs, toggle, button } } };
+        w.Show();
+        Dispatcher.UIThread.RunJobs();
+        var line = tabs.GetVisualDescendants().OfType<Rectangle>().First(r => r.Name == "PART_SelectedPipe" && r.IsEffectivelyVisible);
+        Assert.Equal(Theme.Defaults(true).Accent, ((ISolidColorBrush)line.Fill!).Color);
+        var other = tabs.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == "Usage");   // not chosen: the dark theme's muted text, also in a window that is dark by itself
+        Assert.Equal(Theme.Inks(true).Muted, ((ISolidColorBrush)other.Foreground!).Color);
+        static (Color? Fill, Color? Text) Look(Control c)
+        {
+            var p = c.GetVisualDescendants().OfType<ContentPresenter>().First();
+            return ((p.Background as ISolidColorBrush)?.Color, (p.Foreground as ISolidColorBrush)?.Color);
+        }
+
+        Assert.NotNull(Look(button).Fill);
+        Assert.Equal(Look(button), Look(toggle));
+        w.Close();
     }
 }

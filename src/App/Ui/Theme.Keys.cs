@@ -70,6 +70,11 @@ internal static partial class Theme
             d["SystemAccentColorLight" + i] = Mix(primary, Colors.White, .2 * i);
             d["SystemAccentColorDark" + i] = Mix(primary, Colors.Black, .15 * i);
         }
+        if (dark)
+        {
+            d["SystemAccentColorLight2"] = primary;   // the one the dark theme fills with (the line under a tab, a progress bar, a chosen day): the accent itself, not a paler shade
+        }
+
         // its light theme fixes the fills when it loads (its purple), so the fills are set here too
         foreach (var (name, alpha) in new[] { ("Default", 1.0), ("Secondary", .9), ("Tertiary", .8) })
         {
@@ -170,6 +175,15 @@ internal static partial class Theme
             d["CheckBoxCheckBackgroundFillChecked" + s] = brush;
             d["CheckBoxCheckBackgroundStrokeChecked" + s] = brush;
             d["CheckBoxCheckGlyphForegroundChecked" + s] = B(onPrimary);   // the check mark has the accent button's text color
+        }
+        // A toggle that is on (the log viewer's) is the accent button; a chosen radio button is the checked check box
+        foreach (var (s, button, box) in new[] { ("", fill, fill), ("PointerOver", hovered, fill), ("Pressed", pressed, pressed) })
+        {
+            d["ToggleButtonBackgroundChecked" + s] = button;
+            d["ToggleButtonForegroundChecked" + s] = B(onPrimary);
+            d["RadioButtonOuterEllipseCheckedFill" + s] = box;
+            d["RadioButtonOuterEllipseCheckedStroke" + s] = box;
+            d["RadioButtonCheckGlyphFill" + s] = B(onPrimary);
         }
         // Switch (on): the accent itself, with a knob in the accent button's text color. Fluent's own is a shade of it that differs by theme
         // (dark: a pale orange with a black knob). Under the pointer and pressed it changes as the accent button does.
