@@ -13,7 +13,7 @@ using static AiStackprint.Ui.W;
 
 namespace AiStackprint.Ui;
 
-/// <summary>Settings › Language: one list, one is picked and shows at once. Save a copy… makes a language of your own (<see cref="OwnLanguages"/>), opened by Edit (<see cref="LanguageEditor"/>).</summary>
+/// <summary>Settings › Language: one list, one is picked and shows at once: English, the languages of this project (<c>.Packs</c>), then your own. Save a copy… makes a language of your own (<see cref="OwnLanguages"/>), opened by Edit (<see cref="LanguageEditor"/>).</summary>
 internal static partial class LanguageSection
 {
     public const string Page = "Settings:Language";
@@ -22,18 +22,20 @@ internal static partial class LanguageSection
     {
         var files = OwnLanguages.Mine.List();
         var set = x.S.Settings.Language;
-        var current = set == OwnLanguages.English || files.Any(f => f.Language != null && Value(f.Id) == set) ? set : OwnLanguages.English;   // a file that is gone or broken: English shows
+        var packs = LanguagePacks.Mine.List();
+        var current = packs.Any(p => p.Ready && p.Id == set) || files.Any(f => f.Language != null && Value(f.Id) == set) ? set : OwnLanguages.English;   // a file that is gone or broken: English shows
         var rows = new List<TableRow>
         {
             new([Pick(x, OwnLanguages.English, current, "English", T.Get("language.builtIn")), Percent(1), Txt(T.Get("language.withApp"), TextSize.TableCell, false, Muted),
                 Btn(T.Get("language.copy"), () => Fire.Forget(CopyAsync(x)), false, "copy")]),
         };
+        rows.AddRange(packs.Select(p => Pack(x, p, current)));
         rows.AddRange(files.Select(f => f.Language is { } own ? Own(x, f, own, current) : Broken(x, f)));
-        var table = Table.Build([new Col(T.Get("settings.page.language"), "2*", Min: 200), Cols.Fixed(T.Get("language.translated"), Widths.ColVersion), Cols.Fixed(T.Get("language.updated"), Widths.ColType), new Col("", "1.6*", true)], rows);
+        var table = Table.Build([new Col(T.Get("settings.page.language"), "2*", Min: 200), Cols.Fixed(T.Get("language.translated"), Widths.ColVersion), Cols.Fixed(T.Get("language.updated"), Widths.ColType), new Col("", "2*", true)], rows);
         return Section("globe", T.Get("settings.page.language"), new StackPanel
         {
             Spacing = Space.L,
-            Children = { table, Txt(T.Get("language.about"), TextSize.Description, false, Muted) }
+            Children = { table, Checks(x) }
         }, Btn(T.Get("language.add"), () => Fire.Forget(AddAsync(x)), false, "folder_open"));
     }
 
@@ -54,7 +56,7 @@ internal static partial class LanguageSection
         new([Name(f.Id, T.Said(f.Error), yours: true, WarningKey), new Border(), Txt(TimeText.Of(f.Changed), TextSize.TableCell),
             Row(Btn(T.Get("common.openFile"), () => Services.PathUtil.OpenFile(f.Path), false, "document_edit"), DangerBtn(T.Get("language.remove"), () => Fire.Forget(RemoveAsync(x, f.Id, f.Id, () => { })), "delete"))]);
 
-    private static StackPanel Name(string name, string about, bool yours, string aboutKey = Muted)
+    private static StackPanel Name(string name, string about, bool yours = false, string aboutKey = Muted, bool newer = false)
     {
         var title = new WrapPanel { ItemSpacing = Space.M, Children = { Txt(name, TextSize.Body, true).With(t => t.VerticalAlignment = VerticalAlignment.Center) } };
         if (yours)
@@ -62,12 +64,17 @@ internal static partial class LanguageSection
             title.Children.Add(Chip(T.Get("language.yours")));
         }
 
+        if (newer)
+        {
+            title.Children.Add(DotText(T.Get("language.newer"), Accent));
+        }
+
         return new StackPanel { Spacing = Space.XXS, Children = { title, Txt(about, TextSize.Description, false, aboutKey) } };
     }
 
-    private static RadioButton Pick(Ctx x, string value, string current, string name, string about, bool yours = false)
+    private static RadioButton Pick(Ctx x, string value, string current, string name, string about, bool yours = false, bool newer = false)
     {
-        var pick = new RadioButton { Content = Name(name, about, yours), GroupName = "language", IsChecked = value == current, HorizontalAlignment = HorizontalAlignment.Stretch };
+        var pick = new RadioButton { Content = Name(name, about, yours, newer: newer), GroupName = "language", IsChecked = value == current, HorizontalAlignment = HorizontalAlignment.Stretch };
         Avalonia.Automation.AutomationProperties.SetName(pick, name);
         pick.IsCheckedChanged += (_, _) =>
         {

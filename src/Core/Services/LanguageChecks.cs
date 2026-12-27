@@ -5,7 +5,7 @@ namespace AiStackprint.Services;
 
 /// <summary>
 /// The texts of a language that do not fit the app's English. The app skips them one by one, so a language made for an older or newer version still works; the pull request check
-/// (`docs/plan-languages.md`) uses the same rules, so both agree.
+/// (`docs/history/plan-languages.md`) uses the same rules, so both agree.
 /// </summary>
 public static class LanguageChecks
 {

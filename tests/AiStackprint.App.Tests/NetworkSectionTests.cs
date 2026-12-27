@@ -69,7 +69,7 @@ public sealed class NetworkSectionTests
         var (w, _) = Open();
         var texts = Ui.Texts(w);
 
-        Assert.Contains("2 of 9 are on.", texts);
+        Assert.Contains("2 of 10 are on.", texts);
         Assert.Contains("api.anthropic.com", texts.Select(t => t.Replace("\u200B", "", StringComparison.Ordinal)));
         Assert.Contains("Its saved sign-in and project id", texts);
         Assert.Contains("3 min ago", texts);
@@ -161,7 +161,7 @@ public sealed class NetworkSectionTests
         Ui.Click(Ui.Button(w, "Turn all off"));
         Answer(w, "Turn all off");
 
-        Assert.Contains("0 of 9 are on.", Ui.Texts(w));
+        Assert.Contains("0 of 10 are on.", Ui.Texts(w));
         Assert.False(s.Settings.CheckStatus);
         Assert.Empty(s.Settings.UpdateHosts);
         Assert.False(Ui.Button(w, "Turn all off").IsEnabled);

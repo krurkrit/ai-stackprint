@@ -27,6 +27,7 @@ public class AppState
     public Services.UpdateReport Updates { get; set; } = Services.UpdateReport.Empty;   // what the last update check found (cache/updates.json); empty while the check is off
     public bool CheckingUpdates { get; set; }                                  // an update check runs: the Dashboard's Updates card shows a spinner, Check now waits
     public Dictionary<string, string> UpdatingApps { get; } = [];                // app id → the version being installed, while its update runs (the Apps page shows a spinner)
+    public LanguageState Languages { get; } = new();                          // downloads and checks of Settings › Language, and the languages with an update
     public List<Services.Hook> Hooks { get; set; } = [];                         // hooks in the settings and hook files and plugins of the last scan
     public List<Services.Permission> Permissions { get; set; } = [];             // modes, allow / ask / deny rules, sandbox settings and guarding hooks of the last scan
 

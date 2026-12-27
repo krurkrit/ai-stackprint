@@ -1,6 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><title>Language packs</title><script src="kit.js"></script><script src="kit-tables.js"></script></head><body><script>
-// Mock only, sample data. Not decided. Plan: docs/plan-languages.md. Thai is sample text, not checked by a second speaker.
+// Mock only, sample data. Not decided. Plan: docs/history/plan-languages.md. Thai is sample text, not checked by a second speaker.
 const two = (t, a, b) => `<div>${a}<div>${muted(t, b)}</div></div>`;
 const cols = (a, b, w = "1fr 1fr") => `<div style="display:grid;grid-template-columns:${w};gap:16px;align-items:start"><div style="display:grid;gap:12px">${a}</div><div style="display:grid;gap:12px">${b}</div></div>`;
 const sub = s => `<div style="font-weight:600;font-size:14px;margin:16px 0 6px">${s}</div>`;
@@ -72,5 +72,5 @@ languages/
     ${table(t, [["Id"], ["English"], ["Before"], ["Now"]], [[mono("skills.remove.confirm"), "Move this skill to the backups folder?", "ย้ายสกิลนี้ไปที่โฟลเดอร์สำรองไหม", "ย้ายสกิลนี้ไปโฟลเดอร์สำรองหรือไม่"]])}
     ${sub("Other changes: 2 changed, 31 new")}
     ${table(t, [["Id"], ["English"], ["Now"]], [[mono("projects.title"), "Projects", "โปรเจกต์"], [mono("projects.add"), "Add project folder", "เพิ่มโฟลเดอร์โปรเจกต์"]])}`)}`)}
-  ${cap(t, "Sample Thai and French names, sample numbers. Languages are listed by their English name; the ones you made come last. Plan: docs/plan-languages.md.")}`, 1100);
+  ${cap(t, "Sample Thai and French names, sample numbers. Languages are listed by their English name; the ones you made come last. Plan: docs/history/plan-languages.md.")}`, 1100);
 </script></body></html>

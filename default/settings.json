@@ -9,7 +9,8 @@
   "projectApps": ["claude-code", "codex-cli"],   // AI apps a new project starts with: Add project folder asks, each project keeps its own and its page lists only them
 
   // Appearance
-  "language": "en",                  // en | yours/<file name in ~/.ai-stackprint/languages/yours>
+  "language": "en",                  // en | th (a downloaded file in ~/.ai-stackprint/languages, without .json) | yours/<file name in ~/.ai-stackprint/languages/yours>
+  "checkLanguages": false,           // ask GitHub for the list of languages at most once a day, to show updates of the ones you downloaded; never installs one, never imported
   "theme": "System",                 // System | Light | Dark
   // Fonts: family, size and weight per setting. A setting may have a parent (none = no "parent"). A field with no "mode" is its own value ("set") without a parent
   // and the parent's value ("link") with one; "adjust" is the parent's plus "value" (size and weight). Limits (min/max/step or options) are the app's (FontRoles);

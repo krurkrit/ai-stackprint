@@ -57,5 +57,6 @@ internal static class Widths
     internal const double WidgetField = 80;     // label column of the widget's Background and Text settings
     internal const double WidgetIndent = 60;    // the line under a widget row starts under the bar (label + gap)
     internal const double Notice = 258;      // the "Still running in the tray" notice
+    internal const double RadioText = 28;    // where the text beside a radio button starts: a row without one is in line with it
     internal const double SubOption = 22;    // indent of a check box under another (a window under its app)
 }

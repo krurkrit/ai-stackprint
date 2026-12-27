@@ -14,12 +14,14 @@ namespace AiStackprint.App.Tests;
 
 public sealed partial class ScreenshotTests
 {
-    /// <summary>Settings › Language, the editor and a few pages in English and in a part of Thai (word breaks as zero-width spaces, <c>docs/plan-languages.md</c>).</summary>
+    /// <summary>Settings › Language, the editor and a few pages in English and in a part of Thai (word breaks as zero-width spaces, <c>docs/history/plan-languages.md</c>).</summary>
     [AvaloniaFact]
     public void Languages_in_light_and_dark()
     {
         Assert.SkipUnless(_out != null, "Set STACKPRINT_SHOTS to a folder to write screenshots.");
         using var home = new FakeHome();
+        var http = LanguageUpdate.Http;
+        LanguageUpdate.Http = new HttpClient(new FakeNetwork(_ => FakeNetwork.Reply(System.Net.HttpStatusCode.ServiceUnavailable)));
         var mine = OwnLanguages.Mine.Copy(EnglishTexts.File, "My Eng");
         mine.Set("projects.title", "other", "My projects");
         mine.Set("projects.add", "other", "Add folder");
@@ -56,6 +58,16 @@ public sealed partial class ScreenshotTests
                 Ui.WaitUntil(() => w.OwnedWindows.Count == 1);
                 Shot(w.OwnedWindows[0], $"language-remove-thai-{t}");
                 w.OwnedWindows[0].Close();
+                Open(LanguageSection.Page, null);
+                w.GetVisualDescendants().OfType<RadioButton>().First(r => Avalonia.Automation.AutomationProperties.GetName(r) == "English").IsChecked = true;
+                WaitLoaded(w);
+                w.Height = 1500;
+                home.Write(".ai-stackprint/languages/de.json", """{ "version": 1, "locale": "de", "name": "Deutsch", "englishName": "German", "strings": { "projects.title": "Projekte" } }""");
+                home.Write(".ai-stackprint/languages/fr.json", "{");
+                Ui.Click(Ui.Button(w, "Check now"));
+                Take("language-downloads");
+                Open("Dashboard", "language-dashboard");
+                Open("Settings:Network", "language-network");
                 w.Close();
 
                 void Take(string name)
@@ -77,6 +89,7 @@ public sealed partial class ScreenshotTests
         }
         finally
         {
+            LanguageUpdate.Http = http;
             T.Use(null);
             Toast.Host = null;
         }

@@ -16,8 +16,10 @@ public class Settings
     public bool HideNotInstalled { get; set; }
     /// <summary>The AI apps a new project starts with (app ids); Add project folder asks, and each project keeps its own (<see cref="AppState.ProjectApps"/>).</summary>
     public List<string> ProjectApps { get; set; } = [];
-    /// <summary>The language on screen: <c>en</c> or <c>yours/…</c> (<see cref="Services.OwnLanguages.Chosen"/>).</summary>
+    /// <summary>The language on screen: <c>en</c>, a downloaded one (<c>th</c>, <see cref="Services.LanguagePacks.Find"/>) or <c>yours/…</c> (<see cref="Services.OwnLanguages.Chosen"/>).</summary>
     public string Language { get; set; } = "";
+    /// <summary>Read the list of languages once a day (<see cref="Services.LanguageUpdate"/>); an update is only shown.</summary>
+    public bool CheckLanguages { get; set; }
     public string Theme { get; set; } = "";
     /// <summary>Font settings by key (<see cref="Services.FontRoles"/>): family, size and weight of each, and how they link to each other. Work with them through <see cref="Services.FontRuleSet"/>.</summary>
     public Dictionary<string, FontRule> Fonts { get; set; } = [];

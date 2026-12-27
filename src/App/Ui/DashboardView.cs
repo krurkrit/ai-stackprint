@@ -50,7 +50,7 @@ internal static partial class DashboardView
         var right = new StackPanel { Spacing = Space.XL };
         if (Updates(x) is { } updates)
         {
-            right.Children.Add(updates);   // only while the daily check is on
+            right.Children.Add(updates);   // only while the daily check is on, or a downloaded language has an update
         }
 
         right.Children.Add(Section("people", PluginsFirst(x) ? T.Get("dashboard.authors.pluginsFirst") : T.Get("dashboard.authors.skillsFirst"), ByAuthor(x)));

@@ -48,6 +48,7 @@ public static class ImportLabels
         "alertHours" => Phrase.Of("setting.alertHours"),
         "alertRules" => Phrase.Of("setting.alertRules"),
         "checkUpdates" => Phrase.Of("setting.checkUpdates"),
+        "checkLanguages" => Phrase.Of("setting.checkLanguages"),
         "showWhatsNew" => Phrase.Of("setting.showWhatsNew"),
         "autoUpdate" => Phrase.Of("setting.autoUpdate"),
         "checkItemUpdates" => Phrase.Of("setting.checkItemUpdates"),

@@ -46,6 +46,7 @@ internal static class NetworkSection
         [
             Press(T.Get("network.press.check"), T.Get("network.press.check.text", ("host", UpdateCheck.Host))),
             Press(T.Get("network.press.update"), T.Get("network.press.update.text", ("host", NetworkUses.Downloads))),
+            Press(T.Get("network.press.languages"), T.Get("network.press.languages.text", ("host", UpdateCheck.Host))),
             Press(T.Get("network.press.install"), T.Get("network.press.install.text")),
             Press(T.Get("limits.signIn"), T.Get("network.press.signIn.text")),
             Press(T.Get("network.press.links"), T.Get("network.press.links.text"))
@@ -136,6 +137,11 @@ internal static class NetworkSection
             UpdateView.Startup(x);
         }
 
+        if (on && u.Id == NetworkUses.Languages)
+        {
+            Fire.Forget(LanguageSection.StartupAsync(x));
+        }
+
         x.Refresh();
     }
 
@@ -146,6 +152,9 @@ internal static class NetworkSection
         {
             case NetworkUses.Release:
                 st.CheckUpdates = on;
+                break;
+            case NetworkUses.Languages:
+                st.CheckLanguages = on;
                 break;
             case NetworkUses.Npm or NetworkUses.Skills:
                 UpdateSources.Allow(st, u.Hosts[0], on);

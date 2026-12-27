@@ -1,6 +1,6 @@
-# Plan: languages (phase 1 tried on Windows, phases 2 to 5 built)
+# Plan: languages (done 2026-12-27; reference only)
 
-Mockup: `docs/mockups/language-packs.png`. What is agreed is in `decisions.md` › Languages. Delete this file when the last phase is merged.
+Mockup: `docs/mockups/language-packs.png`. What is agreed is in `decisions.md` › Languages. What is true now is in `architecture.md` › Languages.
 
 Each phase is one Conventional commit (or PR), ends with `dotnet format`, a 0-warning build, all tests passing, and the docs updated.
 
@@ -95,7 +95,8 @@ Anyone can add any left-to-right locale. Thai is the first, to test the whole pa
    - A language is chosen in Save a copy… since phase 5.
 5. **GitHub side (built):** `languages/`, the guide (`languages/README.md`), the check (`language-check.yml`) and the list (`language-list.yml`), both with `tools/Languages`; a language chosen in Save a copy….
    - **Not tried yet:** the first real pull request, and one from a fork by a first-time contributor.
-6. **Download:** Download, Update, the daily check with its marks, the Network row.
+6. **Download (done):** Download, Update, the daily check with its marks, the Network row.
+   - **Left:** tried by hand on macOS and Linux; right-to-left languages.
 
 Right-to-left languages (Arabic, Hebrew) need layout work (`FlowDirection`) and are refused by the check until then.
 

@@ -50,6 +50,8 @@ internal class Ctx(AppState s, Window owner, Action<string> go, Action rescan)
     public Func<KeyScan> Keys { get; init; } = KeyScan.ForThisComputer;
     /// <summary>Draws the Dashboard's Updates card again, alone, when the Dashboard shows; false when it does not (the caller redraws its own page).</summary>
     public Func<bool> RedrawUpdates { get; init; } = () => false;
+    /// <summary>A language download or check started or ended: draws the marks and, when it shows, Settings › Language again.</summary>
+    public Action LanguagesChanged { get; init; } = () => { };
     /// <summary>Opens a session of an app (its log file) in the log viewer on the Logs page.</summary>
     public Action<string, string> OpenSession { get; init; } = (_, _) => { };
     /// <summary>Esc on the current page (closes an open panel); returns true when handled. Reset on every page change.</summary>

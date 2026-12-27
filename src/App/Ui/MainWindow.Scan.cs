@@ -207,6 +207,7 @@ internal partial class MainWindow
         }
 
         UpdateView.Startup(_x);
+        Fire.Forget(LanguageSection.StartupAsync(_x));
         foreach (var problem in new[] { DataFolder.MoveProblem, SettingsStore.Problem, ProjectStore.Problem, AppCatalog.Problem, ModelCatalog.Problem })
         {
             if (problem != null)

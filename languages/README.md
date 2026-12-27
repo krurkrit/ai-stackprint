@@ -3,7 +3,7 @@
 Each language is one file here: `th.json`, `fr-CA.json`, or `th.formal.json` for a second wording of the same language. What is not translated shows in English, so a small file is a fine start.
 
 ## The easy way: in the app
-1. Settings › Language › **Save a copy…** on English, choose your language, then **Save and edit**. To improve a language that is here, download its file and use **Add from file…**, with the newest version of the app: an older one leaves out texts it does not know.
+1. Settings › Language › **Save a copy…** on English, choose your language, then **Save and edit**. To improve a language that is here, **Download** it and use **Save a copy…** on its row, with the newest version of the app: an older one leaves out texts it does not know.
 2. Write the texts. They are saved as you type; pick the language in the list to see it on screen.
 3. **Export…** gives a file with the right name.
 4. Add your GitHub name to it, after `englishName`: `"authors": ["your-name"],`

@@ -6,7 +6,7 @@ using AiStackprint.Services;
 namespace AiStackprint.Languages;
 
 /// <summary>
-/// The rules for a pull request with languages (<c>docs/plan-languages.md</c>): only language files, each one readable, and every text it adds or changes fits the English. The same
+/// The rules for a pull request with languages (<c>docs/history/plan-languages.md</c>): only language files, each one readable, and every text it adds or changes fits the English. The same
 /// problem in a text that was there already is a warning: the English moved on, not the translator.
 /// </summary>
 internal static class PullRequestCheck

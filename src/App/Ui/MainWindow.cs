@@ -87,6 +87,7 @@ internal partial class MainWindow : Window
                 Go("Models");
             },
             RedrawUpdates = RedrawUpdates,
+            LanguagesChanged = LanguagesChanged,
             OpenSession = OpenSession,
             Limits = host?.Limits ?? new LimitsService(() => _s.Settings),
             Archive = host?.Archive ?? UsageArchive.Default(() => _s.Settings),

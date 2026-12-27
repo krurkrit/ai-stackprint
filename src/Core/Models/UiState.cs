@@ -20,6 +20,8 @@ public class UiState
     public string? ModelDataEtag { get; set; }          // GitHub's ETag of the copy in cache/models.json (If-None-Match)
     [JsonConverter(typeof(KeptPhraseJson))]
     public Phrase? ModelDataResult { get; set; }        // what the last check found, as shown in Settings
+    public DateTime? LanguagesCheckedUtc { get; set; }  // last time the list of languages was asked for, whatever its result
+    public string? LanguagesEtag { get; set; }          // GitHub's ETag of the copy in cache/languages.json (If-None-Match)
     public string? BenchmarkKey { get; set; }           // your Artificial Analysis API key: machine-only (state.json is never exported), never shown or logged
     public DateTime? BenchmarkCheckedUtc { get; set; }  // last benchmark download, whatever its result
     [JsonConverter(typeof(KeptPhraseJson))]

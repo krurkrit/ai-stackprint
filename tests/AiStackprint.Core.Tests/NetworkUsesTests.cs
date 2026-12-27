@@ -18,7 +18,7 @@ public sealed partial class NetworkUsesTests
     private static readonly string[] _notAsked = ["api.openai.com", "www.apple.com"];
 
     /// <summary>The files that make requests. A new one must get its row in <see cref="NetworkUses"/> before it is added here.</summary>
-    private static readonly string[] _clients = ["BenchmarkUpdate.cs", "Limits.cs", "ModelDataUpdate.cs", "ProviderStatus.cs", "UpdateCheck.cs", "UpdateChecker.cs", "WebImages.cs"];
+    private static readonly string[] _clients = ["BenchmarkUpdate.cs", "LanguageUpdate.cs", "Limits.cs", "ModelDataUpdate.cs", "ProviderStatus.cs", "UpdateCheck.cs", "UpdateChecker.cs", "WebImages.cs"];
 
     [GeneratedRegex(@"https?://([a-z0-9-]+(?:\.[a-z0-9-]+)+)", RegexOptions.IgnoreCase)]
     private static partial Regex Address();
@@ -99,7 +99,7 @@ public sealed partial class NetworkUsesTests
 
         var st = s.Settings;
         st.LimitsEnabled = ["claude-code", "codex-cli"];
-        st.CheckUpdates = st.AutoUpdate = st.CheckItemUpdates = st.BenchmarksEnabled = st.CheckStatus = st.LoadWebImages = true;
+        st.CheckUpdates = st.AutoUpdate = st.CheckItemUpdates = st.BenchmarksEnabled = st.CheckStatus = st.LoadWebImages = st.CheckLanguages = true;
         s.State.BenchmarkKey = "k";
         foreach (var h in UpdateSources.Hosts)
         {
@@ -112,6 +112,7 @@ public sealed partial class NetworkUsesTests
 
         Assert.DoesNotContain(NetworkUses.Others(s).Concat(NetworkUses.Limits(s, null)), u => u.On);
         Assert.False(st.AutoUpdate);
+        Assert.False(st.CheckLanguages);
         Assert.Empty(st.UpdateHosts);
     }
 

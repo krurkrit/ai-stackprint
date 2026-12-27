@@ -10,9 +10,25 @@ using static AiStackprint.Ui.W;
 
 namespace AiStackprint.Ui;
 
-/// <summary>Save a copy… of English: to change its wording, or to translate it.</summary>
+/// <summary>Save a copy…: of English, to change its wording or to translate it, or of a downloaded language, to change its wording.</summary>
 internal static partial class Dialogs
 {
+    /// <summary>The name of a copy of the downloaded language <paramref name="of"/>; null on cancel.</summary>
+    internal static async Task<string?> LanguageCopyOfAsync(Window owner, string of)
+    {
+        Window? w = null;
+        var name = new TextBox { Text = T.Get("language.copy.nameOf", ("name", of)) };
+        Avalonia.Automation.AutomationProperties.SetName(name, T.Get("language.copy.nameLabel"));
+        var go = Btn(T.Get("language.copy.go"), () => { if (!string.IsNullOrWhiteSpace(name.Text)) { w!.Close(true); } }, true);
+        go.IsDefault = true;
+        w = Shell(T.Get("language.copy.title", ("name", of)), new StackPanel
+        {
+            Spacing = Space.M,
+            Children = { Txt(T.Get("language.copy.text", ("name", of)), TextSize.Description, false, Muted), Txt(T.Get("language.copy.nameLabel"), TextSize.Description, true), name }
+        }, Btn(T.Get("common.cancel"), () => w!.Close(false)).With(b => b.IsCancel = true), go);
+        return await w.ShowDialog<bool>(owner) ? name.Text.Trim() : null;
+    }
+
     /// <summary>The name of the copy and the language to translate into; no language is English in the user's own words. Null on cancel.</summary>
     internal static async Task<(string Name, LanguageLocale? Into)?> LanguageCopyAsync(Window owner)
     {

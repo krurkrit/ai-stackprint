@@ -22,7 +22,7 @@ public static partial class DataImport
     public const string TagsRow = "Tags";
 
     /// <summary>Settings that turn on network calls: always left as they are here.</summary>
-    public static readonly string[] Consents = ["limitsEnabled", "checkUpdates", "autoUpdate", "checkItemUpdates", "updateHosts", "benchmarksEnabled", "checkStatus", "loadWebImages", "limitAccounts"];
+    public static readonly string[] Consents = ["limitsEnabled", "checkUpdates", "autoUpdate", "checkItemUpdates", "updateHosts", "benchmarksEnabled", "checkStatus", "loadWebImages", "limitAccounts", "checkLanguages"];
 
     public static ImportPlan Plan(string json, DataFiles f, JsonObject? modelSource)
     {

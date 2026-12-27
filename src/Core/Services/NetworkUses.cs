@@ -11,7 +11,7 @@ namespace AiStackprint.Services;
 /// </summary>
 public static class NetworkUses
 {
-    public const string Outages = "outages", Release = "release", Npm = "npm", Skills = "skills", Benchmarks = "benchmarks", Images = "images";
+    public const string Outages = "outages", Release = "release", Npm = "npm", Skills = "skills", Benchmarks = "benchmarks", Images = "images", Languages = "languages";
 
     /// <summary>Where a new version of AI Stackprint is downloaded from.</summary>
     public const string Downloads = "github.com";
@@ -44,6 +44,7 @@ public static class NetworkUses
         return
         [
             new(Release, Phrase.Of("network.release"), Phrase.Of("network.onceADay"), [UpdateCheck.Host, Downloads], Phrase.Of("network.release.sends", ("host", Downloads)), st.CheckUpdates, Later(s.State.UpdateCheckedUtc, s.State.ModelDataCheckedUtc)),
+            new(Languages, Phrase.Of("network.languages"), Phrase.Of("network.onceADay"), [UpdateCheck.Host], Phrase.Of("network.languages.sends"), st.CheckLanguages, s.State.LanguagesCheckedUtc),
             Source(Npm, Phrase.Of("network.npm"), NpmUpdates.RegistryHost, Phrase.Of("network.npm.sends")),
             Source(Skills, Phrase.Of("network.skills"), GitSkillUpdates.ApiHost, Phrase.Of("network.skills.sends")),
             new(Benchmarks, Phrase.Of("network.benchmarks"), Phrase.Of("network.onceADay"), [BenchmarkUpdate.Host], Phrase.Of("network.benchmarks.sends"), st.BenchmarksEnabled && !string.IsNullOrWhiteSpace(s.State.BenchmarkKey), s.State.BenchmarkCheckedUtc),
@@ -57,7 +58,7 @@ public static class NetworkUses
     {
         st.LimitsEnabled.Clear();
         st.UpdateHosts.Clear();
-        st.CheckUpdates = st.AutoUpdate = st.CheckItemUpdates = st.BenchmarksEnabled = st.CheckStatus = st.LoadWebImages = false;
+        st.CheckUpdates = st.AutoUpdate = st.CheckItemUpdates = st.BenchmarksEnabled = st.CheckStatus = st.LoadWebImages = st.CheckLanguages = false;
     }
 
     private static bool Shown(AppState s, AppDefinition d) => s.Settings.LimitsEnabled.Contains(d.Id) || s.Apps.Any(a => a.Id == (d.AccountOf ?? d.Id) && a.Installed);

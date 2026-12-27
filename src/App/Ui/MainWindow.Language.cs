@@ -49,6 +49,19 @@ internal partial class MainWindow
         _palette = new CommandPalette(_x, _overlay, Go);
     }
 
+    /// <summary>A language download or check started or ended: the page that lists them, else the marks: the dot in the Settings menu and the line on the Dashboard.</summary>
+    private void LanguagesChanged()
+    {
+        if (_view == LanguageSection.Page || (_view == "Dashboard" && !RedrawUpdates() && _s.Languages.Updates.Count > 0))
+        {
+            Refresh();   // the Dashboard: it has no Updates card yet
+        }
+        else if (_scanned && InSettings(_view))
+        {
+            RefreshNav();
+        }
+    }
+
     /// <summary>
     /// Shows the language the settings name: page, side menu, title bar, search, tray and widget. While its texts are typed (<paramref name="typing"/>) the page
     /// with the text boxes stays, so the cursor does; everything around it changes.

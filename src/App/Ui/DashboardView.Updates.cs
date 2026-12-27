@@ -14,7 +14,8 @@ namespace AiStackprint.Ui;
 /// <summary>
 /// The Updates card, while the daily check of apps, plugins and skills is on: a bar per kind with updates (a click opens its page showing only them), the first five
 /// (a click opens the app page, plugin or skill, where its Update button is), what cannot be checked and a source that failed; Check now in the header. A check
-/// that runs keeps the last result on screen with a small spinner (<see cref="UpdateView.CheckItems"/> draws this card again, alone).
+/// that runs keeps the last result on screen with a small spinner (<see cref="UpdateView.CheckItems"/> draws this card again, alone). Languages with an update have a line of their own,
+/// also while that check is off.
 /// </summary>
 internal static partial class DashboardView
 {
@@ -23,9 +24,10 @@ internal static partial class DashboardView
 
     private static Border? Updates(Ctx x)
     {
+        var languages = Languages(x);
         if (!x.S.Settings.CheckItemUpdates)
         {
-            return null;
+            return languages == null ? null : Section("arrow_circle_up", T.Get("filter.updates"), languages).With(b => b.Name = UpdatesName);
         }
 
         var r = x.S.Updates;
@@ -54,6 +56,11 @@ internal static partial class DashboardView
             }
         }
 
+        if (languages != null)
+        {
+            body.Children.Add(languages);
+        }
+
         var unknown = UpdateSummary.Of(r, UpdateStatus.Unknown);
         if (UpdateNames.CannotCheck(unknown) is { } cannot)
         {
@@ -66,6 +73,30 @@ internal static partial class DashboardView
         }
 
         return Section("arrow_circle_up", T.Get("filter.updates"), body, note, now).With(b => b.Name = UpdatesName);
+    }
+
+    /// <summary>The downloaded languages with an update, and the button to their page; null when there is none.</summary>
+    private static DockPanel? Languages(Ctx x)
+    {
+        if (x.S.Languages.Updates is not { Count: > 0 } updates)
+        {
+            return null;
+        }
+
+        var open = IconBtn("open", T.Get("settings.page.language"), () => x.Go(LanguageSection.Page));
+        DockPanel.SetDock(open, Dock.Right);
+        return new DockPanel
+        {
+            Children =
+            {
+                open,
+                Txt(T.Get("dashboard.updates.languages", ("count", updates.Count), ("names", string.Join(", ", updates.Select(l => l.Name)))), TextSize.Description).With(t =>
+                {
+                    t.TextWrapping = TextWrapping.Wrap;
+                    t.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
+                })
+            }
+        };
     }
 
     /// <summary>A bar per kind with updates, colored by rank like the other bars; a click opens that page showing only them.</summary>
