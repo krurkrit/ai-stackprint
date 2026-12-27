@@ -76,16 +76,7 @@ public sealed class DashboardUpdatesTests
     {
         // The other cards still load: one that fills in between would move this one away from under the click
         Ui.WaitUntil(() => !w.GetVisualDescendants().Any(v => v.Classes.Contains(Ui.BusyClass) && v.IsEffectivelyVisible), 60000);
-        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        Dispatcher.UIThread.RunJobs();
-        var cell = Card(w)!.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == text);
-        cell.BringIntoView();
-        AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        Dispatcher.UIThread.RunJobs();
-        var at = cell.TranslatePoint(new Point(2, 2), w)!.Value;
-        w.MouseDown(at, MouseButton.Left);
-        w.MouseUp(at, MouseButton.Left);
-        Dispatcher.UIThread.RunJobs();
+        Ui.ClickOn(w, Card(w)!.GetVisualDescendants().OfType<TextBlock>().First(t => t.Text == text));
     }
 
     [AvaloniaFact]

@@ -17,6 +17,7 @@ namespace AiStackprint.App.Tests;
 public sealed class SetupSyncViewTests : IDisposable
 {
     private readonly string _dir = Directory.CreateTempSubdirectory("sync-view-").FullName;
+    private DateTime _written = DateTime.UtcNow.AddHours(-1);
 
     public void Dispose() => Directory.Delete(_dir, true);
 
@@ -25,6 +26,8 @@ public sealed class SetupSyncViewTests : IDisposable
         var folder = Directory.CreateDirectory(Path.Combine(_dir, app, name)).FullName;
         var file = Path.Combine(folder, "SKILL.md");
         File.WriteAllText(file, body);
+        _written = _written.AddSeconds(1);   // each newer than the last: files written in a row can get the same time on Linux
+        File.SetLastWriteTimeUtc(file, _written);
         return new Item("Skill", name, "", app, "User", file) { App = app };
     }
 

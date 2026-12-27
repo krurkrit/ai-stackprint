@@ -65,16 +65,35 @@ internal static class Ui
     /// <summary>Like <see cref="ClickText(Window, string, int)"/> for the first text a test accepts (a log file's row shows its file name after the type: "Sessions · name.jsonl").</summary>
     public static void ClickText(Window w, Func<string, bool> match, int index = 0)
     {
-        Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        Dispatcher.UIThread.RunJobs();
-        var cell = w.GetVisualDescendants().OfType<TextBlock>().Where(t => match(Text(t))).ElementAt(index);
-        cell.BringIntoView();   // a page taller than the window: scroll the text into view first
-        Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-        Dispatcher.UIThread.RunJobs();
-        var at = cell.TranslatePoint(new Point(2, 2), w)!.Value;
+        Drawn(w);
+        ClickOn(w, w.GetVisualDescendants().OfType<TextBlock>().Where(t => match(Text(t))).ElementAt(index));
+    }
+
+    /// <summary>A real mouse click just inside the top left corner of <paramref name="target"/>, scrolled into view first (a page taller than the window).</summary>
+    public static void ClickOn(Window w, Control target)
+    {
+        target.BringIntoView();
+        Drawn(w);
+        var at = target.TranslatePoint(new Point(2, 2), w)!.Value;
         Avalonia.Headless.HeadlessWindowExtensions.MouseDown(w, at, Avalonia.Input.MouseButton.Left);
         Avalonia.Headless.HeadlessWindowExtensions.MouseUp(w, at, Avalonia.Input.MouseButton.Left);
         Dispatcher.UIThread.RunJobs();
+    }
+
+    /// <summary>
+    /// Waits until the window's current layout and scroll position are drawn. A click is tested against the last drawn frame, and one tick is not always
+    /// enough: on a slow machine the click then landed on what was there before the scroll.
+    /// </summary>
+    private static void Drawn(Window w)
+    {
+        Dispatcher.UIThread.RunJobs();
+        var frame = Avalonia.Rendering.Composition.ElementComposition.GetElementVisual(w)!.Compositor.RequestCompositionBatchCommitAsync().Rendered;
+        WaitUntil(() =>
+        {
+            Avalonia.Headless.AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+            return frame.IsCompleted;
+        });
     }
 
     /// <summary>Texts of the visible buttons, for finding what to click.</summary>
