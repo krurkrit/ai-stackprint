@@ -21,6 +21,7 @@ internal partial class LogViewer
             {
                 Content = W.Icon(icon, IconSize.S),
                 IsChecked = on,
+                Height = Theme.InputHeight,   // as the search box and its buttons in the same row
                 Padding = new Thickness(Space.L, Space.XS),
                 VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center
             };

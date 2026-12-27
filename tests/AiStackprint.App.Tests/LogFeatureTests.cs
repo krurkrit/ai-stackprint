@@ -37,6 +37,22 @@ public sealed class LogFeatureTests
     }
 
     [AvaloniaFact]
+    public void Every_toggle_of_the_tool_bar_is_as_high_as_the_search_box()
+    {
+        using var home = new FakeHome();
+        home.Write("logs/a.jsonl", """{"type":"user","timestamp":"2026-11-11T04:59:00Z","message":{"role":"user","content":"fix it"}}""" + "\n");
+        var info = new FileInfo(Path.Combine(home.Root, "logs", "a.jsonl"));
+        var w = new Window { Width = 1300, Height = 800 };
+        w.Content = new LogViewer(new Ctx(new AppState(), w, _ => { }, () => { })).Build(new LogFile("demo", "Sessions", info.FullName, info.Length, info.LastWriteTime, null, "claude-session"), () => { });
+        w.Show();
+        Dispatcher.UIThread.RunJobs();
+        var bar = w.GetVisualDescendants().OfType<WrapPanel>().SelectMany(p => p.GetVisualDescendants()).OfType<ToggleButton>().Where(b => b.IsEffectivelyVisible).Distinct().ToList();
+        Assert.True(bar.Count >= 5);   // Aa, .*, and the three views
+        Assert.All(bar, b => Assert.Equal(Theme.InputHeight, b.Bounds.Height, 1.0));
+        w.Close();
+    }
+
+    [AvaloniaFact]
     public void Compact_shows_one_line_per_step()
     {
         var session = new ClaudeSessionParser().Parse(Lines(
