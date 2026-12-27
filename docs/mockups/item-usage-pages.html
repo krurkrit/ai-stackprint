@@ -1,0 +1,47 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Use counts on the list pages</title><script src="kit.js"></script><script src="kit-tables.js"></script><script src="kit-usage.js"></script></head><body><script>
+// Mock only, sample data. Not decided.
+const skills = [item("code-review", 0, "User", 6, 0, ["~210"]), item("release-notes", 2, "User", 3, 2, ["~110"]), item("docx", 0, "User", 4, 1, ["~160"]), item("ship", 0, "Project", 3, 0, ["~90"]),
+  item("dataviz", 0, "User", 2, 5, ["~190"]), item("triage", 0, "User", 2, 19, ["~180"]), item("pdf-forms", 0, "User", 0, null, ["~240"]), item("old-deploy", 0, "User", 0, null, ["~80"]), item("landing-page", 3, "User", 0, null, ["~130"], false)];
+const plugins = [item("team-tools", 0, "User", 9, 0, ["Skills, commands"]), item("github", 0, "User", 14, 0, ["Server"]), item("postman", 0, "User", 3, 8, ["Skills, server"]), item("diagram-design", 0, "User", 0, null, ["Skills"])];
+const servers = [item("github", 0, "User", 24, 0, ["6"]), item("browser", 0, "User", 30, 0, ["11"]), item("context7", 2, "User", 5, 12, ["2"]), item("postgres", 0, "Project", 0, null, ["–"]), item("playwright", 3, "User", 0, null, ["–"], false)];
+const agents = [item("code-reviewer", 0, "User", 5, 0), item("test-writer", 0, "User", 7, 0), item("db-migrator", 0, "Project", 2, 34), item("docs-writer", 2, "User", 0, null, [], false)];
+const commands = [item("/ship", 0, "User", 5, 0), item("/fix-issue", 0, "Project", 3, 3), item("/standup", 0, "User", 0, null)];
+const heads = (first, extra, word, n) => [[first], ["App"], ["Level"], ...extra, ["Last used"], [`Trend, ${n} days`], [`${word}, ${n} days`, 1], [""]];
+const hook = (ev, a, cmd, busy, fail, known = true) => ({ ...item(ev, a, "User", busy, known ? 0 : null, [], known), cmd, fail });
+const hooks = [hook("PreToolUse", 0, "check-paths.cmd", 90, 0), hook("PostToolUse", 0, "format.sh", 60, .06), hook("Stop", 0, "python3 trace.py", 14, 1), hook("SessionStart", 2, "hello.sh", 0, 0, false)];
+const failed = (h, d) => Math.round(h.days[d] * h.fail), failedIn = (h, n) => h.days.reduce((s, _, d) => s + (d >= 90 - n ? failed(h, d) : 0), 0);
+const total = f => Array.from({ length: 90 }, (_, d) => hooks.reduce((s, h) => s + f(h, d), 0));
+page(t => {
+  const bad = total(failed), good = total((h, d) => h.days[d]).map((v, d) => v - bad[d]), sum = (a, n) => a.slice(-n).reduce((s, v) => s + v, 0);
+  return `${head(t, "Use counts on the list pages")}
+  ${step(1, "Skills, 30 days", "the chart is new; every page keeps its search, menus and buttons (drawn only here)", t)}
+  ${title(t, "Skills", btn(t, "Add skill", true, "plus"))}
+  ${useCard(t, 30, itemFigs(t, skills, 30, "Uses"), top4(t, skills, 30))}
+  ${tools(t, "Search name, description or author", ["App", "Level", "Used", "Tag"], skills.length, link(t, "Remove unused…"))}
+  ${list(t, table(t, heads("Skill", [["Tokens per session"]], "Uses", 30), itemRows(t, skills, 30, true)))}
+  ${step(2, "Plugins, 30 days", "a plugin's uses are those of its skills, commands, agents and servers added up", t)}
+  ${title(t, "Plugins")}
+  ${useCard(t, 30, itemFigs(t, plugins, 30, "Uses"), top4(t, plugins, 30))}
+  ${list(t, table(t, heads("Plugin", [["Adds"]], "Uses", 30), itemRows(t, plugins, 30, true)))}
+  ${step(3, "Servers, 90 days", "days whose logs the app has deleted come from the counts AI Stackprint kept", t)}
+  ${title(t, "Servers")}
+  ${useCard(t, 90, itemFigs(t, servers, 90, "Calls"), top4(t, servers, 90), "A dot under a day means AI Stackprint kept it: the tool no longer has its logs of that day.", 60)}
+  ${list(t, table(t, heads("Server", [["Tools used"]], "Calls", 90), itemRows(t, servers, 90)))}
+  ${step(4, "Agents, 7 days", "", t)}
+  ${title(t, "Agents")}
+  ${useCard(t, 7, itemFigs(t, agents, 7, "Runs"), top4(t, agents, 7))}
+  ${list(t, table(t, heads("Agent", [], "Runs", 7), itemRows(t, agents, 7)))}
+  ${step(5, "Commands, 30 days", "", t)}
+  ${title(t, "Commands")}
+  ${useCard(t, 30, itemFigs(t, commands, 30, "Uses"), top4(t, commands, 30))}
+  ${list(t, table(t, heads("Command", [], "Uses", 30), itemRows(t, commands, 30)))}
+  ${step(6, "Hooks, 30 days", "the chart shows runs that worked and runs that failed; a hook is never called unused", t)}
+  ${title(t, "Hooks")}
+  ${useCard(t, 30, [[num(sum(good, 30) + sum(bad, 30)), "Times run"], [num(sum(bad, 30)), "Failed", t.errT], ["1", "Fails every time", t.errT], ["1", "Not known"]], [["Worked", col(t, 0), good], ["Failed", t.errT, bad]])}
+  ${list(t, table(t, [["Event"], ["App"], ["Runs"], ["Last run"], ["Trend, 30 days"], ["Times run, 30 days", 1], ["Failed", 1], [""]], hooks.map(h => {
+    const u = uses(h, 30), f = failedIn(h, 30);
+    return [`<b>${h.name}</b>`, app(t, h.a, APPS[h.a]), mono(h.cmd), h.known ? "Today" : muted(t, "Not known", 13), spark(t, h, 30), h.known ? num(u) : muted(t, "–", 13), !h.known ? muted(t, "–", 13) : f ? `<span style="color:${t.errT}">${num(f)} (${Math.round(100 * f / u)}%)</span>` : "0", inl(ic("folder", 14))];
+  })))}`;
+}, 1100);
+</script></body></html>

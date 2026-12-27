@@ -1,0 +1,29 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Use counts: one item, removing, unsure cases</title><script src="kit.js"></script><script src="kit-tables.js"></script><script src="kit-usage.js"></script></head><body><script>
+// Mock only, sample data. Not decided. The pages themselves: item-usage-pages.html.
+const one = item("code-review", 0, "User", 6, 0);
+const part = f => one.days.map(v => Math.round(v * f)), a = part(.6), b = part(.25), c = one.days.map((v, i) => v - a[i] - b[i]);
+const s30 = d => d.slice(-30).reduce((s, v) => s + v, 0);
+page(t => `${head(t, "Use counts: one item, removing, unsure cases")}
+  ${step(1, "A skill's own page: its use by day and by project", "the same card for a plugin, server, agent or command", t)}
+  ${title(t, crumb(t, "Skills", "code-review"))}
+  ${useCard(t, 30, [[num(uses(one, 30)), "Uses"], ["Today", "Last used"], [one.days.slice(-30).filter(v => v).length, "Days used"], ["3", "Projects"]], [["ai-stackprint", col(t, 0), a], ["web-shop", col(t, 1), b], ["notes", col(t, 2), c]])}
+  ${list(t, table(t, [["Project"], ["Last used"], ["Uses, 30 days", 1], [""]], [["<b>ai-stackprint</b>", "Today", s30(a), link(t, "Show sessions")], ["<b>web-shop</b>", "Today", s30(b), link(t, "Show sessions")], ["<b>notes</b>", "Today", s30(c), link(t, "Show sessions")]]))}
+  ${step(2, "A hook that fails: the last error under the row", "", t)}
+  ${box2(t, `<b>Stop · python3 trace.py</b> failed every time it ran<br>${muted(t, "Last error, today: exit code 49, Python was not found")}<div style="display:flex;gap:8px;margin-top:10px">${btn(t, "Open file")}${btn(t, "Show in log")}</div>`)}
+  ${step(3, "Remove unused: always 90 days, whatever period the page shows", "nothing is ticked at first", t)}
+  ${dim(t, dialog(t, "Remove unused skills", `<div style="display:flex;flex-direction:column;gap:10px;font-size:13px">
+      <span>2 skills were not used in the last 90 days.</span>
+      ${inl(box(t, true) + "<b>pdf-forms</b>" + muted(t, "Claude Code · installed 5 months ago · ~240 tokens in every session"))}
+      ${inl(box(t, false) + "<b>old-deploy</b>" + muted(t, "Claude Code · installed 8 months ago · ~80 tokens in every session"))}
+      <span style="margin-top:4px">${muted(t, "Moved to the backups folder. Put them back from Settings › History.", 13)}</span></div>`,
+      btn(t, "Cancel") + btn(t, "Remove 1 skill", true), 560))}
+  ${step(4, "When it cannot be sure, it says so", "", t)}
+  ${list(t, table(t, [["Case"], ["Shows"], ["Why"]], [
+      ["The app does not log what it used", muted(t, "Not known", 13), "Never counted as unused"],
+      ["Installed 6 days ago, no use yet", `New ${muted(t, "6 days")}`, "Not counted as unused until it is 30 days old"],
+      ["Counts go back only 30 days", `<span style="color:${t.warnT}">Not in 30 days</span>`, "Not offered in Remove unused until 90 days are known"],
+      ["Codex CLI opened the skill's file", "about 5", "Codex logs no skill use, so opening its file counts as one"],
+      ["Two hooks on one event, and the log does not name which ran", muted(t, "Not known", 13), "Newer Claude Code logs often say only “command hook 1”"]]))}
+  ${cap(t, "Read from the session logs the app already reads: nothing is sent; only names, dates and counts are kept. The period is one choice for all these pages, remembered. Hide folds the chart to one line, remembered per page. The Path column moves to the item's own page to make room; Open folder and Copy path stay on each row.")}`, 1100);
+</script></body></html>
