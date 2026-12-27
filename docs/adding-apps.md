@@ -55,6 +55,7 @@ Three ways, easiest first.
 | `runsModels` | `true` when the app runs models on this computer itself (Ollama, LM Studio): its provider on Apps is Local. |
 | `pluginFormat` + `pluginManifest` | The app's own list of installed plugins and the `IPluginReader` that reads it. |
 | `pluginCommands` | The app's own CLI for installing, removing and updating (`update`, with `{plugin}` only) plugins. Each item is one argument; `{plugin}` and `{scope}` (`user`, `project`, `local`) are filled in. Project scopes run in the project folder. Without it, plugins are listed but not managed. |
+| `serverCommands` | The app's own command that removes an MCP server: `file` is the config file it manages, `remove` its arguments (`{server}`, and `{scope}`: `user`, or `local` for one kept per project in that file, run in the project folder). Without it, a server is taken out of a JSON file directly, never out of one marked `appWritten`. |
 | `plugins` | More plugin or extension folders, read the same way for every app (below). |
 | `logs` | Log files or folders for the Logs page (below). |
 | `usage` | Sources read only for the Usage card, not listed on the Logs page; same fields as `logs`. `opencode-db` reads OpenCode's SQLite database. |

@@ -12,14 +12,11 @@ namespace AiStackprint.Services;
 /// </summary>
 public static class HookRemoval
 {
-    /// <summary>A line to show before the change. <paramref name="Number"/>: in the file as it is; null for a line as it will be.</summary>
-    /// <param name="Kind">'-' goes, '+' comes in its place, ' ' stays.</param>
-    public sealed record PreviewLine(int? Number, char Kind, string Text);
-
+    /// <summary>What removing it does to its file.</summary>
     /// <param name="NewText">The whole file without the hook.</param>
     /// <param name="Lines">What changes, with a line or two around it; secret-looking parts hidden.</param>
     /// <param name="Removed">How many lines shorter the file gets.</param>
-    public sealed record Change(string Path, string NewText, ConfigEditor.Stamp Stamp, IReadOnlyList<PreviewLine> Lines, int Removed);
+    public sealed record Change(string Path, string NewText, ConfigEditor.Stamp Stamp, IReadOnlyList<RemovalPreview.Line> Lines, int Removed);
 
     /// <summary>
     /// Whether it can be offered: written in a file of the user's (not a plugin's or the organization's), and only once there, as a log names a hook by its event and command:
@@ -52,7 +49,7 @@ public static class HookRemoval
         }
 
         var removal = JsonTextEdit.Remove(text, WithEmptyParents(doc.RootElement, path));
-        var (lines, removed) = Preview(text, removal);
+        var (lines, removed) = RemovalPreview.Of(text, [removal]);
         return new(hook.File, removal.Text, stamp, lines, removed);
     }
 
@@ -134,36 +131,4 @@ public static class HookRemoval
     private static bool Runs(JsonElement e) => e.ValueKind == JsonValueKind.Object && _runs.Any(k => e.TryGetProperty(k, out _));
 
     private static readonly string[] _runs = ["command", "bash", "powershell", "exec", "prompt"];
-
-    private static (List<PreviewLine> Lines, int Removed) Preview(string text, JsonTextEdit.Removal r)
-    {
-        const int After = 2;
-        string[] old = Split(text), now = Split(r.Text);
-        var removed = old.Length - now.Length;
-        var lines = new List<PreviewLine>();
-        void Old(int i, char kind) => lines.Add(new(i + 1, kind, ConfigJson.Mask(old[i])));
-        if (r.From > 0)
-        {
-            Old(r.From - 1, ' ');
-        }
-
-        for (var i = r.From; i <= r.To; i++)
-        {
-            Old(i, '-');
-        }
-
-        for (var i = r.From; i <= r.To - removed; i++)
-        {
-            lines.Add(new(null, '+', ConfigJson.Mask(now[i])));   // a line that only changes: it loses its comma, or its other hooks stay
-        }
-
-        for (var i = r.To + 1; i < Math.Min(old.Length, r.To + 1 + After); i++)
-        {
-            Old(i, ' ');
-        }
-
-        return (lines, removed);
-    }
-
-    private static string[] Split(string text) => text.ReplaceLineEndings("\n").Split('\n');
 }

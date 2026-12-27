@@ -29,6 +29,7 @@ internal partial class HistoryView
         ChangeKind.PluginInstall => ("puzzle_piece", T.Get("history.kind.pluginInstall")),
         ChangeKind.PluginRemove => ("puzzle_piece", T.Get("history.kind.pluginRemove")),
         ChangeKind.PluginUpdate => ("puzzle_piece", T.Get("history.kind.pluginUpdate")),
+        ChangeKind.ServerRemove => ("server", T.Get("history.kind.serverRemove")),
         ChangeKind.AppUpdate => ("arrow_circle_up", T.Get("history.kind.appUpdate")),
         ChangeKind.VersionChange => ("arrow_reset", T.Get("history.kind.versionChange")),
         ChangeKind.Restore => ("arrow_reset", T.Get("history.kind.restore")),

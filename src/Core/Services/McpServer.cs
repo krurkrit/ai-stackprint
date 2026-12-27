@@ -20,4 +20,6 @@ public sealed record McpServer(string Name, string What, string File, Phrase? No
     public string? Project { get; init; }
     /// <summary>SHA-256 of the server's definition as written in the file: a change means its command, address, arguments or environment changed. The text itself is not kept.</summary>
     public string Fingerprint { get; init; } = "";
+    /// <summary>Turned off in its file: the app does not start it.</summary>
+    public bool Off { get; init; }
 }

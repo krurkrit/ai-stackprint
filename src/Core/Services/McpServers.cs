@@ -17,10 +17,12 @@ namespace AiStackprint.Services;
 /// </summary>
 public static partial class McpServers
 {
-    private static readonly string[] _keys = ["mcpServers", "servers", "mcp", "context_servers"];
+    internal static readonly string[] _keys = ["mcpServers", "servers", "mcp", "context_servers"];
     private static readonly string[] _runners = ["npx", "npx.cmd", "uvx", "bunx", "pnpx"];
     /// <summary>The note of a server that runs a package without a fixed version.</summary>
     internal const string NotPinned = "servers.note.notPinned";
+    /// <summary>The label of a server kept per project in a user file.</summary>
+    internal const string InUserFile = "Local (user file)";
     private const int MaxNames = 4;   // env names shown in a note
 
     /// <summary>Every server in the config files of a scan.</summary>
@@ -38,7 +40,7 @@ public static partial class McpServers
                 {
                     Apps = apps,
                     Level = local ? "Local" : first.Level,
-                    LevelLabel = local ? "Local (user file)" : first.LevelLabel,
+                    LevelLabel = local ? InUserFile : first.LevelLabel,
                     Project = s.Project ?? first.Project
                 });
             }
@@ -125,6 +127,7 @@ public static partial class McpServers
 
         var notes = new List<Phrase>();
         var warn = false;
+        var off = (v.TryGetProperty("disabled", out var d) && d.ValueKind == JsonValueKind.True) || (v.TryGetProperty("enabled", out var en) && en.ValueKind == JsonValueKind.False);
         if (parts.Count > 0 && Unpinned(parts) is { } pkg)
         {
             notes.Add(Phrase.Of(NotPinned, ("package", pkg)));
@@ -146,12 +149,12 @@ public static partial class McpServers
             notes.Add(Phrase.Of("servers.note.env", ("names", Phrase.List(names, MaxNames))));
         }
 
-        if ((v.TryGetProperty("disabled", out var d) && d.ValueKind == JsonValueKind.True) || (v.TryGetProperty("enabled", out var en) && en.ValueKind == JsonValueKind.False))
+        if (off)
         {
             notes.Add(Phrase.Of("note.disabled"));
         }
 
-        return new(name, parts.Count > 0 ? CommandLine(parts) : Mask(url!), path, notes.Count > 0 ? Phrase.Dots([.. notes]) : null, warn) { Fingerprint = Services.Fingerprint.Text(v.GetRawText()) };
+        return new(name, parts.Count > 0 ? CommandLine(parts) : Mask(url!), path, notes.Count > 0 ? Phrase.Dots([.. notes]) : null, warn) { Fingerprint = Services.Fingerprint.Text(v.GetRawText()), Off = off };
     }
 
     /// <summary>The package a runner (npx, uvx, bunx, pnpx, pnpm dlx) or docker/podman run starts without a fixed version, or null.</summary>

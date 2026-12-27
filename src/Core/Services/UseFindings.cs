@@ -6,13 +6,13 @@ using AiStackprint.Models;
 namespace AiStackprint.Services;
 
 /// <summary>
-/// Health findings from what the session logs say: hooks that fail or are slow (the last <see cref="Days"/> days) and skills nobody used (90 days). Made when the
+/// Health findings from what the session logs say: hooks that fail or are slow (the last <see cref="Days"/> days) and skills, servers and plugins nobody used (90 days). Made when the
 /// Health page shows, as they need the logs. A hook the log does not name gets none, and neither does an app that logs nothing.
 /// </summary>
-public static class UseFindings
+public static partial class UseFindings
 {
     /// <summary>The buttons of the rows (<see cref="HealthIssue.Fix"/>).</summary>
-    public const string LastError = "hook-error", ShowTime = "hook-time", Review = "unused-skills";
+    public const string LastError = "hook-error", ShowTime = "hook-time", Review = "unused-skills", ReviewServers = "unused-servers", ReviewPlugins = "unused-plugins";
 
     /// <summary>The area of the hook rows.</summary>
     public const string HooksArea = "Hooks";

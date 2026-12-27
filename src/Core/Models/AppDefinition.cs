@@ -21,6 +21,7 @@ public class AppDefinition
     public string? PluginFormat { get; set; }                 // key of an IPluginReader
     public string? PluginManifest { get; set; }
     public PluginCommands? PluginCommands { get; set; }
+    public ServerCommands? ServerCommands { get; set; }      // the app's own command that removes an MCP server
     public List<PluginSource> Plugins { get; set; } = [];   // more plugin and extension locations, read the same way for every app
     public List<LogSource> Logs { get; set; } = [];
     public List<LogSource> Usage { get; set; } = [];       // usage-only sources (an app's database): Usage card, not the Logs page

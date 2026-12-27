@@ -26,6 +26,9 @@ public static class ChangeKind
     public const string PluginRemove = "plugin-remove";
     public const string PluginUpdate = "plugin-update";
 
+    /// <summary>An MCP server removed by its app's own command (a copy of the file as it was).</summary>
+    public const string ServerRemove = "server-remove";
+
     /// <summary>An app updated by its own update command (no backup).</summary>
     public const string AppUpdate = "app-update";
 

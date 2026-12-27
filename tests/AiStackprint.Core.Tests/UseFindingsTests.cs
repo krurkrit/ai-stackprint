@@ -82,4 +82,45 @@ public sealed class UseFindingsTests
         Assert.All(found, i => Assert.False(i.Finding.Warning));
         Assert.Empty(UseFindings.Skills(skills, _today, _ => _today.AddDays(-5)));   // just installed
     }
+
+    [Fact]
+    public void Unused_servers_are_one_row_per_app_without_those_that_are_shared_or_off()
+    {
+        var none = new UseHistory(_today.AddDays(-89), [], false);
+        static McpServer Server(string name, string app = "one") => new(name, "x", "f.json", null, false) { Apps = [app] };
+        var servers = new Dictionary<McpServer, UseHistory>
+        {
+            [Server("kit") with { Plugin = "kit@market" }] = none,
+            [Server("new") with { Plugin = "new@market" }] = none,
+            [Server("a")] = none,
+            [Server("b", "two")] = none,
+            [Server("off") with { Off = true }] = none,
+            [Server("team") with { Level = "Project", Project = "/work" }] = none,
+            [Server("mine") with { Level = "Local", LevelLabel = "Local (user file)", Project = "/work" }] = none,
+            [Server("used")] = none with { Uses = [new(_today, ItemUse.Server, "used/x", "shop", 1)] },
+            [Server("quiet")] = UseHistory.Unknown,
+            [Server("short")] = none with { From = _today.AddDays(-80) }
+        };
+        var found = UseFindings.Servers(servers, _today, s => _today.AddDays(s.Name == "new" ? -5 : -60));
+        Assert.Equal(["a", "mine", "kit"], found.Single(i => i.App == "one").Servers.Select(s => s.Name));   // a plugin's last
+        Assert.Equal(["b"], found.Single(i => i.App == "two").Servers.Select(s => s.Name));
+    }
+
+    [Fact]
+    public void Unused_plugins_leave_out_those_that_work_without_a_trace()
+    {
+        var none = new UseHistory(_today.AddDays(-89), [], false);
+        static Item Plugin(string name, params string[] provides) => new("Plugin", name, "", "", "User", "p") { App = "one", Provides = provides };
+        var plugins = new Dictionary<Item, UseHistory>
+        {
+            [Plugin("a", "skills")] = none,
+            [Plugin("hooked", "skills", "hooks")] = none,
+            [Plugin("lsp", "skills", "lsp")] = none,
+            [Plugin("shared", "skills") with { Scope = "project" }] = none,
+            [Plugin("other", "skills") with { App = "two" }] = none
+        };
+        static AppDefinition? App(string id) => id == "one" ? new() { PluginCommands = new() { Remove = ["one"] } } : new();
+        Assert.Equal(["a"], Assert.Single(UseFindings.Plugins(plugins, _today, _ => _today.AddDays(-60), App)).Items.Select(i => i.Name));
+        Assert.Empty(UseFindings.Plugins(plugins, _today, _ => _today.AddDays(-5), App));
+    }
 }

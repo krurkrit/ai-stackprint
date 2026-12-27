@@ -60,7 +60,8 @@ internal partial class HealthView(Ctx x)
             (T.Get("health.area.configs"), T.Get("health.about.configs.text")),
             (T.Get("health.area.models"), T.Get("health.about.models.text")),
             (T.Get("health.area.skills"), T.Get("health.about.skills.text")),
-            (T.Get("health.area.plugins"), T.Get("health.about.plugins.text")),
+            (T.Get("health.area.plugins"), T.Get("health.about.pluginsUnused.text")),
+            (T.Get("health.area.servers"), T.Get("health.about.servers.text")),
             (T.Get("health.area.projects"), T.Get("health.about.projects.text")),
             (T.Get("health.area.hooks"), T.Get("health.about.hooks.text"))));
 
@@ -101,7 +102,7 @@ internal partial class HealthView(Ctx x)
             var fixes = g.Any(i => i.Fix != null);   // a column for the fix buttons only on a card that has one (a fixed width, so the rows line up)
             var rows = g.OrderByDescending(i => i.Finding.Warning).ThenBy(i => i.Subject, StringComparer.OrdinalIgnoreCase).Select(i => (Func<TableRow>)(() => IssueRow(i, fixes))).ToList();
             Col[] cols = [new Col("", "24"), Cols.Name(width: "1.4*"), Cols.App(), new Col(T.Get("health.column.finding"), "4*"), .. fixes ? [g.Key == UseFindings.HooksArea ? Cols.Buttons() : Cols.Button()] : Array.Empty<Col>()];
-            cards.Children.Add(Section(g.Key switch { "Skills" => "sparkle", "Projects" => "folder", "Safety" => "eye_off", "Config files" => "settings", "Models" => "brain_circuit", UseFindings.HooksArea => "flash", _ => "puzzle_piece" }, AreaName(g.Key) + $" · {g.Count():N0}",
+            cards.Children.Add(Section(g.Key switch { "Skills" => "sparkle", "Projects" => "folder", "Safety" => "eye_off", "Config files" => "settings", "Models" => "brain_circuit", UseFindings.HooksArea => "flash", UseFindings.ServersArea => "server", _ => "puzzle_piece" }, AreaName(g.Key) + $" · {g.Count():N0}",
                 Table.Virtual(cols, rows)));
         }
 
@@ -118,9 +119,10 @@ internal partial class HealthView(Ctx x)
         return new TableRow(fixes ? [.. cells, FixButton(i)] : cells, i.Item is { } it ? () => x.Open(it) : i.Project is { } p ? () => x.Go("Project:" + p) : i.Hook != null ? () => UseTabs.OpenHooks(x, i.Fix == UseFindings.ShowTime) : null);
     }
 
-    private static string Subject(HealthIssue i) => i.Subject == Health.SkillList ? T.Get("health.skillList") : i.Items.Count > 0 ? T.Get("common.skills", ("count", i.Items.Count)) : i.Subject;
+    private static string Subject(HealthIssue i) => i.Subject == Health.SkillList ? T.Get("health.skillList")
+        : i.Servers.Count > 0 ? T.Get("common.servers", ("count", i.Servers.Count)) : i.Items.Count > 0 ? T.Get(i.Items[0].Kind == "Plugin" ? "common.plugins" : "common.skills", ("count", i.Items.Count)) : i.Subject;
 
-    private string Text(HealthIssue i) => $"{Subject(i)} {x.AppName(i.App)} {AreaName(i.Area)} {T.Get(i.Finding.Text)} {i.Hook?.What}";
+    private string Text(HealthIssue i) => $"{Subject(i)} {x.AppName(i.App)} {AreaName(i.Area)} {T.Get(i.Finding.Text)} {i.Hook?.What} {string.Join(' ', i.Servers.Select(s => s.Name).Concat(i.Items.Select(p => p.Name)))}";
 
     private static string SeverityName(string severity) => severity == Warning ? T.Get("status.warning") : T.Get("health.guideline");
 
@@ -134,6 +136,7 @@ internal partial class HealthView(Ctx x)
         "Config files" => T.Get("health.area.configs"),
         "Models" => T.Get("health.area.models"),
         UseFindings.HooksArea => T.Get("health.area.hooks"),
+        UseFindings.ServersArea => T.Get("health.area.servers"),
         _ => area
     };
 }

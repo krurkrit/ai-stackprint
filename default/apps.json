@@ -67,6 +67,7 @@
       "pluginFormat": "claude",
       "pluginManifest": "~/.claude/plugins/installed_plugins.json",
       "pluginCommands": {"install": ["claude", "plugin", "install", "{plugin}", "--scope", "{scope}"], "remove": ["claude", "plugin", "uninstall", "{plugin}", "--scope", "{scope}"], "update": ["claude", "plugin", "update", "{plugin}"]},
+      "serverCommands": {"file": "~/.claude.json", "remove": ["claude", "mcp", "remove", "{server}", "--scope", "{scope}"]},
       "logs": [
         {"path": "~/.claude/debug", "label": "Debug", "pattern": "*.txt"},
         {"path": "~/.claude/projects", "label": "Sessions", "pattern": "*.jsonl", "depth": 3, "format": "claude-session"}
@@ -151,6 +152,7 @@
       "plugins": [
         {"format": "codex", "path": "~/.codex/config.toml"}
       ],
+      "serverCommands": {"file": "~/.codex/config.toml", "remove": ["codex", "mcp", "remove", "{server}"]},
       "logs": [
         {"path": "~/.codex/log", "label": "Logs"},
         {"path": "~/.codex/sessions", "label": "Sessions", "pattern": "*.jsonl", "depth": 4, "format": "codex-session"}

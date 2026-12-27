@@ -18,22 +18,13 @@ internal static partial class Dialogs
     internal static Window RemoveHookAsk(Ctx x, Hook hook, HookRemoval.Change change)
     {
         Window? w = null;
-        var file = ContextBudget.Inside(change.Path, PathUtil.Home) ? "~" + Path.DirectorySeparatorChar + Path.GetRelativePath(PathUtil.Home, change.Path) : change.Path;
         var body = new StackPanel
         {
             Spacing = Space.L,
             Children =
             {
                 Txt(T.Get("health.hooks.remove.text", ("app", string.Join(", ", hook.Apps.Select(x.AppName))), ("event", hook.EventLabel))),
-                new StackPanel
-                {
-                    Spacing = Space.S,
-                    Children =
-                    {
-                        Txt(change.Removed > 0 ? T.Get("health.hooks.remove.lines", ("file", file), ("count", change.Removed)) : file, TextSize.Description, false, Muted),
-                        ChangedLines(change.Lines)
-                    }
-                },
+                FileChange(change.Path, change.Removed, change.Lines),
                 Txt(T.Get("health.hooks.remove.backup"))
             }
         };
@@ -44,7 +35,7 @@ internal static partial class Dialogs
     public static Task<bool> RemoveHook(Ctx x, Hook hook, HookRemoval.Change change) => RemoveHookAsk(x, hook, change).ShowDialog<bool>(x.Owner);
 
     /// <summary>The lines with their numbers, less the indent they share; those that go and come are tinted as in the side-by-side diff.</summary>
-    private static Border ChangedLines(IReadOnlyList<HookRemoval.PreviewLine> lines)
+    private static Border ChangedLines(IReadOnlyList<RemovalPreview.Line> lines)
     {
         var indent = lines.Where(l => l.Text.Trim() != "").Min(l => l.Text.Length - l.Text.TrimStart().Length);
         var rows = new StackPanel { Margin = new Thickness(0, 0, 0, Space.L) };   // the sideways scroll bar is drawn over the last line otherwise

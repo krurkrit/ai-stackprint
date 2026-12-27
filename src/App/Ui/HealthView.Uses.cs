@@ -55,7 +55,7 @@ internal partial class HealthView
     {
         _hooks = UseMatch.Hooks(x.S.Hooks, logs).Hooks;
         var skills = UseMatch.Items([.. x.S.Items.Where(i => i.Kind == "Skill")], logs);
-        _fromUses = [.. UseFindings.Hooks(_hooks, UseCells.Today), .. UseFindings.Skills(skills, UseCells.Today, ItemBrowser.Installed)];
+        _fromUses = [.. UseFindings.Hooks(_hooks, UseCells.Today), .. UseFindings.Skills(skills, UseCells.Today, ItemBrowser.Installed), .. FindUnused(logs)];
     }
 
     private static StackPanel HookName(Hook h) => new()
@@ -78,6 +78,7 @@ internal partial class HealthView
         UseFindings.LastError => FailedButtons(i.Hook!),
         UseFindings.ShowTime => Right(Btn(T.Get("health.hooks.showTime"), () => UseTabs.OpenHooks(x, true))),
         UseFindings.Review => Right(Btn(T.Get("health.skills.review"), () => AppActions.RemoveUnused(x, [.. i.Items]))),
+        UseFindings.ReviewServers or UseFindings.ReviewPlugins => ReviewButton(i),
         _ => null
     };
 

@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Health: unused servers and plugins</title><script src="kit.js"></script><script src="kit-tables.js"></script><script src="kit-usage.js"></script></head><body><script>
+{
+// Mock only, sample data. New: the last row of MCP servers and of Plugins, and the dialog behind Review….
+P.server = '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>';
+const m = s => `<span class="mono" style="font-size:12px">${s}</span>`;
+const G = "display:grid;grid-template-columns:20px 190px 130px 1fr 130px;gap:14px;align-items:center";
+const heads = t => `<div style="${G};padding:0 4px 8px;font-size:12px;color:${t.muted}"><span></span><span>Name</span><span>App</span><span>Finding</span><span></span></div>`;
+const row = (t, warn, name, a, finding, button = "") => `<div style="${G};padding:10px 4px;border-top:1px solid ${t.line}"><span>${warn ? ic("warn", 16, t.warnI) : ic("info", 16, t.muted)}</span>
+  <b>${name}</b><span>${app(t, a, APPS[a])}</span><span style="font-size:13px">${finding}</span><span style="text-align:right">${button ? btn(t, button) : ""}</span></div>`;
+const p = s => `<div style="font-size:13px;line-height:1.5;margin:0 0 12px">${s}</div>`;
+const pick = (t, on, name, sub, right = "") => `<div style="display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px">${right ? '<span style="width:16px;flex:none"></span>' : box(t, on)}<span><b>${name}</b><br>${muted(t, sub)}</span>${right ? `<span style="margin-left:auto">${btn(t, right)}</span>` : ""}</div>`;
+const red = (t, s) => `<span class="btn" style="background:#9D010E;color:#F8F9FA;border-color:#9D010E">${s}</span>`;
+const cmds = (t, a) => `<div style="font-size:12px;color:${t.muted};margin:10px 0 6px">Runs, one after the other</div>${code(t, a.join("\n"))}<div style="height:12px"></div>`;
+page(t => `${head(t, "Health: unused servers and plugins")}
+  ${step(1, "Health", "new: one row for each app's unused servers, and one for its unused plugins", t)}
+  ${card(t, "server", "MCP servers · 3", "", heads(t)
+    + row(t, true, "browser-tools", 0, "Runs a package without a fixed version: each start can fetch a newer, unreviewed release.")
+    + row(t, false, "5 servers", 0, "Not used in 90 days. The app can still start or connect to them in every session.", "Review…")
+    + row(t, false, "2 servers", 2, "Not used in 90 days. The app can still start or connect to them in every session.", "Review…"))}
+  ${card(t, "puzzle", "Plugins · 1", "", heads(t)
+    + row(t, false, "3 plugins", 0, "Nothing in them was used in 90 days: no skill, command, agent or server.", "Review…"))}
+  ${step(2, "Review… on servers", "nothing is ticked at first; the commands show once something is", t)}
+  ${dim(t, dialog(t, "Remove unused servers?",
+    p("No tool of these 5 servers was called in the last 90 days. Claude Code will no longer have the ones you tick.")
+    + pick(t, true, "github", "~/.claude.json · npx @modelcontextprotocol/server-github")
+    + pick(t, true, "postgres", "~/.claude.json · docker run mcp/postgres")
+    + pick(t, false, "figma", "~/.claude.json · https://mcp.figma.com/mcp")
+    + pick(t, false, "sentry", "From the plugin sentry-tools", "Open plugin")
+    + pick(t, false, "design-notes", "From the plugin design-kit", "Open plugin")
+    + cmds(t, ["claude mcp remove github --scope user", "claude mcp remove postgres --scope user"])
+    + p("The file is copied to the backups folder first. Programs and packages stay installed."),
+    btn(t, "Cancel") + red(t, "Remove 2 servers"), 620))}
+  ${step(3, "Review… on plugins", "", t)}
+  ${dim(t, dialog(t, "Remove unused plugins?",
+    p("Nothing in these 3 plugins was used in the last 90 days.")
+    + pick(t, true, "sentry-tools", "2 skills, 1 server")
+    + pick(t, false, "design-kit", "4 skills, 1 server")
+    + pick(t, false, "release-kit", "3 commands")
+    + cmds(t, ["claude plugin uninstall sentry-tools@market --scope user"])
+    + p("You can install a removed plugin again from its marketplace."),
+    btn(t, "Cancel") + red(t, "Remove 1 plugin"), 620))}
+  ${step(4, "When something is listed", "", t)}
+  ${list(t, table(t, [["Case"], ["What happens"]], [
+    ["<b>Fewer than 90 days of logs</b>", "No row, as for unused skills"],
+    ["<b>The app's logs do not say what was used</b>", "No row"],
+    ["<b>A plugin that also has hooks or a language server</b>", "Not listed: it may work without leaving a use in the logs"],
+    ["<b>A plugin installed in the last 30 days</b>", "Not listed"],
+    ["<b>A server added recently</b>", "Can be listed: settings files do not say when a server was added"],
+    ["<b>A server in a project's shared file, such as .mcp.json</b>", "Not listed: others may use it"],
+    ["<b>An app with no remove command, such as Cursor</b>", "The server's lines are taken out of its JSON file, shown first, as for a hook"],
+    ["<b>One command fails</b>", "It stops there and shows the app's message; those already removed stay removed"]]))}
+  ${cap(t, "Claude Code and Codex remove a server with their own command, because Claude Code rewrites ~/.claude.json while it runs and Codex keeps its servers in a TOML file.")}`, 1100);
+}
+</script></body></html>
