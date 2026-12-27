@@ -100,7 +100,7 @@ internal partial class HealthView(Ctx x)
             // Rows are made only near the screen (Table.Virtual): every finding shows at first, guidelines too, and an area can have hundreds
             var fixes = g.Any(i => i.Fix != null);   // a column for the fix buttons only on a card that has one (a fixed width, so the rows line up)
             var rows = g.OrderByDescending(i => i.Finding.Warning).ThenBy(i => i.Subject, StringComparer.OrdinalIgnoreCase).Select(i => (Func<TableRow>)(() => IssueRow(i, fixes))).ToList();
-            Col[] cols = [new Col("", "24"), Cols.Name(width: "1.4*"), Cols.App(), new Col(T.Get("health.column.finding"), "4*"), .. fixes ? [Cols.Button()] : Array.Empty<Col>()];
+            Col[] cols = [new Col("", "24"), Cols.Name(width: "1.4*"), Cols.App(), new Col(T.Get("health.column.finding"), "4*"), .. fixes ? [g.Key == UseFindings.HooksArea ? Cols.Buttons() : Cols.Button()] : Array.Empty<Col>()];
             cards.Children.Add(Section(g.Key switch { "Skills" => "sparkle", "Projects" => "folder", "Safety" => "eye_off", "Config files" => "settings", "Models" => "brain_circuit", UseFindings.HooksArea => "flash", _ => "puzzle_piece" }, AreaName(g.Key) + $" · {g.Count():N0}",
                 Table.Virtual(cols, rows)));
         }
@@ -113,7 +113,7 @@ internal partial class HealthView(Ctx x)
         Control[] cells =
         [
             Icon(i.Finding.Warning ? "warning" : "info", IconSize.S).Themed(TextElement.ForegroundProperty, i.Finding.Warning ? WarningMark : Muted),
-            i.Hook is { } h ? HookName(h) : Txt(Subject(i), TextSize.Body, true), i.App == NoApp ? new Panel() : ItemDetail.AppLink(x, i.App, i.App), Txt(T.Get(i.Finding.Text), TextSize.Description)
+            i.Hook is { } h ? HookName(h) : Txt(Subject(i), TextSize.Body, true), i.App == NoApp ? new Panel() : ItemDetail.AppLink(x, i.App, i.App), FindingText(i)
         ];
         return new TableRow(fixes ? [.. cells, FixButton(i)] : cells, i.Item is { } it ? () => x.Open(it) : i.Project is { } p ? () => x.Go("Project:" + p) : i.Hook != null ? () => UseTabs.OpenHooks(x, i.Fix == UseFindings.ShowTime) : null);
     }

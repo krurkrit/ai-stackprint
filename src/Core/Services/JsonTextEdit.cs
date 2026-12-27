@@ -10,7 +10,7 @@ namespace AiStackprint.Services;
 /// Small edits to the text of a JSON file that keep everything else as written: comments, order, spacing and line endings (writing a parsed tree back would lose them).
 /// Positions come from <see cref="Utf8JsonReader"/>, so they are counted in UTF-8 bytes and the edit is made on the bytes.
 /// </summary>
-public static class JsonTextEdit
+public static partial class JsonTextEdit
 {
     private static readonly JsonReaderOptions _jsonc = new() { CommentHandling = JsonCommentHandling.Skip, AllowTrailingCommas = true };
 

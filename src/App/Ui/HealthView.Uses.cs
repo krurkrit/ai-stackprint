@@ -75,11 +75,36 @@ internal partial class HealthView
     /// <summary>The button of a row from the logs; null for another row.</summary>
     private Control? UseButton(HealthIssue i) => i.Fix switch
     {
-        UseFindings.LastError => _hooks.GetValueOrDefault(i.Hook!)?.LastFailure is { } last ? Right(Btn(T.Get("uses.lastError"), () => _ = Dialogs.HookError(x, i.Hook!, last))) : new Panel(),
+        UseFindings.LastError => FailedButtons(i.Hook!),
         UseFindings.ShowTime => Right(Btn(T.Get("health.hooks.showTime"), () => UseTabs.OpenHooks(x, true))),
         UseFindings.Review => Right(Btn(T.Get("health.skills.review"), () => AppActions.RemoveUnused(x, [.. i.Items]))),
         _ => null
     };
+
+    private StackPanel FailedButtons(Hook h)
+    {
+        var row = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = Space.M, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right };
+        if (_hooks.GetValueOrDefault(h)?.LastFailure is { } last)
+        {
+            row.Children.Add(Btn(T.Get("uses.lastError"), () => _ = Dialogs.HookError(x, h, last)));
+        }
+
+        if (HookFix(h) is { } fix)
+        {
+            row.Children.Add(fix);
+        }
+
+        return row;
+    }
+
+    /// <summary>The finding, and for a plugin's hook which plugin it is from.</summary>
+    private static Control FindingText(HealthIssue i)
+    {
+        var text = Txt(T.Get(i.Finding.Text), TextSize.Description);
+        return i.Hook?.Plugin is { } plugin
+            ? new StackPanel { Spacing = Space.XXS, Children = { text, Txt(T.Get("health.hooks.fromPlugin", ("plugin", plugin)), TextSize.Description, false, Muted) } }
+            : text;
+    }
 
     private static Button Right(Button b) => b.With(c => c.HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right);
 }

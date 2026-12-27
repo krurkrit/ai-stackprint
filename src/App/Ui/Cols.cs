@@ -27,6 +27,8 @@ internal static class Cols
     /// <summary>The buttons of a list where a row can also have an Update button.</summary>
     public static Col ActionsUpdate() => new("", Px(Widths.ColActionsUpdate), true);
     public static Col Button() => new("", Px(Widths.ColButton), true);
+    /// <summary>Two buttons side by side.</summary>
+    public static Col Buttons() => new("", Px(2 * Widths.ColButton), true);
 
     /// <summary>A column of a fixed width from <see cref="Widths"/> (History's When and Change).</summary>
     public static Col Fixed(string head, double width, bool right = false) => new(head, Px(width), right);

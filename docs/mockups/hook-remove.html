@@ -1,0 +1,38 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Health: remove a broken hook</title><script src="kit.js"></script><script src="kit-tables.js"></script><script src="kit-usage.js"></script></head><body><script>
+{
+// Mock only, sample data. New: Remove… and Open plugin on the failing hooks of Health, the confirm dialog, and the line in History.
+const mono = s => `<span class="mono" style="font-size:12px">${s}</span>`;
+const G = "display:grid;grid-template-columns:20px 200px 120px 1fr 220px;gap:14px;align-items:center";
+const heads = t => `<div style="${G};padding:0 4px 8px;font-size:12px;color:${t.muted}"><span></span><span>Name</span><span>App</span><span>Finding</span><span></span></div>`;
+const row = (t, warn, name, sub, finding, ...buttons) => `<div style="${G};padding:10px 4px;border-top:1px solid ${t.line}"><span>${warn ? ic("warn", 16, t.warnI) : ic("info", 16, t.muted)}</span>
+  <span><b>${name}</b><br>${mono(sub)}</span><span>${app(t, 0, "Claude Code")}</span><span style="font-size:13px">${finding}</span><span style="display:flex;gap:8px;justify-content:flex-end">${buttons.map(b => btn(t, b)).join("")}</span></div>`;
+const line = (t, n, s, gone) => `<div style="display:grid;grid-template-columns:28px 14px 1fr;gap:6px;padding:0 10px;${gone ? `background:${t.errT}26` : ""}"><span style="color:${t.muted};text-align:right">${n}</span><span style="color:${gone ? t.errT : t.muted}">${gone ? "−" : ""}</span><span>${s}</span></div>`;
+const text = (t, rows) => `<div class="mono" style="border:1px solid ${t.line};border-radius:8px;padding:8px 0;white-space:pre;overflow:hidden;font-size:12px;line-height:1.55">${rows.map(r => line(t, ...r)).join("")}</div>`;
+const p = s => `<div style="font-size:13px;line-height:1.5;margin:0 0 12px">${s}</div>`;
+page(t => `${head(t, "Health: remove a broken hook")}
+  ${step(1, "Health", "new: Remove… and Open plugin on hooks that fail", t)}
+  ${card(t, "bolt", "Hooks · 3", "", heads(t)
+    + row(t, true, "Stop", "python3 trace.py", "Failed every time: 40 runs in the last 30 days, the last one today.", "Last error", "Remove…")
+    + row(t, true, "PostToolUse", "format.sh", "Failed every time: 11 runs in the last 30 days, the last one 3 days ago.<br>" + muted(t, "From the plugin code-tools"), "Last error", "Open plugin")
+    + row(t, false, "SessionStart", "load-context.sh", "Slow: 6.2 s on average at each session start, 5 min in the last 30 days.", "Show time"))}
+  ${cap(t, "Remove… is there only for a hook written in a settings or hooks file of yours. A plugin's hook belongs to the plugin, so its button opens the plugin's page, where you can turn off or update the plugin. A slow hook still works, so it cannot be removed here.")}
+  ${step(2, "Remove… asks first", "the exact lines, from the file as it is now", t)}
+  ${dim(t, dialog(t, "Remove this hook?",
+    p(`Claude Code will no longer run it when a session stops. The script itself is not deleted.`)
+    + `<div style="font-size:12px;color:${t.muted};margin-bottom:6px">~/.claude/settings.json · 9 lines removed</div>`
+    + text(t, [[41, '  "Stop": ['], [42, "    {", 1], [43, '      "matcher": "*",', 1], [44, '      "hooks": [', 1], [45, "        {", 1], [46, '          "type": "command",', 1], [47, '          "command": "python3 trace.py"', 1], [48, "        }", 1], [49, "      ]", 1], [50, "    },", 1], [51, "    {"], [52, '      "hooks": [']])
+    + `<div style="height:12px"></div>` + p("The file is copied to the backups folder first, and nothing is written if it changes before you confirm. You can put the hook back from History."),
+    btn(t, "Cancel") + btn(t, "Remove hook", true), 620))}
+  ${step(3, "Afterwards", "the row goes at once, and History can put the file back", t)}
+  <div style="display:inline-flex;align-items:center;gap:10px;border:1px solid ${t.line};border-radius:8px;background:${t.card};padding:10px 14px;font-size:13px">${ic("check", 14, t.acc)}Hook removed · backup kept</div>
+  ${list(t, table(t, [["When"], ["App"], ["What"], ["", 1]], [["Today 14:20", app(t, 0, "Claude Code"), "<b>settings.json</b><br>" + muted(t, "Stop hook removed (Health › Remove…)"), btn(t, "Restore")]]))}
+  ${step(4, "Good to know", "", t)}
+  ${list(t, table(t, [["Case"], ["What happens"]], [
+    ["<b>Several hooks in one group</b>", "Only this hook goes; the others stay"],
+    ["<b>It was the last one of its event</b>", "The empty event goes with it"],
+    ["<b>The same hook is written twice in the file</b>", "Open file instead of Remove…, as the log does not say which one failed"],
+    ["<b>Comments and layout of the file</b>", "Kept: only the lines shown are taken out"],
+    ["<b>Something in the lines looks like a secret</b>", "Hidden in the dialog, as on the Hooks page"]]))}`, 1100);
+}
+</script></body></html>
