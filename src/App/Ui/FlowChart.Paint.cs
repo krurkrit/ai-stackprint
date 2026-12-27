@@ -46,13 +46,13 @@ internal sealed partial class FlowChart
         for (var i = 0; i < _flow.Apps.Count; i++)
         {
             context.DrawRectangle(Brush(W.BorderKey), null, layout.Apps[i], Radius.XS, Radius.XS);
-            Label(context, layout.Apps[i], AppName(_flow.Apps[i]), Count(_flow.Apps[i].Count), false);
+            Label(context, layout.Apps[i], AppName(_flow.Apps[i]), Shown(_flow.Apps[i].Count), false);
         }
 
         for (var i = 0; i < _flow.Levels.Count; i++)
         {
             context.DrawRectangle(Brush(W.BorderKey), null, layout.Levels[i], Radius.XS, Radius.XS);
-            Label(context, layout.Levels[i], Levels.Name(_flow.Levels[i].Name), Count(_flow.Levels[i].Count), true);
+            Label(context, layout.Levels[i], LevelName(_flow.Levels[i]), Shown(_flow.Levels[i].Count), true);
         }
 
         for (var i = 0; i < _flow.Kinds.Count; i++)
@@ -67,15 +67,19 @@ internal sealed partial class FlowChart
 
     private const double Backing = 0.88;
 
-    private string Count(int n) => Shown(n).ToString("N0", CultureInfo.CurrentCulture);
-
     /// <summary>A kind's label: "Skills · 161".</summary>
-    private string KindLabel(int kind, int count) => ItemNames.Kinds(_flow.Kinds[kind].Id!) + " · " + count.ToString("N0", CultureInfo.CurrentCulture);
+    private string KindLabel(int kind, int count) => NodeLabel(ItemNames.Kinds(_flow.Kinds[kind].Id!), count);
+
+    /// <summary>A node's name on screen and its count: "Claude Code · 150".</summary>
+    private static string NodeLabel(string name, int count) => name + " · " + count.ToString("N0", CultureInfo.CurrentCulture);
+
+    /// <summary>Where the level labels end, from the chart's left: past its width, a label is outside the card.</summary>
+    internal double LabelsEnd => _flow.Levels.Select((l, i) => Build(Bounds.Width).Levels[i].Right + Space.M + Text(NodeLabel(LevelName(l), l.Count), W.Text).Width).Max();
 
     /// <summary>A node's name and count on one line beside its bar, every label the same: "Claude Code · 150".</summary>
-    private void Label(DrawingContext c, Rect bar, string name, string count, bool right)
+    private void Label(DrawingContext c, Rect bar, string name, int count, bool right)
     {
-        var line = Text(name + " · " + count, W.Text);
+        var line = Text(NodeLabel(name, count), W.Text);
         var x = right ? bar.Right + Space.M : bar.Left - Space.M - line.Width;
         c.DrawText(line, new Point(x, bar.Center.Y - line.Height / 2));
     }

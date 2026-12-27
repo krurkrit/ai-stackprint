@@ -67,6 +67,8 @@ internal sealed partial class FlowChart : Control
     /// <summary>An app's name, or the node of the apps past the first ones (it has no id).</summary>
     private static string AppName(ToolkitNode app) => app.Id == null ? T.Get("dashboard.flow.others") : app.Name;
 
+    private static string LevelName(ToolkitNode level) => Levels.Name(level.Name);
+
     /// <summary>The ribbon's text: "Claude Code → Skills: 84".</summary>
     internal static string Tip(AppToolkit flow, ToolkitRibbon r) => $"{AppName(flow.Apps[r.AppIndex])} → {ItemNames.Kinds(r.Kind)}: {r.Count.ToString("N0", CultureInfo.CurrentCulture)}";
 

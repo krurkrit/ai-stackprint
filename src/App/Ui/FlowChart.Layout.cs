@@ -1,8 +1,6 @@
 // Copyright (c) AI Stackprint contributors.
 // Licensed under the MIT License. See LICENSE in the project root for license information.
 
-using System.Globalization;
-
 using AiStackprint.Services;
 
 using Avalonia;
@@ -24,9 +22,9 @@ internal sealed partial class FlowChart
         }
 
         // Each side as wide as its longest name and count, so the ribbons take the rest of the width
-        double Room(IEnumerable<ToolkitNode> nodes) =>
-            Math.Ceiling(nodes.Select(n => Text(n.Name + " · " + n.Count.ToString("N0", CultureInfo.CurrentCulture), W.Text).Width).DefaultIfEmpty(0).Max() + Space.M);
-        double xa = Room(_flow.Apps), xl = Math.Max(Math.Round(width - Room(_flow.Levels) - NodeWidth), xa + NodeWidth + Widths.Legend), xk = Math.Round((xa + xl) / 2);
+        double Room(IEnumerable<ToolkitNode> nodes, Func<ToolkitNode, string> name) =>
+            Math.Ceiling(nodes.Select(n => Text(NodeLabel(name(n), n.Count), W.Text).Width).DefaultIfEmpty(0).Max() + Space.M);
+        double xa = Room(_flow.Apps, AppName), xl = Math.Max(Math.Floor(width - Room(_flow.Levels, LevelName) - NodeWidth), xa + NodeWidth + Widths.Legend), xk = Math.Round((xa + xl) / 2);
         var total = Math.Max(_flow.Ribbons.Sum(r => r.Count), 1);
         var nodes = Math.Max(_flow.Apps.Count, Math.Max(_flow.Kinds.Count, _flow.Levels.Count));
         var height = Math.Clamp(total + Space.XL * (nodes - 1), Heights.Chart, Heights.Viewer);

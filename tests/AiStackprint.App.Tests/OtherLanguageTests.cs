@@ -33,6 +33,19 @@ public sealed class OtherLanguageTests : IDisposable
     }
 
     [AvaloniaFact]
+    public void The_Apps_chart_makes_room_for_a_level_name_that_is_longer_than_the_English_one()
+    {
+        T.Use(Language() with { Strings = new Dictionary<string, LanguageText> { ["level.user"] = new("Benutzerverzeichnis") } });
+        var flow = AppToolkit.From([new Item("Skill", "a", "", "", "User", "/p/a") { App = "claude-code" }], [], [new("claude-code", "Claude Code", "agent", null, true, null)]);
+        var chart = new FlowChart(flow, _ => { });
+        var w = new Window { Width = 900, Height = 600, Content = chart };
+        w.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(chart.LabelsEnd <= chart.Bounds.Width, $"{chart.LabelsEnd} of {chart.Bounds.Width}");
+    }
+
+    [AvaloniaFact]
     public void Filters_levels_and_columns_follow_the_language_and_keep_their_choice()
     {
         var s = new AppState
