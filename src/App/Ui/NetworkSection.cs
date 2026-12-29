@@ -48,6 +48,7 @@ internal static class NetworkSection
             Press(T.Get("network.press.update"), T.Get("network.press.update.text", ("host", NetworkUses.Downloads))),
             Press(T.Get("network.press.languages"), T.Get("network.press.languages.text", ("host", UpdateCheck.Host))),
             Press(T.Get("network.press.install"), T.Get("network.press.install.text")),
+            Press(T.Get("network.press.server"), T.Get("network.press.server.text")),
             Press(T.Get("limits.signIn"), T.Get("network.press.signIn.text")),
             Press(T.Get("network.press.links"), T.Get("network.press.links.text"))
         ]));

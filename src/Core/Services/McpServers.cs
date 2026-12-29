@@ -109,17 +109,26 @@ public static partial class McpServers
         }
     }
 
-    private static McpServer? One(string name, JsonElement v, string path)
+    /// <summary>The program and its arguments as written; empty for a server at an address.</summary>
+    internal static List<string> CommandOf(JsonElement v)
     {
         v.TryGetProperty("command", out var c);
-        List<string> parts = c.ValueKind switch
+        return c.ValueKind switch
         {
             JsonValueKind.String => [c.GetString()!, .. Strings(v, "args")],
             JsonValueKind.Array => Strings(v, "command"),                                                     // OpenCode: "command": ["npx", "x"]
             JsonValueKind.Object when Str(c, "path") is { } exe => [exe, .. Strings(c, "args")],               // Zed: "command": { "path", "args", "env" }
             _ => [],
         };
-        var url = Str(v, "url") ?? Str(v, "httpUrl") ?? Str(v, "serverUrl");
+    }
+
+    internal static string? AddressOf(JsonElement v) => Str(v, "url") ?? Str(v, "httpUrl") ?? Str(v, "serverUrl");
+
+    private static McpServer? One(string name, JsonElement v, string path)
+    {
+        v.TryGetProperty("command", out var c);
+        var parts = CommandOf(v);
+        var url = AddressOf(v);
         if (parts.Count == 0 && url == null)
         {
             return null;

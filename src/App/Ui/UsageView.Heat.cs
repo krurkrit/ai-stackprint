@@ -182,7 +182,7 @@ internal partial class UsageView
         {
             List<Control> cells =
             [
-                Txt(p.Session.Start.ToString("t", CultureInfo.CurrentCulture), TextSize.TableCell), AppName(p.App.Logo, p.App.Category, p.App.Name, Sizes.LogoS),
+                Txt(p.Session.Start.ToString("t", CultureInfo.CurrentCulture), TextSize.TableCell), Txt(p.App.Name, TextSize.TableCell),
                 Txt(Minutes(p.Session.Minutes), TextSize.TableCell), Txt(UsageCard.Fmt(p.Session.Tokens), TextSize.TableCell)
             ];
             if (named)

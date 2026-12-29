@@ -13,7 +13,7 @@ namespace AiStackprint.Ui;
 /// Servers page (route Mcp): every MCP server (tools for the model) and LSP server (code intelligence for the agent) in the apps' config files and
 /// plugins, at every level (<see cref="McpServers"/>, read with each scan), highest level first. The tool bar (<see cref="FilterBar{T}"/>) has the search
 /// and App, Level, Type and Status menus; Status "Warning": servers that run an unpinned package or keep a key in plain text.
-/// The Usage tab (<c>.Uses</c>) shows how often each was called.
+/// Test starts a server once, after a question, and lists its tools (<see cref="ServerTests"/>). The Usage tab (<c>.Uses</c>) shows how often each was called.
 /// </summary>
 internal partial class McpView(Ctx x)
 {
@@ -59,7 +59,7 @@ internal partial class McpView(Ctx x)
         head.Children.Add(PageIntro.Titled(T.Get("servers.title"), T.Get("servers.about.title"),
             ("MCP", T.Get("servers.about.mcp")),
             ("LSP", T.Get("servers.about.lsp")),
-            (T.Get("servers.about.readOnly"), T.Get("servers.about.readOnly.text")),
+            (T.Get("servers.about.readOnly"), T.Get("servers.about.startedOnTest")),
             (T.Get("servers.about.secrets"), T.Get("servers.about.secrets.text"))));
         _box ??= SearchBox(T.Get("servers.search")).With(b => b.Text = _query).OnPause(t =>
         {
@@ -96,10 +96,12 @@ internal partial class McpView(Ctx x)
             }),   // a long command shows 3 lines; the whole command is in the tooltip and copies with a right-click
             .. (notes ? [Txt(T.Said(s.Note), TextSize.TableCell, false, s.Warn ? WarningKey : Muted)] : Array.Empty<Control>()),
             SourceCell.For(x, s.Plugin, s.Apps.FirstOrDefault() ?? "", s.File),
+            ServerTestCell.Build(x, s),
             IconBtn("open", T.Get("common.openFile"), () => PathUtil.OpenFile(s.File))
         ], Menu: () => TagUi.Menu(x, Tags.Key(s), Fill)));
-        _table.Content = TableSurface(Table.Build([Cols.Name(), Cols.App(), Cols.Level(), Cols.Type(help: HeaderHelp.Servers),
-            new Col(T.Get("column.runs"), "2.4*"), .. (notes ? [new Col(T.Get("column.note"), "1.5*")] : Array.Empty<Col>()), new Col(T.Get("column.source"), "2*"), Cols.Action()], rows,
+        _table.Content = TableSurface(Table.Build([Cols.Name(), Cols.App(), Cols.Level(), Cols.Fixed(T.Get("column.type"), Widths.ColLevel) with { Help = HeaderHelp.Servers },
+            new Col(T.Get("column.runs"), "2.4*"), .. (notes ? [new Col(T.Get("column.note"), "1.5*")] : Array.Empty<Col>()), new Col(T.Get("column.source"), "2*"),
+            Cols.Fixed(T.Get("serverTest.column"), Widths.ColButton), Cols.Action()], rows,
             x.S.Mcp.Count == 0 ? T.Get("servers.empty") : T.Get("common.noMatch")));
     }
 

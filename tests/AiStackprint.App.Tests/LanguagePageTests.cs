@@ -312,7 +312,7 @@ public sealed class LanguagePageTests : IDisposable
         Pick("Test").IsChecked = true;
         Settle();
         var english = EnglishTexts.All.Where(t => !t.Key.StartsWith("date.", StringComparison.Ordinal)).SelectMany(t => t.Value.Text.Forms.Values).Where(t => t.Any(char.IsLetter) && !t.Contains('{', StringComparison.Ordinal)).ToHashSet(StringComparer.Ordinal);
-        english.ExceptWith(["Search", "English"]);   // a tool call's description in the made-up session; a language's own name
+        english.ExceptWith(["Search", "English", "Test", "Stop"]);   // a tool call's description in the made-up session; two languages' own names; a hook event
         var left = new List<string>();
         foreach (var page in pages)
         {

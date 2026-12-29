@@ -250,6 +250,7 @@ internal partial class MainWindow
         {
             var f = ProjectChecks.ForHealth(defs, projects, PathUtil.Home, uses);
             ProjectHealthCache.Save(projects, f);
+            WeekRecord.NoteWarnings(WeekRecord.File, WeekRecord.Projects, f, DateOnly.FromDateTime(DateTime.Today));
             return f;
         });
         ProjectsChecked();

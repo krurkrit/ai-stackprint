@@ -39,7 +39,9 @@ internal static class Widths
     internal const double Legend = 180;      // chart legend
     internal const double TitleSearch = 280; // the search box in the middle of the title bar
     internal const double Text = 460;        // longest line of a message
-    internal const double ColApp = 150;      // table columns that hold the same kind of value are the same width on every page (see Cols)
+    internal const double WeekColumn = 150;  // Dashboard, Last 7 days: narrower, its columns go on two rows
+    internal const double ColApp = 116;      // an app's name, no logo. Table columns that hold the same kind of value are the same width on every page (see Cols)
+    internal const double ColChange = 150;   // a few words (History's Change) or a long head (Times run)
     internal const double ColLevel = 64;     // "Project" (the longest level) and the header's ⓘ
     internal const double ColType = 120;
     internal const double ColVersion = 100;

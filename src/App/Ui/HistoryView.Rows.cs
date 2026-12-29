@@ -59,7 +59,7 @@ internal partial class HistoryView
             cards.Children.Add(Note(T.Get("common.noMatch")));
         }
 
-        Col[] cols = [Cols.Fixed(T.Get("history.column.when"), Widths.ColCount), Cols.Fixed(T.Get("filter.change"), Widths.ColApp), Cols.App(), new(T.Get("history.column.what"), "3*"), new(T.Get("filter.now"), "2*"), Cols.Fixed("", Widths.ColRestore, true)];
+        Col[] cols = [Cols.Fixed(T.Get("history.column.when"), Widths.ColCount), Cols.Fixed(T.Get("filter.change"), Widths.ColChange), Cols.App(), new(T.Get("history.column.what"), "3*"), new(T.Get("filter.now"), "2*"), Cols.Fixed("", Widths.ColRestore, true)];
         var today = DateTime.Today;
         foreach (var g in shown.GroupBy(r => r.Change.When.Date))
         {
@@ -140,7 +140,7 @@ internal partial class HistoryView
     /// <summary>The backups kept before records existed: date, what kind, what it holds, and Open folder (where they came from is not known).</summary>
     private static Border OlderCard(IReadOnlyList<OlderBackup> older)
     {
-        Col[] cols = [Cols.Fixed(T.Get("history.column.when"), Widths.ColType), Cols.Fixed(T.Get("filter.change"), Widths.ColApp), Cols.Name(T.Get("history.column.what")), Cols.Button()];
+        Col[] cols = [Cols.Fixed(T.Get("history.column.when"), Widths.ColType), Cols.Fixed(T.Get("filter.change"), Widths.ColChange), Cols.Name(T.Get("history.column.what")), Cols.Button()];
         var rows = older.Select(o => (Func<TableRow>)(() => new TableRow(
         [
             Txt(T.Date(o.When, "date.dayMonthYear"), TextSize.Body),

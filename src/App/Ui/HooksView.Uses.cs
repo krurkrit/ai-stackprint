@@ -93,7 +93,7 @@ internal partial class HooksView
         _table.Content = TableSurface(Table.Build(
             [
                 Cols.Name(T.Get("hooks.column.event")), UseCells.LastCol(T.Get("uses.lastRun")), UseCells.TrendCol(),
-                Cols.Fixed(T.Get("uses.timesRun"), Widths.ColApp, true), Cols.Count(T.Get("uses.failed")),
+                Cols.Fixed(T.Get("uses.timesRun"), Widths.ColChange, true), Cols.Count(T.Get("uses.failed")),
                 Cols.Count(T.Get("uses.averageTime")), Cols.Count(T.Get("uses.totalTime")), Cols.Button()
             ], rows, x.S.Hooks.Count == 0 ? T.Get("hooks.empty") : T.Get("common.noMatch")));
     }

@@ -38,12 +38,20 @@ internal static partial class ConfigJson
     public static bool KeyInArgs(IReadOnlyList<string> parts) =>
         parts.Select((p, i) => TokenShape().IsMatch(p) || (i > 0 && SecretFlag().IsMatch(parts[i - 1]) && !p.Contains('$'))).Any(b => b);
 
+    /// <summary>The secrets in a command line's arguments: after a --token style flag, after key=, and the password in an address.</summary>
+    public static IEnumerable<string> SecretsIn(IReadOnlyList<string> parts) =>
+        parts.Where((_, i) => i > 0 && SecretFlag().IsMatch(parts[i - 1])).Concat(parts.SelectMany(SecretsIn));
+
+    /// <summary>The secrets inside one text: after key=, and the password in an address (as written, and decoded).</summary>
+    public static IEnumerable<string> SecretsIn(string text) =>
+        SecretAssign().Matches(text).Select(m => m.Value[m.Groups[1].Length..]).Concat(AddressPassword().Matches(text).SelectMany(m => new[] { m.Groups[2].Value, Uri.UnescapeDataString(m.Groups[2].Value) }));
+
     /// <summary>A command line to show: arguments that look secret, or follow a --token / --api-key style flag, are hidden.</summary>
     public static string CommandLine(IReadOnlyList<string> parts) =>
         string.Join(" ", parts.Select((p, i) => i > 0 && (SecretFlag().IsMatch(parts[i - 1]) || TokenShape().IsMatch(p)) ? Hidden : Mask(p)));
 
-    /// <summary>Text with token-shaped parts, key=value secrets and long random-looking runs (keys in an address's path) hidden.</summary>
-    public static string Mask(string s) => LongToken().Replace(SecretAssign().Replace(TokenShape().Replace(s, Hidden), m => m.Groups[1].Value + Hidden), Hidden);
+    /// <summary>Text with token-shaped parts, key=value secrets and long random-looking runs (keys in an address's path) hidden, and the password in an address.</summary>
+    public static string Mask(string s) => LongToken().Replace(SecretAssign().Replace(AddressPassword().Replace(TokenShape().Replace(s, Hidden), "$1" + Hidden), m => m.Groups[1].Value + Hidden), Hidden);
 
     public static string? Str(JsonElement e, string key) => e.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
@@ -55,6 +63,7 @@ internal static partial class ConfigJson
     [GeneratedRegex(@"(?i)(api[_-]?key|apikey|token|secret|password|passwd|auth|credential|private[_-]?key)")] private static partial Regex SecretName();
     [GeneratedRegex(@"(?i)^(x{3,}|\.{3,}|\*{3,}|your[_-]|changeme|placeholder|example|<)")] private static partial Regex Placeholder();
     [GeneratedRegex(@"(?i)^--?(api[_-]?key|token|secret|password|auth)")] private static partial Regex SecretFlag();
+    [GeneratedRegex(@"(://[^/\s:@]*:)([^/\s@]+)(?=@)")] private static partial Regex AddressPassword();
     [GeneratedRegex(@"(?i)((?:api[_-]?key|token|secret|password)=)[^\s&""']+")] public static partial Regex SecretAssign();
     [GeneratedRegex(@"(?<![A-Za-z0-9_-])(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{32,}")] private static partial Regex LongToken();
 }

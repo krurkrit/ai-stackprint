@@ -121,7 +121,7 @@ internal static partial class DashboardView
 
     private const string ChangesName = "dashboard-changes";
 
-    /// <summary>Builds the Changes card of a shown dashboard again, and nothing else (a check found the scan the same as the one shown); false when no dashboard is shown.</summary>
+    /// <summary>Builds the Changes card and the last 7 days of a shown dashboard again, and nothing else (a check found the scan the same as the one shown); false when no dashboard is shown.</summary>
     public static bool ShowChanges(Control page, Ctx x)
     {
         if (page.GetVisualDescendants().OfType<Border>().FirstOrDefault(b => b.Name == ChangesName) is not { Parent: Panel panel } old)
@@ -130,6 +130,7 @@ internal static partial class DashboardView
         }
 
         panel.Children[panel.Children.IndexOf(old)] = Recent(x);
+        page.GetVisualDescendants().OfType<WeekCard>().FirstOrDefault()?.Draw();
         return true;
     }
 }

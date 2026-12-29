@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Servers: a smaller Test column, no app logos in lists</title><script src="kit.js"></script><script src="kit-tables.js"></script><script src="kit-usage.js"></script></head><body><script>
+{
+// Mock only, sample data. Tables are as wide as in a 1360 px window (1054 px), with the app's real column widths.
+P.play = '<path d="M7 4l13 8-13 8z"/>'; P.open = '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'; P.halt = '<rect x="6" y="6" width="12" height="12" rx="2"/>';
+const cut = "white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+const grid = (t, cols, heads, rows) => { const row = (cells, st) => `<div style="display:grid;grid-template-columns:${cols};column-gap:12px;align-items:center;${st}">${cells.map(c => `<div style="min-width:0">${c}</div>`).join("")}</div>`;
+  return list(t, row(heads.map(h => muted(t, h)), "padding-bottom:8px") + rows.map(r => row(r, `border-top:1px solid ${t.line};padding:7px 0;min-height:32px;font-size:13px`)).join("")); };
+const LOGO = { "Claude Code": ["#D97757", "C"], "Codex CLI": ["#3A3F45", "X"], "Cursor": ["#6B7280", "U"], "Copilot CLI": ["#7C4096", "P"] };
+const logo = a => `<span style="width:24px;height:24px;border-radius:6px;background:${LOGO[a][0]};color:#fff;font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none">${LOGO[a][1]}</span>`;
+const withLogo = a => `<b style="font-weight:600;font-size:14px">${inl(logo(a) + a)}</b>`;
+const wrap3 = s => `<span class="mono" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word">${s}</span>`;
+const one = s => `<span class="mono" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word">${s}</span>`;
+const DATA = [["github", "Claude Code", "User", "MCP", "npx @modelcontextprotocol/server-github@1.4.0", "~/.claude.json", "ok"], ["postgres", "Claude Code", "Project", "MCP", "docker run mcp/postgres:1.2", "shop/.mcp.json", "bad"], ["figma", "Cursor", "User", "MCP", "https://mcp.figma.com/mcp", "~/.cursor/mcp.json", "sign"],
+  ["docs-search", "Codex CLI", "User", "MCP", "uvx docs-search==0.9", "~/.codex/config.toml", "run"], ["notes", "Claude Code", "Local", "MCP", "node notes.js", "~/.claude.json", ""], ["csharp", "Claude Code", "User", "LSP", "csharp-ls", "csharp-lsp plugin", null]];
+const old = { ok: t => inl(ic("check", 14, t.okI) + "Works · 1.2 s", 6) + " " + link(t, "14 tools"), bad: t => inl(ic("x", 14, t.errT) + "Did not start", 6) + " " + link(t, "Details"), sign: t => inl(ic("warn", 14, t.warnI) + "Needs sign-in", 6) + " " + link(t, "Details"), run: t => inl(ic("refresh", 14, t.muted) + "Testing… 3 s", 6), "": t => muted(t, "Not tested", 13) };
+const act = (t, i) => `<span style="margin-left:auto;display:inline-flex;padding:4px;color:${t.muted}">${ic(i, 14)}</span>`;
+const cell = (t, i, s) => `<div style="display:flex;align-items:center">${i}<span style="${cut};margin-left:6px">${s}</span>`;
+const compact = { ok: t => cell(t, ic("check", 14, t.okI), link(t, "14 tools")) + act(t, "refresh") + "</div>", bad: t => cell(t, ic("x", 14, t.errT), link(t, "Did not start")) + act(t, "refresh") + "</div>",
+  sign: t => cell(t, ic("warn", 14, t.warnI), link(t, "Sign in first")) + act(t, "refresh") + "</div>", run: t => cell(t, ic("refresh", 14, t.acc), "3 s") + act(t, "halt") + "</div>", "": t => cell(t, ic("play", 14, t.acc), link(t, "Test")) + "</div>" };
+const openIcon = t => `<span style="display:block;text-align:right;color:${t.muted}">${ic("open", 15)}</span>`;
+page(t => `${head(t, "Servers: a smaller Test column, and no app logos in lists")}
+  ${step(1, "Today", "Test takes about 260 px: a status that wraps, and a wide button", t)}
+  ${grid(t, "120px 150px 64px 120px 2.4fr 2fr 120px 132px 32px", ["Name", "App", "Level", "Type", "Runs", "Source", "Test", "", ""], DATA.map(([n, a, l, k, r, s, x]) =>
+    [`<b style="font-weight:600;font-size:14px">${n}</b>`, withLogo(a), l, k, wrap3(r), one(s), x === null ? muted(t, "–") : old[x](t), x === null ? "" : `<span style="display:block;text-align:right">${btn(t, x === "run" ? "Stop" : "Test", false, x === "run" ? "" : "play")}</span>`, openIcon(t)]))}
+  ${step(2, "New", "one Test column of 132 px; Runs gets about twice the room, and rows are lower", t)}
+  ${grid(t, "2fr 116px 64px 64px 2.4fr 2fr 132px 32px", ["Name", "App", "Level", "Type", "Runs", "Source", "Test", ""], DATA.map(([n, a, l, k, r, s, x]) =>
+    [`<b style="font-weight:600;font-size:14px">${n}</b>`, a, l, k, wrap3(r), one(s), x === null ? muted(t, "–") : compact[x](t), openIcon(t)]))}
+  ${step(3, "The Test cell", "", t)}
+  ${list(t, table(t, [["State"], ["Cell"], ["What a click does"], ["In the tip"]], [
+    ["Not tested", `<div style="width:132px">${compact[""](t)}</div>`, "Asks, then tests", "Start this server once and list its tools"],
+    ["Running", `<div style="width:132px">${compact.run(t)}</div>`, "The square stops it", "Testing… 3 s"],
+    ["Works", `<div style="width:132px">${compact.ok(t)}</div>`, "14 tools opens the result; the arrows test again", "Works · 1.2 s"],
+    ["Needs sign-in", `<div style="width:132px">${compact.sign(t)}</div>`, "The text opens the result; the arrows test again", "Why it stopped"],
+    ["Failed", `<div style="width:132px">${compact.bad(t)}</div>`, "The text opens the result; the arrows test again", "Why it failed"]]))}
+  ${step(4, "App logos", "a logo stays where the row is about the app; where the app is only a detail, its name is enough", t)}
+  ${list(t, table(t, [["Name only"], ["Logo stays"]], [
+    ["Skills, Plugins, Commands, Agents", "Apps, and an app's own page"],
+    ["Servers, Hooks", "Usage by app, Plan & limits, the Dashboard"],
+    ["Health", "Settings › Apps, and lists where you pick an app"],
+    ["The sessions table on Usage", "Agents sync: the logo is the column's head"]]))}
+  ${cap(t, "The app's name also changes from bold to normal weight in these lists, so the item's own name leads the row. It is still a link to the app's page, and the App column goes from 150 to 116 px.")}`, 1110);
+}
+</script></body></html>

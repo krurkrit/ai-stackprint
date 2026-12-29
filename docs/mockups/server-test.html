@@ -1,0 +1,58 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Servers: test a server</title><script src="kit.js"></script><script src="kit-tables.js"></script><script src="kit-usage.js"></script></head><body><script>
+{
+// Mock only, sample data. New: the Test button on Servers, its question and its result.
+P.play = '<path d="M7 4l13 8-13 8z"/>';
+const p = s => `<div style="font-size:13px;line-height:1.5;margin:0 0 12px">${s}</div>`;
+const small = (t, s) => `<div style="font-size:12px;color:${t.muted};margin:0 0 6px">${s}</div>`;
+const gap = `<div style="height:12px"></div>`;
+const ok = (t, s) => inl(ic("okc", 15, t.okI) + s, 6), bad = (t, s) => inl(ic("stop", 15, t.errT) + s, 6), wait = (t, s) => inl(ic("refresh", 14, t.muted) + muted(t, s, 13), 6), note = (t, s) => inl(ic("warn", 15, t.warnI) + s, 6);
+const r = (t, name, sub, a, type, res, b) => [`<b>${name}</b><br>${muted(t, sub)}`, app(t, a, APPS[a]), type, res, b ? btn(t, b, false, b === "Test" ? "play" : "") : ""];
+const tabRow = (t, names, on) => `<div style="display:flex;gap:24px;border-bottom:1px solid ${t.line};font-size:14px">${names.map(n => `<span style="padding:6px 2px 8px;${n === on ? `font-weight:600;border-bottom:2px solid ${t.acc}` : `color:${t.muted}`}">${n}</span>`).join("")}</div>`;
+const tool = (t, n, d) => `<div style="padding:6px 0;border-top:1px solid ${t.line};font-size:13px"><b>${n}</b><br>${muted(t, d)}</div>`;
+page(t => `${head(t, "Servers: test a server")}
+  ${step(1, "Servers › List", "new: the Test column", t)}
+  ${title(t, "Servers")}
+  ${tabRow(t, ["List", "Usage"], "List")}
+  ${tools(t, "Search name, app, command, plugin or file", ["App", "Level", "Type", "Status"], 6)}
+  ${list(t, table(t, [["Server"], ["App"], ["Type"], ["Test"], ["", 1]], [
+    r(t, "github", "npx @modelcontextprotocol/server-github@1.4.0", 0, "MCP", ok(t, "Works · 1.2 s · " + link(t, "14 tools")), "Test"),
+    r(t, "postgres", "docker run mcp/postgres:1.2", 0, "MCP", bad(t, "Did not start · " + link(t, "Details")), "Test"),
+    r(t, "figma", "https://mcp.figma.com/mcp", 0, "MCP", note(t, "Needs sign-in"), "Test"),
+    r(t, "docs-search", "uvx docs-search==0.9", 2, "MCP", wait(t, "Testing… 3 s"), "Stop"),
+    r(t, "notes", "node notes.js", 3, "MCP", muted(t, "Not tested", 13), "Test"),
+    r(t, "csharp", "csharp-ls", 0, "LSP", muted(t, "–", 13), "")]))}
+  ${step(2, "Test asks first", "every time: a server is a program that runs with your rights", t)}
+  ${dim(t, dialog(t, "Start this server?",
+    p("AI Stackprint starts it once, asks for its list of tools, and stops it. No tool is called.")
+    + small(t, "Runs") + code(t, "npx -y browser-tools") + gap
+    + p(`<span style="display:inline-flex;gap:8px">${ic("warn", 16, t.warnI)}<span>This package has no fixed version, so starting it can download and run a newer release.</span></span>`)
+    + p("It gets the environment values from its settings file: BROWSER_KEY."),
+    btn(t, "Cancel") + btn(t, "Start and test", true), 480)
+  + dialog(t, "Connect to this server?",
+    p("AI Stackprint connects once and asks for its list of tools. No tool is called.")
+    + small(t, "Address") + code(t, "https://mcp.figma.com/mcp") + gap
+    + p("It sends the headers from the settings file: Authorization. If the server asks you to sign in, the test stops there: sign in from your app."),
+    btn(t, "Cancel") + btn(t, "Connect and test", true), 480))}
+  ${step(3, "What it found", "opened from the row", t)}
+  ${dim(t, dialog(t, "github works",
+    figures(t, [["1.2 s", "To start and answer"], ["14", "Tools"], ["~3,200", "Tokens for all tools"]])
+    + tool(t, "create_issue", "Create a new issue in a repository") + tool(t, "search_code", "Search for code across repositories") + tool(t, "get_file_contents", "Get the contents of a file or directory") + `<div style="padding-top:6px">${muted(t, "and 11 more", 13)}</div>`,
+    btn(t, "Close", true), 480)
+  + dialog(t, "postgres did not start",
+    p("The program ended after 0.4 s with code 1, before it answered.")
+    + small(t, "Its last output") + code(t, "error during connect: the Docker\ndaemon is not running") + gap
+    + p("The settings are read, but not changed."),
+    btn(t, "Open file") + btn(t, "Test again") + btn(t, "Close", true), 480))}
+  ${step(4, "Good to know", "", t)}
+  ${list(t, table(t, [["Case"], ["What happens"]], [
+    ["<b>No answer in 30 seconds</b>", "The test ends, and the program and anything it started are stopped"],
+    ["<b>An environment variable is not set</b>", "Not started: the result names the variable"],
+    ["<b>Keys and other secrets</b>", "Used in memory for the test only; never shown, saved or logged, and hidden in the output"],
+    ["<b>A server in a project's file</b>", "Started in that project's folder; the question names the file, as someone else may have written it"],
+    ["<b>A language server (LSP)</b>", "No Test button: it has no tools to list"],
+    ["<b>Results</b>", "Kept until the app closes. Nothing is tested on its own, and there is no Test all"],
+    ["<b>Works here, but not in your app</b>", "Possible: the app may start it with other variables or from another folder"]]))}
+  ${cap(t, "This changes an agreed rule. The Servers page now says that servers are never started or asked for their tools; it would say that they are started only when you press Test.")}`, 1100);
+}
+</script></body></html>

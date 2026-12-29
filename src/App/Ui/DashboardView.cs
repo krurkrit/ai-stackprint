@@ -12,7 +12,7 @@ using static AiStackprint.Ui.W;
 namespace AiStackprint.Ui;
 
 /// <summary>
-/// Overview: tiles that open their page, live limits, skills and plugins by app and by author (a bar opens the list filtered to it),
+/// Overview: tiles that open their page, live limits, the last 7 days (<see cref="WeekCard"/>), skills and plugins by app and by author (a bar opens the list filtered to it),
 /// what has a newer version (while the update check is on) and what changed since the scan before. The full app list is on the Apps page.
 /// </summary>
 internal static partial class DashboardView
@@ -59,7 +59,7 @@ internal static partial class DashboardView
         charts.Children.Add(left);
         charts.Children.Add(right);
         var stack = AppToolkits(x);
-        var cards = new StackPanel { Spacing = Space.XL, Children = { tiles, charts } };   // one gap between cards, down as across
+        var cards = new StackPanel { Spacing = Space.XL, Children = { tiles, new WeekCard(x), charts } };   // one gap between cards, down as across
         return Page([.. new[] { head, AccountsCard.Offer(x), stack, cards }.OfType<Control>()]);
     }
 

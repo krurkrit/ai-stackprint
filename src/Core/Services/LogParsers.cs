@@ -120,11 +120,14 @@ public static class LogParsers
     internal static string? ServerTool(string tool) =>
         tool.StartsWith("mcp__", StringComparison.Ordinal) && tool.IndexOf("__", 5, StringComparison.Ordinal) is > 5 and var at ? tool[5..at] + "/" + tool[(at + 2)..] : null;
 
+    /// <summary>The project of a session whose log names no folder.</summary>
+    internal const string NoProject = "(unknown)";
+
     /// <summary>Last folder of a working directory (either slash style), for grouping usage by project.</summary>
     internal static string ProjectName(string cwd)
     {
         var t = cwd.TrimEnd('/', '\\');
-        return t == "" ? "(unknown)" : t[(t.LastIndexOfAny(['/', '\\']) + 1)..];
+        return t == "" ? NoProject : t[(t.LastIndexOfAny(['/', '\\']) + 1)..];
     }
 
     internal static string Cut(string s, int max) => s.Length <= max ? s : s[..max] + "…";

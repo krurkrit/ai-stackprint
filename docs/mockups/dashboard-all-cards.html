@@ -1,0 +1,99 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Dashboard: every card</title><script src="kit.js"></script><script src="kit-tables.js"></script><script src="kit-usage.js"></script></head><body><script>
+{
+// Mock only, one set of sample data for the whole page. Every card the Dashboard can show, in its order, with the Last 7 days card without totals.
+P.cal = '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>';
+P.upc = '<circle cx="12" cy="12" r="10"/><path d="M12 16V8M8 12l4-4 4 4"/>';
+P.apps = '<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/><path d="M17 2l5 5-5 5-5-5z"/>';
+P.pie = '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/><path d="M15.5 3.6a9 9 0 0 1 4.9 4.9h-4.9z"/>';
+P.tools = '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>';
+const CH = t => t.name === "Light" ? ["#1958BB", "#994403", "#056A3E", "#7C4096", "#BC8302"] : ["#F7791A", "#42ACFF", "#42DC9A", "#C888E3", "#F8C739"];
+const sum = a => a.reduce((s, n) => s + n, 0);
+const gray = t => t.muted + "66";
+const grid = (cols, body, gap = 20, more = "") => `<div style="display:grid;grid-template-columns:${cols};gap:${gap}px;${more}">${body}</div>`;
+const stack = (...a) => `<div style="display:flex;flex-direction:column;gap:20px;min-width:0">${a.join("")}</div>`;
+
+// Apps: apps, kinds, levels
+const KINDS = ["Plugins", "Skills", "Commands", "Agents", "Servers"], SLOT = [1, 0, 3, 2, 4], LEVELS = ["System", "Local", "Project", "User"];
+const TOOLS = [["Claude Code", 14, 84, 31, 12, 9], ["Codex CLI", 3, 41, 0, 0, 6], ["Cursor", 5, 12, 8, 0, 7], ["Gemini CLI", 2, 9, 4, 0, 3], ["OpenCode", 0, 5, 2, 1, 2], ["Goose", 0, 3, 0, 0, 2], ["Others", 0, 4, 0, 0, 1]];
+const AT = [[0, 0, 4, 20], [6, 0, 32, 120], [0, 0, 15, 30], [0, 0, 3, 10], [1, 5, 8, 16]];
+const flow = t => {
+  const W = 1140, K = 1.15, G = 16, L = 130, M = 560, R = 1040, B = 5, c = CH(t);
+  const kt = KINDS.map((_, k) => sum(TOOLS.map(a => a[k + 1]))), lt = LEVELS.map((_, l) => sum(AT.map(a => a[l])));
+  const place = v => { const hs = v.map(n => n * K); return [hs, sum(hs) + G * (v.length - 1)]; };
+  const [ah, aH] = place(TOOLS.map(a => sum(a.slice(1)))), [kh, kH] = place(kt), [lh, lH] = place(lt), H = Math.max(aH, kH, lH) + 12;
+  const tops = (hs, all) => { let y = (H - all) / 2; return hs.map(h => { const v = y; y += h + G; return v; }); };
+  const ay = tops(ah, aH), ky = tops(kh, kH), ly = tops(lh, lH), ao = [...ay], ki = [...ky], ko = [...ky], lo = [...ly];
+  const band = (x1, y1, x2, y2, h, fill) => { const m = (x1 + x2) / 2; return `<path d="M${x1},${y1}C${m},${y1} ${m},${y2} ${x2},${y2}V${y2 + h}C${m},${y2 + h} ${m},${y1 + h} ${x1},${y1 + h}Z" fill="${fill}"/>`; };
+  let o = `<defs>${KINDS.map((_, k) => `<linearGradient id="${t.name}l${k}"><stop offset="0" stop-color="${c[SLOT[k]]}" stop-opacity=".4"/><stop offset=".5" stop-color="${c[SLOT[k]]}" stop-opacity=".4"/><stop offset="1" stop-color="${c[SLOT[k]]}"/></linearGradient><linearGradient id="${t.name}r${k}"><stop offset="0" stop-color="${c[SLOT[k]]}"/><stop offset=".45" stop-color="${c[SLOT[k]]}" stop-opacity=".4"/><stop offset="1" stop-color="${c[SLOT[k]]}" stop-opacity=".4"/></linearGradient>`).join("")}</defs>`;
+  TOOLS.forEach((a, i) => KINDS.forEach((_, k) => { const h = a[k + 1] * K; if (h) { o += band(L + B, ao[i], M, ki[k], h, `url(#${t.name}l${k})`); ao[i] += h; ki[k] += h; } }));
+  LEVELS.forEach((_, l) => KINDS.forEach((_, k) => { const h = AT[k][l] * K; if (h) { o += band(M, ko[k], R, lo[l], h, `url(#${t.name}r${k})`); ko[k] += h; lo[l] += h; } }));
+  const text = (x, y, s, end) => `<text x="${x}" y="${y}" font-size="12.5" fill="${t.text}" text-anchor="${end ? "end" : "start"}">${s}</text>`;
+  TOOLS.forEach((a, i) => o += `<rect x="${L}" y="${ay[i]}" width="${B}" height="${ah[i]}" fill="${gray(t)}"/>` + text(L - 8, ay[i] + ah[i] / 2 + 4, `${a[0]} · ${sum(a.slice(1))}`, true));
+  KINDS.forEach((k, i) => { const s = `${k} · ${kt[i]}`, y = ky[i] + kh[i] / 2; o += `<rect x="${M + 8}" y="${y - 10}" width="${s.length * 7.1 + 14}" height="20" rx="4" fill="${t.card}" opacity=".88"/>` + text(M + 14, y + 4, s); });
+  LEVELS.forEach((n, i) => o += `<rect x="${R}" y="${ly[i]}" width="${B}" height="${lh[i]}" fill="${gray(t)}"/>` + text(R + B + 8, ly[i] + lh[i] / 2 + 4, `${n} · ${lt[i]}`));
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block">${o}</svg>`;
+};
+
+// Apps by category: a wedge per category, longer for a bigger one
+const CATS = [["Agents", 7], ["Editors", 4], ["Chat apps", 3], ["Runtimes", 2], ["Orchestrators", 1]];
+const burst = t => {
+  const n = 48, all = sum(CATS.map(c => c[1])); let o = "", at = 0;
+  CATS.forEach(([, v], i) => { const to = Math.round((at + v) / all * n), from = Math.round(at / all * n); at += v;
+    for (let k = from; k < to; k++) { const a = k / n * 2 * Math.PI - Math.PI / 2, dots = 2 + Math.round(v * .9);
+      for (let d = 0; d < dots; d++) { const r = 44 + d * 7.4; o += `<circle cx="${100 + r * Math.cos(a)}" cy="${100 + r * Math.sin(a)}" r="${1.7 + d * .16}" fill="${CH(t)[i]}"/>`; } } });
+  return `<svg viewBox="0 0 200 200" style="width:210px;display:block;margin:0 auto 12px">${o}<text x="100" y="102" text-anchor="middle" font-size="19" font-weight="600" fill="${t.text}">${all}</text><text x="100" y="116" text-anchor="middle" font-size="9" fill="${t.muted}">apps</text></svg>`;
+};
+const categories = t => card(t, "apps", "Apps by category", "", burst(t) + CATS.map(([c, n], i) => `<div style="display:flex;font-size:13px;padding:3px 0">${inl(dot(CH(t)[i], true) + c)}<span style="margin-left:auto;color:${t.muted}">${n}</span></div>`).join(""));
+
+// Usage
+const cell = (t, label, a, b, c, d) => `<div style="background:${t.soft};border-radius:6px;padding:12px;align-self:start"><b style="font-size:12px;font-weight:600">${label}</b><div style="font-size:23px;font-weight:600;margin-top:6px">${a}</div>${muted(t, b)}${c ? `<div style="font-size:23px;font-weight:600;margin-top:8px">${c}</div>${muted(t, d)}` : ""}</div>`;
+const limit = (t, name, p, left) => `<div style="margin-top:8px"><b style="font-size:12px;font-weight:600">${name}</b><br>${muted(t, `${p}% used · resets in ${left}`)}<div style="margin-top:4px">${meter(t, p, CH(t)[0])}</div></div>`;
+const limits = (t, name, plan, a, b) => `<div><div style="font-size:14px;font-weight:600">${name}</div>${muted(t, `${plan} · Updated 20 s ago`)}${limit(t, "5-hour", ...a)}${limit(t, "Weekly", ...b)}</div>`;
+const usage = t => card(t, "pie", "Usage", "", grid("1fr 1fr 1fr", cell(t, "Today", "22M", "tokens", "$12.30", "estimated cost") + cell(t, "Last 7 days", "154M", "tokens", "$86", "estimated cost") + cell(t, "Last 30 days", "520M", "tokens", "$291", "estimated cost")
+  + cell(t, "Top model, 30 days", "Opus 5.5", "71% of tokens") + limits(t, "Claude Code", "Max", [34, "2 h 10 min (16:40)"], [58, "3 d 4 h (Thu 17:00)"]) + limits(t, "Codex CLI", "Plus", [12, "4 h 5 min (18:35)"], [41, "5 d 1 h (Sat 14:00)"]), 24));
+
+// Last 7 days
+const days = ["Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Today"], now = [18, 31, 26, 40, 6, 11, 22], old = [22, 19, 24, 21, 9, 4, 17];
+const twoWeeks = t => { const H = 130, k = H / 42;
+  return `<div style="display:grid;grid-template-columns:repeat(7,1fr)">${days.map((d, i) => `<div><div style="height:${H}px;display:flex;gap:2px;align-items:flex-end;padding:0 14px;border-bottom:1px solid ${t.line}">${[[old[i], CH(t)[1]], [now[i], CH(t)[0]]].map(([v, c]) => `<i style="flex:1;height:${v * k}px;background:${c};border-radius:3px 3px 0 0"></i>`).join("")}</div><div style="text-align:center;padding-top:4px">${muted(t, d)}</div></div>`).join("")}</div>`; };
+const fig = (t, v, k, d) => `<div style="white-space:nowrap"><div style="font-size:20px;font-weight:600">${v}</div>${muted(t, k)}<br>${muted(t, d)}</div>`;
+const line = (t, a, b) => `<div style="display:flex;gap:10px;font-size:13px;padding:4px 0"><span>${a}</span><span style="margin-left:auto;color:${t.muted};white-space:nowrap">${b}</span></div>`;
+const sign = (s, c) => `<b style="color:${c};display:inline-block;width:14px">${s}</b>`;
+const part = (name, body) => `<div style="min-width:0"><div style="font-weight:600;font-size:13px;margin-bottom:6px">${name}</div>${body}</div>`;
+const warning = (t, a, b) => `<div style="display:flex;gap:8px;font-size:13px;padding:3px 0">${ic("warn", 15, t.warnI)}<span>${a}<br>${muted(t, b)}</span></div>`;
+const week = t => card(t, "cal", "Last 7 days", "",
+  grid("auto 1fr", grid("1fr", fig(t, "47", "Sessions", "4 fewer") + fig(t, "6 of 7", "Days used", "same"), 18) + `<div><div style="display:flex;gap:20px;align-items:center;margin-bottom:10px;font-size:13px"><span><b style="font-weight:600">Tokens</b> ${muted(t, "33% more")}</span>${legend(t, [["Last 7 days", CH(t)[0]], ["The 7 days before", CH(t)[1]]])}</div>${twoWeeks(t)}</div>`, 44, "align-items:center")
+  + grid("1fr 1fr 1fr", part("Most used", line(t, "code-review", "31 uses") + line(t, "release-notes", "12 uses") + line(t, "github " + muted(t, "MCP server"), "48 calls") + line(t, "reviewer " + muted(t, "Agent"), "9 uses"))
+    + part("New in Health", warning(t, "Stop · python3 trace.py", "Fails every time it runs.") + warning(t, "config.toml", "Uses a model that retires in 60 days.") + `<div style="font-size:13px;padding-top:4px">${link(t, "Open Health")}</div>`)
+    + part("Installed and removed", line(t, sign("+", t.okT) + "docx", "Skill · Today") + line(t, sign("+", t.okT) + "code-tools", "Plugin · Fri") + line(t, sign("−", t.errT) + "postgres", "MCP server · Wed") + muted(t, "and 3 more")), 40, `border-top:1px solid ${t.line};margin-top:18px;padding-top:14px`));
+
+// The flat charts below
+const bar = (t, label, segs, max) => grid("130px 1fr 36px", `<span style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden">${label}</span><span style="display:flex;gap:1px;height:10px;width:${sum(segs.map(s => s[0])) / max * 100}%">${segs.filter(s => s[0]).map(([n, c]) => `<i style="flex:${n};background:${c}"></i>`).join("")}</span><span style="text-align:right">${muted(t, sum(segs.map(s => s[0])))}</span>`, 12, "align-items:center;padding:4px 0");
+const adds = t => card(t, "tools", "What plugins add", "", [["Skills", 19], ["Commands", 11], ["MCP servers", 8], ["Agents", 6], ["Hooks", 5], ["LSP servers", 2]].map(([k, n]) => bar(t, k, [[n, CH(t)[0]]], 24)).join("")
+  + `<div style="margin-top:12px">${muted(t, "<b>Top keywords</b>")}<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${["git · 5", "review · 4", "testing · 4", "docs · 3", "database · 2", "design", "security"].map(k => tag(t, k)).join("")}</div></div>`);
+const byApp = t => { const c = CH(t), color = [c[2], c[1], c[0]];
+  return card(t, "sparkle", "Skills by app", "", [["Claude Code", 4, 18, 62], ["Codex CLI", 2, 9, 30], ["Cursor", 0, 3, 9], ["Gemini CLI", 0, 1, 8], ["OpenCode", 0, 1, 4], ["Goose", 0, 0, 3], ["Shared agents", 0, 0, 4]].map(([a, ...v]) => bar(t, a, v.map((n, i) => [n, color[i]]), 84)).join("")
+    + `<div style="margin-top:8px">${legend(t, [["System", c[2]], ["Project", c[1]], ["User", c[0]]])}</div>`); };
+const authors = t => card(t, "users", "Skills and plugins by author", "", [["Local", 58, 0], ["Anthropic", 31, 9], ["OpenAI", 22, 3], ["mattpocock", 14, 1], ["Postman", 11, 1], ["obra", 7, 2], ["Other", 15, 8]].map(([a, s, p]) => bar(t, a, [[s, CH(t)[0]], [p, CH(t)[1]]], 58)).join("")
+  + `<div style="margin-top:8px">${legend(t, [["Skills", CH(t)[0]], ["Plugins", CH(t)[1]]])}</div>`);
+const row = (t, cols, cells) => grid(cols, cells.map(c => `<span style="min-width:0">${c}</span>`).join(""), 10, `align-items:center;border-top:1px solid ${t.line};padding:7px 0;font-size:13px`);
+const updates = t => { const u = (n, k, a, b) => row(t, "1.4fr .7fr 1.2fr", [`<b style="font-weight:600">${n}</b>`, muted(t, k), `<span style="display:block;text-align:right">${a} ${muted(t, "→")} <b style="color:${t.okT};font-weight:600">${b}</b></span>`]);
+  return card(t, "upc", "Updates", inl(muted(t, "Checked today 09:12") + ic("refresh", 15, t.muted)), [["Apps", 2], ["Plugins", 2], ["Skills", 1]].map(([k, n]) => bar(t, k, [[n, CH(t)[0]]], 2)).join("")
+    + `<div style="margin-top:8px">${u("Claude Code", "App", "2.0.14", "2.0.21")}${u("Gemini CLI", "App", "0.8.2", "0.9.0")}${u("git-helper", "Plugin", "1.2.0", "1.3.0")}${u("pdf-tools", "Plugin", "2.1.0", "2.2.0")}${u("deploy", "Skill", "a1b2c3d", "e4f5a6b")}</div>` + muted(t, "3 cannot be checked: 2 plugins, 1 skill")); };
+const changes = t => card(t, "refresh", "Changed since 09:12", "", [["Added", "ok", "Skill", "docx", "Claude Code"], ["Edited", "warn", "Config", "settings.json", "Claude Code"], ["Edited", "warn", "Skill", "release-notes", "Codex CLI"]].map(([w, k, kind, n, a]) => row(t, "64px .8fr 1.5fr 1.1fr", [tag(t, w, k), muted(t, kind), `<b style="font-weight:600">${n}</b>`, muted(t, a)])).join(""));
+const offer = t => box2(t, `<div style="display:flex;align-items:center;gap:8px"><div><b style="font-weight:600">Found another Claude Code folder</b><br>${muted(t, "~/.claude-work has its own settings or sessions. Add it as an account to see its usage, limits, skills and logs.")}</div><span style="margin-left:auto">${btn(t, "Not now")}</span>${btn(t, "Add account", true, "plus")}</div>`);
+
+page(t => `${muted(t, `${t.name} · mockup, sample data`)}<div style="font-size:24px;font-weight:600">Dashboard</div>` + stack(offer(t),
+  card(t, "apps", "Apps", `<span style="font-size:12px;display:inline-flex;gap:3px;align-items:center">Level ${ic("info", 13)}: System, Local, Project, User</span>`, flow(t)),
+  grid("1fr 3fr", categories(t) + usage(t)), week(t),
+  grid("1fr 1fr", stack(adds(t), byApp(t)) + stack(updates(t), authors(t), changes(t)), 20, "align-items:start"))
+  + `<div style="font-size:15px;font-weight:600;margin-top:16px">What repeats, and what does not always show</div>`
+  + list(t, table(t, [["Card"], ["Note"]], [
+    ["<b>Last 7 days</b>", "No total of tokens or cost any more: Usage has both. The chart says only how the two weeks compare"],
+    ["<b>Changes</b>", "Partly repeats Installed and removed: docx is in both. Changes is since the last scan and has edits too"],
+    ["<b>Skills by app</b>", "Its totals are also in Apps at the top; only the split by level for each app is new"],
+    ["<b>Another account</b>", "Only when a second account's folder is found, until Add account or Not now"],
+    ["<b>Updates</b>", "Only when the daily update check is on, or a downloaded language has an update"]])), 1240);
+}
+</script></body></html>

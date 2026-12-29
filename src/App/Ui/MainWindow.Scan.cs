@@ -131,6 +131,9 @@ internal partial class MainWindow
             await Task.WhenAll(changes, health, safety, checks).ConfigureAwait(false);
             steps.AddRange(timed);
             watch.Restart();
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            WeekRecord.NoteChanges(WeekRecord.File, changes.Result.Changes, projects, today);
+            WeekRecord.NoteWarnings(WeekRecord.File, WeekRecord.Scan, health.Result.Concat(safety.Result).Concat(checks.Result), today);
             var scan = new ScanSnapshot(items, r.Apps, [.. health.Result.Concat(safety.Result).Concat(checks.Result)], mcp, hooks, permissions);
             ScanCache.Save();
             var differs = ScanSnapshot.Save(scan);   // the next start shows it at once

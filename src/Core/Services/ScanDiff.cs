@@ -13,7 +13,7 @@ public static class ScanDiff
     public static string File => Path.Combine(DataFolder.Cache, "last-scan.json");
 
     // "Stamp" in last-scan.json. Hash: fingerprint of a skill, plugin or MCP server definition (never its content); null in older files = unknown
-    private sealed record Entry(string Kind, string Name, string App, string Path, [property: System.Text.Json.Serialization.JsonPropertyName("Stamp")] long Ticks, string? Hash = null, string? Version = null);
+    private sealed record Entry(string Kind, string Name, string App, string Path, [property: System.Text.Json.Serialization.JsonPropertyName("Stamp")] long Ticks, string? Hash = null, string? Version = null, string? Plugin = null);
     private sealed record Snapshot(DateTime Time, List<Entry> Items);
 
     private static long Stamp(Item i)
@@ -30,9 +30,9 @@ public static class ScanDiff
     /// <summary>Compares <paramref name="items"/>, <paramref name="servers"/> and <paramref name="hooks"/> with the saved scan, then saves them as the new one.</summary>
     public static ScanChanges Update(IEnumerable<Item> items, string file, IEnumerable<McpServer>? servers, IEnumerable<Hook>? hooks)
     {
-        var now = items.Where(i => i.Kind is "Skill" or "Plugin" or "Config" or "Command" or "Agent").Select(i => new Entry(i.Kind, i.Name, i.App, i.Path, Stamp(i), i.Kind is "Skill" or "Plugin" ? Fingerprint.Of(i) : null, i.Version))
-            .Concat((servers ?? []).Select(s => new Entry(s.Kind + " server", s.Project == null ? s.Name : $"{s.Name} · {System.IO.Path.GetFileName(s.Project.TrimEnd(System.IO.Path.DirectorySeparatorChar, '/'))}", s.Apps.FirstOrDefault() ?? "", s.File, 0, s.Fingerprint)))
-            .Concat((hooks ?? []).GroupBy(h => (h.File, h.Name)).SelectMany(g => g.Select((h, n) => new Entry("Hook", n == 0 ? h.Name : $"{h.Name} ({n + 1})", h.Apps.FirstOrDefault() ?? "", h.File, 0, h.Fingerprint))))
+        var now = items.Where(i => i.Kind is "Skill" or "Plugin" or "Config" or "Command" or "Agent").Select(i => new Entry(i.Kind, i.Name, i.App, i.Path, Stamp(i), i.Kind is "Skill" or "Plugin" ? Fingerprint.Of(i) : null, i.Version, i.Plugin))
+            .Concat((servers ?? []).Select(s => new Entry(s.Kind + " server", s.Project == null ? s.Name : $"{s.Name} · {System.IO.Path.GetFileName(s.Project.TrimEnd(System.IO.Path.DirectorySeparatorChar, '/'))}", s.Apps.FirstOrDefault() ?? "", s.File, 0, s.Fingerprint, Plugin: s.Plugin)))
+            .Concat((hooks ?? []).GroupBy(h => (h.File, h.Name)).SelectMany(g => g.Select((h, n) => new Entry("Hook", n == 0 ? h.Name : $"{h.Name} ({n + 1})", h.Apps.FirstOrDefault() ?? "", h.File, 0, h.Fingerprint, Plugin: h.Plugin))))
             .DistinctBy(e => (e.Kind, e.Path, e.Name)).ToList();
         Snapshot? old = null;
         try
@@ -52,17 +52,17 @@ public static class ScanDiff
             {
                 if (!before.TryGetValue((e.Kind, e.Path, e.Name), out var b))
                 {
-                    changes.Add(new("Added", e.Kind, e.Name, e.App, e.Path));
+                    changes.Add(new("Added", e.Kind, e.Name, e.App, e.Path) { Plugin = e.Plugin });
                 }
                 else if (Edit(b, e) is (true, var detail))
                 {
-                    changes.Add(new Change("Edited", e.Kind, e.Name, e.App, e.Path) { Detail = detail });
+                    changes.Add(new Change("Edited", e.Kind, e.Name, e.App, e.Path) { Detail = detail, Plugin = e.Plugin });
                 }
             }
 
             foreach (var e in old.Items.Where(e => !after.ContainsKey((e.Kind, e.Path, e.Name))))
             {
-                changes.Add(new("Removed", e.Kind, e.Name, e.App, e.Path));
+                changes.Add(new("Removed", e.Kind, e.Name, e.App, e.Path) { Plugin = e.Plugin });
             }
         }
         try

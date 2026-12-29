@@ -134,7 +134,7 @@ internal partial class ItemDetail(Ctx x)
         {
             ItemSpacing = Space.M,
             LineSpacing = Space.S,
-            Children = { AppLink(x, It.App, It.Source, logo: false), Chip(AppDetailView.LevelLabel(It)) }   // the big logo and the title's list name say the rest
+            Children = { AppLink(x, It.App, It.Source, strong: true), Chip(AppDetailView.LevelLabel(It)) }   // the big logo and the title's list name say the rest
         };
         if (It.Version != null)
         {

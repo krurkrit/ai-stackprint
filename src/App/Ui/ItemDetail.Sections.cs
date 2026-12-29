@@ -85,18 +85,18 @@ internal partial class ItemDetail
         return sp;
     }
 
-    /// <summary>App name (with its logo, unless the page already shows it) that opens the app page.</summary>
-    public static Control AppLink(Ctx x, string appId, string fallback, bool logo = true)
+    /// <summary>App name that opens the app page. No logo: where the app is only a detail of a row, its name is enough.</summary>
+    public static Control AppLink(Ctx x, string appId, string fallback, bool strong = false)
     {
         var d = x.S.Def(appId);
         // Reads as text until the pointer is on it: then the accent color says it opens something (no underline)
-        var name = Txt(d?.Name ?? fallback, TextSize.Body, true).With(t => t.VerticalAlignment = VerticalAlignment.Center);
+        var name = (strong ? Txt(d?.Name ?? fallback, TextSize.Body, true) : Txt(d?.Name ?? fallback, TextSize.TableCell)).With(t => t.VerticalAlignment = VerticalAlignment.Center);
         var b = new Border
         {
             Background = Avalonia.Media.Brushes.Transparent,
             Cursor = Hand,
             HorizontalAlignment = HorizontalAlignment.Left,
-            Child = logo ? Beside(AppLogo(d?.Logo, d?.Category ?? "custom", Sizes.LogoS), name) : name
+            Child = name
         };
         ToolTip.SetTip(b, T.Get("item.openApp"));
         void Color(string key) => name.Themed(TextElement.ForegroundProperty, key);

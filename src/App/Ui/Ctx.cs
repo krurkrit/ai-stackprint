@@ -65,6 +65,8 @@ internal class Ctx(AppState s, Window owner, Action<string> go, Action rescan)
     public UsageArchive? Archive { get; init; }
     /// <summary>What the session logs say was used, for the Usage tabs.</summary>
     public UseLogs Uses => field ??= new(this);
+    /// <summary>The tests of MCP servers started on the Servers page, and what they found.</summary>
+    public ServerTests Tests => field ??= new(this);
     /// <summary>The running app (tray, widget, alerts); null for a window of its own (tests).</summary>
     public AppHost? Host { get; init; }
 
